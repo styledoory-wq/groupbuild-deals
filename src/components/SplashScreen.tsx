@@ -8,7 +8,7 @@ const SPLASH_SHOWN_KEY = "gb:splash-shown";
  * SplashScreen — shown once per session on first entry.
  * Brand-aligned: deep navy bg, gold accent loader, no flash/jump.
  */
-export function SplashScreen({ ready, minDurationMs = 1400 }: { ready: boolean; minDurationMs?: number }) {
+export function SplashScreen({ ready, minDurationMs = 480 }: { ready: boolean; minDurationMs?: number }) {
   const alreadyShown = useRef<boolean>(
     typeof window !== "undefined" && sessionStorage.getItem(SPLASH_SHOWN_KEY) === "1",
   );
@@ -30,7 +30,7 @@ export function SplashScreen({ ready, minDurationMs = 1400 }: { ready: boolean; 
     if (alreadyShown.current) return;
     if (shouldShow) return;
     try { sessionStorage.setItem(SPLASH_SHOWN_KEY, "1"); } catch { /* noop */ }
-    const t = window.setTimeout(() => setHidden(true), 500);
+    const t = window.setTimeout(() => setHidden(true), 220);
     return () => window.clearTimeout(t);
   }, [shouldShow]);
 
@@ -42,7 +42,7 @@ export function SplashScreen({ ready, minDurationMs = 1400 }: { ready: boolean; 
       role="status"
       className={cn(
         "fixed inset-0 z-[100] flex flex-col items-center justify-center",
-        "transition-opacity duration-500 ease-out",
+        "transition-opacity duration-200 ease-out",
         shouldShow ? "opacity-100" : "opacity-0 pointer-events-none",
       )}
       style={{
