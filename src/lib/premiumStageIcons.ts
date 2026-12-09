@@ -1,5 +1,6 @@
 /** Single catalog icon registry. All known icons use the same generated transparent WebP family. */
 const url = (name: string) => `/assets/icons-champagne-v3/${name}.webp`;
+export const DEFAULT_CATALOG_ICON = url("service-default");
 const stageNames: Record<string,string> = {
   "pre-plan": "bulb",
   "planning": "ruler",
@@ -102,6 +103,15 @@ const categoryNames: Record<string,string> = {
 export const STAGE_3D_ICON = Object.fromEntries(Object.entries(stageNames).map(([id,name])=>[id,url(name)])) as Record<string,string>;
 export const CATEGORY_3D_ICON = Object.fromEntries(Object.entries(categoryNames).map(([id,name])=>[id,url(name)])) as Record<string,string>;
 const rules: Array<[RegExp,string]> = [
+  [/נגישות|accessibility/i, "accessibility"],
+  [/בטיחות\s*אש|כיבוי\s*אש/i, "fire"],
+  [/בטיחות|safety/i, "safety-shield"],
+  [/קרקע|גאוטכני|גיאוטכני|soil|geotechn/i, "soil"],
+  [/אקוסט|acoustic/i, "acoustic"],
+  [/בני[יה]+ ירוקה|קיימות|green.building/i, "green-building"],
+  [/תרמי|תרמית|thermal/i, "thermal"],
+  [/יוע[ץצ].*אנרגי/i, "thermal"],
+  [/יוע[ץצ].*גז/i, "gas"],
   [/השקי|ממטר/i, "sprinkler"],
   [/בריכ/i, "pool"],
   [/גדר|שער/i, "fence"],
@@ -152,11 +162,11 @@ const rules: Array<[RegExp,string]> = [
   [/כלי עבודה|הרכבה/i, "tools"],
 ];
 export const PROJECT_BADGE_SVG = { new:"/assets/icons-ui/badge-home.svg", reno:"/assets/icons-ui/badge-renovation.svg", building:"/assets/icons-ui/badge-building.svg" } as const;
-export function premiumStageImage(stageKey:string):string|null { return STAGE_3D_ICON[stageKey] ?? null; }
-export function premiumCategoryImage(categoryId?:string|null,label?:string|null):string|null {
+export function premiumStageImage(stageKey:string):string { return Object.prototype.hasOwnProperty.call(STAGE_3D_ICON,stageKey) ? STAGE_3D_ICON[stageKey] : DEFAULT_CATALOG_ICON; }
+export function premiumCategoryImage(categoryId?:string|null,label?:string|null):string {
   const id=(categoryId??"").trim();
-  if (CATEGORY_3D_ICON[id]) return CATEGORY_3D_ICON[id];
-  if (STAGE_3D_ICON[id]) return STAGE_3D_ICON[id];
+  if (Object.prototype.hasOwnProperty.call(CATEGORY_3D_ICON,id)) return CATEGORY_3D_ICON[id];
+  if (Object.prototype.hasOwnProperty.call(STAGE_3D_ICON,id)) return STAGE_3D_ICON[id];
   for (const [match,name] of rules) if (match.test(label??"")) return url(name);
-  return null;
+  return DEFAULT_CATALOG_ICON;
 }
