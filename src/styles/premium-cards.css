@@ -6,6 +6,10 @@
   gap: var(--grid-gap);
   direction: rtl;
 }
+.categories-grid > div { min-width: 0; display: grid; }
+@media (min-width: 1024px) {
+  .categories-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
 
 .gb-category-card {
   position: relative;
@@ -16,6 +20,8 @@
   justify-content: center;
   gap: 2px;
   width: 100%;
+  min-width: 0;
+  align-self: stretch;
   min-height: var(--card-height);
   height: auto;
   padding: 8px;
@@ -85,7 +91,7 @@
   line-height: 16px;
   color: var(--text-primary);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .gb-card-subtitle {
