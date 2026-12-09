@@ -64,5 +64,12 @@ export const iconShapes = {
   "box": "<path d=\"m5 20 27-15 27 15v30L32 61 5 50z\"/><path d=\"m5 20 27 14 27-14M32 34v27M19 12l27 14\" class=\"detail\"/>",
   "chair": "<rect x=\"15\" y=\"5\" width=\"34\" height=\"31\" rx=\"7\"/><rect x=\"10\" y=\"32\" width=\"44\" height=\"13\" rx=\"5\"/><path d=\"M17 45v14m30-14v14\" fill=\"none\"/>",
   "supervisor": "<path d=\"M12 27V20a20 20 0 0 1 40 0v7h6v8H6v-8z\"/><path d=\"M32 3v23\" class=\"detail\"/><rect x=\"15\" y=\"38\" width=\"34\" height=\"20\" rx=\"4\"/><path d=\"m23 47 6 5 12-11\" class=\"detail\"/>",
-  "certificate": "<path d=\"M10 6h44v44H10z\"/><path d=\"M18 16h28M18 25h28M18 34h14\" class=\"detail\"/><circle cx=\"43\" cy=\"44\" r=\"11\"/><path d=\"m38 52-3 9 8-3 8 3-3-9z\"/><path d=\"m37 44 4 4 7-8\" class=\"detail\"/>"
+  "certificate": "<path d=\"M10 6h44v44H10z\"/><path d=\"M18 16h28M18 25h28M18 34h14\" class=\"detail\"/><circle cx=\"43\" cy=\"44\" r=\"11\"/><path d=\"m38 52-3 9 8-3 8 3-3-9z\"/><path d=\"m37 44 4 4 7-8\" class=\"detail\"/>",
+  "accessibility": "<circle cx=\"30\" cy=\"9\" r=\"6\"/><path d=\"M25 18h10l1 15h14l10 17-8 5-8-14H25z\"/><path d=\"M21 28a17 17 0 1 0 23 22\" fill=\"none\" stroke-width=\"6\"/>",
+  "safety-shield": "<path d=\"M32 4 56 13v19Q56 48 32 60 8 48 8 32V13z\"/><path d=\"m19 31 9 9 18-20\" fill=\"none\" stroke-width=\"5\"/>",
+  "soil": "<path d=\"M5 14 32 4l27 10v38L32 61 5 52z\"/><path d=\"M5 14 32 25l27-11M5 27l27 11 27-11M5 40l27 11 27-11M32 25v36\" class=\"detail\"/><circle cx=\"17\" cy=\"23\" r=\"2\" class=\"cut\"/><circle cx=\"45\" cy=\"42\" r=\"2\" class=\"cut\"/>",
+  "acoustic": "<path d=\"M6 23h11L32 10v44L17 41H6z\"/><path d=\"M40 21q12 11 0 22m9-30q21 19 0 38\" fill=\"none\" stroke-width=\"4\"/>",
+  "green-building": "<path d=\"M5 28 29 8l24 20-5 5-5-4v28H14V29l-4 4z\"/><path d=\"M24 57V39h11v18\" class=\"detail\"/><path d=\"M36 27Q35 7 60 5q1 25-24 22z\"/><path d=\"M36 27 53 12\" class=\"detail\"/>",
+  "thermal": "<path d=\"M21 9a7 7 0 0 1 14 0v27a13 13 0 1 1-14 0z\"/><path d=\"M28 15v31\" fill=\"none\" stroke-width=\"4\"/><circle cx=\"28\" cy=\"47\" r=\"5\"/><path d=\"M43 13h13m-13 10h9m-9 10h13\" class=\"detail\"/>",
+  "service-default": "<rect x=\"6\" y=\"13\" width=\"52\" height=\"42\" rx=\"8\"/><path d=\"M23 13V8q0-4 4-4h10q4 0 4 4v5M6 30h52\" class=\"detail\"/><rect x=\"27\" y=\"25\" width=\"10\" height=\"10\" rx=\"2\"/>"
 } as const;

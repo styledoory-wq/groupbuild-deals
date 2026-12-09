@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STAGE_ORDER } from "./stageCatalog";
-import { CATEGORY_3D_ICON, STAGE_3D_ICON, premiumCategoryImage, premiumStageImage } from "./premiumStageIcons";
+import { CATEGORY_3D_ICON, STAGE_3D_ICON, DEFAULT_CATALOG_ICON, premiumCategoryImage, premiumStageImage } from "./premiumStageIcons";
 import { iconShapes } from "../../scripts/emerald-icon-shapes";
 
 describe("unified catalog icons", () => {
@@ -29,5 +29,18 @@ describe("unified catalog icons", () => {
     expect(premiumCategoryImage(null,"בריכות")).toContain("pool.webp");
     expect(premiumCategoryImage(null,"גדרות ושערים")).toContain("fence.webp");
     expect(premiumCategoryImage(null,"ניקיון")).toContain("broom.webp");
+  });
+  it("covers every advisory label with distinct geometry", () => {
+    const labels = ["יועץ קרקע", "יועץ בטיחות", "יועץ נגישות", "יועץ אקוסטיקה", "יועץ תרמי/אנרגיה", "יועץ גז", "יועץ בנייה ירוקה", "יועץ בטיחות אש"];
+    const names = ["soil", "safety-shield", "accessibility", "acoustic", "thermal", "gas", "green-building", "fire"];
+    const icons = labels.map((label) => premiumCategoryImage(null,label));
+    expect(new Set(icons).size).toBe(labels.length);
+    names.forEach((name,i) => { expect(icons[i]).toContain(name + ".webp"); expect(Object.hasOwn(iconShapes,name)).toBe(true); });
+  });
+  it("returns a generated fallback for unknown or absent values", () => {
+    expect(premiumCategoryImage()).toBe(DEFAULT_CATALOG_ICON);
+    expect(premiumCategoryImage("unknown-id", "חדש")).toBe(DEFAULT_CATALOG_ICON);
+    expect(premiumStageImage("unknown-stage")).toBe(DEFAULT_CATALOG_ICON);
+    expect(Object.hasOwn(iconShapes,"service-default")).toBe(true);
   });
 });
