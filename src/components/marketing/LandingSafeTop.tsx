@@ -1,7 +1,7 @@
 import { useLayoutEffect, useEffect, useState } from "react";
 
-const PAGE_SURFACE = "#E6ECEC";
-const HERO_SURFACE = "#121A18";
+const PAGE_SURFACE = "#E8E3DB";
+const HERO_SURFACE = "#263F34";
 
 function setMeta(name: string, value: string) {
   const el = document.querySelector(`meta[name="${name}"]`);
