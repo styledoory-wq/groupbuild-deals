@@ -172,7 +172,7 @@ export default function SupplierRevenue() {
 
   if (loading) {
     return (
-      <MobileShell className="bg-[#E4EBE7]">
+      <MobileShell className="bg-[#E8E3DB]">
         <div className="min-h-[60vh] flex items-center justify-center" style={{ background: SUPPLIER.pageBg }}>
           <LoadingState label="טוען נתוני הכנסות..." />
         </div>
@@ -182,7 +182,7 @@ export default function SupplierRevenue() {
   }
 
   return (
-    <MobileShell className="bg-[#E4EBE7]">
+    <MobileShell className="bg-[#E8E3DB]">
       <div className="min-h-screen pb-8" style={{ background: SUPPLIER.pageBg }} dir="rtl">
         <header className="px-5 pt-6 pb-4">
           <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">הכנסות</h1>
@@ -195,7 +195,7 @@ export default function SupplierRevenue() {
 
         {/* Hero revenue card */}
         <section className="px-5">
-          <div className="rounded-[24px] p-6 text-white shadow-[0_8px_28px_-12px_rgba(14,107,90,0.45)]" style={{ background: `linear-gradient(135deg, ${GREEN} 0%, #1A8870 100%)` }}>
+          <div className="rounded-[24px] p-6 text-white shadow-[0_8px_28px_-12px_rgba(14,107,90,0.45)]" style={{ background: `linear-gradient(135deg, ${GREEN} 0%, #537463 100%)` }}>
             <div className="flex items-center gap-2 text-white/80 text-[12px] font-medium">
               <Wallet className="h-3.5 w-3.5" /> סה״כ הכנסות
             </div>
@@ -222,8 +222,8 @@ export default function SupplierRevenue() {
         {isEmpty ? (
           <section className="px-5 mt-5">
             <div className={SUPPLIER.cardPad}>
-              <div className="h-12 w-12 rounded-2xl bg-[#E8F5F1] flex items-center justify-center mb-3">
-                <Wallet className="h-5 w-5 text-[#0E6B5A]" />
+              <div className="h-12 w-12 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
+                <Wallet className="h-5 w-5 text-[#31594B]" />
               </div>
               <h2 className="text-[16px] font-bold text-[#0F172A] text-right">
                 {isSupplierLocked(approvalStatus)
@@ -297,7 +297,7 @@ export default function SupplierRevenue() {
               <div className="flex items-center justify-between mb-3">
                 <button
                   onClick={() => navigate("/supplier/redemptions")}
-                  className="text-[12px] font-semibold text-[#0E6B5A] flex items-center gap-0.5"
+                  className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5"
                 >
                   לכל המימושים <ChevronLeft className="h-3 w-3" />
                 </button>
@@ -305,7 +305,7 @@ export default function SupplierRevenue() {
               </div>
               <div className={SUPPLIER.card + " overflow-hidden"}>
                 {transactions.map((t, i) => (
-                  <div key={t.id} className={`flex items-center gap-3 p-4 ${i < transactions.length - 1 ? "border-b border-[#E8EEEB]" : ""}`}>
+                  <div key={t.id} className={`flex items-center gap-3 p-4 ${i < transactions.length - 1 ? "border-b border-[#EAE5DC]" : ""}`}>
                     <div className="text-left shrink-0">
                       <div className="font-bold text-[14px]" style={{ color: t.status === "paid" ? GREEN : "#B45309" }}>
                         {formatILS(t.amount)}
