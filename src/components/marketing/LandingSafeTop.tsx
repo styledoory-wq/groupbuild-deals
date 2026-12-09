@@ -1,6 +1,6 @@
 import { useLayoutEffect, useEffect, useState } from "react";
 
-const PAGE_SURFACE = "#F7F5F0";
+const PAGE_SURFACE = "#E6ECEC";
 const HERO_SURFACE = "#121A18";
 
 function setMeta(name: string, value: string) {
