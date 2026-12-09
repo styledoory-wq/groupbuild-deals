@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
 import { componentTagger } from "lovable-tagger";
+import { generateEmeraldIcons } from "./scripts/generate-emerald-icons";
 
 /**
  * Native bundle slimming.
@@ -86,7 +87,8 @@ function heroPreloadPlugin(appMode: string) {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode }) => {
+  await generateEmeraldIcons();
   const env = loadEnv(mode, process.cwd(), "");
   const appMode = (env.VITE_APP_MODE || "").toLowerCase();
   const emptyRoutes = path.resolve(__dirname, "./src/routes/EmptyRoutes.tsx");
