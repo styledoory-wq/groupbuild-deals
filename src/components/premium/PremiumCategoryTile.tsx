@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { DEFAULT_CATALOG_ICON, premiumCategoryImage } from "@/lib/premiumStageIcons";
 
 type Props = {
   title: string;
@@ -39,9 +40,13 @@ export function PremiumCategoryTile({
       onClick={onClick}
       className={cn("gb-category-card", wide && "gb-card--wide", soon && "is-disabled", className)}
     >
-      {iconSrc ? (
+      {
         <img
-          src={iconSrc}
+          src={iconSrc || premiumCategoryImage(null, title)}
+          onError={(event) => {
+            const img = event.currentTarget;
+            if (img.getAttribute("src") !== DEFAULT_CATALOG_ICON) img.src = DEFAULT_CATALOG_ICON;
+          }}
           alt=""
           className={cn("gb-card-icon", wide && "gb-card-icon--lg")}
           width={wide ? 40 : 36}
@@ -51,7 +56,7 @@ export function PremiumCategoryTile({
           decoding="async"
           fetchPriority="auto"
         />
-      ) : null}
+      }
       <span className={wide ? "min-w-0 flex-1" : undefined}>
         <span className="gb-card-title block line-clamp-2">{title}</span>
         {bottom ? <span className="gb-card-subtitle block">{bottom}</span> : null}
