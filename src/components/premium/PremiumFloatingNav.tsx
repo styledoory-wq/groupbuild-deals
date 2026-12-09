@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { preloadRoute } from "@/lib/routePreload";
@@ -75,18 +75,15 @@ function PremiumFloatingNavImpl({
       {items.map(({ to, label, icon: Icon, badge }, index) => {
         const active = index === activeIndex;
         return (
-          <NavLink
+          <Link
             key={to}
             to={to}
-            end={to === "/" || to === "/home" || to === "/resident" || to === "/supplier" || to === "/admin"}
             data-nav={to}
             aria-current={active ? "page" : undefined}
             onFocus={() => preloadRoute(to)}
             onMouseEnter={() => preloadRoute(to)}
             onPointerDown={() => preloadRoute(to)}
-            onTouchStart={() => preloadRoute(to)}
-            // Function form: ignore RR's isActive — we own exclusivity
-            className={() => cn("gb-dock-item", active && "is-active")}
+            className={cn("gb-dock-item", active && "is-active")}
           >
             <span className="relative inline-grid place-items-center">
               <Icon strokeWidth={active ? 2.2 : 1.8} />
@@ -97,7 +94,7 @@ function PremiumFloatingNavImpl({
               )}
             </span>
             <span>{label}</span>
-          </NavLink>
+          </Link>
         );
       })}
     </nav>
