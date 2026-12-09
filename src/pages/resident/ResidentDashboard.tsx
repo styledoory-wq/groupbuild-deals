@@ -378,7 +378,7 @@ export default function ResidentDashboard() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => navigate("/resident/notifications")}
-              className="h-10 w-10 rounded-full bg-white border border-[#E5E5EA] flex items-center justify-center shadow-sm active:scale-95 transition"
+              className="h-10 w-10 rounded-full gb-premium-surface flex items-center justify-center shadow-sm active:scale-95 transition"
               aria-label="התראות"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -392,10 +392,10 @@ export default function ResidentDashboard() {
         </header>
 
         {/* === HERO: Savings (brand green tile) === */}
-        <section className="px-5 mt-6">
+        <section className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/my-offers")}
-            className="w-full text-right rounded-3xl p-6 border border-[#0E6B5A] shadow-[0_10px_30px_-12px_rgba(14,107,90,0.45)] active:scale-[0.99] transition relative overflow-hidden"
+            className="gb-premium-cta w-full text-right rounded-3xl p-5 border border-[#0E6B5A] shadow-[0_10px_30px_-12px_rgba(14,107,90,0.45)] active:scale-[0.99] transition-transform relative overflow-hidden"
             style={{ background: "linear-gradient(135deg,#0E6B5A 0%,#0A5547 60%,#063C33 100%)" }}
           >
             <div className="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-white/10 blur-3xl pointer-events-none" />
@@ -487,10 +487,10 @@ export default function ResidentDashboard() {
 
         {/* === Single-purchase callout === */}
         {journey === "single_purchase" && (
-          <div className="px-5 mt-6">
+          <div className="px-4 mt-5">
             <button
               onClick={() => navigate("/resident/categories")}
-              className="w-full text-right bg-white rounded-3xl border border-[#E5E5EA] shadow-sm p-5 active:scale-[0.99] transition"
+              className="w-full text-right gb-premium-surface rounded-3xl shadow-sm p-5 active:scale-[0.99] transition-transform"
             >
               <div className="text-[12px] text-[#0E6B5A] font-semibold mb-1">חיפוש לפי קטגוריה</div>
               <div className="text-[17px] font-bold text-[#1C1C1E] tracking-tight leading-tight">
@@ -505,10 +505,10 @@ export default function ResidentDashboard() {
         <MyProjectCard onOpen={() => navigate("/resident/project-management")} />
 
         {/* === Group buy CTA === */}
-        <div className="px-5 mt-6">
+        <div className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/demand/new")}
-            className="w-full text-right bg-gradient-to-l from-[#0E6B5A] to-[#137a68] rounded-3xl p-5 text-white active:scale-[0.99] transition shadow-sm"
+            className="w-full text-right bg-gradient-to-l from-[#0E6B5A] to-[#137a68] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -525,7 +525,7 @@ export default function ResidentDashboard() {
 
         {/* === Quick actions === */}
         <SectionHeader title="פעולות מהירות" />
-        <section className="px-5 mt-3 grid grid-cols-4 gap-2">
+        <section className="px-5 mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
           <QuickAction icon={ClipboardList} label="ניהול פרויקט" onClick={() => navigate("/resident/project-management")} />
           <QuickAction icon={ClipboardList} label="הבקשות שלי" onClick={() => navigate("/resident/demands")} />
           <QuickAction icon={Heart} label="מועדפים" onClick={() => navigate("/resident/favorites")} />
@@ -561,8 +561,8 @@ export default function ResidentDashboard() {
               ))}
             </div>
           ) : feedItems.length === 0 ? (
-            <div className="mx-5 bg-white rounded-3xl border border-[#E5E5EA] shadow-sm p-7 text-center">
-              <div className="h-12 w-12 mx-auto rounded-2xl bg-[var(--page-bg)] flex items-center justify-center mb-3">
+            <div className="mx-5 gb-premium-surface rounded-3xl shadow-sm p-7 text-center">
+              <div className="h-12 w-12 mx-auto rounded-2xl gb-premium-icon-well flex items-center justify-center mb-3">
                 <Sparkles className="h-5 w-5 text-[#8E8E93]" />
               </div>
               <p className="text-[13px] text-[#8E8E93] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
@@ -637,14 +637,14 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
   };
 
   return (
-    <div className="px-5 mt-6">
+    <div className="px-4 mt-5">
       <SectionHeader
         title="הפרויקט שלי"
         subtitle={`${p.progressPct}% הושלם`}
         action={<button onClick={onOpen} className="text-[14px] font-medium text-[#0E6B5A]">ניהול פרויקט</button>}
       />
-      <div className="mt-3 w-full bg-white rounded-3xl border border-[#E5E5EA] shadow-sm p-4">
-        <button onClick={onOpen} className="w-full text-right active:scale-[0.99] transition">
+      <div className="mt-3 w-full gb-premium-surface rounded-3xl shadow-sm p-4">
+        <button onClick={onOpen} className="w-full text-right active:scale-[0.99] transition-transform">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[16px] font-bold text-[#1C1C1E] tracking-tight leading-tight truncate">{title}</div>
@@ -668,7 +668,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
           </div>
         )}
 
-        <button onClick={onOpen} className="tap-target w-full text-right active:scale-[0.99] transition">
+        <button onClick={onOpen} className="tap-target w-full text-right active:scale-[0.99] transition-transform">
           <div className="mt-3 grid grid-cols-3 gap-2">
             <MiniInfo label="יעד" value={target} />
             <MiniInfo
@@ -706,7 +706,7 @@ function MiniInfo({ label, value, hint }: { label: string; value: string; hint?:
 
 function Kpi({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-2xl p-4 border bg-white border-[#E5E5EA] shadow-sm">
+    <div className="gb-premium-surface rounded-2xl p-3">
       <div className="text-[11px] font-medium text-[#8E8E93] mb-1">{label}</div>
       <div className={`text-[20px] font-bold tracking-tight leading-none tabular-nums truncate ${accent ? "text-[#0E6B5A]" : "text-[#1C1C1E]"}`}>{value}</div>
     </div>
@@ -715,7 +715,7 @@ function Kpi({ label, value, accent }: { label: string; value: string; accent?: 
 
 function MiniStat({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
-    <div className="bg-white/70 backdrop-blur rounded-xl p-2.5 text-center border border-white">
+    <div className="gb-premium-surface rounded-xl p-2.5 text-center">
       <div className={`font-bold text-[#1C1C1E] tabular-nums leading-none truncate ${small ? "text-[12px]" : "text-[16px]"}`}>{value}</div>
       <div className="text-[10px] text-[#6B6B6B] mt-1 font-medium">{label}</div>
     </div>
@@ -738,7 +738,7 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
   return (
     <button
       onClick={onClick}
-      className="tap-target bg-white border border-[#E5E5EA] rounded-3xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition"
+      className="tap-target gb-premium-surface rounded-3xl p-3 flex flex-col items-center gap-2 active:scale-95 transition"
     >
       <div className="h-10 w-10 rounded-2xl bg-[var(--page-bg)] flex items-center justify-center">
         <Icon className="h-[18px] w-[18px] text-[#1C1C1E]" strokeWidth={2} />
@@ -753,8 +753,8 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
   return (
     <button
       onClick={onClick}
-      className="snap-start shrink-0 basis-[78%] max-w-[300px] text-right bg-white border border-[#E5E5EA] rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition flex flex-col"
-      style={{ minHeight: 200, maxHeight: 220 }}
+      className="snap-start shrink-0 basis-[78%] max-w-[300px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
+      style={{ minHeight: 200,  }}
     >
       <div className="relative h-[92px] bg-[var(--page-bg)] overflow-hidden shrink-0">
         {deal.cover_image_url ? (
@@ -798,7 +798,7 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
   return (
     <button
       onClick={onClick}
-      className="w-full text-right bg-white border border-[#E5E5EA] rounded-3xl p-4 flex items-center gap-3 shadow-sm active:scale-[0.99] transition"
+      className="w-full text-right gb-premium-surface rounded-3xl p-4 flex items-center gap-3 shadow-sm active:scale-[0.99] transition-transform"
     >
       <div className="relative shrink-0 flex">
         {[0, 1, 2].map((i) => (
