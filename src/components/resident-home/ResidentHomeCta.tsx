@@ -12,10 +12,10 @@ function setResidentIntent() {
 
 export function ResidentHomeCta({ signedIn }: { signedIn: boolean }) {
   return (
-    <section className="px-6 mt-9">
+    <section className="px-4 mt-6">
       <Reveal>
         <div
-          className="rounded-[28px] p-5 text-center text-white shadow-[0_18px_40px_-18px_rgba(14,107,90,0.55)]"
+          className="gb-premium-cta rounded-[24px] p-5 text-center text-white"
           style={{
             background:
               "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)), linear-gradient(135deg, #0E6B5A 0%, #1A8870 55%, #0A5446 100%)",
