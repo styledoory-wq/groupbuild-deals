@@ -2,18 +2,21 @@ import { lazy } from "react";
 import { Navigate, Route } from "react-router-dom";
 import { RequireRole } from "./guards";
 
-const ResidentDashboard = lazy(() => import("@/pages/resident/ResidentDashboard"));
+// Bottom-nav tabs are eager so tab switches never wait on a JS chunk.
+import ResidentDashboard from "@/pages/resident/ResidentDashboard";
+import CategoriesList from "@/pages/resident/CategoriesList";
+import DealsList from "@/pages/resident/DealsList";
+import ResidentProfile from "@/pages/resident/ResidentProfile";
+import SearchPage from "@/pages/resident/Search";
+
 const ProjectsList = lazy(() => import("@/pages/resident/ProjectsList"));
-const CategoriesList = lazy(() => import("@/pages/resident/CategoriesList"));
 const CategoryStages = lazy(() => import("@/pages/resident/CategoryStages"));
 const CategorySuppliers = lazy(() => import("@/pages/resident/CategorySuppliers"));
 const ProjectManagement = lazy(() => import("@/pages/resident/ProjectManagement"));
 const ProjectJoin = lazy(() => import("@/pages/resident/ProjectJoin"));
-const DealsList = lazy(() => import("@/pages/resident/DealsList"));
 const DealDetail = lazy(() => import("@/pages/resident/DealDetail"));
 const Favorites = lazy(() => import("@/pages/resident/Favorites"));
 const BudgetPlanner = lazy(() => import("@/pages/resident/BudgetPlanner"));
-const ResidentProfile = lazy(() => import("@/pages/resident/ResidentProfile"));
 const ResidentProfileEdit = lazy(() => import("@/pages/resident/ResidentProfileEdit"));
 const DeleteAccount = lazy(() => import("@/pages/resident/DeleteAccount"));
 const Notifications = lazy(() => import("@/pages/resident/Notifications"));
@@ -24,7 +27,6 @@ const MyCredits = lazy(() => import("@/pages/resident/MyCredits"));
 const MyVouchers = lazy(() => import("@/pages/resident/MyVouchers"));
 const CreateDemand = lazy(() => import("@/pages/resident/CreateDemand"));
 const MyDemands = lazy(() => import("@/pages/resident/MyDemands"));
-const SearchPage = lazy(() => import("@/pages/resident/Search"));
 const PrivacyPolicy = lazy(() => import("@/pages/resident/PrivacyPolicy"));
 
 const r = (el: React.ReactNode) => <RequireRole role="resident">{el}</RequireRole>;

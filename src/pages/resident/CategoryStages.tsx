@@ -29,27 +29,46 @@ export default function CategoryStages() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      let sk = stageKeyParam;
-      if (!sk) {
-        const { data: first } = await supabase
+      try {
+        const { loadCategoryProjectStages } = await import("@/lib/supplierCatalog");
+        const rows = await loadCategoryProjectStages();
+        if (cancelled) return;
+        const forType = rows
+          .filter((r) => r.project_type === type)
+          .sort((a, b) => a.display_order - b.display_order);
+        let sk = stageKeyParam;
+        if (!sk) sk = forType[0]?.stage_key ?? "";
+        setResolvedStageKey(sk);
+        if (!sk) { setCatIds([]); return; }
+        setCatIds(
+          forType
+            .filter((r) => r.stage_key === sk)
+            .map((r) => r.category_id),
+        );
+      } catch {
+        // Fallback to direct queries if shared cache path fails.
+        let sk = stageKeyParam;
+        if (!sk) {
+          const { data: first } = await supabase
+            .from("category_project_stages")
+            .select("stage_key,display_order")
+            .eq("project_type", type)
+            .order("display_order", { ascending: true })
+            .limit(1);
+          sk = first?.[0]?.stage_key ?? "";
+        }
+        if (cancelled) return;
+        setResolvedStageKey(sk);
+        if (!sk) { setCatIds([]); return; }
+        const { data } = await supabase
           .from("category_project_stages")
-          .select("stage_key,display_order")
+          .select("category_id,display_order")
           .eq("project_type", type)
-          .order("display_order", { ascending: true })
-          .limit(1);
-        sk = first?.[0]?.stage_key ?? "";
+          .eq("stage_key", sk)
+          .order("display_order", { ascending: true });
+        if (cancelled) return;
+        setCatIds((data ?? []).map((r: { category_id: string }) => r.category_id));
       }
-      if (cancelled) return;
-      setResolvedStageKey(sk);
-      if (!sk) { setCatIds([]); return; }
-      const { data } = await supabase
-        .from("category_project_stages")
-        .select("category_id,display_order")
-        .eq("project_type", type)
-        .eq("stage_key", sk)
-        .order("display_order", { ascending: true });
-      if (cancelled) return;
-      setCatIds((data ?? []).map((r: { category_id: string }) => r.category_id));
     })();
     return () => { cancelled = true; };
   }, [type, stageKeyParam]);

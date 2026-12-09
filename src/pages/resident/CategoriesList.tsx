@@ -15,10 +15,17 @@ import {
 import { BottomNav } from "@/components/layout/BottomNav";
 import { EmptyState } from "@/components/ds";
 import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
-import { supabase } from "@/integrations/supabase/client";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
 import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
 import { Seo } from "@/components/seo/Seo";
+import { peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
+import { invalidateCache } from "@/lib/clientCache";
+import {
+  CATEGORY_STAGES_KEY,
+  loadCategoryProjectStages,
+  peekCategoryProjectStages,
+  type StageRow,
+} from "@/lib/supplierCatalog";
 import finishesImg from "@/assets/stages/stage-finishes.jpg";
 import heroAtmosphereImg from "@/assets/categories-hero-living.jpg";
 import projectNewBuildImg from "@/assets/project-new-build.jpg";
@@ -168,11 +175,11 @@ function CategoryHeroSearch({
             src={heroAtmosphereImg}
             alt=""
             aria-hidden
-            loading="eager"
+            loading="lazy"
             decoding="async"
-            fetchPriority="high"
+            fetchPriority="low"
             className="h-full w-full object-cover"
-            style={{ objectPosition: "68% 42%" }}
+            style={{ objectPosition: "68% 42%", backgroundColor: "#0E6B5A" }}
           />
       </div>
 
@@ -227,16 +234,28 @@ function CategoryHeroSearch({
 /* -------------------- Main -------------------- */
 
 type StageItem = { key: string; title: string; emoji: string; serviceCount: number };
-type CatalogHit = {
-  id: string;
-  name: string;
-  icon: string | null;
-  level: number;
-  parent_id: string | null;
-  path: string | null;
-  supplier_count: number;
-  score: number;
-};
+type CatalogHit = CatalogSearchHit;
+
+function stagesFromRows(rows: StageRow[]): Record<string, StageItem[]> {
+  const acc: Record<string, Record<string, { count: number; minOrder: number }>> = {};
+  rows.forEach((r) => {
+    const t = r.project_type;
+    const s = r.stage_key;
+    if (!acc[t]) acc[t] = {};
+    if (!acc[t][s]) acc[t][s] = { count: 0, minOrder: r.display_order };
+    acc[t][s].count += 1;
+    if (r.display_order < acc[t][s].minOrder) acc[t][s].minOrder = r.display_order;
+  });
+  const out: Record<string, StageItem[]> = {};
+  (Object.keys(STAGE_ORDER) as ProjectType[]).forEach((t) => {
+    const counts = acc[t] ?? {};
+    out[t] = STAGE_ORDER[t].map((key) => {
+      const m = stageMeta(t, key);
+      return { key, title: m.title, emoji: m.emoji, serviceCount: counts[key]?.count ?? 0 };
+    });
+  });
+  return out;
+}
 
 /** Instant stage list from the static catalog — no network wait for first paint. */
 function stagesFromCatalog(type: ProjectType): StageItem[] {
@@ -285,14 +304,25 @@ export default function CategoriesList() {
       setSearching(false);
       return;
     }
-    let cancelled = false;
-    setSearching(true);
-    const t = setTimeout(async () => {
-      const { data } = await supabase.rpc("search_catalog", { _q: term });
-      if (cancelled) return;
-      setCatalogHits((data ?? []) as CatalogHit[]);
+    const cached = peekCatalogSearch(term);
+    if (cached) {
+      setCatalogHits(cached);
       setSearching(false);
-    }, 220);
+    } else {
+      setSearching(true);
+    }
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const data = await searchCatalog(term);
+        if (cancelled) return;
+        setCatalogHits(data);
+      } catch {
+        if (!cancelled && !cached) setCatalogHits([]);
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 180);
     return () => {
       cancelled = true;
       clearTimeout(t);
@@ -300,11 +330,15 @@ export default function CategoriesList() {
   }, [query]);
 
   // Start with static stages so the grid never flashes empty/skeleton.
-  const [stagesByType, setStagesByType] = useState<Record<string, StageItem[]>>(emptyStagesByType);
-  const [countsReady, setCountsReady] = useState(false);
+  const [stagesByType, setStagesByType] = useState<Record<string, StageItem[]>>(() => {
+    const cached = peekCategoryProjectStages();
+    return cached ? stagesFromRows(cached) : emptyStagesByType();
+  });
+  const [countsReady, setCountsReady] = useState(() => peekCategoryProjectStages() != null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
   const ptr = usePullToRefresh(async () => {
+    invalidateCache(CATEGORY_STAGES_KEY);
     setRefreshTick((n) => n + 1);
     await new Promise((r) => setTimeout(r, 400));
   });
@@ -313,37 +347,16 @@ export default function CategoriesList() {
     let cancelled = false;
     (async () => {
       setErrorMsg(null);
-      const { data, error } = await supabase
-        .from("category_project_stages")
-        .select("project_type,stage_key,category_id,display_order")
-        .order("display_order", { ascending: true });
-      if (cancelled) return;
-      if (error) {
+      try {
+        const data = await loadCategoryProjectStages();
+        if (cancelled) return;
+        setStagesByType(stagesFromRows(data));
+        setCountsReady(true);
+      } catch {
+        if (cancelled) return;
         setErrorMsg("שגיאה בטעינת הקטגוריות. נסה שוב.");
         setCountsReady(true);
-        return;
       }
-      const acc: Record<string, Record<string, { count: number; minOrder: number }>> = {};
-      (data ?? []).forEach(
-        (r: { project_type: string; stage_key: string; display_order: number }) => {
-          const t = r.project_type;
-          const s = r.stage_key;
-          if (!acc[t]) acc[t] = {};
-          if (!acc[t][s]) acc[t][s] = { count: 0, minOrder: r.display_order };
-          acc[t][s].count += 1;
-          if (r.display_order < acc[t][s].minOrder) acc[t][s].minOrder = r.display_order;
-        },
-      );
-      const out: Record<string, StageItem[]> = {};
-      (Object.keys(STAGE_ORDER) as ProjectType[]).forEach((t) => {
-        const counts = acc[t] ?? {};
-        out[t] = STAGE_ORDER[t].map((key) => {
-          const m = stageMeta(t, key);
-          return { key, title: m.title, emoji: m.emoji, serviceCount: counts[key]?.count ?? 0 };
-        });
-      });
-      setStagesByType(out);
-      setCountsReady(true);
     })();
     return () => {
       cancelled = true;

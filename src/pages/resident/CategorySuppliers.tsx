@@ -11,60 +11,18 @@ import { useApp } from "@/store/AppStore";
 import { useRegions } from "@/hooks/useRegions";
 import { supabase } from "@/integrations/supabase/client";
 import { iconForCategory } from "@/lib/categoryIcons";
+import {
+  aliasCategoryId,
+  loadFullSuppliersCached,
+  loadSupplierAreasCached,
+  peekFullSuppliers,
+  peekSupplierAreas,
+  type CatalogSupplier,
+} from "@/lib/supplierCatalog";
 
 const BRAND = "#0E6B5A";
 
-interface DbSupplier {
-  id: string;
-  business_name: string;
-  short_description: string | null;
-  description: string | null;
-  logo_url: string | null;
-  categories: string[];
-  service_areas: string[];
-  serves_all_country: boolean;
-  is_active: boolean;
-  approval_status: string;
-  supplier_kind: "service" | "product" | null;
-  offers_services: boolean | null;
-  offers_products: boolean | null;
-}
-
-type SupplierCategoryRow = { supplier_id: string; category_id: string };
-
-const CATEGORY_ID_ALIASES: Record<string, string> = {
-  architect: "sc-arch",
-  "interior-designer": "sc-interior",
-  consultant: "sc-consultants",
-  "construction-supervisor": "sc-supervision",
-  contractor: "sc-contractors",
-  "turnkey-contractor": "s-cont-turnkey",
-  skeleton: "sc-skeleton",
-  cladding: "sc-cladding",
-  windows: "sc-windows",
-  doors: "sc-doors",
-  "security-door": "s-door-security",
-  electric: "sc-elec",
-  lighting: "sc-lighting",
-  plumbing: "sc-plumb",
-  ac: "sc-climate",
-  "smart-home": "sc-smart",
-  painting: "sc-paint",
-  flooring: "sc-floor",
-  gypsum: "sc-gypsum",
-  carpentry: "sc-carpentry",
-  closets: "sc-closets",
-  kitchen: "sc-kitchen",
-  bath: "sc-bath",
-  sanitary: "s-bath-sanitary",
-  showers: "s-bath-showers",
-  garden: "sc-garden",
-  pergola: "s-hard-pergola",
-  cleaning: "sc-cleaning",
-  intercom: "sc-security",
-  elevators: "s-mnt-elevator",
-  c_1778448823740: "sc-solar",
-};
+type DbSupplier = CatalogSupplier;
 
 const NATIONAL_AREA = "כל הארץ";
 
@@ -76,10 +34,12 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
   const { categories } = useApp();
   const { regions, cities } = useRegions();
 
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(CATEGORY_ID_ALIASES[categoryId ?? ""] ?? categoryId ?? "all");
+  const [activeCategoryId, setActiveCategoryId] = useState<string>(aliasCategoryId(categoryId ?? "") || categoryId || "all");
 
-  const [suppliers, setSuppliers] = useState<DbSupplier[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedSuppliers = peekFullSuppliers();
+  const cachedAreas = peekSupplierAreas();
+  const [suppliers, setSuppliers] = useState<DbSupplier[]>(() => cachedSuppliers ?? []);
+  const [loading, setLoading] = useState(() => !cachedSuppliers);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [regionId, setRegionId] = useState<string>("all");
@@ -87,9 +47,9 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
   
   const [showAreaPicker, setShowAreaPicker] = useState(false);
 
-  const [supplierRegionIds, setSupplierRegionIds] = useState<Record<string, string[]>>({});
-  const [supplierCityIds, setSupplierCityIds] = useState<Record<string, string[]>>({});
-  const [supplierCouncilIds, setSupplierCouncilIds] = useState<Record<string, string[]>>({});
+  const [supplierRegionIds, setSupplierRegionIds] = useState<Record<string, string[]>>(() => cachedAreas?.regions ?? {});
+  const [supplierCityIds, setSupplierCityIds] = useState<Record<string, string[]>>(() => cachedAreas?.cities ?? {});
+  const [supplierCouncilIds, setSupplierCouncilIds] = useState<Record<string, string[]>>(() => cachedAreas?.councils ?? {});
 
   const activeCategory = categories.find((c) => c.id === activeCategoryId);
   const childCategories = useMemo(
@@ -116,7 +76,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
   }, [activeCategoryId, categories]);
 
   useEffect(() => {
-    setActiveCategoryId(CATEGORY_ID_ALIASES[categoryId ?? ""] ?? categoryId ?? "all");
+    setActiveCategoryId(aliasCategoryId(categoryId ?? "") || categoryId || "all");
   }, [categoryId]);
 
   useEffect(() => {
@@ -143,76 +103,26 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      setLoading(true);
+      if (!cachedSuppliers) setLoading(true);
       setLoadError(null);
       const safety = window.setTimeout(() => {
         if (!cancelled) setLoading(false);
       }, 8000);
 
       try {
-        const suppliersResult = await supabase
-          .from("suppliers")
-          .select(
-            "id,business_name,short_description,description,logo_url,categories,service_areas,serves_all_country,is_active,approval_status,supplier_kind,offers_services,offers_products",
-          )
-          .eq("is_active", true)
-          .in("approval_status", ["approved", "active"])
-          .order("business_name");
-
-        if (cancelled) return;
-        if (suppliersResult.error) throw suppliersResult.error;
-
-        const list = ((suppliersResult.data ?? []) as DbSupplier[]).map((s) => ({
-          ...s,
-          categories: s.categories ?? [],
-          service_areas: s.service_areas ?? [],
-        }));
-        const supplierIds = list.map((s) => s.id);
-        const { data: categoryJoins } = supplierIds.length
-          ? await supabase.from("supplier_categories").select("supplier_id,category_id").in("supplier_id", supplierIds)
-          : { data: [] };
-        const categoriesBySupplier: Record<string, string[]> = {};
-        ((categoryJoins ?? []) as SupplierCategoryRow[]).forEach((row) => {
-          (categoriesBySupplier[row.supplier_id] ||= []).push(row.category_id);
-        });
-        // Merge join-table categories with legacy `categories` array (aliased),
-        // so suppliers referenced only via legacy IDs still appear in the right
-        // categories, and legacy IDs missing from supplier_categories aren't lost.
-        const withNewCategories = list.map((s) => {
-          const legacy = (s.categories ?? []).map((id) => CATEGORY_ID_ALIASES[id] ?? id);
-          const joined = categoriesBySupplier[s.id] ?? [];
-          const merged = Array.from(new Set([...joined, ...legacy]));
-          return { ...s, categories: merged };
-        });
-        setSuppliers(withNewCategories);
-        setLoading(false);
-
-        const [regionsResult, citiesResult, councilsResult] = await Promise.all([
-          supabase.from("supplier_regions").select("supplier_id,region_id"),
-          supabase.from("supplier_cities").select("supplier_id,city_id"),
-          supabase.from("supplier_councils").select("supplier_id,council_id"),
+        const [list, areas] = await Promise.all([
+          loadFullSuppliersCached(),
+          loadSupplierAreasCached(),
         ]);
         if (cancelled) return;
-
-        const regionMap: Record<string, string[]> = {};
-        (regionsResult.data ?? []).forEach((row: { supplier_id: string; region_id: string }) => {
-          regionMap[row.supplier_id] = [...(regionMap[row.supplier_id] ?? []), row.region_id];
-        });
-        const cityMap: Record<string, string[]> = {};
-        (citiesResult.data ?? []).forEach((row: { supplier_id: string; city_id: string }) => {
-          cityMap[row.supplier_id] = [...(cityMap[row.supplier_id] ?? []), row.city_id];
-        });
-        const councilMap: Record<string, string[]> = {};
-        (councilsResult.data ?? []).forEach((row: { supplier_id: string; council_id: string }) => {
-          councilMap[row.supplier_id] = [...(councilMap[row.supplier_id] ?? []), row.council_id];
-        });
-        setSupplierRegionIds(regionMap);
-        setSupplierCityIds(cityMap);
-        setSupplierCouncilIds(councilMap);
+        setSuppliers(list);
+        setSupplierRegionIds(areas.regions);
+        setSupplierCityIds(areas.cities);
+        setSupplierCouncilIds(areas.councils);
       } catch (err) {
         if (cancelled) return;
         setLoadError(err instanceof Error ? err.message : "שגיאה בטעינה");
-        setSuppliers([]);
+        if (!cachedSuppliers) setSuppliers([]);
       } finally {
         window.clearTimeout(safety);
         if (!cancelled) setLoading(false);
@@ -221,6 +131,8 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
     return () => {
       cancelled = true;
     };
+    // Intentionally once on mount — cache handles freshness.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filteredCities = useMemo(

@@ -11,6 +11,8 @@ import { RouteTransition } from "@/components/layout/RouteTransition";
 import { SplashScreen } from "@/components/SplashScreen";
 import { preloadRoleRoutes } from "@/lib/routePreload";
 import { prefetchEntryHero, resolveEntryHeroSrc } from "@/lib/prefetchEntryHero";
+import { prefetchResidentTabs } from "@/lib/prefetchTabs";
+import { prefetchSupplierCatalog } from "@/lib/supplierCatalog";
 import { TermsAcceptanceGate } from "./components/terms/TermsAcceptanceGate";
 import { PreviewModeBanner } from "./components/PreviewModeBanner";
 import { GuestGateProvider } from "./hooks/useGuestGate";
@@ -43,7 +45,7 @@ const queryClient = new QueryClient({
 const SuspenseFallback = () => {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const t = window.setTimeout(() => setShow(true), 800);
+    const t = window.setTimeout(() => setShow(true), 180);
     return () => window.clearTimeout(t);
   }, []);
   if (!show) return null;
@@ -77,38 +79,49 @@ const PreloadImportantRoutes = () => {
   const { user, authReady } = useApp();
   const role = user?.role;
   useEffect(() => {
-    if (!authReady || !role) return;
-    const run = () => {
-      preloadRoleRoutes(role);
-      if (role === "resident" && includesResidentRoutes) {
+    if (!authReady) return;
+
+    // Warm JS for the role tabs ASAP — don't wait a full idle second.
+    const warmTabs = window.setTimeout(() => {
+      if (role) preloadRoleRoutes(role);
+      else if (includesResidentRoutes) {
+        // Guests mostly browse resident discovery surfaces.
+        preloadRoleRoutes("resident");
+      }
+      if (includesResidentRoutes && (!role || role === "resident")) {
         void import("./pages/resident/DealDetail");
         void import("./pages/resident/CategorySuppliers");
+        void import("./pages/resident/CategoryStages");
+        prefetchResidentTabs();
+        prefetchSupplierCatalog();
       }
-    };
-    const idle = window.requestIdleCallback ?? ((cb: IdleRequestCallback) => window.setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 0 }), 1200));
-    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
-    const id = idle(run);
-    return () => cancelIdle(id as never);
+    }, 80);
+
+    return () => window.clearTimeout(warmTabs);
   }, [authReady, role]);
   return null;
 };
 
 const AppSplash = () => {
   const { authReady } = useApp();
+  // Landing heroes already paint via LQIP — never block splash on full image decode.
   const [heroReady, setHeroReady] = useState(() => resolveEntryHeroSrc() == null);
 
   useEffect(() => {
     let cancelled = false;
+    const maxWait = window.setTimeout(() => {
+      if (!cancelled) setHeroReady(true);
+    }, 280);
     void prefetchEntryHero().then(() => {
       if (!cancelled) setHeroReady(true);
     });
     return () => {
       cancelled = true;
+      window.clearTimeout(maxWait);
     };
   }, []);
 
-  // Hold splash until auth + entry hero are ready so we never flash black→photo.
-  return <SplashScreen ready={authReady && heroReady} />;
+  return <SplashScreen ready={authReady && heroReady} minDurationMs={480} />;
 };
 
 const App = () => (

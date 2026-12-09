@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { prefetchQuery } from "@/lib/clientCache";
 import { fetchDealJoinerCounts } from "@/lib/dealCounts";
+import { prefetchSupplierCatalog, SUPPLIERS_LITE_KEY } from "@/lib/supplierCatalog";
 import type { RealDealCardData } from "@/components/deals/RealDealCard";
 import type { OfferTier } from "@/lib/offerPricing";
 
@@ -15,8 +16,11 @@ type SupplierLite = {
 
 /** Warm caches for the most-used resident tabs so tab switches feel instant. */
 export function prefetchResidentTabs() {
-  // Categories tab — supplier list
-  prefetchQuery<SupplierLite[]>("categories:suppliers", async () => {
+  // Shared supplier catalog (full + lite + areas) used by categories drill-down.
+  prefetchSupplierCatalog();
+
+  // Explicit lite key for CategoryStages / ProjectManagement (same as full map).
+  prefetchQuery<SupplierLite[]>(SUPPLIERS_LITE_KEY, async () => {
     const { data } = await supabase
       .from("suppliers")
       .select("id,business_name,short_description,logo_url,categories,service_areas")

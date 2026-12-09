@@ -9,6 +9,8 @@ import { Seo } from "@/components/seo/Seo";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
 import { iconForCategory } from "@/lib/categoryIcons";
+import { cachedQuery, getCachedValue } from "@/lib/clientCache";
+import { peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
 import { isShowcase, SHOWCASE_SUPPLIERS_LIST, SHOWCASE_CATALOG, SHOWCASE_SEARCH_QUERY } from "@/lib/showcase";
 
 type SupplierRow = {
@@ -18,16 +20,7 @@ type SupplierRow = {
   logo_url: string | null;
 };
 
-type CatalogHit = {
-  id: string;
-  name: string;
-  icon: string | null;
-  level: number;
-  parent_id: string | null;
-  path: string | null;
-  supplier_count: number;
-  score: number;
-};
+type CatalogHit = CatalogSearchHit;
 
 const SUGGESTIONS = ["דלתות", "מזגן", "סולארי", "חשמלאי", "מטבחים", "ריצוף", "אדריכל", "פרגולה"];
 
@@ -61,7 +54,7 @@ export default function SearchPage() {
   });
 
   useEffect(() => {
-    if (!term) { setSuppliers([]); setCatalog([]); return; }
+    if (!term) { setSuppliers([]); setCatalog([]); setLoading(false); return; }
     if (isShowcase()) {
       setCatalog(
         SHOWCASE_CATALOG.map((c, i) => ({
@@ -73,27 +66,45 @@ export default function SearchPage() {
       setLoading(false);
       return;
     }
+
+    // Paint cached catalog hits immediately (no spinner flash on repeat searches).
+    const cachedHits = peekCatalogSearch(term);
+    if (cachedHits) {
+      setCatalog(cachedHits);
+      setLoading(false);
+    }
+
     let cancelled = false;
     const t = setTimeout(async () => {
-      setLoading(true);
+      if (!cachedHits) setLoading(true);
+      const suppliersKey = `search_suppliers:${term.toLowerCase()}`;
       try {
         const [cat, sup] = await Promise.all([
-          supabase.rpc("search_catalog", { _q: term }),
-          supabase
-            .from("suppliers")
-            .select("id,business_name,short_description,logo_url,is_active,approval_status")
-            .eq("is_active", true)
-            .in("approval_status", ["approved", "active"])
-            .or(`business_name.ilike.%${term}%,short_description.ilike.%${term}%`)
-            .limit(20),
+          searchCatalog(term),
+          cachedQuery(suppliersKey, async () => {
+            const { data, error } = await supabase
+              .from("suppliers")
+              .select("id,business_name,short_description,logo_url,is_active,approval_status")
+              .eq("is_active", true)
+              .in("approval_status", ["approved", "active"])
+              .or(`business_name.ilike.%${term}%,short_description.ilike.%${term}%`)
+              .limit(20);
+            if (error) throw error;
+            return (data ?? []) as SupplierRow[];
+          }, 3 * 60_000),
         ]);
         if (cancelled) return;
-        setCatalog((cat.data ?? []) as CatalogHit[]);
-        setSuppliers((sup.data ?? []) as SupplierRow[]);
+        setCatalog(cat);
+        setSuppliers(sup);
+      } catch {
+        if (cancelled) return;
+        if (!cachedHits) setCatalog([]);
+        const staleSup = getCachedValue<SupplierRow[]>(suppliersKey, 3 * 60_000);
+        if (staleSup) setSuppliers(staleSup);
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }, 220);
+    }, 180);
     return () => { cancelled = true; clearTimeout(t); };
   }, [term]);
 
