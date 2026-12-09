@@ -74,7 +74,7 @@ export default function SupplierAccount() {
   const percent = completeness?.percent ?? null;
 
   return (
-    <MobileShell className="bg-[#E4EBE7]">
+    <MobileShell className="bg-[#E8E3DB]">
       <div className="min-h-screen pb-8" style={{ background: SUPPLIER.pageBg }} dir="rtl">
         <header className="px-5 pt-6 pb-4">
           <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">חשבון</h1>
@@ -89,7 +89,7 @@ export default function SupplierAccount() {
         <section className="px-5">
           <div className={SUPPLIER.cardPad}>
             <div className="flex items-center gap-4">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#0E6B5A] to-[#1A8870] text-white font-bold text-[20px] flex items-center justify-center">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#31594B] to-[#537463] text-white font-bold text-[20px] flex items-center justify-center">
                 {initial}
               </div>
               <div className="flex-1 min-w-0">
@@ -99,7 +99,7 @@ export default function SupplierAccount() {
                   <span
                     className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full ${
                       live
-                        ? "bg-[#E8F5F1] text-[#0E6B5A]"
+                        ? "bg-[#EAE5DC] text-[#31594B]"
                         : approvalStatus === "rejected"
                           ? "bg-[#FEE2E2] text-[#991B1B]"
                           : "bg-[#FEF3C7] text-[#92400E]"
@@ -117,28 +117,28 @@ export default function SupplierAccount() {
               </div>
               <button
                 onClick={() => navigate("/supplier/profile/edit")}
-                className="text-[13px] font-semibold text-[#0E6B5A] shrink-0"
+                className="text-[13px] font-semibold text-[#31594B] shrink-0"
               >
                 עריכה
               </button>
             </div>
 
             {percent != null && percent < 100 && (
-              <div className="mt-4 pt-4 border-t border-[#E8EEEB]">
+              <div className="mt-4 pt-4 border-t border-[#EAE5DC]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-[#0E6B5A]">{percent}%</span>
+                  <span className="text-[11px] font-bold text-[#31594B]">{percent}%</span>
                   <span className="text-[12px] font-semibold text-[#0F172A]">השלמת פרופיל</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[#E8EEEB] overflow-hidden">
+                <div className="h-1.5 rounded-full bg-[#EAE5DC] overflow-hidden">
                   <div
                     className="h-full rounded-full"
-                    style={{ width: `${percent}%`, background: "linear-gradient(90deg,#0E6B5A,#1A8870)" }}
+                    style={{ width: `${percent}%`, background: "linear-gradient(90deg,#31594B,#537463)" }}
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate("/supplier/profile/edit")}
-                  className="mt-2 text-[12px] font-bold text-[#0E6B5A]"
+                  className="mt-2 text-[12px] font-bold text-[#31594B]"
                 >
                   השלמת פרטים חסרים
                 </button>
@@ -159,12 +159,12 @@ export default function SupplierAccount() {
                   type="button"
                   onClick={onClick}
                   className={"tap-target " + (
-                    "w-full flex items-center gap-3 p-4 text-right active:bg-[#F3F7F5] transition" +
-                    (i < arr.length - 1 ? " border-b border-[#E8EEEB]" : "")
+                    "w-full flex items-center gap-3 p-4 text-right active:bg-[#F5F1EA] transition" +
+                    (i < arr.length - 1 ? " border-b border-[#EAE5DC]" : "")
                   )}
                 >
-                  <div className="h-10 w-10 rounded-xl bg-[#E8F5F1] flex items-center justify-center shrink-0">
-                    <Icon className="h-[18px] w-[18px] text-[#0E6B5A]" strokeWidth={2} />
+                  <div className="h-10 w-10 rounded-xl bg-[#EAE5DC] flex items-center justify-center shrink-0">
+                    <Icon className="h-[18px] w-[18px] text-[#31594B]" strokeWidth={2} />
                   </div>
                   <div className="flex-1 min-w-0 text-right">
                     <div className="font-semibold text-[14px] text-[#0F172A]">{r.label}</div>
@@ -178,7 +178,7 @@ export default function SupplierAccount() {
 
           <div>
             <div className="px-1 mb-2 text-[11px] font-bold text-[#94A3B8] tracking-wide">בקרוב</div>
-            <div className="bg-white/75 rounded-[24px] border border-dashed border-[#D5DED9] overflow-hidden">
+            <div className="bg-white/75 rounded-[24px] border border-dashed border-[#D9D0C1] overflow-hidden">
               {rows.filter((r) => r.unavailable).map((r, i, arr) => {
                 const Icon = r.icon;
                 return (
@@ -186,7 +186,7 @@ export default function SupplierAccount() {
                     key={r.label}
                     className={
                       "w-full flex items-center gap-3 p-4 opacity-60" +
-                      (i < arr.length - 1 ? " border-b border-[#E8EEEB]" : "")
+                      (i < arr.length - 1 ? " border-b border-[#EAE5DC]" : "")
                     }
                   >
                     <div className="h-10 w-10 rounded-xl bg-[#F1F5F9] flex items-center justify-center shrink-0">
