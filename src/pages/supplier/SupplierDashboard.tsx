@@ -348,7 +348,7 @@ export default function SupplierDashboard() {
       <div className="flex items-center justify-between gap-3">
         <button
           onClick={() => navigate("/settings/notifications")}
-          className="shrink-0 h-11 w-11 rounded-2xl bg-white border border-[#D5DED9] shadow-sm flex items-center justify-center relative"
+          className="shrink-0 h-11 w-11 rounded-2xl bg-white border border-[#D9D0C1] shadow-sm flex items-center justify-center relative"
           aria-label="התראות"
         >
           <Bell className="h-[18px] w-[18px] text-[#0F172A]" strokeWidth={2} />
@@ -365,7 +365,7 @@ export default function SupplierDashboard() {
           </div>
           <button
             onClick={() => navigate("/supplier/account")}
-            className="shrink-0 h-11 w-11 rounded-full bg-gradient-to-br from-[#0E6B5A] to-[#1A8870] text-white font-bold text-[15px] flex items-center justify-center shadow-sm"
+            className="shrink-0 h-11 w-11 rounded-full bg-gradient-to-br from-[#31594B] to-[#537463] text-white font-bold text-[15px] flex items-center justify-center shadow-sm"
             aria-label="חשבון"
           >
             {initial}
@@ -415,7 +415,7 @@ export default function SupplierDashboard() {
         <section className="px-5 mt-5">
           <div className={SUPPLIER.cardPad}>
             <div className="flex items-center justify-between mb-4">
-              <span className="inline-flex items-center justify-center min-w-[28px] h-[28px] px-2 rounded-full bg-[#0E6B5A] text-white text-[12px] font-bold">
+              <span className="inline-flex items-center justify-center min-w-[28px] h-[28px] px-2 rounded-full bg-[#31594B] text-white text-[12px] font-bold">
                 {actionTotal}
               </span>
               <div className="text-right">
@@ -424,9 +424,9 @@ export default function SupplierDashboard() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#F3F7F5] border border-[#D5DED9] divide-y divide-[#D5DED9]/80 overflow-hidden">
+            <div className="rounded-2xl bg-[#F5F1EA] border border-[#D9D0C1] divide-y divide-[#D9D0C1]/80 overflow-hidden">
               <ActionRow label="לידים חדשים" count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />
-              <ActionRow label="לקוחות ללא מענה" count={unrespondedLeads} accent="#0E6B5A" onClick={() => navigate("/supplier/leads")} />
+              <ActionRow label="לקוחות ללא מענה" count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />
               <ActionRow label="הצעות לקראת סיום" count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />
               <ActionRow label="הצעות בטיוטה" count={pendingOffers} accent="#475569" onClick={() => navigate("/supplier/offers")} />
             </div>
@@ -446,7 +446,7 @@ export default function SupplierDashboard() {
         {topDeal && topCounts && (
           <section className="px-5 mt-5">
             <div className="flex items-center justify-between mb-3">
-              <button onClick={() => navigate("/supplier/offers")} className="text-[12px] font-semibold text-[#0E6B5A] flex items-center gap-0.5">
+              <button onClick={() => navigate("/supplier/offers")} className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5">
                 הכל <ChevronLeft className="h-3 w-3" />
               </button>
               <h2 className="text-[15px] font-bold text-[#0F172A] tracking-tight">ההצעה המובילה</h2>
@@ -460,7 +460,7 @@ export default function SupplierDashboard() {
                     <Tag className="h-10 w-10 text-white/40" />
                   </div>
                 )}
-                <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-[#0E6B5A]/95">
+                <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-[#31594B]/95">
                   <span className="h-1.5 w-1.5 rounded-full bg-white" /> פעילה
                 </div>
               </div>
@@ -478,7 +478,7 @@ export default function SupplierDashboard() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-bold text-[#0F172A] shrink-0">{topProgress}%</span>
-                  <div className="flex-1 h-2 rounded-full bg-[#E8EEEB] overflow-hidden">
+                  <div className="flex-1 h-2 rounded-full bg-[#EAE5DC] overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: `${topProgress}%`, background: GREEN }} />
                   </div>
                   <span className="text-[11px] text-[#64748B] font-semibold shrink-0">{topCounts.interests}/{topGoal}</span>
@@ -490,7 +490,7 @@ export default function SupplierDashboard() {
                   </div>
                   <button
                     onClick={() => navigate(`/supplier/offers/${topDeal.id}/edit`)}
-                    className="h-10 px-4 rounded-xl bg-[#0E6B5A] text-white text-[13px] font-bold"
+                    className="h-10 px-4 rounded-xl bg-[#31594B] text-white text-[13px] font-bold"
                   >
                     ניהול הצעה
                   </button>
@@ -504,7 +504,7 @@ export default function SupplierDashboard() {
         {activity.length > 0 && (
           <section className="px-5 mt-5">
             <div className="flex items-center justify-between mb-3">
-              <button onClick={() => navigate("/supplier/leads")} className="text-[12px] font-semibold text-[#0E6B5A] flex items-center gap-0.5">
+              <button onClick={() => navigate("/supplier/leads")} className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5">
                 הכל <ChevronLeft className="h-3 w-3" />
               </button>
               <h2 className="text-[15px] font-bold text-[#0F172A] tracking-tight">פעילות אחרונה</h2>
@@ -519,10 +519,10 @@ export default function SupplierDashboard() {
                   </div>
                   <div
                     className="h-2 w-2 rounded-full shrink-0"
-                    style={{ background: a.type === "lead" ? GREEN : a.type === "paid" ? "#0E6B5A" : "#C2410C" }}
+                    style={{ background: a.type === "lead" ? GREEN : a.type === "paid" ? "#31594B" : "#C2410C" }}
                   />
                   {i < activity.length - 1 && (
-                    <div className="absolute bottom-0 right-3 left-3 h-px bg-[#E8EEEB]" />
+                    <div className="absolute bottom-0 right-3 left-3 h-px bg-[#EAE5DC]" />
                   )}
                 </div>
               ))}
@@ -535,7 +535,7 @@ export default function SupplierDashboard() {
           <div className="flex items-center justify-between mb-3">
             <button
               onClick={() => navigate("/supplier/analytics")}
-              className="text-[12px] font-semibold text-[#0E6B5A] flex items-center gap-0.5"
+              className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5"
             >
               אנליטיקס <ChevronLeft className="h-3 w-3" />
             </button>
@@ -554,7 +554,7 @@ export default function SupplierDashboard() {
         {customerSavings > 0 && (
           <section className="px-5 mt-4">
             <div className={SUPPLIER.card + " p-4 flex items-center gap-3"}>
-              <div className="h-10 w-10 rounded-xl bg-[#E8F5F1] flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-[#EAE5DC] flex items-center justify-center shrink-0">
                 <TrendingUp className="h-5 w-5" style={{ color: GREEN }} strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0 text-right">
@@ -570,10 +570,10 @@ export default function SupplierDashboard() {
             <Plus className="h-4 w-4" strokeWidth={2.6} /> הצעה חדשה
           </button>
           <button onClick={() => navigate("/supplier/demand-inbox")} className={"w-full " + SUPPLIER.btnGhost}>
-            <Bell className="h-4 w-4 text-[#0E6B5A]" strokeWidth={2.4} /> ביקושים פתוחים באזור שלך
+            <Bell className="h-4 w-4 text-[#31594B]" strokeWidth={2.4} /> ביקושים פתוחים באזור שלך
           </button>
           <button onClick={() => navigate("/supplier/deposits")} className={"w-full " + SUPPLIER.btnGhost}>
-            <Wallet className="h-4 w-4 text-[#0E6B5A]" strokeWidth={2.4} /> פיקדונות לאישור
+            <Wallet className="h-4 w-4 text-[#31594B]" strokeWidth={2.4} /> פיקדונות לאישור
           </button>
         </div>
       </div>
@@ -600,8 +600,8 @@ function ActionRow({
 function WeekStat({ icon: Icon, value, label }: { icon: typeof Users; value: string; label: string }) {
   return (
     <div className="flex flex-col items-center text-center py-1">
-      <div className="h-8 w-8 rounded-xl bg-[#E8F5F1] flex items-center justify-center mb-2">
-        <Icon className="h-4 w-4 text-[#0E6B5A]" strokeWidth={2} />
+      <div className="h-8 w-8 rounded-xl bg-[#EAE5DC] flex items-center justify-center mb-2">
+        <Icon className="h-4 w-4 text-[#31594B]" strokeWidth={2} />
       </div>
       <div className="font-bold text-[15px] text-[#0F172A] leading-none tracking-tight truncate w-full">{value}</div>
       <div className="text-[10px] text-[#64748B] font-medium mt-1.5">{label}</div>
