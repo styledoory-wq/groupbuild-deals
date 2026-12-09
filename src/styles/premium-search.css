@@ -1,0 +1,76 @@
+/* GroupBuild Premium 3D — Hero + glass search (GPT recovery spec) */
+
+.gb-hero {
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--hero-height) + env(safe-area-inset-top));
+  overflow: hidden;
+  border-radius: 0 0 24px 24px;
+  margin-inline: calc(-1 * var(--page-padding));
+}
+
+.gb-hero__bg {
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(1px);
+}
+
+.gb-hero__wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, #e6ecec 0%, transparent 28%),
+    linear-gradient(90deg, rgba(0, 81, 63, 0.9) 0%, rgba(8, 120, 93, 0.4) 48%, transparent 100%);
+}
+
+.gb-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 50px);
+  height: var(--search-height);
+  margin: 0 auto;
+  margin-top: calc(env(safe-area-inset-top) + 42px);
+  padding-inline: 18px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: var(--search-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow:
+    0 5px 12px rgba(0, 40, 31, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 3px rgba(92, 138, 128, 0.12);
+}
+
+.gb-search input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  border: none;
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--text-primary);
+  direction: rtl;
+}
+
+.gb-search input::placeholder {
+  color: #657278;
+}
+
+.gb-search svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #657278;
+}

@@ -1,0 +1,55 @@
+import { cn } from "@/lib/utils";
+
+type Props = {
+  title: string;
+  iconSrc?: string | null;
+  count?: number;
+  countUnit?: string;
+  subtitle?: string;
+  onClick?: () => void;
+  className?: string;
+  wide?: boolean;
+};
+
+/**
+ * Spec-exact neumorphic category card (GPT recovery CSS).
+ * Press → momentary emerald glow only.
+ */
+export function PremiumCategoryTile({
+  title,
+  iconSrc,
+  count,
+  countUnit = "קטגוריות",
+  subtitle,
+  onClick,
+  className,
+  wide = false,
+}: Props) {
+  const soon = typeof count === "number" && count === 0;
+  const bottom =
+    subtitle ??
+    (typeof count === "number" ? (soon ? "בקרוב" : `${count} ${countUnit}`) : null);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn("gb-card", wide && "gb-card--wide", soon && "is-disabled", className)}
+    >
+      {iconSrc ? (
+        <img
+          src={iconSrc}
+          alt=""
+          className={cn("gb-card-icon", wide && "gb-card-icon--lg")}
+          width={wide ? 40 : 36}
+          height={wide ? 40 : 36}
+          draggable={false}
+        />
+      ) : null}
+      <span className={wide ? "min-w-0 flex-1" : undefined}>
+        <span className="gb-card-title block line-clamp-2">{title}</span>
+        {bottom ? <span className="gb-card-subtitle block">{bottom}</span> : null}
+      </span>
+    </button>
+  );
+}
