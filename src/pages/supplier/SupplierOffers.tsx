@@ -55,7 +55,7 @@ function daysAgo(iso: string): number {
 function ProgressBar({ pct, tone = "emerald" }: { pct: number; tone?: "emerald" | "amber" }) {
   const color = tone === "amber" ? "from-amber-400 to-amber-500" : "from-emerald-400 to-emerald-600";
   return (
-    <div className="h-1.5 w-full rounded-full bg-[#F1F3F7] overflow-hidden">
+    <div className="h-1.5 w-full rounded-full bg-[#F3EFE8] overflow-hidden">
       <div
         className={`h-full rounded-full bg-gradient-to-l ${color} transition-[width] duration-700 ease-out`}
         style={{ width: `${Math.max(4, Math.min(100, pct))}%` }}
@@ -229,7 +229,7 @@ export default function SupplierOffers() {
 
   // ---------- render ----------
   return (
-    <MobileShell className="bg-[#E4EBE7]">
+    <MobileShell className="bg-[#E8E3DB]">
       <ScreenHeader title="ההצעות שלי" subtitle="ניהול, מעקב וביצועים של כל ההצעות" />
 
       {/* CTA */}
@@ -254,9 +254,9 @@ export default function SupplierOffers() {
               { label: "צפוי", value: ILS(totals.potential), hint: "הכנסה" },
               { label: "פעילות", value: `${totals.activeCount}`, hint: `${totals.closedCount} הסתיימו` },
             ].map((s) => (
-              <div key={s.label} className="text-center px-1 py-2 rounded-xl bg-[#F3F7F5]">
+              <div key={s.label} className="text-center px-1 py-2 rounded-xl bg-[#F5F1EA]">
                 <div className="text-[13px] font-extrabold text-[#0F172A] tabular-nums truncate">{s.value}</div>
-                <div className="text-[10px] font-bold text-[#0E6B5A] mt-0.5">{s.label}</div>
+                <div className="text-[10px] font-bold text-[#31594B] mt-0.5">{s.label}</div>
                 <div className="text-[9px] text-[#64748B] mt-0.5 truncate">{s.hint}</div>
               </div>
             ))}
@@ -277,7 +277,7 @@ export default function SupplierOffers() {
                 key={t.k}
                 onClick={() => setFilter(t.k)}
                 className={`h-9 text-[12px] font-bold rounded-xl transition-colors ${
-                  filter === t.k ? "bg-[#0E6B5A] text-white" : "text-[#64748B]"
+                  filter === t.k ? "bg-[#31594B] text-white" : "text-[#64748B]"
                 }`}
               >
                 {t.label}
@@ -293,14 +293,14 @@ export default function SupplierOffers() {
         {!loading && error && <ErrorState title="שגיאה בטעינה" description={error} onRetry={refresh} />}
         {!loading && !error && !supplierId && (
           <div className={SUPPLIER.card + " p-4"}>
-            <EmptyState icon={<Briefcase className="h-7 w-7 text-[#0E6B5A]" />} title="חסר פרופיל ספק"
+            <EmptyState icon={<Briefcase className="h-7 w-7 text-[#31594B]" />} title="חסר פרופיל ספק"
               description="השלם את פרטי הספק לפני יצירת הצעות." />
           </div>
         )}
         {!loading && !error && supplierId && deals.length === 0 && (
           <div className={SUPPLIER.card + " p-4"}>
           <EmptyState
-            icon={<Briefcase className="h-7 w-7 text-[#0E6B5A]" />}
+            icon={<Briefcase className="h-7 w-7 text-[#31594B]" />}
             title={isSupplierLocked(approvalStatus) ? "הצעות אחרי האישור" : "אין הצעות עדיין"}
             description={
               isSupplierLocked(approvalStatus)
@@ -310,13 +310,13 @@ export default function SupplierOffers() {
             action={
               isSupplierLocked(approvalStatus) ? (
                 <Link to="/supplier/profile/edit">
-                  <Button className="h-11 px-5 rounded-2xl bg-[#0E6B5A] text-white font-bold">
+                  <Button className="h-11 px-5 rounded-2xl bg-[#31594B] text-white font-bold">
                     השלמת פרופיל
                   </Button>
                 </Link>
               ) : (
                 <Link to="/supplier/offers/new">
-                  <Button className="h-11 px-5 rounded-2xl bg-[#0E6B5A] text-white font-bold">
+                  <Button className="h-11 px-5 rounded-2xl bg-[#31594B] text-white font-bold">
                     <Plus className="h-4 w-4 ml-2" /> יצירת הצעה ראשונה
                   </Button>
                 </Link>
@@ -373,7 +373,7 @@ function FeaturedDealCard({
     <article className={SUPPLIER.card + " rounded-[22px] overflow-hidden"}>
       <div className="flex gap-3 p-3">
         {/* Image */}
-        <div className="relative w-[44%] shrink-0 rounded-[16px] overflow-hidden bg-[#F1F3F7] self-stretch">
+        <div className="relative w-[44%] shrink-0 rounded-[16px] overflow-hidden bg-[#F3EFE8] self-stretch">
           <SmartImg src={cover} size="card" alt={d.title} className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 to-transparent" />
           <div className="absolute top-2.5 right-2.5">
@@ -477,14 +477,14 @@ function FeaturedDealCard({
       <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
         <button
           onClick={onToggle}
-          className="h-9 px-3 rounded-[10px] text-[11px] font-bold text-[#6B7280] hover:bg-[#F1F3F7] inline-flex items-center gap-1"
+          className="h-9 px-3 rounded-[10px] text-[11px] font-bold text-[#6B7280] hover:bg-[#F3EFE8] inline-flex items-center gap-1"
         >
           <ChevronDown className="h-3.5 w-3.5 rotate-180" /> סגירה
         </button>
         <div className="flex items-center gap-2">
           <Link
             to={`/supplier/offers/${d.id}/edit`}
-            className="h-10 px-3 rounded-[12px] bg-white border border-[#D5DED9] text-[#1F2937] text-[12px] font-bold inline-flex items-center gap-1.5"
+            className="h-10 px-3 rounded-[12px] bg-white border border-[#D9D0C1] text-[#1F2937] text-[12px] font-bold inline-flex items-center gap-1.5"
           >
             <Pencil className="h-3.5 w-3.5" /> ניהול הצעה
           </Link>
@@ -530,7 +530,7 @@ function CompactDealCard({
       className={"cursor-pointer p-3 flex gap-3 hover:shadow-[0_12px_32px_-14px_rgba(16,24,40,0.18)] hover:-translate-y-0.5 transition-all duration-300 " + SUPPLIER.card + " !rounded-[20px]"}
     >
       {/* Image */}
-      <div className="relative w-[110px] shrink-0 aspect-square rounded-[14px] overflow-hidden bg-[#F1F3F7]">
+      <div className="relative w-[110px] shrink-0 aspect-square rounded-[14px] overflow-hidden bg-[#F3EFE8]">
         <SmartImg src={cover} size="card" alt={d.title} className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute top-1.5 right-1.5">
           <StatusPill status={d.status} />
@@ -586,7 +586,7 @@ function CompactDealCard({
         <div className="mt-2.5 flex items-center justify-end gap-2" onClick={stop}>
           <Link
             to={`/supplier/offers/${d.id}/edit`}
-            className="h-8 px-3 rounded-[10px] bg-white border border-[#D5DED9] text-[#1F2937] text-[11px] font-bold inline-flex items-center gap-1.5 hover:bg-[#F3F7F5]"
+            className="h-8 px-3 rounded-[10px] bg-white border border-[#D9D0C1] text-[#1F2937] text-[11px] font-bold inline-flex items-center gap-1.5 hover:bg-[#F5F1EA]"
           >
             <Pencil className="h-3 w-3" /> ניהול הצעה
           </Link>
