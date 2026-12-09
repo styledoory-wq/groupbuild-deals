@@ -62,5 +62,7 @@ export const iconShapes = {
   "shovel": "<g transform=\"rotate(25 32 32)\"><rect x=\"27\" y=\"5\" width=\"10\" height=\"34\" rx=\"4\"/><path d=\"M20 35h24v10q0 12-12 16-12-4-12-16z\"/><rect x=\"22\" y=\"3\" width=\"20\" height=\"10\" rx=\"4\"/></g>",
   "drill": "<path d=\"M6 10h35l12 9v14H29l-3 23H13l4-23H6z\"/><path d=\"M53 22h8M11 20h22\" fill=\"none\"/>",
   "box": "<path d=\"m5 20 27-15 27 15v30L32 61 5 50z\"/><path d=\"m5 20 27 14 27-14M32 34v27M19 12l27 14\" class=\"detail\"/>",
-  "chair": "<rect x=\"15\" y=\"5\" width=\"34\" height=\"31\" rx=\"7\"/><rect x=\"10\" y=\"32\" width=\"44\" height=\"13\" rx=\"5\"/><path d=\"M17 45v14m30-14v14\" fill=\"none\"/>"
+  "chair": "<rect x=\"15\" y=\"5\" width=\"34\" height=\"31\" rx=\"7\"/><rect x=\"10\" y=\"32\" width=\"44\" height=\"13\" rx=\"5\"/><path d=\"M17 45v14m30-14v14\" fill=\"none\"/>",
+  "supervisor": "<path d=\"M12 27V20a20 20 0 0 1 40 0v7h6v8H6v-8z\"/><path d=\"M32 3v23\" class=\"detail\"/><rect x=\"15\" y=\"38\" width=\"34\" height=\"20\" rx=\"4\"/><path d=\"m23 47 6 5 12-11\" class=\"detail\"/>",
+  "certificate": "<path d=\"M10 6h44v44H10z\"/><path d=\"M18 16h28M18 25h28M18 34h14\" class=\"detail\"/><circle cx=\"43\" cy=\"44\" r=\"11\"/><path d=\"m38 52-3 9 8-3 8 3-3-9z\"/><path d=\"m37 44 4 4 7-8\" class=\"detail\"/>"
 } as const;
