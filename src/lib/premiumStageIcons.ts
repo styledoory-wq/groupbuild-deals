@@ -1,5 +1,5 @@
 /** Single catalog icon registry. All known icons use the same generated transparent WebP family. */
-const url = (name: string) => `/assets/icons-emerald-v1/${name}.webp`;
+const url = (name: string) => `/assets/icons-emerald-v2/${name}.webp`;
 const stageNames: Record<string,string> = {
   "pre-plan": "bulb",
   "planning": "ruler",
