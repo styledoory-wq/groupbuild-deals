@@ -27,7 +27,7 @@ export const AppCard = forwardRef<HTMLElement, AppCardProps>(function AppCard(
         : "var(--card-gradient)",
     boxShadow: dim
       ? "0 3px 5px rgba(31,56,49,.08), inset 0 1px 2px rgba(255,255,255,.9)"
-      : "0 7px 10px -4px rgba(38,75,66,.24), 0 3px 5px rgba(31,56,49,.10), inset 0 2px 3px rgba(255,255,255,.98), inset 0 -3px 4px rgba(105,135,128,.14)",
+      : "0 7px 10px -4px rgba(63,52,36,.22), 0 3px 5px rgba(63,52,36,.08), inset 0 2px 3px rgba(255,255,255,.98), inset 0 -3px 4px rgba(105,135,128,.14)",
     border: "1.5px solid rgba(255,255,255,.85)",
     opacity: dim ? 0.62 : 1,
     transition: `transform ${MOTION.base} ${MOTION.ease}, box-shadow ${MOTION.base} ${MOTION.ease}`,
