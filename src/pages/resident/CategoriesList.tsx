@@ -85,7 +85,7 @@ function ProjectTypeCircle({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="tap-target flex min-w-0 flex-1 flex-col items-center gap-2"
+      className="tap-target flex min-w-0 flex-1 flex-col items-center gap-1"
     >
       <span className={`gb-project-wrap mx-auto mb-3 block ${selected ? "is-selected" : ""}`}>
         <span className="gb-project-circle block">
@@ -351,7 +351,7 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="mb-5 flex items-start justify-between gap-1.5 px-0.5">
+              <div className="mb-5 flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
                 {PROJECT_TYPES.map((def) => (
                   <ProjectTypeCircle
                     key={def.id}
