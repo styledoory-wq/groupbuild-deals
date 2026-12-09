@@ -6,7 +6,7 @@ import { iconShapes } from "../../scripts/emerald-icon-shapes";
 describe("unified catalog icons", () => {
   it("uses only the canonical WebP family and known geometry", () => {
     for (const src of [...Object.values(STAGE_3D_ICON), ...Object.values(CATEGORY_3D_ICON)]) {
-      expect(src).toMatch(/^\/assets\/icons-emerald-v1\/[a-z-]+\.webp$/);
+      expect(src).toMatch(/^\/assets\/icons-emerald-v2\/[a-z-]+\.webp$/);
       const name = src.split("/").pop()!.replace(".webp", "");
       expect(Object.hasOwn(iconShapes,name)).toBe(true);
     }
