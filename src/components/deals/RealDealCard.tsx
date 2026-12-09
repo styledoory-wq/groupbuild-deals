@@ -116,7 +116,7 @@ function RealDealCardImpl({
           background: "var(--card-gradient)",
           border: "1.5px solid rgba(255,255,255,.85)",
           boxShadow:
-            "0 7px 10px -4px rgba(38,75,66,.24), 0 3px 5px rgba(31,56,49,.10), inset 0 2px 3px rgba(255,255,255,.98)",
+            "0 7px 10px -4px rgba(63,52,36,.22), 0 3px 5px rgba(63,52,36,.08), inset 0 2px 3px rgba(255,255,255,.98)",
         }}
       >
         {/* Square image top half */}
@@ -160,7 +160,7 @@ function RealDealCardImpl({
               </span>
             )}
             {discountBadge && (
-              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#0E6B5A] text-white shadow-[0_2px_6px_-2px_rgba(14,107,90,0.5)]">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#31594B] text-white shadow-[0_2px_6px_-2px_rgba(14,107,90,0.5)]">
                 {discountBadge} הנחה
               </span>
             )}
@@ -192,7 +192,7 @@ function RealDealCardImpl({
               {deal.supplier_logo_url ? (
                 <SmartImg src={deal.supplier_logo_url} size="thumb" alt="" className="h-5 w-5 rounded-full object-cover border border-[#ECEEF2]" />
               ) : (
-                <ShieldCheck className="h-3 w-3 text-[#0E6B5A]" strokeWidth={2.5} />
+                <ShieldCheck className="h-3 w-3 text-[#31594B]" strokeWidth={2.5} />
               )}
               <span className="truncate font-medium">{deal.supplier_name}</span>
             </div>

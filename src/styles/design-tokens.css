@@ -1,43 +1,49 @@
-/* GroupBuild Premium 3D — Design Tokens v1.0 (GPT recovery spec) */
+/* GroupBuild — approved champagne / deep emerald material system */
 :root {
   /* Brand */
-  --brand-primary: #08785D;
-  --brand-deep: #00432C;
-  --brand-dark: #00513F;
-  --brand-light: #3DAD91;
-  --brand-glow: #00FFAA;
+  --brand-primary: #31594B;
+  --brand-deep: #192F28;
+  --brand-dark: #254638;
+  --brand-light: #789386;
+  --brand-glow: #D9BC7F;
 
   /* Surfaces */
-  --page-bg: #E6ECEC;
-  --card-top: #F8FAFA;
-  --card-bottom: #E2E7E7;
+  --page-bg: #E8E3DB;
+  --card-top: #F8F5EF;
+  --card-bottom: #E0D9CF;
   --card-border: rgba(255, 255, 255, 0.85);
 
   /* Typography */
-  --text-primary: #111B23;
-  --text-secondary: #657278;
-  --text-disabled: #748187;
-  --text-selected: #08785D;
+  --text-primary: #161816;
+  --text-secondary: #555952;
+  --text-disabled: #6C706A;
+  --text-selected: #31594B;
 
   /* Glass */
   --search-glass: rgba(255, 255, 255, 0.78);
-  --dock-glass: rgba(248, 250, 250, 0.94);
+  --dock-glass: rgba(247, 243, 236, 0.97);
   --glass-border: rgba(255, 255, 255, 0.85);
   --glass-blur: 14px;
 
   /* Gradients */
-  --card-gradient: linear-gradient(145deg, #F8FAFA 0%, #EEF1F1 48%, #E2E7E7 100%);
-  --active-gradient: linear-gradient(155deg, #39B883 0%, #08785D 42%, #00432C 100%);
+  --card-gradient: linear-gradient(145deg, #F8F5EF 0%, #EEE9E1 48%, #E0D9CF 100%);
+  --active-gradient: linear-gradient(155deg, #879B8C 0%, #31594B 37%, #192F28 78%, #263F34 100%);
+
+  --champagne: #C5A36A;
+  --champagne-light: #F3E6CA;
+  --surface-shadow: 0 6px 9px -3px rgba(63,52,36,.22), 0 2px 3px rgba(63,52,36,.08), inset 0 1.5px 2px rgba(255,255,255,.95);
+  --page-rgb: 232, 227, 219;
+  --page-gradient: linear-gradient(160deg,#F0ECE5 0%,#E8E3DB 56%,#DED8CE 100%);
 
   /* Layout: 390px viewport — tighter margins, fuller width */
-  --page-padding: 12px;
-  --grid-gap: 8px;
-  --card-height: 88px;
-  --card-radius: 18px;
-  --project-size: clamp(82px, 26vw, 104px);
+  --page-padding: 18px;
+  --grid-gap: 9px;
+  --card-height: 87px;
+  --card-radius: 17px;
+  --project-size: clamp(78px, 25.2vw, 112px);
   --project-border: 3px;
   --hero-height: 152px;
-  --search-height: 40px;
+  --search-height: 44px;
   --dock-height: 64px;
   --dock-radius: 26px;
   --app-max-w: 480px;
@@ -46,7 +52,7 @@
   --font-family: "Heebo", sans-serif;
   --font-heading: 19px;
   --font-project: 14px;
-  --font-card: 12px;
+  --font-card: 13px;
   --font-caption: 11px;
   --font-dock: 11px;
 

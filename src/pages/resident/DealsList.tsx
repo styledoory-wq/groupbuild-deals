@@ -162,7 +162,7 @@ export default function DealsList() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="חפש הצעה לפי שם..."
-              className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0E6B5A] focus:ring-[3px] focus:ring-[#0E6B5A]/15 transition"
+              className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#31594B] focus:ring-[3px] focus:ring-[#31594B]/15 transition"
               dir="rtl"
             />
           </div>
@@ -181,7 +181,7 @@ export default function DealsList() {
             {!loading && !error && filtered.length === 0 && (
               <div className="col-span-2 md:col-span-3">
                 <EmptyState
-                  icon={tab === "favorites" ? <Heart className="h-7 w-7 text-[#0E6B5A]" strokeWidth={2} /> : <Tag className="h-7 w-7 text-[#9CA3AF]" />}
+                  icon={tab === "favorites" ? <Heart className="h-7 w-7 text-[#31594B]" strokeWidth={2} /> : <Tag className="h-7 w-7 text-[#9CA3AF]" />}
                   title={tab === "active" ? "אין עדיין הצעות פעילות" : tab === "favorites" ? "עדיין אין הצעות במועדפים" : "אין הצעות בארכיון"}
                   description={
                     tab === "favorites"

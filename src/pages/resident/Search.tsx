@@ -150,7 +150,7 @@ export default function SearchPage() {
                   <button
                     key={s}
                     onClick={() => setQ(s)}
-                    className="h-9 px-4 rounded-full bg-white border border-[#E5E7EB] shadow-[0_2px_8px_-3px_rgba(10,31,61,0.10)] hover:shadow-[0_6px_14px_-6px_rgba(10,31,61,0.18)] text-[13px] font-semibold text-[#1F2937] active:scale-95 transition-[transform,box-shadow]"
+                    className="h-9 px-4 rounded-full bg-white border border-[#DED7CC] shadow-[0_2px_8px_-3px_rgba(10,31,61,0.10)] hover:shadow-[0_6px_14px_-6px_rgba(10,31,61,0.18)] text-[13px] font-semibold text-[#1F2937] active:scale-95 transition-[transform,box-shadow]"
                   >
                     {s}
                   </button>
@@ -161,7 +161,7 @@ export default function SearchPage() {
             <SkeletonList count={3} itemClassName="h-20" />
           ) : !hasResults ? (
             <EmptyState
-              icon={<SearchIcon className="h-7 w-7 text-[#0E6B5A]" />}
+              icon={<SearchIcon className="h-7 w-7 text-[#31594B]" />}
               title="לא נמצאו תוצאות"
               description="נסה מילה אחרת או קרובה"
             />
@@ -190,7 +190,7 @@ export default function SearchPage() {
                         >
                           <span
                             className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
-                            style={{ background: "rgba(8,120,93,0.08)" }}
+                            style={{ background: "rgba(49,89,75,0.08)" }}
                           >
                             {icon ? (
                               <img src={icon} alt="" width={28} height={28} className="object-contain" loading="lazy" decoding="async" />
@@ -220,7 +220,7 @@ export default function SearchPage() {
                       <Link
                         key={s.id}
                         to={`/suppliers/${s.id}`}
-                        className="flex items-center gap-3 bg-white rounded-[20px] p-3 shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)] active:scale-[0.99] transition-transform"
+                        className="flex items-center gap-3 gb-premium-surface rounded-[20px] p-3 active:scale-[0.99] transition-transform"
                       >
                         <SupplierLogo logoUrl={s.logo_url} name={s.business_name} size="md" />
                         <div className="flex-1 min-w-0">
@@ -229,8 +229,8 @@ export default function SearchPage() {
                             <p className="text-[12px] text-[#6B7280] truncate mt-0.5">{s.short_description}</p>
                           )}
                         </div>
-                        <span className="h-9 w-9 rounded-xl bg-[#0E6B5A]/12 flex items-center justify-center">
-                          <Store className="h-4 w-4 text-[#0E6B5A]" strokeWidth={2.2} />
+                        <span className="h-9 w-9 rounded-xl bg-[#31594B]/12 flex items-center justify-center">
+                          <Store className="h-4 w-4 text-[#31594B]" strokeWidth={2.2} />
                         </span>
                       </Link>
                     ))}

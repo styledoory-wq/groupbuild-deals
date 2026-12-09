@@ -40,7 +40,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         כוח הקנייה של כולם
       </h1>
       <p
-        className="mt-1 text-[28px] font-extrabold text-[#5CC9A0] leading-[1.18] tracking-tight"
+        className="mt-1 text-[28px] font-extrabold text-[#E9D6AE] leading-[1.18] tracking-tight"
         style={{ textShadow: "0 3px 18px rgba(0,0,0,0.55)" }}
       >
         לחיסכון בבית ובבניין
@@ -58,7 +58,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
     <MotionHover>
       <Link
         to="/resident"
-        className="flex items-center gap-1.5 text-[#0E6B5A] font-semibold text-[12.5px] bg-white border border-white/90 shadow-md px-3.5 py-1.5 rounded-full shrink-0"
+        className="flex items-center gap-1.5 text-[#31594B] font-semibold text-[12.5px] bg-white border border-white/90 shadow-md px-3.5 py-1.5 rounded-full shrink-0"
       >
         <UserCircle2 className="h-3.5 w-3.5" />
         האזור האישי
@@ -69,7 +69,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
       <Link
         to="/auth/resident?mode=signin"
         onClick={setResidentIntent}
-        className="text-[#0E6B5A] font-semibold text-[12.5px] bg-white border border-white/90 shadow-md px-3.5 py-1.5 rounded-full shrink-0"
+        className="text-[#31594B] font-semibold text-[12.5px] bg-white border border-white/90 shadow-md px-3.5 py-1.5 rounded-full shrink-0"
       >
         התחברות
       </Link>
@@ -124,7 +124,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         className="absolute inset-x-0 bottom-0 -z-10 h-[320px] pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(230,236,236,0) 0%, rgba(247,245,240,0.08) 28%, rgba(247,245,240,0.35) 55%, rgba(247,245,240,0.72) 78%, var(--page-bg) 100%)",
+            "linear-gradient(180deg, rgba(232,227,219,0) 0%, rgba(232,227,219,0.08) 28%, rgba(232,227,219,0.35) 55%, rgba(232,227,219,0.72) 78%, var(--page-bg) 100%)",
         }}
       />
 

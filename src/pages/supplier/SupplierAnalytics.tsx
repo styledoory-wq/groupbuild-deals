@@ -12,10 +12,10 @@ import { getFriendlyLoadError } from "@/lib/safeAsync";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-const BG = "#F7F8FA";
+const BG = "#E8E3DB";
 const INK = "#0F172A";
 const MUTED = "#8E95A2";
-const GREEN = "#0E6B5A";
+const GREEN = "#31594B";
 
 type RangeKey = "7d" | "30d" | "90d";
 
@@ -65,9 +65,9 @@ function KpiCard({
   const up = delta != null && delta > 0;
   const down = delta != null && delta < 0;
   return (
-    <div className="bg-white rounded-2xl border border-[#EEF0F3] p-4 flex flex-col gap-2 min-w-[140px]">
+    <div className="gb-premium-surface rounded-2xl p-4 flex flex-col gap-2 min-w-[140px]">
       <div className="flex items-center gap-2">
-        <div className="h-8 w-8 rounded-xl bg-[#F4F6F9] flex items-center justify-center">
+        <div className="h-8 w-8 rounded-xl bg-[#F3EFE8] flex items-center justify-center">
           <Icon className="h-4 w-4 text-[#0F172A]" strokeWidth={2} />
         </div>
         <div className="text-[11px] text-[#8E95A2] font-medium truncate">{label}</div>
@@ -81,7 +81,7 @@ function KpiCard({
         <div
           className={cn(
             "text-[11px] font-semibold flex items-center gap-1",
-            up && "text-[#0E6B5A]",
+            up && "text-[#31594B]",
             down && "text-[#DC2626]",
             !up && !down && "text-[#8E95A2]",
           )}
@@ -259,7 +259,7 @@ export default function SupplierAnalytics() {
 
         {/* Range picker */}
         <div className="px-5">
-          <div className="inline-flex bg-white border border-[#EEF0F3] rounded-2xl p-1">
+          <div className="inline-flex bg-white border border-[#DED7CC] rounded-2xl p-1">
             {RANGES.map((r) => (
               <button
                 key={r.key}
@@ -287,7 +287,7 @@ export default function SupplierAnalytics() {
           </div>
         ) : !err && totalEvents === 0 ? (
           <section className="px-5 mt-6">
-            <div className="bg-white rounded-3xl border border-[#EEF0F3] p-6 text-center">
+            <div className="gb-premium-surface rounded-3xl p-6 text-center">
               <div className="text-[16px] font-bold text-[#0F172A]">אין עדיין מספיק נתונים</div>
               <p className="text-[13px] text-[#8E95A2] mt-2">
                 ברגע שגולשים יצפו בפרופיל שלך תראה כאן צפיות, פניות ומקורות תנועה.
@@ -297,7 +297,7 @@ export default function SupplierAnalytics() {
                   <button
                     key={a.label}
                     onClick={() => navigate(a.to)}
-                    className="w-full h-11 rounded-xl bg-[#F4F6F9] text-[13px] font-semibold text-[#0F172A] active:scale-[0.99]"
+                    className="w-full h-11 rounded-xl bg-[#F3EFE8] text-[13px] font-semibold text-[#0F172A] active:scale-[0.99]"
                   >
                     {a.label}
                   </button>
@@ -322,7 +322,7 @@ export default function SupplierAnalytics() {
 
             {/* Funnel */}
             <section className="px-5 mt-4">
-              <div className="bg-white rounded-3xl border border-[#EEF0F3] p-5">
+              <div className="gb-premium-surface rounded-3xl p-5">
                 <div className="text-[13px] font-bold text-[#0F172A]">משפך המרה</div>
                 <div className="mt-4 space-y-3">
                   <FunnelBar label="צפייה בפרופיל" value={views} max={views} tone="ink" hint="100%" />
@@ -330,11 +330,11 @@ export default function SupplierAnalytics() {
                   <FunnelBar label="פתיחת פרויקט" value={opens} max={views} tone="amber" hint={`${openRate}%`} />
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3 text-center">
-                  <div className="rounded-xl bg-[#F4F6F9] py-2">
+                  <div className="rounded-xl bg-[#F3EFE8] py-2">
                     <div className="text-[16px] font-extrabold text-[#0F172A]">{phoneCtr}%</div>
                     <div className="text-[10px] text-[#8E95A2]">CTR טלפון</div>
                   </div>
-                  <div className="rounded-xl bg-[#F4F6F9] py-2">
+                  <div className="rounded-xl bg-[#F3EFE8] py-2">
                     <div className="text-[16px] font-extrabold text-[#0F172A]">{waCtr}%</div>
                     <div className="text-[10px] text-[#8E95A2]">CTR WhatsApp</div>
                   </div>
@@ -345,12 +345,12 @@ export default function SupplierAnalytics() {
             {/* Insights */}
             {insights.length > 0 && (
               <section className="px-5 mt-4">
-                <div className="bg-white rounded-3xl border border-[#EEF0F3] p-5">
+                <div className="gb-premium-surface rounded-3xl p-5">
                   <div className="text-[13px] font-bold text-[#0F172A] mb-2">תובנות אוטומטיות</div>
                   <ul className="space-y-2">
                     {insights.slice(0, 3).map((t, i) => (
                       <li key={i} className="text-[13px] text-[#0F172A] leading-relaxed flex gap-2">
-                        <span className="text-[#0E6B5A]">•</span>
+                        <span className="text-[#31594B]">•</span>
                         <span>{t}</span>
                       </li>
                     ))}
@@ -361,15 +361,15 @@ export default function SupplierAnalytics() {
 
             {/* Chart: views */}
             <section className="px-5 mt-4">
-              <div className="bg-white rounded-3xl border border-[#EEF0F3] p-4">
+              <div className="gb-premium-surface rounded-3xl p-4">
                 <div className="text-[13px] font-bold text-[#0F172A] mb-2">מגמת צפיות</div>
                 <div className="h-[180px] w-full">
                   <ResponsiveContainer>
                     <LineChart data={series.map((r) => ({ ...r, day: fmtDate(r.day) }))}>
-                      <CartesianGrid stroke="#F1F3F6" vertical={false} />
+                      <CartesianGrid stroke="#F3EFE8" vertical={false} />
                       <XAxis dataKey="day" tick={{ fontSize: 10, fill: MUTED }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: MUTED }} axisLine={false} tickLine={false} width={24} />
-                      <ReTooltip contentStyle={{ fontSize: 12, borderRadius: 12, border: "1px solid #EEF0F3" }} />
+                      <ReTooltip contentStyle={{ fontSize: 12, borderRadius: 12, border: "1px solid #DED7CC" }} />
                       <Line type="monotone" dataKey="views" stroke={INK} strokeWidth={2} dot={false} name="צפיות" />
                     </LineChart>
                   </ResponsiveContainer>
@@ -379,15 +379,15 @@ export default function SupplierAnalytics() {
 
             {/* Chart: calls + whatsapp */}
             <section className="px-5 mt-4">
-              <div className="bg-white rounded-3xl border border-[#EEF0F3] p-4">
+              <div className="gb-premium-surface rounded-3xl p-4">
                 <div className="text-[13px] font-bold text-[#0F172A] mb-2">שיחות ו־WhatsApp</div>
                 <div className="h-[180px] w-full">
                   <ResponsiveContainer>
                     <LineChart data={series.map((r) => ({ ...r, day: fmtDate(r.day) }))}>
-                      <CartesianGrid stroke="#F1F3F6" vertical={false} />
+                      <CartesianGrid stroke="#F3EFE8" vertical={false} />
                       <XAxis dataKey="day" tick={{ fontSize: 10, fill: MUTED }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: MUTED }} axisLine={false} tickLine={false} width={24} />
-                      <ReTooltip contentStyle={{ fontSize: 12, borderRadius: 12, border: "1px solid #EEF0F3" }} />
+                      <ReTooltip contentStyle={{ fontSize: 12, borderRadius: 12, border: "1px solid #DED7CC" }} />
                       <Line type="monotone" dataKey="calls" stroke={GREEN} strokeWidth={2} dot={false} name="שיחות" />
                       <Line type="monotone" dataKey="whatsapp" stroke="#25D366" strokeWidth={2} dot={false} name="WhatsApp" />
                     </LineChart>
@@ -398,7 +398,7 @@ export default function SupplierAnalytics() {
 
             {/* Sources */}
             <section className="px-5 mt-4">
-              <div className="bg-white rounded-3xl border border-[#EEF0F3] p-5">
+              <div className="gb-premium-surface rounded-3xl p-5">
                 <div className="text-[13px] font-bold text-[#0F172A] mb-3">מקורות תנועה</div>
                 {sources.length === 0 ? (
                   <div className="text-[12px] text-[#8E95A2]">אין נתונים עדיין</div>
@@ -413,7 +413,7 @@ export default function SupplierAnalytics() {
                             <span>{SOURCE_LABELS[s.source] ?? s.source}</span>
                             <span className="text-[#8E95A2]">{s.count} · {pct}%</span>
                           </div>
-                          <div className="h-1.5 rounded-full bg-[#F1F3F6] mt-1 overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-[#F3EFE8] mt-1 overflow-hidden">
                             <div className="h-full bg-[#0F172A]" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
@@ -426,7 +426,7 @@ export default function SupplierAnalytics() {
 
             {/* Search terms */}
             <section className="px-5 mt-4">
-              <div className="bg-white rounded-3xl border border-[#EEF0F3] p-5">
+              <div className="gb-premium-surface rounded-3xl p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <SearchIcon className="h-4 w-4 text-[#0F172A]" />
                   <div className="text-[13px] font-bold text-[#0F172A]">מילים שהובילו לפרופיל</div>
@@ -438,7 +438,7 @@ export default function SupplierAnalytics() {
                     {terms.map((t) => (
                       <div
                         key={t.query}
-                        className="px-3 py-1.5 rounded-full bg-[#F4F6F9] text-[12px] text-[#0F172A] font-medium"
+                        className="px-3 py-1.5 rounded-full bg-[#F3EFE8] text-[12px] text-[#0F172A] font-medium"
                       >
                         {t.query} <span className="text-[#8E95A2]">· {t.count}</span>
                       </div>
@@ -469,14 +469,14 @@ function FunnelBar({
   hint: string;
 }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-  const bg = tone === "ink" ? "#0F172A" : tone === "green" ? "#0E6B5A" : "#D97706";
+  const bg = tone === "ink" ? "#0F172A" : tone === "green" ? "#31594B" : "#D97706";
   return (
     <div>
       <div className="flex justify-between text-[12px] text-[#0F172A]">
         <span className="font-semibold">{label}</span>
         <span className="text-[#8E95A2]">{value.toLocaleString("he-IL")} · {hint}</span>
       </div>
-      <div className="h-2 rounded-full bg-[#F1F3F6] mt-1 overflow-hidden">
+      <div className="h-2 rounded-full bg-[#F3EFE8] mt-1 overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, background: bg }} />
       </div>
     </div>

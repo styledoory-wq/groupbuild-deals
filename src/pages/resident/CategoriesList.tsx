@@ -288,11 +288,11 @@ export default function CategoriesList() {
       />
       <div
         dir="rtl"
-        className="min-h-screen min-h-[100dvh] w-full"
+        className="gb-catalog-page min-h-screen min-h-[100dvh] w-full"
         style={{
           fontFamily: "var(--font-family)",
           color: "var(--text-primary)",
-          background: "var(--page-bg)",
+          background: "var(--page-gradient)",
         }}
       >
         <div
@@ -351,7 +351,7 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="mb-5 flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
+              <div className="relative z-[1] -mt-4 mb-5 flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
                 {PROJECT_TYPES.map((def) => (
                   <ProjectTypeCircle
                     key={def.id}
@@ -365,7 +365,7 @@ export default function CategoriesList() {
               <section>
                 <div className="mb-3 flex items-center justify-between">
                   <h2
-                    className="m-0 font-black"
+                    className="gb-section-heading m-0 font-black"
                     style={{ fontSize: "var(--font-heading)", lineHeight: "25px", color: "var(--text-primary)" }}
                   >
                     קטגוריות מובילות

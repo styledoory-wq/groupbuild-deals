@@ -208,7 +208,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
           {/* Sticky header — solid wash, no heavy backdrop-filter while scrolling */}
           <header
             className="sticky z-20 pb-3 pt-2 -mx-[var(--page-padding)] px-[var(--page-padding)]"
-            style={{ top: "env(safe-area-inset-top)", background: "rgba(230,236,236,0.96)" }}
+            style={{ top: "env(safe-area-inset-top)", background: "rgba(232,227,219,0.96)" }}
           >
             <button
               type="button"
@@ -357,7 +357,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               <div className="gb-card !h-auto !py-10 !cursor-default" style={{ pointerEvents: "none" }}>
                 <div
                   className="h-8 w-8 rounded-full border-2 mx-auto mb-3 animate-spin"
-                  style={{ borderColor: "rgba(8,120,93,0.2)", borderTopColor: "var(--brand-primary)" }}
+                  style={{ borderColor: "rgba(49,89,75,0.2)", borderTopColor: "var(--brand-primary)" }}
                 />
                 <p className="gb-card-subtitle">טוען ספקים...</p>
               </div>
@@ -370,7 +370,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               <div className="gb-card !h-auto !py-8 !cursor-default flex flex-col items-center">
                 <div
                   className="h-14 w-14 rounded-full flex items-center justify-center mb-3"
-                  style={{ background: "rgba(8,120,93,0.08)", color: "var(--brand-primary)" }}
+                  style={{ background: "rgba(49,89,75,0.08)", color: "var(--brand-primary)" }}
                 >
                   <UserPlus className="h-6 w-6" />
                 </div>

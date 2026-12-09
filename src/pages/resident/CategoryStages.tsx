@@ -163,7 +163,7 @@ export default function CategoryStages() {
             onClick={() => navigate("/resident")}
             aria-label="בית"
             className="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-transform"
-            style={{ background: "rgba(8,120,93,0.10)", color: "var(--brand-primary)" }}
+            style={{ background: "rgba(49,89,75,0.10)", color: "var(--brand-primary)" }}
           >
             <HomeIcon className="h-5 w-5" strokeWidth={2.2} />
           </button>

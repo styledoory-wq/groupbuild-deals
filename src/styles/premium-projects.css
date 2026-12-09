@@ -12,12 +12,9 @@
   height: var(--project-size);
   border-radius: 50%;
   box-sizing: border-box;
-  border: 3px solid #f8fbfa;
-  background: linear-gradient(145deg, #ffffff, #c5d3d0);
-  box-shadow:
-    0 5px 8px rgba(27, 64, 55, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  border: 3px solid #f4ead8;
+  background: linear-gradient(145deg, #ffffff, #d9c8ab);
+  box-shadow: var(--surface-shadow);
   transition: transform var(--press-duration) var(--ease-premium);
   overflow: hidden;
 }
@@ -32,13 +29,8 @@
 
 .gb-project-wrap.is-selected .gb-project-circle,
 .gb-project-circle.is-selected {
-  border: 3px solid #16d991;
-  box-shadow:
-    0 0 0 1px #006b4f,
-    0 0 0 2px rgba(0, 255, 170, 0.12),
-    0 0 8px 1px rgba(0, 255, 170, 0.35),
-    0 5px 10px rgba(0, 67, 44, 0.18),
-    inset 0 0 4px rgba(255, 255, 255, 0.75);
+  border: 3px solid var(--champagne);
+  box-shadow: 0 0 0 1px #f7e6c6, 0 5px 12px rgba(94,69,32,.23), inset 0 0 3px rgba(255,255,255,.6);
 }
 
 .gb-project-wrap:active .gb-project-circle,
@@ -51,13 +43,13 @@
   bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #ffffff, #e0e8e6);
-  border: 1px solid white;
+  background: linear-gradient(145deg, #ffffff, #e7dfd1);
+  border: 1px solid #f9eed7;
   box-shadow:
     0 3px 5px rgba(22, 62, 49, 0.16),
     inset 0 1px 2px rgba(255, 255, 255, 0.95);
@@ -81,9 +73,9 @@
   border-radius: 50%;
   color: #ffffff;
   background: var(--active-gradient);
-  border: 1.5px solid #94ffd5;
+  border: 1px solid #b8c9b9;
   box-shadow:
-    0 0 6px rgba(0, 255, 170, 0.45),
+    0 1px 3px rgba(40, 50, 38, .16),
     0 2px 4px rgba(0, 67, 44, 0.28),
     inset 0 1px 2px rgba(255, 255, 255, 0.65);
 }
