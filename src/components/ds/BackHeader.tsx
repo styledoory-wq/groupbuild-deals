@@ -27,7 +27,7 @@ export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeade
       className="sticky top-0 z-30 border-b border-white/60"
       style={{
         paddingTop: "env(safe-area-inset-top)",
-        background: "rgba(248,250,250,0.88)",
+        background: "rgba(247,243,236,0.94)",
         backdropFilter: "blur(18px) saturate(140%)",
         WebkitBackdropFilter: "blur(18px) saturate(140%)",
         boxShadow: "0 4px 12px rgba(38,75,66,0.06)",
