@@ -146,7 +146,7 @@ export default function CategoryStages() {
             type="button"
             onClick={() => navigate("/resident/categories")}
             aria-label="חזרה"
-            className="gb-category-card !w-9 !h-9 !p-0 !rounded-full"
+            className="gb-category-card !min-h-0 !w-9 !h-9 !p-0 !rounded-full"
           >
             <ChevronRight className="h-5 w-5" style={{ color: "var(--text-primary)" }} strokeWidth={2.5} />
           </button>
