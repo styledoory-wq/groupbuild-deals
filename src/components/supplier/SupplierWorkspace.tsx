@@ -6,9 +6,9 @@ import {
 import { Button } from "@/components/ui/button";
 import type { SupplierCompleteness } from "@/lib/supplierCompleteness";
 
-export const SUPPLIER_PAGE_BG = "#E6ECEC";
+export const SUPPLIER_PAGE_BG = "#E8E3DB";
 export const SUPPLIER_BG = SUPPLIER_PAGE_BG; // backwards-compatible alias
-export const SUPPLIER_GREEN = "#0E6B5A";
+export const SUPPLIER_GREEN = "#31594B";
 
 export type SupplierApproval = "pending" | "rejected" | "approved" | "active" | string;
 
@@ -37,13 +37,13 @@ export function SupplierPendingBanner({
       className={`rounded-2xl border px-3.5 py-3 flex items-start gap-3 ${
         rejected
           ? "bg-[#FEF2F2] border-[#FECACA]"
-          : "bg-[#E8F5F1] border-[#0E6B5A]/20"
+          : "bg-[#EAE5DC] border-[#31594B]/20"
       } ${className}`}
       role="status"
     >
       <div
         className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
-          rejected ? "bg-white text-[#DC2626]" : "bg-white text-[#0E6B5A]"
+          rejected ? "bg-white text-[#DC2626]" : "bg-white text-[#31594B]"
         }`}
       >
         {rejected ? <LifeBuoy className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
@@ -52,7 +52,7 @@ export function SupplierPendingBanner({
         <div className={`text-[13px] font-bold ${rejected ? "text-[#991B1B]" : "text-[#0F172A]"}`}>
           {rejected ? "ההרשמה נדחתה" : "החשבון בבדיקה — עוד רגע מתחילים"}
         </div>
-        <p className={`text-[12px] mt-0.5 leading-snug ${rejected ? "text-[#B91C1C]/80" : "text-[#0E6B5A]/90"}`}>
+        <p className={`text-[12px] mt-0.5 leading-snug ${rejected ? "text-[#B91C1C]/80" : "text-[#31594B]/90"}`}>
           {rejected
             ? "אפשר לעדכן פרטים ולפנות לתמיכה."
             : "בינתיים אפשר להשלים את הפרופיל ולהכיר את הכלים."}
@@ -62,7 +62,7 @@ export function SupplierPendingBanner({
         type="button"
         onClick={() => navigate(rejected ? "/support" : "/supplier/profile/edit")}
         className={`shrink-0 text-[12px] font-bold px-2.5 py-1.5 rounded-xl ${
-          rejected ? "bg-white text-[#DC2626]" : "bg-white text-[#0E6B5A]"
+          rejected ? "bg-white text-[#DC2626]" : "bg-white text-[#31594B]"
         }`}
       >
         {rejected ? "תמיכה" : "פרופיל"}
@@ -103,20 +103,20 @@ export function SupplierPendingWorkspace({
       {/* Status hero */}
       <section
         className={`rounded-3xl overflow-hidden border shadow-sm ${
-          rejected ? "border-[#FECACA] bg-white" : "border-[#0E6B5A]/15 bg-white"
+          rejected ? "border-[#FECACA] bg-white" : "border-[#31594B]/15 bg-white"
         }`}
       >
         <div
           className={`px-5 pt-5 pb-4 ${
             rejected
               ? "bg-gradient-to-l from-[#FEF2F2] to-white"
-              : "bg-gradient-to-l from-[#E8F5F1] to-white"
+              : "bg-gradient-to-l from-[#EAE5DC] to-white"
           }`}
         >
           <div className="flex items-start gap-3">
             <div
               className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                rejected ? "bg-[#FEE2E2] text-[#DC2626]" : "bg-[#0E6B5A] text-white"
+                rejected ? "bg-[#FEE2E2] text-[#DC2626]" : "bg-[#31594B] text-white"
               }`}
             >
               {rejected ? <LifeBuoy className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
@@ -124,10 +124,10 @@ export function SupplierPendingWorkspace({
             <div className="flex-1 min-w-0 text-right">
               <span
                 className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full mb-2 ${
-                  rejected ? "bg-[#FEE2E2] text-[#991B1B]" : "bg-white/90 text-[#0E6B5A] border border-[#0E6B5A]/20"
+                  rejected ? "bg-[#FEE2E2] text-[#991B1B]" : "bg-white/90 text-[#31594B] border border-[#31594B]/20"
                 }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${rejected ? "bg-[#DC2626]" : "bg-[#0E6B5A] animate-pulse"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${rejected ? "bg-[#DC2626]" : "bg-[#31594B] animate-pulse"}`} />
                 {rejected ? "נדחה" : "ממתין לאישור"}
               </span>
               <h2 className="text-[18px] font-bold text-[#0F172A] tracking-tight leading-snug">
@@ -146,7 +146,7 @@ export function SupplierPendingWorkspace({
           <Button
             type="button"
             onClick={() => navigate("/supplier/profile/edit")}
-            className="w-full h-12 rounded-2xl bg-[#0E6B5A] hover:bg-[#0A5446] text-white font-semibold"
+            className="w-full h-12 rounded-2xl bg-[#31594B] hover:bg-[#263F34] text-white font-semibold"
           >
             <Pencil className="h-4 w-4 ml-2" />
             {missing.length > 0 ? "השלמת פרטי העסק" : "עדכון / סקירת פרופיל"}
@@ -166,9 +166,9 @@ export function SupplierPendingWorkspace({
 
       {/* Profile readiness */}
       {completeness && (
-        <section className="rounded-[24px] border border-[#D5DED9] bg-white p-5 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)]">
+        <section className="rounded-[24px] border border-[#D9D0C1] bg-white p-5 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)]">
           <div className="flex items-center justify-between gap-3 mb-3">
-            <span className="text-[13px] font-bold text-[#0E6B5A] tabular-nums">{percent}%</span>
+            <span className="text-[13px] font-bold text-[#31594B] tabular-nums">{percent}%</span>
             <div className="text-right">
               <h3 className="text-[15px] font-bold text-[#0F172A]">מוכנות הפרופיל</h3>
               <p className="text-[12px] text-[#8E95A2] mt-0.5">
@@ -181,7 +181,7 @@ export function SupplierPendingWorkspace({
               className="h-full rounded-full transition-all duration-500"
               style={{
                 width: `${percent}%`,
-                background: "linear-gradient(90deg, #0E6B5A, #1A8870)",
+                background: "linear-gradient(90deg, #31594B, #537463)",
               }}
             />
           </div>
@@ -192,7 +192,7 @@ export function SupplierPendingWorkspace({
                 <li key={step.key} className="flex items-center gap-3">
                   <div
                     className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${
-                      step.done ? "bg-[#E8F5F1] text-[#0E6B5A]" : "bg-[#F4F6F9] text-[#94A3B8]"
+                      step.done ? "bg-[#EAE5DC] text-[#31594B]" : "bg-[#F3EFE8] text-[#94A3B8]"
                     }`}
                   >
                     {step.done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : <Icon className="h-3.5 w-3.5" />}
@@ -204,7 +204,7 @@ export function SupplierPendingWorkspace({
                     <button
                       type="button"
                       onClick={() => navigate("/supplier/profile/edit")}
-                      className="text-[11px] font-bold text-[#0E6B5A]"
+                      className="text-[11px] font-bold text-[#31594B]"
                     >
                       השלם
                     </button>
@@ -219,7 +219,7 @@ export function SupplierPendingWorkspace({
       {/* Tools preview — relevant even before approval */}
       <section>
         <div className="flex items-center gap-2 mb-3 px-1">
-          <Sparkles className="h-4 w-4 text-[#0E6B5A]" />
+          <Sparkles className="h-4 w-4 text-[#31594B]" />
           <h3 className="text-[15px] font-bold text-[#0F172A]">מה מחכה לך אחרי האישור</h3>
         </div>
         <div className="space-y-2.5">
@@ -272,15 +272,15 @@ function ToolPreview({
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="w-full text-right rounded-2xl border border-[#D5DED9] bg-white p-4 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)] active:scale-[0.99] transition flex items-start gap-3"
+      className="w-full text-right rounded-2xl border border-[#D9D0C1] bg-white p-4 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)] active:scale-[0.99] transition flex items-start gap-3"
     >
-      <div className="h-10 w-10 rounded-2xl bg-[#0E6B5A]/10 text-[#0E6B5A] flex items-center justify-center shrink-0">
+      <div className="h-10 w-10 rounded-2xl bg-[#31594B]/10 text-[#31594B] flex items-center justify-center shrink-0">
         <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-[14px] font-bold text-[#0F172A]">{title}</div>
         <p className="text-[12px] text-[#8E95A2] mt-0.5 leading-snug">{body}</p>
-        <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#0E6B5A] mt-2">
+        <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#31594B] mt-2">
           {cta} <ArrowLeft className="h-3.5 w-3.5" />
         </span>
       </div>
@@ -293,10 +293,10 @@ export function SupplierGettingStarted({ businessName }: { businessName: string 
   const navigate = useNavigate();
   return (
     <section className="px-5 mt-5">
-      <div className="rounded-3xl border border-[#0E6B5A]/15 bg-white overflow-hidden shadow-sm">
-        <div className="bg-gradient-to-l from-[#E8F5F1] to-white px-5 pt-5 pb-4">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-[#0E6B5A] border border-[#0E6B5A]/20 mb-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0E6B5A]" /> מוכן להתחיל
+      <div className="rounded-3xl border border-[#31594B]/15 bg-white overflow-hidden shadow-sm">
+        <div className="bg-gradient-to-l from-[#EAE5DC] to-white px-5 pt-5 pb-4">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-[#31594B] border border-[#31594B]/20 mb-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#31594B]" /> מוכן להתחיל
           </div>
           <h2 className="text-[17px] font-bold text-[#0F172A] tracking-tight">
             {businessName} — צרו את ההצעה הראשונה
@@ -309,7 +309,7 @@ export function SupplierGettingStarted({ businessName }: { businessName: string 
           <Button
             type="button"
             onClick={() => navigate("/supplier/offers/new")}
-            className="w-full h-12 rounded-2xl bg-[#0E6B5A] hover:bg-[#0A5446] text-white font-semibold"
+            className="w-full h-12 rounded-2xl bg-[#31594B] hover:bg-[#263F34] text-white font-semibold"
           >
             יצירת הצעה ראשונה
           </Button>
