@@ -69,6 +69,7 @@ export function RouteTransition({ children }: { children: ReactNode }) {
 
     const from = prevPath.current;
     prevPath.current = pathname;
+    if (from === pathname) return;
 
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
@@ -80,8 +81,8 @@ export function RouteTransition({ children }: { children: ReactNode }) {
     if (tabSection(from) && tabSection(from) === tabSection(pathname)) {
       const anim = el.animate(
         [
-          { opacity: 0.92, transform: "translate3d(0, 4px, 0)" },
-          { opacity: 1, transform: "translate3d(0, 0, 0)" },
+          { opacity: 0.92,  },
+          { opacity: 1,  },
         ],
         { duration: 120, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" },
       );
@@ -90,7 +91,7 @@ export function RouteTransition({ children }: { children: ReactNode }) {
 
     const anim = el.animate(
       [
-        { opacity: 0, transform: "translate3d(0, 6px, 0)" },
+        { opacity: 0.92 },
         { opacity: 1, transform: "translate3d(0, 0, 0)" },
       ],
       { duration: 160, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" },
