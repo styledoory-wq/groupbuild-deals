@@ -47,7 +47,7 @@ export default function ResidentsHome() {
       <LandingSafeTop />
 
       <div
-        className="relative w-full max-w-screen-sm flex flex-col"
+        className="relative w-full max-w-[var(--app-max-w)] flex flex-col"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <ResidentHomeHero signedIn={signedIn} />
@@ -58,7 +58,7 @@ export default function ResidentsHome() {
         <ResidentHomeCta signedIn={signedIn} />
 
         {/* Featured deals — real data */}
-        <Reveal className="px-6 mt-10 pb-4">
+        <Reveal className="px-4 mt-7 pb-4">
           <div className="flex justify-between items-end mb-4">
             <h2 className="text-lg font-bold text-[#0B1220]">מבצעים לחברי הקהילה</h2>
             {deals && deals.length > 0 && (
@@ -94,7 +94,7 @@ function DealCard({ deal }: { deal: PublicDeal }) {
   return (
     <Link
       to={`/deals/${deal.id}`}
-      className="block bg-white rounded-2xl overflow-hidden border border-[#E4DFD4] shadow-[0_10px_30px_-16px_rgba(11,18,32,0.12)] hover:shadow-md transition-shadow"
+      className="block gb-premium-surface rounded-2xl overflow-hidden"
     >
       <div
         className={cn(
@@ -129,7 +129,7 @@ function DealCard({ deal }: { deal: PublicDeal }) {
 
 function DealsEmptyState() {
   return (
-    <div className="bg-white rounded-2xl border border-[#E4DFD4] p-8 text-center">
+    <div className="gb-premium-surface rounded-2xl p-8 text-center">
       <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-[#0E6B5A]/10 text-[#0E6B5A] mb-3">
         <Sparkles className="h-6 w-6" />
       </div>
@@ -150,7 +150,7 @@ function DealsEmptyState() {
 
 function DealsErrorState() {
   return (
-    <div className="bg-white rounded-2xl border border-[#E4DFD4] p-6 text-center">
+    <div className="gb-premium-surface rounded-2xl p-6 text-center">
       <div className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-stone-100 text-stone-500 mb-2">
         <Tag className="h-5 w-5" />
       </div>
