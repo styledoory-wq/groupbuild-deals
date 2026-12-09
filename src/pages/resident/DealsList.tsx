@@ -129,7 +129,7 @@ export default function DealsList() {
 
         {/* Tabs — segmented control (gold accent) */}
         <div className="px-5 mt-3">
-          <div className="bg-white border border-[#ECEEF2] rounded-full p-1 flex items-center shadow-[0_1px_3px_rgba(17,24,39,0.04)]">
+          <div className="gb-premium-surface rounded-full p-1 flex items-center">
             {([
               { key: "active", label: "פעילות", icon: false },
               { key: "favorites", label: "מועדפים", icon: true },
@@ -140,9 +140,9 @@ export default function DealsList() {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`flex-1 h-10 rounded-full text-[13px] font-bold transition-all inline-flex items-center justify-center gap-1.5 ${
+                  className={`flex-1 h-10 rounded-full text-[13px] font-bold transition-transform inline-flex items-center justify-center gap-1.5 ${
                     isActive
-                      ? "bg-[#0E6B5A] text-white shadow-[0_4px_12px_-4px_rgba(14,107,90,0.45)]"
+                      ? "gb-premium-cta text-white"
                       : "text-[#6B7280] hover:text-[#1F2937]"
                   }`}
                 >
@@ -162,7 +162,7 @@ export default function DealsList() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="חפש הצעה לפי שם..."
-              className="w-full h-12 rounded-[18px] bg-white border border-[#ECEEF2] pr-11 pl-4 text-[14px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0E6B5A] focus:ring-[3px] focus:ring-[#0E6B5A]/15 transition"
+              className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0E6B5A] focus:ring-[3px] focus:ring-[#0E6B5A]/15 transition"
               dir="rtl"
             />
           </div>
