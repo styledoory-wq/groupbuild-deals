@@ -18,7 +18,7 @@ export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
           className="rounded-[28px] p-5 lg:p-10 text-center text-white shadow-[0_18px_40px_-18px_rgba(14,107,90,0.55)]"
           style={{
             background:
-              "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)), linear-gradient(135deg, #0E6B5A 0%, #1A8870 55%, #0A5446 100%)",
+              "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)), linear-gradient(135deg, #31594B 0%, #537463 55%, #263F34 100%)",
           }}
         >
           <h2 className="text-[22px] lg:text-[30px] font-extrabold tracking-tight">
@@ -34,7 +34,7 @@ export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
               <Link
                 to={signedIn ? "/supplier" : "/auth/supplier?mode=signup"}
                 onClick={signedIn ? undefined : setSupplierIntent}
-                className="flex h-[52px] items-center justify-center rounded-2xl bg-white text-[#0E6B5A] font-extrabold text-[15px] shadow-[0_8px_20px_-12px_rgba(0,0,0,0.35)]"
+                className="flex h-[52px] items-center justify-center rounded-2xl bg-white text-[#31594B] font-extrabold text-[15px] shadow-[0_8px_20px_-12px_rgba(0,0,0,0.35)]"
               >
                 {signedIn ? "לאזור הספק" : "הצטרף כספק"}
               </Link>
