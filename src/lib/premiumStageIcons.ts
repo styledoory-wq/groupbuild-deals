@@ -179,5 +179,5 @@ export function premiumCategoryImage(categoryId?: string | null, label?: string 
       if (rule.match.test(text)) return rule.src;
     }
   }
-  return `${I3}/planning-3d.webp`;
+  return null;
 }

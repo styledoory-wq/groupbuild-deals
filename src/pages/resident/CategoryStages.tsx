@@ -146,7 +146,7 @@ export default function CategoryStages() {
             type="button"
             onClick={() => navigate("/resident/categories")}
             aria-label="חזרה"
-            className="gb-card !w-9 !h-9 !p-0 !rounded-full"
+            className="gb-category-card !min-h-0 !w-9 !h-9 !p-0 !rounded-full"
           >
             <ChevronRight className="h-5 w-5" style={{ color: "var(--text-primary)" }} strokeWidth={2.5} />
           </button>
@@ -177,7 +177,7 @@ export default function CategoryStages() {
           <span className="font-extrabold" style={{ color: "var(--text-primary)" }}>{stageInfo.title}</span>
         </div>
 
-        <div className="gb-card gb-card--wide mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
+        <div className="gb-category-card gb-card--wide mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
           {stageIcon ? (
             <img src={stageIcon} alt="" className="gb-card-icon gb-card-icon--lg !mb-0" width={40} height={40} decoding="async" />
           ) : null}
@@ -193,7 +193,7 @@ export default function CategoryStages() {
         </div>
 
         {services.length === 0 ? (
-          <div className="gb-card !h-auto !py-6 !cursor-default" style={{ pointerEvents: "none" }}>
+          <div className="gb-category-card !h-auto !py-6 !cursor-default" style={{ pointerEvents: "none" }}>
             <span className="gb-card-subtitle">שירותים יתווספו בקרוב בשלב זה</span>
           </div>
         ) : (

@@ -53,7 +53,7 @@
   align-items: center;
   gap: 10px;
   width: calc(100% - 48px);
-  max-width: 342px;
+  max-width: 480px;
   height: var(--search-height);
   margin: 0 auto;
   margin-top: calc(env(safe-area-inset-top) + 38px);
@@ -68,7 +68,6 @@
   box-shadow:
     0 4px 10px rgba(0, 40, 31, 0.14),
     inset 0 1px 3px rgba(255, 255, 255, 0.85);
-  will-change: transform;
 }
 
 .gb-search input {
@@ -100,4 +99,8 @@
   .gb-hero__bg {
     transform: none;
   }
+}
+
+@media (min-width: 1024px) {
+  .gb-hero { width: 100%; max-width: 100%; margin-inline: 0; height: 220px; }
 }

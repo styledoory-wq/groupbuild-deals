@@ -37,7 +37,7 @@ export function PremiumCategoryTile({
     <button
       type="button"
       onClick={onClick}
-      className={cn("gb-card", wide && "gb-card--wide", soon && "is-disabled", className)}
+      className={cn("gb-category-card", wide && "gb-card--wide", soon && "is-disabled", className)}
     >
       {iconSrc ? (
         <img
@@ -49,7 +49,7 @@ export function PremiumCategoryTile({
           draggable={false}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority={eager ? "high" : "low"}
+          fetchPriority="auto"
         />
       ) : null}
       <span className={wide ? "min-w-0 flex-1" : undefined}>

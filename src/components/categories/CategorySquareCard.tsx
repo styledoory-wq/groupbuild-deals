@@ -41,7 +41,7 @@ export function CategorySquareCard({
     <Comp
       type={as === "button" ? "button" : undefined}
       onClick={onClick}
-      className={cn("gb-card", soon && "is-disabled", className)}
+      className={cn("gb-category-card", soon && "is-disabled", className)}
     >
       {iconSrc ? (
         <img

@@ -6,7 +6,7 @@
   bottom: calc(6px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: min(374px, calc(100% - 16px));
+  width: min(464px, calc(100% - 16px));
   height: var(--dock-height);
   padding: 5px;
   box-sizing: border-box;
@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
   justify-self: center;
-  width: min(100%, 66px);
+  width: min(100%, 76px);
   height: 52px;
   gap: 3px;
   border-radius: 16px;
@@ -43,13 +43,8 @@
   font-weight: 600;
   line-height: 15px;
   text-decoration: none;
-  transition:
-    transform 120ms var(--ease-premium),
-    background 180ms var(--ease-premium),
-    box-shadow 180ms var(--ease-premium),
-    color 180ms var(--ease-premium);
+  transition: transform 120ms var(--ease-premium);
   -webkit-tap-highlight-color: transparent;
-  will-change: transform;
 }
 
 .gb-dock-item svg {
@@ -93,3 +88,5 @@
     display: none;
   }
 }
+
+.keyboard-open .gb-dock { transform: translate(-50%, 120%); pointer-events: none; }
