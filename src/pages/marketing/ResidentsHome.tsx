@@ -64,7 +64,7 @@ export default function ResidentsHome() {
             {deals && deals.length > 0 && (
               <Link
                 to="/deals"
-                className="text-[#0E6B5A] text-[11px] font-bold uppercase tracking-wider flex items-center gap-0.5"
+                className="text-[#31594B] text-[11px] font-bold uppercase tracking-wider flex items-center gap-0.5"
               >
                 צפה בהכל
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -109,7 +109,7 @@ function DealCard({ deal }: { deal: PublicDeal }) {
           </div>
         )}
         {region && (
-          <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm text-[#0E6B5A] text-[10.5px] font-semibold px-2.5 py-1 rounded-md">
+          <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm text-[#31594B] text-[10.5px] font-semibold px-2.5 py-1 rounded-md">
             {region}
           </div>
         )}
@@ -119,7 +119,7 @@ function DealCard({ deal }: { deal: PublicDeal }) {
           <h3 className="font-bold text-[#0B1220] truncate text-[14.5px]">{deal.title}</h3>
           <p className="text-xs text-stone-500 mt-0.5 truncate">{deal.supplier.business_name}</p>
         </div>
-        <div className="text-[#0E6B5A] bg-[#0E6B5A]/10 p-2 rounded-xl shrink-0">
+        <div className="text-[#31594B] bg-[#31594B]/10 p-2 rounded-xl shrink-0">
           <ChevronLeft className="h-5 w-5" />
         </div>
       </div>
@@ -130,7 +130,7 @@ function DealCard({ deal }: { deal: PublicDeal }) {
 function DealsEmptyState() {
   return (
     <div className="gb-premium-surface rounded-2xl p-8 text-center">
-      <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-[#0E6B5A]/10 text-[#0E6B5A] mb-3">
+      <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-[#31594B]/10 text-[#31594B] mb-3">
         <Sparkles className="h-6 w-6" />
       </div>
       <h3 className="font-bold text-[#0B1220] text-[15px] mb-1">אין דילים פעילים כרגע</h3>
@@ -139,7 +139,7 @@ function DealsEmptyState() {
       </p>
       <Link
         to="/categories"
-        className="inline-flex items-center gap-1.5 bg-[#0E6B5A] text-white font-bold text-[12.5px] px-5 py-2 rounded-xl hover:opacity-95"
+        className="inline-flex items-center gap-1.5 bg-[#31594B] text-white font-bold text-[12.5px] px-5 py-2 rounded-xl hover:opacity-95"
       >
         עיינו בקטגוריות
         <ChevronLeft className="h-4 w-4" />
