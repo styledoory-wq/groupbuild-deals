@@ -69,6 +69,16 @@
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 
+    /* ===== Premium 3D / Soft Neumorphism / Glass (pilot tokens) ===== */
+    --premium-surface: #F3F0EA;
+    --premium-surface-alt: #EDE8DF;
+    --premium-neu-out: 8px 8px 18px rgba(163,149,125,0.28), -6px -6px 16px rgba(255,255,255,0.90), inset 0 1px 0 rgba(255,255,255,0.85);
+    --premium-neu-in: inset 5px 5px 12px rgba(163,149,125,0.22), inset -4px -4px 10px rgba(255,255,255,0.85);
+    --premium-tile: 0 14px 28px -14px rgba(15,23,42,0.20), 0 4px 10px -4px rgba(14,107,90,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+    --premium-glass: 0 18px 40px -18px rgba(15,23,42,0.22), 0 4px 14px -6px rgba(14,107,90,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
+    --premium-dock: 0 22px 48px -20px rgba(15,23,42,0.28), 0 8px 18px -10px rgba(14,107,90,0.16), inset 0 1px 0 rgba(255,255,255,0.95);
+    --premium-page: radial-gradient(ellipse 120% 80% at 50% -10%, rgba(52,168,142,0.14) 0%, transparent 55%), linear-gradient(180deg, #F7F5F0 0%, #EFEAE0 48%, #E8E2D6 100%);
+
   }
 }
 
@@ -260,6 +270,41 @@
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     box-shadow: 0 20px 44px -18px rgba(31,41,55,0.20), 0 0 0 1px rgba(31,41,55,0.05), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+
+  /* Premium 3D pilot utilities — Categories first */
+  .gb-premium-page {
+    background: var(--premium-page);
+    color: #0F172A;
+  }
+
+  .gb-premium-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -14px rgba(15,23,42,0.24), 0 6px 14px -6px rgba(14,107,90,0.18), inset 0 1px 0 rgba(255,255,255,0.98);
+  }
+  .gb-premium-tile:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: var(--premium-neu-in);
+  }
+
+  .gb-premium-enter {
+    animation: gb-premium-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .gb-premium-enter-delay-1 { animation-delay: 40ms; }
+  .gb-premium-enter-delay-2 { animation-delay: 90ms; }
+  .gb-premium-enter-delay-3 { animation-delay: 140ms; }
+  @keyframes gb-premium-rise {
+    from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gb-premium-enter,
+    .gb-premium-enter-delay-1,
+    .gb-premium-enter-delay-2,
+    .gb-premium-enter-delay-3 {
+      animation: none !important;
+    }
   }
 
   .gb-live-dot { @apply relative inline-flex h-2 w-2 rounded-full bg-success; }

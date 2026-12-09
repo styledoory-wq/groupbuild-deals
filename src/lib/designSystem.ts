@@ -72,6 +72,9 @@ export const MOTION = {
   ease: "cubic-bezier(0.4, 0, 0.2, 1)",
 } as const;
 
+/** Premium 3D tokens live in `@/lib/premiumDesign` (Categories pilot → expand after approval). */
+export { PREMIUM } from "@/lib/premiumDesign";
+
 /* ---------- Shadows ----------
  * Shadows live in CSS variables (see index.css):
  *   --shadow-soft, --shadow-card, --shadow-elevated, --shadow-floating, --shadow-gold

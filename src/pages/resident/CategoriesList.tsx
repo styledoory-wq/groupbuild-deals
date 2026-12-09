@@ -7,18 +7,28 @@ import {
   Check,
   ChevronLeft,
   Home as HomeIcon,
+  LayoutGrid,
   PaintRoller,
   Search,
   ShieldCheck,
+  Tag,
+  User,
   type LucideIcon,
 } from "lucide-react";
-import { BottomNav } from "@/components/layout/BottomNav";
 import { EmptyState } from "@/components/ds";
-import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
+import {
+  PremiumCategoryTile,
+  PremiumFloatingNav,
+  PremiumIconWell,
+  PremiumSearchField,
+} from "@/components/premium";
+import { DesktopSidebar } from "@/components/layout/DesktopSidebar";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
 import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
 import { Seo } from "@/components/seo/Seo";
 import { useApp } from "@/store/AppStore";
+import { PREMIUM } from "@/lib/premiumDesign";
+import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
 import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
 import { invalidateCache } from "@/lib/clientCache";
 import {
@@ -33,7 +43,8 @@ import projectNewBuildImg from "@/assets/project-new-build.jpg";
 import projectRenoImg from "@/assets/project-renovation.jpg";
 import projectBuildingImg from "@/assets/project-building.jpg";
 
-const BRAND = "#0E6B5A";
+const BRAND = PREMIUM.brand;
+const HOME_PATH = IS_RESIDENTS_BUILD || IS_SUPPLIERS_BUILD ? "/" : "/home";
 
 const STORAGE_KEY = "gb:projectType";
 
@@ -88,62 +99,65 @@ function ProjectTypeCircle({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="tap-target flex min-w-0 flex-1 flex-col items-center gap-2.5 active:scale-[0.97] transition-transform"
+      className="tap-target gb-premium-enter flex min-w-0 flex-1 flex-col items-center gap-2.5"
+      style={{ transition: PREMIUM.motion.press }}
     >
-      <span className="relative mx-auto mb-3.5 block h-[102px] w-[102px]">
+      <span className="relative mx-auto mb-3.5 block h-[104px] w-[104px]">
+        {/* Soft 3D photo frame */}
         <span
-          className={
-            "absolute inset-0 overflow-hidden rounded-full " +
-            (selected ? "border-[3px]" : "border border-gray-200")
-          }
+          className="absolute inset-0 overflow-hidden"
           style={{
-            borderColor: selected ? BRAND : undefined,
-            boxShadow: selected
-              ? `0 0 0 1px ${BRAND}, 0 14px 28px -14px ${BRAND}88`
-              : "0 8px 20px -12px rgba(15,23,42,0.16)",
-            backgroundColor: "#E8F0ED",
+            borderRadius: "50%",
+            padding: selected ? 3 : 2,
+            background: selected ? PREMIUM.grad.brand : PREMIUM.grad.card,
+            boxShadow: selected ? PREMIUM.shadow.brandActive : PREMIUM.shadow.tile,
           }}
         >
-          <img
-            src={def.img}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            fetchPriority="low"
-            className="h-full w-full object-cover object-center"
-          />
+          <span
+            className="block h-full w-full overflow-hidden rounded-full"
+            style={{ boxShadow: PREMIUM.shadow.neuIn }}
+          >
+            <img
+              src={def.img}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              className="h-full w-full object-cover object-center"
+            />
+          </span>
         </span>
 
         {selected && (
           <span
-            className="absolute z-20 grid h-[26px] w-[26px] place-items-center rounded-full text-white shadow-md"
-            style={{ top: -3, right: -3, background: BRAND }}
+            className="absolute z-20 grid h-[26px] w-[26px] place-items-center rounded-full text-white"
+            style={{
+              top: -2,
+              right: -2,
+              background: PREMIUM.grad.brand,
+              boxShadow: PREMIUM.shadow.brandActive,
+            }}
           >
             <Check size={14} strokeWidth={3} fill="none" />
           </span>
         )}
 
         <span
-          className="absolute left-1/2 z-20 grid h-8 w-8 place-items-center rounded-full bg-white shadow-[0_4px_12px_rgba(15,23,42,0.14)]"
-          style={{ bottom: 0, transform: "translate(-50%, 42%)", color: BRAND }}
+          className="absolute left-1/2 z-20"
+          style={{ bottom: 0, transform: "translate(-50%, 42%)" }}
         >
-          <Icon
-            size={15}
-            strokeWidth={2}
-            fill="none"
-            style={{ color: BRAND, stroke: BRAND }}
-          />
+          <PremiumIconWell Icon={Icon} size="sm" active={selected} />
         </span>
       </span>
 
       <span className="px-0.5 text-center">
         <span
           className="block text-[13px] font-extrabold leading-tight"
-          style={{ color: selected ? BRAND : "#0F172A" }}
+          style={{ color: selected ? BRAND : PREMIUM.ink }}
         >
           {def.title}
         </span>
-        <span className="mt-0.5 block text-[10px] leading-tight text-slate-500 line-clamp-2">
+        <span className="mt-0.5 block text-[10px] leading-tight line-clamp-2" style={{ color: PREMIUM.muted }}>
           {def.subtitle}
         </span>
       </span>
@@ -152,8 +166,7 @@ function ProjectTypeCircle({
 }
 
 /**
- * Sketch hero: solid brand-green LEFT → bright blurred living-room RIGHT.
- * Search pill floats on the lower edge of the atmospheric band.
+ * Full-bleed atmospheric hero with glass search — premium 3D pilot.
  */
 function CategoryHeroSearch({
   value,
@@ -164,69 +177,69 @@ function CategoryHeroSearch({
 }) {
   return (
     <div
-      className="relative -mx-4 mb-5 overflow-hidden"
+      className="relative -mx-4 mb-6 overflow-hidden gb-premium-enter"
       style={{
-        /* Taller band so the living-room photo reads bigger */
-        minHeight: "calc(210px + env(safe-area-inset-top))",
+        minHeight: "calc(222px + env(safe-area-inset-top))",
+        borderBottomLeftRadius: PREMIUM.radius.xl,
+        borderBottomRightRadius: PREMIUM.radius.xl,
+        boxShadow: PREMIUM.shadow.glass,
       }}
     >
-      {/* Clear professional photo — readable on the right */}
       <div className="absolute inset-0">
-          <img
-            src={heroAtmosphereImg}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            decoding="async"
-            fetchPriority="low"
-            className="h-full w-full object-cover"
-            style={{ objectPosition: "68% 42%", backgroundColor: "#0E6B5A" }}
-          />
+        <img
+          src={heroAtmosphereImg}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
+          className="h-full w-full object-cover"
+          style={{ objectPosition: "68% 42%", backgroundColor: BRAND }}
+        />
       </div>
 
-      {/* Brand green LEFT → clear photo RIGHT */}
       <div
         className="absolute inset-0"
         style={{
           background: `
             linear-gradient(
-              100deg,
-              #0E6B5A 0%,
-              #0E6B5A 18%,
-              rgba(14,107,90,0.72) 36%,
-              rgba(14,107,90,0.28) 52%,
-              rgba(14,107,90,0.06) 68%,
-              transparent 82%
+              105deg,
+              #0A5547 0%,
+              #0E6B5A 16%,
+              rgba(14,107,90,0.78) 34%,
+              rgba(14,107,90,0.32) 52%,
+              rgba(14,107,90,0.08) 68%,
+              transparent 84%
             )
           `,
         }}
       />
 
-      {/* Soft bottom blend into page */}
+      {/* Specular top edge */}
       <div
-        className="absolute inset-x-0 bottom-0 h-16"
+        className="pointer-events-none absolute inset-x-0 top-0 h-24"
+        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, transparent 100%)" }}
+        aria-hidden
+      />
+
+      <div
+        className="absolute inset-x-0 bottom-0 h-20"
         style={{
-          background:
-            "linear-gradient(to bottom, transparent 0%, rgba(248,250,252,0.35) 45%, #F8FAFC 100%)",
+          background: "linear-gradient(to bottom, transparent 0%, rgba(243,240,234,0.55) 55%, #F3F0EA 100%)",
         }}
       />
 
-      {/* Search centered vertically in the larger hero */}
-      <div className="relative flex min-h-[inherit] items-center px-4 pt-[env(safe-area-inset-top)] pb-6">
-        <label
-          className="flex h-[52px] w-full items-center gap-3 rounded-full bg-white px-5 text-slate-400"
-          style={{ boxShadow: "0 12px 28px -12px rgba(15,23,42,0.28)" }}
-        >
-          <Search size={20} strokeWidth={1.9} className="shrink-0 text-slate-400" />
-          <input
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="חפש שירות, ספק או מוצר..."
-            aria-label="חיפוש"
-            dir="rtl"
-            className="w-full border-0 bg-transparent text-right text-[14px] text-slate-800 outline-none placeholder:text-slate-400"
-          />
-        </label>
+      <div className="relative flex min-h-[inherit] flex-col justify-end gap-4 px-4 pt-[env(safe-area-inset-top)] pb-7">
+        <div className="max-w-[15rem]">
+          <p className="m-0 text-[12px] font-bold tracking-[0.08em] text-white/75 uppercase">GroupBuild</p>
+          <h1 className="m-0 mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-white">
+            בחרו תחום
+          </h1>
+          <p className="m-0 mt-1.5 text-[13px] font-medium leading-snug text-white/85">
+            ספקים מאומתים לכל שלב בבית
+          </p>
+        </div>
+        <PremiumSearchField value={value} onChange={onChange} />
       </div>
     </div>
   );
@@ -276,7 +289,7 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 
 export default function CategoriesList() {
   const navigate = useNavigate();
-  const { categories: appCategories } = useApp();
+  const { categories: appCategories, user, authReady } = useApp();
 
   const [selectedProject, setSelectedProject] = useState<UiProjectType>(() => {
     try {
@@ -382,6 +395,22 @@ export default function CategoriesList() {
     navigate(`/resident/categories/stages?type=${selectedProject}&stage=${stageKey}`);
   };
 
+  const signedInResident = authReady && !!user && user.role === "resident";
+  const navItems = signedInResident
+    ? [
+        { to: "/resident", label: "בית", icon: HomeIcon },
+        { to: "/resident/deals", label: "עסקאות", icon: Tag },
+        { to: "/resident/categories", label: "קטגוריות", icon: LayoutGrid },
+        { to: "/resident/search", label: "חיפוש", icon: Search },
+        { to: "/resident/profile", label: "פרופיל", icon: User },
+      ]
+    : [
+        { to: HOME_PATH, label: "בית", icon: HomeIcon, match: (p: string) => p === "/" || p === "/home" },
+        { to: "/categories", label: "קטגוריות", icon: LayoutGrid, match: (p: string) => p.startsWith("/categories") || p.startsWith("/resident/categories") },
+        { to: "/search", label: "חיפוש", icon: Search, match: (p: string) => p.startsWith("/search") || p.startsWith("/resident/search") },
+        { to: "/deals", label: "דילים", icon: Tag, match: (p: string) => p.startsWith("/deals") || p.startsWith("/resident/deals") },
+      ];
+
   return (
     <>
       <PullToRefreshIndicator {...ptr} />
@@ -392,16 +421,13 @@ export default function CategoriesList() {
       />
       <div
         dir="rtl"
-        className="min-h-screen min-h-[100dvh] w-full bg-slate-50"
-        style={{
-          fontFamily: "'Heebo', 'Inter', system-ui, sans-serif",
-          color: "#0F172A",
-        }}
+        className="gb-premium-page min-h-screen min-h-[100dvh] w-full"
+        style={{ fontFamily: "'Heebo', system-ui, sans-serif", color: PREMIUM.ink }}
       >
         <div
           className="mx-auto w-full max-w-[var(--app-max-w)] px-4"
           style={{
-            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)",
+            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 36px)",
           }}
         >
           <div className="relative">
@@ -409,33 +435,48 @@ export default function CategoriesList() {
           </div>
 
           {query.trim() ? (
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)]">
+            <div
+              className="gb-premium-enter overflow-hidden"
+              style={{
+                borderRadius: PREMIUM.radius.lg,
+                background: PREMIUM.grad.card,
+                boxShadow: PREMIUM.shadow.glass,
+                border: "1px solid rgba(255,255,255,0.65)",
+              }}
+            >
               {searching ? (
-                <div className="p-6 text-center text-[13px] text-slate-500">מחפש…</div>
+                <div className="p-6 text-center text-[13px] font-medium" style={{ color: PREMIUM.muted }}>
+                  מחפש…
+                </div>
               ) : catalogHits.length === 0 ? (
-                <div className="p-6 text-center text-[13px] text-slate-500">לא נמצאו תוצאות</div>
+                <div className="p-6 text-center text-[13px] font-medium" style={{ color: PREMIUM.muted }}>
+                  לא נמצאו תוצאות
+                </div>
               ) : (
-                <ul className="py-1">
+                <ul className="py-1.5">
                   {catalogHits.slice(0, 8).map((h) => {
                     const HitIcon = iconForCategory(h.id, h.name);
                     return (
                       <li key={h.id}>
                         <Link
                           to={`/resident/categories/${h.id}`}
-                          className="flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 active:bg-slate-100"
+                          className="flex items-center gap-3 px-3.5 py-3 active:scale-[0.99] transition-transform"
                         >
-                          <span
-                            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
-                            style={{ background: "rgba(14,107,90,0.08)", color: BRAND }}
-                          >
-                            <HitIcon size={18} strokeWidth={1.8} />
-                          </span>
+                          <PremiumIconWell Icon={HitIcon} size="sm" />
                           <span className="min-w-0 flex-1 text-right">
-                            <span className="block truncate text-[15px] font-bold leading-6 text-slate-800">
+                            <span
+                              className="block truncate text-[15px] font-extrabold leading-6"
+                              style={{ color: PREMIUM.ink }}
+                            >
                               {h.name}
                             </span>
+                            {h.path && (
+                              <span className="block truncate text-[11px] font-medium" style={{ color: PREMIUM.muted }}>
+                                {h.path}
+                              </span>
+                            )}
                           </span>
-                          <ChevronLeft className="h-4 w-4 shrink-0 text-slate-400" strokeWidth={2.2} />
+                          <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: PREMIUM.muted }} strokeWidth={2.2} />
                         </Link>
                       </li>
                     );
@@ -445,7 +486,7 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="mb-7 flex items-start justify-between gap-1.5 px-0.5">
+              <div className="mb-7 flex items-start justify-between gap-1.5 px-0.5 gb-premium-enter gb-premium-enter-delay-1">
                 {PROJECT_TYPES.map((def) => (
                   <ProjectTypeCircle
                     key={def.id}
@@ -456,17 +497,23 @@ export default function CategoriesList() {
                 ))}
               </div>
 
-              <section>
+              <section className="gb-premium-enter gb-premium-enter-delay-2">
                 <div className="mb-3.5 flex items-center justify-between">
-                  <h2 className="m-0 text-[17px] font-extrabold text-slate-900">קטגוריות מובילות</h2>
+                  <h2 className="m-0 text-[17px] font-extrabold tracking-tight" style={{ color: PREMIUM.ink }}>
+                    קטגוריות מובילות
+                  </h2>
                   <button
                     type="button"
                     onClick={() => {
                       const first = filtered[0];
                       if (first) openStage(first.key);
                     }}
-                    className="inline-flex items-center gap-0.5 text-[12.5px] font-bold"
-                    style={{ color: BRAND }}
+                    className="inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 text-[12.5px] font-extrabold active:scale-95 transition-transform"
+                    style={{
+                      color: BRAND,
+                      background: PREMIUM.grad.brandSoft,
+                      boxShadow: PREMIUM.shadow.neuOut,
+                    }}
                   >
                     הצג הכל
                     <ChevronLeft size={14} strokeWidth={2.5} />
@@ -474,7 +521,15 @@ export default function CategoriesList() {
                 </div>
 
                 {errorMsg && (
-                  <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[#FFF8E1] px-3 py-2 text-[11px] font-medium text-[#7A5A12]">
+                  <div
+                    className="mb-3 flex items-center justify-between gap-3 px-3 py-2.5 text-[11px] font-medium"
+                    style={{
+                      borderRadius: PREMIUM.radius.sm,
+                      background: "linear-gradient(180deg,#FFF9E8,#FFF3D1)",
+                      color: "#7A5A12",
+                      boxShadow: PREMIUM.shadow.neuOut,
+                    }}
+                  >
                     <span>הספירות לא התעדכנו. הקטגוריות עדיין זמינות.</span>
                     <button
                       type="button"
@@ -501,54 +556,77 @@ export default function CategoriesList() {
                   />
                 ) : (
                   <div className="grid grid-cols-3 gap-3">
-                    {filtered.map((s) => (
-                      <CategorySquareCard
+                    {filtered.map((s, i) => (
+                      <div
                         key={s.key}
-                        title={s.title}
-                        Icon={iconForStage(s.key)}
-                        count={countsReady ? s.serviceCount : undefined}
-                        countUnit="קטגוריות"
-                        onClick={() => openStage(s.key)}
-                      />
+                        className={cnEnter(i)}
+                      >
+                        <PremiumCategoryTile
+                          title={s.title}
+                          Icon={iconForStage(s.key)}
+                          count={countsReady ? s.serviceCount : undefined}
+                          countUnit="קטגוריות"
+                          onClick={() => openStage(s.key)}
+                        />
+                      </div>
                     ))}
                   </div>
                 )}
               </section>
 
               {!errorMsg && filtered.length > 0 && (
-                <aside className="mt-7 flex items-stretch overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                  <div className="flex min-w-0 flex-1 items-start gap-2.5 p-4 text-right">
-                    <span
-                      className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full"
-                      style={{ background: "rgba(14,107,90,0.10)", color: BRAND }}
-                    >
-                      <ShieldCheck size={18} strokeWidth={2.2} />
-                    </span>
+                <aside
+                  className="mt-7 flex items-stretch overflow-hidden gb-premium-enter gb-premium-enter-delay-3"
+                  style={{
+                    borderRadius: PREMIUM.radius.lg,
+                    background: PREMIUM.grad.card,
+                    boxShadow: PREMIUM.shadow.tile,
+                    border: "1px solid rgba(255,255,255,0.7)",
+                  }}
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3 p-4 text-right">
+                    <PremiumIconWell Icon={ShieldCheck} size="sm" />
                     <div className="min-w-0">
                       <strong className="mb-0.5 block text-[14px] leading-snug" style={{ color: BRAND }}>
                         ספקים מאומתים
                       </strong>
-                      <span className="block text-[12px] leading-snug text-slate-500">
+                      <span className="block text-[12px] leading-snug" style={{ color: PREMIUM.muted }}>
                         שקט נפשי לכל שלב בפרויקט
                       </span>
                     </div>
                   </div>
-                  <div className="w-[112px] shrink-0">
+                  <div
+                    className="relative w-[118px] shrink-0 overflow-hidden"
+                    style={{
+                      boxShadow: "inset 8px 0 16px -10px rgba(15,23,42,0.18)",
+                    }}
+                  >
                     <img
                       src={finishesImg}
                       alt=""
-                      className="h-full min-h-[92px] w-full object-cover object-center"
+                      className="h-full min-h-[96px] w-full object-cover object-center"
+                    />
+                    <span
+                      className="pointer-events-none absolute inset-0"
+                      style={{ background: PREMIUM.grad.specular, opacity: 0.35 }}
+                      aria-hidden
                     />
                   </div>
                 </aside>
               )}
             </>
           )}
-
         </div>
 
-        <BottomNav role="resident" />
+        {signedInResident && <DesktopSidebar role="resident" />}
+        <PremiumFloatingNav items={navItems} />
       </div>
     </>
   );
+}
+
+function cnEnter(index: number) {
+  if (index < 3) return "gb-premium-enter";
+  if (index < 6) return "gb-premium-enter gb-premium-enter-delay-1";
+  return "gb-premium-enter gb-premium-enter-delay-2";
 }
