@@ -18,17 +18,13 @@ import { EmptyState } from "@/components/ds";
 import {
   PremiumCategoryTile,
   PremiumFloatingNav,
-  PremiumIconWell,
-  PremiumSculptIcon,
   PremiumSearchField,
 } from "@/components/premium";
 import { DesktopSidebar } from "@/components/layout/DesktopSidebar";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
-import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
-import { PROJECT_TYPE_IMG, premiumStageImage } from "@/lib/premiumStageIcons";
+import { premiumStageImage } from "@/lib/premiumStageIcons";
 import { Seo } from "@/components/seo/Seo";
 import { useApp } from "@/store/AppStore";
-import { PREMIUM } from "@/lib/premiumDesign";
 import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
 import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
 import { invalidateCache } from "@/lib/clientCache";
@@ -43,9 +39,7 @@ import projectNewBuildImg from "@/assets/project-new-build.jpg";
 import projectRenoImg from "@/assets/project-renovation.jpg";
 import projectBuildingImg from "@/assets/project-building.jpg";
 
-const BRAND = PREMIUM.brand;
 const HOME_PATH = IS_RESIDENTS_BUILD || IS_SUPPLIERS_BUILD ? "/" : "/home";
-
 const STORAGE_KEY = "gb:projectType";
 
 type UiProjectType = Extract<ProjectType, "new" | "reno" | "building">;
@@ -62,7 +56,7 @@ const PROJECT_TYPES: ProjectTypeDef[] = [
   {
     id: "new",
     title: "בנייה חדשה",
-    subtitle: "הכל לבנייה בית חדש",
+    subtitle: "הכל לבניית בית חדש",
     img: projectNewBuildImg,
     Icon: HomeIcon,
   },
@@ -82,8 +76,6 @@ const PROJECT_TYPES: ProjectTypeDef[] = [
   },
 ];
 
-/* -------------------- Sub components -------------------- */
-
 function ProjectTypeCircle({
   def,
   selected,
@@ -93,91 +85,36 @@ function ProjectTypeCircle({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const Icon = def.Icon;
+  const BadgeIcon = def.Icon;
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="tap-target gb-premium-enter flex min-w-0 flex-1 flex-col items-center gap-2"
-      style={{ transition: PREMIUM.motion.press }}
+      className="tap-target flex min-w-0 flex-1 flex-col items-center gap-2"
     >
-      <span className="relative mx-auto mb-4 block h-[108px] w-[108px]">
-        {/* Soft diffuse emerald halo when selected — exact mock illumination */}
-        {selected && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-[-12px] rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(94,212,176,0.6) 0%, rgba(52,168,142,0.32) 40%, transparent 72%)",
-              filter: "blur(3px)",
-            }}
-          />
-        )}
-
-        {/* Thin white photo ring; selected = soft emerald outer glow (exact mock) */}
-        <span
-          className="absolute inset-0 rounded-full overflow-hidden"
-          style={{
-            padding: 2,
-            background: "#FFFFFF",
-            boxShadow: selected
-              ? "0 0 0 2.5px rgba(52,168,142,0.95), 0 0 22px 6px rgba(52,168,142,0.55), 0 0 40px 12px rgba(14,107,90,0.28), 0 8px 16px -8px rgba(15,23,42,0.2)"
-              : "0 8px 18px -8px rgba(15,23,42,0.22), 0 2px 6px rgba(163,177,198,0.25)",
-            border: "2px solid #FFFFFF",
-          }}
-        >
-          <span
-            className="block h-full w-full overflow-hidden rounded-full"
-            style={{ boxShadow: "inset 0 2px 6px rgba(15,23,42,0.2)" }}
-          >
-            <img
-              src={def.img}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              fetchPriority="low"
-              className="h-full w-full object-cover object-center"
-            />
-          </span>
+      <span className={`gb-project-wrap mx-auto mb-3 block ${selected ? "is-selected" : ""}`}>
+        <span className="gb-project-circle block">
+          <img src={def.img} alt="" loading="lazy" decoding="async" />
         </span>
 
-        {selected && (
-          <span
-            className="absolute z-20 grid h-[26px] w-[26px] place-items-center rounded-full text-white"
-            style={{
-              top: -2,
-              right: -2,
-              background: "#34A88E",
-              boxShadow: "0 4px 10px rgba(14,107,90,0.4), 0 0 10px 2px rgba(52,168,142,0.45)",
-            }}
-          >
-            <Check size={13} strokeWidth={3} fill="none" />
-          </span>
-        )}
+        <span className="gb-project-check" aria-hidden={!selected}>
+          <Check size={15} strokeWidth={2.5} />
+        </span>
 
-        <span
-          className="absolute left-1/2 z-20"
-          style={{ bottom: 0, transform: "translate(-50%, 50%)" }}
-        >
-          <PremiumIconWell
-            Icon={Icon}
-            iconSrc={PROJECT_TYPE_IMG[def.id]}
-            size="sm"
-            variant="emblem"
-          />
+        <span className="gb-project-badge" aria-hidden>
+          <BadgeIcon size={14} strokeWidth={2} color="var(--brand-primary)" />
         </span>
       </span>
 
-      <span className="px-0.5 pt-1 text-center">
+      <span className="px-0.5 text-center">
         <span
-          className="block text-[13px] font-extrabold leading-tight"
-          style={{ color: selected ? BRAND : PREMIUM.ink }}
+          className="block text-[14px] font-extrabold leading-[19px]"
+          style={{ color: selected ? "var(--text-selected)" : "var(--text-primary)" }}
         >
           {def.title}
         </span>
-        <span className="mt-0.5 block text-[10px] leading-tight line-clamp-2" style={{ color: PREMIUM.muted }}>
+        <span className="mt-0.5 block text-[11px] font-normal leading-[15px]" style={{ color: "var(--text-secondary)" }}>
           {def.subtitle}
         </span>
       </span>
@@ -185,9 +122,6 @@ function ProjectTypeCircle({
   );
 }
 
-/**
- * Exact mock hero: strongly blurred interior + glass search only (no title).
- */
 function CategoryHeroSearch({
   value,
   onChange,
@@ -196,49 +130,17 @@ function CategoryHeroSearch({
   onChange: (v: string) => void;
 }) {
   return (
-    <div
-      className="relative -mx-4 mb-4 overflow-hidden gb-premium-enter"
-      style={{
-        minHeight: "calc(210px + env(safe-area-inset-top))",
-        borderBottomLeftRadius: 36,
-        borderBottomRightRadius: 36,
-      }}
-    >
-      <div className="absolute inset-0">
-        <img
-          src={heroAtmosphereImg}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          decoding="async"
-          fetchPriority="low"
-          className="h-full w-full object-cover scale-[1.08]"
-          style={{
-            objectPosition: "62% 40%",
-            backgroundColor: BRAND,
-            filter: "blur(5px) saturate(1.1) brightness(1.04)",
-          }}
-        />
-      </div>
-
+    <div className="gb-hero mb-4">
       <div
-        className="absolute inset-0"
-        style={{
-          background: `
-            linear-gradient(105deg, rgba(14,107,90,0.28) 0%, rgba(14,107,90,0.08) 38%, transparent 62%),
-            linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(238,242,246,0.2) 55%, rgba(238,242,246,0.85) 100%)
-          `,
-        }}
+        className="gb-hero__bg"
+        style={{ backgroundImage: `url(${heroAtmosphereImg})` }}
+        aria-hidden
       />
-
-      <div className="relative flex min-h-[inherit] flex-col justify-end px-4 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">
-        <PremiumSearchField value={value} onChange={onChange} />
-      </div>
+      <div className="gb-hero__wash" aria-hidden />
+      <PremiumSearchField value={value} onChange={onChange} />
     </div>
   );
 }
-
-/* -------------------- Main -------------------- */
 
 type StageItem = { key: string; title: string; emoji: string; serviceCount: number };
 type CatalogHit = CatalogSearchHit;
@@ -264,7 +166,6 @@ function stagesFromRows(rows: StageRow[]): Record<string, StageItem[]> {
   return out;
 }
 
-/** Instant stage list from the static catalog — no network wait for first paint. */
 function stagesFromCatalog(type: ProjectType): StageItem[] {
   return STAGE_ORDER[type].map((key) => {
     const m = stageMeta(type, key);
@@ -338,7 +239,6 @@ export default function CategoriesList() {
     };
   }, [query, appCategories]);
 
-  // Start with static stages so the grid never flashes empty/skeleton.
   const [stagesByType, setStagesByType] = useState<Record<string, StageItem[]>>(() => {
     const cached = peekCategoryProjectStages();
     return cached ? stagesFromRows(cached) : emptyStagesByType();
@@ -380,10 +280,6 @@ export default function CategoriesList() {
     return stages.filter((s) => s.title.toLowerCase().includes(q));
   }, [stages, query]);
 
-  const handleProjectChange = (id: UiProjectType) => {
-    setSelectedProject(id);
-  };
-
   const openStage = (stageKey: string) => {
     navigate(`/resident/categories/stages?type=${selectedProject}&stage=${stageKey}`);
   };
@@ -415,62 +311,59 @@ export default function CategoriesList() {
       />
       <div
         dir="rtl"
-        className="gb-premium-page min-h-screen min-h-[100dvh] w-full"
-        style={{ fontFamily: "'Heebo', system-ui, sans-serif", color: PREMIUM.ink }}
+        className="min-h-screen min-h-[100dvh] w-full"
+        style={{
+          fontFamily: "var(--font-family)",
+          color: "var(--text-primary)",
+          background: "var(--page-bg)",
+        }}
       >
         <div
-          className="mx-auto w-full max-w-[var(--app-max-w)] px-4"
+          className="mx-auto w-full max-w-[390px]"
           style={{
-            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 36px)",
+            paddingInline: "var(--page-padding)",
+            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 20px)",
           }}
         >
-          <div className="relative">
-            <CategoryHeroSearch value={query} onChange={setQuery} />
-          </div>
+          <CategoryHeroSearch value={query} onChange={setQuery} />
 
           {query.trim() ? (
             <div
-              className="gb-premium-enter overflow-hidden"
+              className="overflow-hidden"
               style={{
-                borderRadius: PREMIUM.radius.lg,
-                background: PREMIUM.grad.card,
-                boxShadow: PREMIUM.shadow.glass,
-                border: "1px solid rgba(255,255,255,0.65)",
+                borderRadius: "var(--card-radius)",
+                background: "var(--card-gradient)",
+                boxShadow:
+                  "0 7px 10px -4px rgba(38,75,66,.24), 0 3px 5px rgba(31,56,49,.10), inset 0 2px 3px rgba(255,255,255,.98)",
+                border: "1.5px solid rgba(255,255,255,.85)",
               }}
             >
               {searching ? (
-                <div className="p-6 text-center text-[13px] font-medium" style={{ color: PREMIUM.muted }}>
+                <div className="p-6 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>
                   מחפש…
                 </div>
               ) : catalogHits.length === 0 ? (
-                <div className="p-6 text-center text-[13px] font-medium" style={{ color: PREMIUM.muted }}>
+                <div className="p-6 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>
                   לא נמצאו תוצאות
                 </div>
               ) : (
                 <ul className="py-1.5">
                   {catalogHits.slice(0, 8).map((h) => {
-                    const HitIcon = iconForCategory(h.id, h.name);
+                    const icon = premiumStageImage(h.id) ?? premiumStageImage("planning");
                     return (
                       <li key={h.id}>
                         <Link
                           to={`/resident/categories/${h.id}`}
                           className="flex items-center gap-3 px-3.5 py-3 active:scale-[0.99] transition-transform"
                         >
-                          <PremiumSculptIcon Icon={HitIcon} size="sm" />
+                          {icon ? (
+                            <img src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} />
+                          ) : null}
                           <span className="min-w-0 flex-1 text-right">
-                            <span
-                              className="block truncate text-[15px] font-extrabold leading-6"
-                              style={{ color: PREMIUM.ink }}
-                            >
-                              {h.name}
-                            </span>
-                            {h.path && (
-                              <span className="block truncate text-[11px] font-medium" style={{ color: PREMIUM.muted }}>
-                                {h.path}
-                              </span>
-                            )}
+                            <span className="gb-card-title block truncate !text-[15px]">{h.name}</span>
+                            {h.path && <span className="gb-card-subtitle block truncate">{h.path}</span>}
                           </span>
-                          <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: PREMIUM.muted }} strokeWidth={2.2} />
+                          <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: "var(--text-secondary)" }} strokeWidth={2.2} />
                         </Link>
                       </li>
                     );
@@ -480,20 +373,23 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="mb-6 flex items-start justify-between gap-1.5 px-0.5 gb-premium-enter gb-premium-enter-delay-1">
+              <div className="mb-5 flex items-start justify-between gap-1.5 px-0.5">
                 {PROJECT_TYPES.map((def) => (
                   <ProjectTypeCircle
                     key={def.id}
                     def={def}
                     selected={def.id === selectedProject}
-                    onSelect={() => handleProjectChange(def.id)}
+                    onSelect={() => setSelectedProject(def.id)}
                   />
                 ))}
               </div>
 
-              <section className="gb-premium-enter gb-premium-enter-delay-2">
+              <section>
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="m-0 text-[16px] font-extrabold tracking-tight" style={{ color: PREMIUM.ink }}>
+                  <h2
+                    className="m-0 font-black"
+                    style={{ fontSize: "var(--font-heading)", lineHeight: "25px", color: "var(--text-primary)" }}
+                  >
                     קטגוריות מובילות
                   </h2>
                   <button
@@ -502,8 +398,8 @@ export default function CategoriesList() {
                       const first = filtered[0];
                       if (first) openStage(first.key);
                     }}
-                    className="gb-premium-btn-lit inline-flex items-center gap-0.5 bg-transparent p-0 text-[12.5px] font-bold active:opacity-70"
-                    style={{ color: BRAND }}
+                    className="inline-flex items-center gap-0.5 bg-transparent p-0 text-[13px] font-bold leading-[18px] active:opacity-70"
+                    style={{ color: "var(--brand-primary)" }}
                   >
                     הצג הכל
                     <ChevronLeft size={14} strokeWidth={2.5} />
@@ -512,12 +408,11 @@ export default function CategoriesList() {
 
                 {errorMsg && (
                   <div
-                    className="mb-3 flex items-center justify-between gap-3 px-3 py-2.5 text-[11px] font-medium"
+                    className="mb-3 flex items-center justify-between gap-3 px-3 py-2.5 text-[11px]"
                     style={{
-                      borderRadius: PREMIUM.radius.sm,
+                      borderRadius: 12,
                       background: "linear-gradient(180deg,#FFF9E8,#FFF3D1)",
                       color: "#7A5A12",
-                      boxShadow: PREMIUM.shadow.neuOut,
                     }}
                   >
                     <span>הספירות לא התעדכנו. הקטגוריות עדיין זמינות.</span>
@@ -545,18 +440,13 @@ export default function CategoriesList() {
                     }
                   />
                 ) : (
-                  <div className="grid grid-cols-3 gap-3">
-                    {filtered.map((s, i) => {
+                  <div className="categories-grid">
+                    {filtered.map((s) => {
                       const wide = s.key === "turnkey";
                       return (
-                        <div
-                          key={s.key}
-                          className={cnEnter(i)}
-                          style={wide ? { gridColumn: "span 2" } : undefined}
-                        >
+                        <div key={s.key} style={wide ? { gridColumn: "span 2" } : undefined}>
                           <PremiumCategoryTile
                             title={s.title}
-                            Icon={iconForStage(s.key)}
                             iconSrc={premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
                             countUnit="קטגוריות"
@@ -578,10 +468,4 @@ export default function CategoriesList() {
       </div>
     </>
   );
-}
-
-function cnEnter(index: number) {
-  if (index < 3) return "gb-premium-enter";
-  if (index < 6) return "gb-premium-enter gb-premium-enter-delay-1";
-  return "gb-premium-enter gb-premium-enter-delay-2";
 }

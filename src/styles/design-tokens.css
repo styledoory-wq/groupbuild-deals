@@ -1,0 +1,57 @@
+/* GroupBuild Premium 3D — Design Tokens v1.0 (GPT recovery spec) */
+:root {
+  /* Brand */
+  --brand-primary: #08785D;
+  --brand-deep: #00432C;
+  --brand-dark: #00513F;
+  --brand-light: #3DAD91;
+  --brand-glow: #00FFAA;
+
+  /* Surfaces */
+  --page-bg: #E6ECEC;
+  --card-top: #F8FAFA;
+  --card-bottom: #E2E7E7;
+  --card-border: rgba(255, 255, 255, 0.85);
+
+  /* Typography */
+  --text-primary: #111B23;
+  --text-secondary: #657278;
+  --text-disabled: #9BA6AD;
+  --text-selected: #08785D;
+
+  /* Glass */
+  --search-glass: rgba(255, 255, 255, 0.76);
+  --dock-glass: rgba(248, 250, 250, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-blur: 18px;
+
+  /* Gradients */
+  --card-gradient: linear-gradient(145deg, #F8FAFA 0%, #EEF1F1 48%, #E2E7E7 100%);
+  --active-gradient: linear-gradient(155deg, #39B883 0%, #08785D 42%, #00432C 100%);
+
+  /* Layout: 390px viewport */
+  --page-padding: 16px;
+  --grid-gap: 8px;
+  --card-height: 82px;
+  --card-radius: 18px;
+  --project-size: 100px;
+  --project-border: 3px;
+  --hero-height: 144px;
+  --search-height: 40px;
+  --dock-height: 64px;
+  --dock-radius: 26px;
+
+  /* Typography */
+  --font-family: "Heebo", sans-serif;
+  --font-heading: 19px;
+  --font-project: 14px;
+  --font-card: 12px;
+  --font-caption: 11px;
+  --font-dock: 11px;
+
+  /* Motion */
+  --press-scale: 0.97;
+  --press-duration: 140ms;
+  --transition-duration: 220ms;
+  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

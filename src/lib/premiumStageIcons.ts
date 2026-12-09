@@ -1,62 +1,42 @@
-import type { LucideIcon } from "lucide-react";
-import { iconForStage } from "@/lib/categoryIcons";
+/** GPT recovery spec — 3D WebP/PNG assets for Categories pilot */
 
-import hammerImg from "@/assets/premium-icons/hammer.png";
-import rulerImg from "@/assets/premium-icons/ruler.png";
-import lightbulbImg from "@/assets/premium-icons/lightbulb.png";
-import zapImg from "@/assets/premium-icons/zap.png";
-import layersImg from "@/assets/premium-icons/layers.png";
-import gridImg from "@/assets/premium-icons/grid.png";
-import keyImg from "@/assets/premium-icons/key.png";
-import treesImg from "@/assets/premium-icons/trees.png";
-import sofaImg from "@/assets/premium-icons/sofa.png";
-import houseImg from "@/assets/premium-icons/house.png";
-import rollerImg from "@/assets/premium-icons/roller.png";
-import buildingImg from "@/assets/premium-icons/building.png";
-
-/** Glossy 3D emerald assets for Categories pilot (mock-matched). */
-const STAGE_IMG: Record<string, string> = {
-  "pre-plan": lightbulbImg,
-  planning: rulerImg,
-  "site-prep": hammerImg,
-  foundation: gridImg,
-  envelope: layersImg,
-  systems: zapImg,
-  finishes: sofaImg,
-  outdoor: treesImg,
-  handover: keyImg,
-  turnkey: houseImg,
-  "reno-design": rulerImg,
-  "reno-demo": hammerImg,
-  "kitchen-bath": sofaImg,
-  electric: zapImg,
-  plumbing: layersImg,
-  ac: lightbulbImg,
-  "paint-gypsum": rollerImg,
-  flooring: gridImg,
-  "reno-finishes": sofaImg,
-  management: keyImg,
-  cleaning: sofaImg,
-  garden: treesImg,
-  elevators: buildingImg,
-  "shared-electric": zapImg,
-  cctv: gridImg,
-  entrance: keyImg,
-  facade: buildingImg,
-  solar: lightbulbImg,
+export const STAGE_3D_ICON: Record<string, string> = {
+  "pre-plan": "/assets/icons-3d/idea-3d.png",
+  planning: "/assets/icons-3d/planning-3d.png",
+  "site-prep": "/assets/icons-3d/preparation-3d.png",
+  foundation: "/assets/icons-3d/construction-3d.png",
+  envelope: "/assets/icons-3d/insulation-3d.png",
+  systems: "/assets/icons-3d/systems-3d.png",
+  finishes: "/assets/icons-3d/interior-3d.png",
+  outdoor: "/assets/icons-3d/landscape-3d.png",
+  handover: "/assets/icons-3d/handover-3d.png",
+  turnkey: "/assets/icons-3d/turnkey-3d.png",
+  "reno-design": "/assets/icons-3d/planning-3d.png",
+  "reno-demo": "/assets/icons-3d/preparation-3d.png",
+  "kitchen-bath": "/assets/icons-3d/interior-3d.png",
+  electric: "/assets/icons-3d/systems-3d.png",
+  plumbing: "/assets/icons-3d/insulation-3d.png",
+  ac: "/assets/icons-3d/idea-3d.png",
+  "paint-gypsum": "/assets/icons-3d/preparation-3d.png",
+  flooring: "/assets/icons-3d/construction-3d.png",
+  "reno-finishes": "/assets/icons-3d/interior-3d.png",
+  management: "/assets/icons-3d/handover-3d.png",
+  cleaning: "/assets/icons-3d/interior-3d.png",
+  garden: "/assets/icons-3d/landscape-3d.png",
+  elevators: "/assets/icons-3d/turnkey-3d.png",
+  "shared-electric": "/assets/icons-3d/systems-3d.png",
+  cctv: "/assets/icons-3d/construction-3d.png",
+  entrance: "/assets/icons-3d/handover-3d.png",
+  facade: "/assets/icons-3d/turnkey-3d.png",
+  solar: "/assets/icons-3d/idea-3d.png",
 };
 
-export const PROJECT_TYPE_IMG = {
-  new: houseImg,
-  reno: rollerImg,
-  building: buildingImg,
+export const PROJECT_BADGE_SVG = {
+  new: "/assets/icons-ui/badge-home.svg",
+  reno: "/assets/icons-ui/badge-renovation.svg",
+  building: "/assets/icons-ui/badge-building.svg",
 } as const;
 
 export function premiumStageImage(stageKey: string): string | null {
-  return STAGE_IMG[stageKey] ?? null;
-}
-
-/** Fallback Lucide when no asset — rare. */
-export function premiumStageFallback(stageKey: string): LucideIcon {
-  return iconForStage(stageKey);
+  return STAGE_3D_ICON[stageKey] ?? null;
 }
