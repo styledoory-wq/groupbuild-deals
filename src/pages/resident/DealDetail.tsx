@@ -1012,7 +1012,7 @@ export default function DealDetail() {
 
   // Tier computations for the integrated green pricing card
   const sortedTiers = [...tiers].sort((a, b) => a.minParticipants - b.minParticipants);
-  const bestDisplay = sortedTiers.length ? describeTier(offerType, sortedTiers[sortedTiers.length - 1]) : null;
+  const bestDisplay = sortedTiers.map(t => describeTier(offerType,t)).reduce<ReturnType<typeof describeTier> | null>((best,item) => !best || (item.discountPercent ?? -1) > (best.discountPercent ?? -1) || (item.discountPercent == null && best.discountPercent == null && item.effectivePrice != null && (best.effectivePrice == null || item.effectivePrice < best.effectivePrice)) ? item : best, null);
   const activeDisplay = activeTier ? describeTier(offerType, activeTier) : null;
   const currentEffectivePrice = activeTier && participantCount >= activeTier.minParticipants ? activeDisplay?.effectivePrice ?? null : (deal.base_price || deal.original_price || null);
   const nextDisplay = nextTier ? describeTier(offerType, nextTier) : null;
@@ -1186,19 +1186,18 @@ export default function DealDetail() {
         <section className="gb-deal-pricing" aria-label="מדרגות מחיר">
           <p className="gb-deal-kicker"><Users size={18} /> הכוח שלנו הוא הקנייה המשותפת</p>
           <h2>{bestDisplay?.discountPercent != null && bestDisplay.discountPercent > 0 ? `עד ${bestDisplay.discountPercent}% הנחה קבוצתית` : bestDisplay?.effectivePrice != null ? `מחיר קבוצתי החל מ־${ils(bestDisplay.effectivePrice)}` : "מחיר משתפר ככל שמצטרפים"}</h2>
-          <p className="gb-deal-current">כרגע: {participantCount < sortedTiers[0].minParticipants ? (deal.base_price || deal.original_price ? ils(Number(deal.base_price || deal.original_price)) : "מחיר רגיל") : (activeDisplay?.effectivePrice != null ? ils(activeDisplay.effectivePrice) : activeDisplay?.headline ?? display.headline)}</p>
-          <div className="gb-deal-tiers">
+          <div className="gb-deal-tiers" role="list" aria-label="כל מדרגות המחיר" style={{gridTemplateColumns: `repeat(${Math.min(4, sortedTiers.length + (participantCount < sortedTiers[0].minParticipants ? 1 : 0))}, minmax(0, 1fr))`}}>
             {participantCount < sortedTiers[0].minParticipants && (
-              <div className="gb-deal-tier is-current"><UserIcon size={20}/><small>{participantCount} מצטרפים</small><strong>{deal.base_price || deal.original_price ? ils(Number(deal.base_price || deal.original_price)) : "מחיר רגיל"}</strong><small>כרגע</small></div>
+              <div className="gb-deal-tier is-current" role="listitem"><UserIcon size={16}/><small>{participantCount} מצטרפים</small><strong>{deal.base_price || deal.original_price ? ils(Number(deal.base_price || deal.original_price)) : "מחיר רגיל"}</strong><small>כרגע</small></div>
             )}
             {sortedTiers.map((tier, index) => {
               const td = describeTier(offerType, tier);
               const current = participantCount >= tier.minParticipants && activeTier?.minParticipants === tier.minParticipants;
               const next = nextTier?.minParticipants === tier.minParticipants;
-              return <div key={index} className={cn("gb-deal-tier", current && "is-current", next && "is-next")}>
-                <Users size={20}/><small>{tierRange(tier)} מצטרפים</small>
+              return <div key={index} role="listitem" className={cn("gb-deal-tier", current && "is-current", next && "is-next")}>
+                <Users size={16}/><small><bdi>{tierRange(tier)}</bdi> מצטרפים</small>
                 <strong>{td.effectivePrice != null ? ils(td.effectivePrice) : td.headline}</strong>
-                <small>{current ? "המדרגה הנוכחית" : next ? "היעד הבא" : "מדרגת מחיר"}</small>
+                <small>{current ? "כרגע" : next ? "היעד הבא" : "מדרגת מחיר"}</small>
               </div>;
             })}
           </div>
@@ -1212,8 +1211,8 @@ export default function DealDetail() {
       {/* ===== SECTION 3 — OFFER DETAILS ===== */}
       {(deal.description || (deal as { product_details?: string | null }).product_details || deal.offer_terms || deal.restrictions || (deal.service_areas && deal.service_areas.length > 0) || deal.join_deadline || deal.redemption_deadline || deal.appointment_required) && (
         <div className="gb-deal-accordion-wrap">
-          {deal.description && <div className="gb-deal-summary"><h2>מה כוללת ההצעה?</h2><p>{deal.description}</p></div>}
-          <details className="gb-deal-accordion"><summary><FileText size={20}/> מפרט מלא ותנאי העסקה <ChevronDown size={18}/></summary>
+          {deal.description && <div className="gb-deal-summary"><h2><Layers size={19}/> עיקרי ההצעה</h2><ul>{deal.description.split(/\n+|(?<=[.!?])\s+/).map(line => line.trim()).filter(Boolean).slice(0,3).map((line,index) => <li key={index}><CheckCircle2 size={16}/><span>{line}</span></li>)}</ul><button type="button" onClick={() => { const section = document.getElementById("deal-full-details") as HTMLDetailsElement | null; if (section) { section.open = true; section.scrollIntoView({block:"nearest"}); } }}>לפרטים המלאים <ChevronLeft size={13}/></button></div>}
+          <details id="deal-full-details" className="gb-deal-accordion"><summary><FileText size={20}/> מפרט מלא ותנאי העסקה <ChevronDown size={18}/></summary>
           <div className="bg-white rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] space-y-4">
             {deal.description && (
               <div>
@@ -1405,16 +1404,14 @@ export default function DealDetail() {
         </div>
       )}
 
-      {/* Spacer for sticky CTA */}
-      <div aria-hidden className="h-24" />
+      {/* In-flow action dock — reserves its own space. */}
 
 
 
       {/* ===== SECTION 7 — STICKY CTA (residents only) ===== */}
       {!isSupplierPreview && !isRegularListing && (
       <div
-        className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
+        className="gb-deal-dock"
       >
         <div className="gb-deal-action pointer-events-auto w-full max-w-screen-sm px-4 pt-2 pb-2">
           {interested ? (
@@ -1487,8 +1484,7 @@ export default function DealDetail() {
       {/* ===== SECTION 7C — REGULAR LISTING CTA ===== */}
       {!isSupplierPreview && isRegularListing && (
         <div
-          className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
+          className="gb-deal-dock"
         >
           <div className="gb-deal-action pointer-events-auto w-full max-w-screen-sm px-4 pt-2 pb-2">
             <div className="flex items-stretch gap-2">
@@ -1518,8 +1514,7 @@ export default function DealDetail() {
 
       {isSupplierPreview && (
         <div
-          className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
+          className="gb-deal-dock"
         >
           <div className="gb-deal-action pointer-events-auto w-full max-w-screen-sm px-4 pt-2 pb-2">
             <div className="flex items-stretch gap-2">
