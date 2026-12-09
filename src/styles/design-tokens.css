@@ -16,7 +16,7 @@
   /* Typography */
   --text-primary: #111B23;
   --text-secondary: #657278;
-  --text-disabled: #9BA6AD;
+  --text-disabled: #748187;
   --text-selected: #08785D;
 
   /* Glass */
@@ -32,15 +32,15 @@
   /* Layout: 390px viewport — tighter margins, fuller width */
   --page-padding: 12px;
   --grid-gap: 8px;
-  --card-height: 82px;
+  --card-height: 88px;
   --card-radius: 18px;
-  --project-size: 104px;
+  --project-size: clamp(82px, 26vw, 104px);
   --project-border: 3px;
   --hero-height: 152px;
   --search-height: 40px;
   --dock-height: 64px;
   --dock-radius: 26px;
-  --app-max-w: 390px;
+  --app-max-w: 480px;
 
   /* Typography */
   --font-family: "Heebo", sans-serif;
@@ -55,4 +55,8 @@
   --press-duration: 120ms;
   --transition-duration: 180ms;
   --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 1024px) {
+  :root { --app-max-w: 1200px; }
 }
