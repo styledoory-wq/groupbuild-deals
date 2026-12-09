@@ -109,7 +109,7 @@ function isHot(createdAt: string, stage: LeadStage): boolean {
 
 function StageChip({ stage, hot }: { stage: LeadStage; hot: boolean }) {
   const cfg: Record<LeadStage, { bg: string; fg: string; label: string }> = {
-    new:         { bg: "#E8F5F1", fg: "#0E6B5A", label: "חדש" },
+    new:         { bg: "#EAE5DC", fg: "#31594B", label: "חדש" },
     in_progress: { bg: "#F1F5F9", fg: "#334155", label: "בטיפול" },
     offer_sent:  { bg: "#EEF2FF", fg: "#4338CA", label: "הצעה" },
     closed:      { bg: "#F8FAFC", fg: "#64748B", label: "נסגר" },
@@ -471,9 +471,9 @@ export default function SupplierLeads() {
           <div className="flex items-start gap-2.5">
             {cover ? (
               <SmartImg src={cover} size="thumb" alt=""
-                className="h-14 w-14 rounded-xl object-cover shrink-0 border border-[#D5DED9]" />
+                className="h-14 w-14 rounded-xl object-cover shrink-0 border border-[#D9D0C1]" />
             ) : (
-              <div className="h-14 w-14 rounded-xl flex items-center justify-center text-[#0E6B5A] font-extrabold text-[15px] shrink-0"
+              <div className="h-14 w-14 rounded-xl flex items-center justify-center text-[#31594B] font-extrabold text-[15px] shrink-0"
                 style={{ background: avatarHue(name) }}>
                 {initialsOf(name).toUpperCase()}
               </div>
@@ -484,7 +484,7 @@ export default function SupplierLeads() {
                 <StageChip stage={stage} hot={hot} />
               </div>
               <Link to={`/deals/${i.deal_id}`}
-                className="block text-[12px] text-[#0E6B5A] font-bold truncate mt-0.5">
+                className="block text-[12px] text-[#31594B] font-bold truncate mt-0.5">
                 {i.project_name || dealTitle(i.deal_id)}
               </Link>
               <div className="mt-0.5 text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
@@ -516,13 +516,13 @@ export default function SupplierLeads() {
 
           {/* Direct deposit blocks */}
           {!trashed && i.direct_deposit_status === "marked_paid_by_resident" && (
-            <div className="mt-2 rounded-xl border border-[#0E6B5A] bg-[#F0F9F6] p-2">
-              <div className="text-[11px] font-bold text-[#0E6B5A] mb-1.5">
+            <div className="mt-2 rounded-xl border border-[#31594B] bg-[#F0F9F6] p-2">
+              <div className="text-[11px] font-bold text-[#31594B] mb-1.5">
                 דייר סימן ששילם {ils(Number(i.direct_deposit_amount ?? i.deposit_amount))}
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button onClick={() => confirmDirectDeposit(i.id)} disabled={statusBusy === i.id}
-                  className="h-8 rounded-md bg-[#0E6B5A] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50">
+                  className="h-8 rounded-md bg-[#31594B] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50">
                   <CheckCircle2 className="h-3 w-3" /> אשר
                 </button>
                 <button onClick={() => disputeDirectDeposit(i.id)} disabled={statusBusy === i.id}
@@ -546,7 +546,7 @@ export default function SupplierLeads() {
             <div className="mt-3 flex items-center gap-2">
               {phone ? (
                 <a href={`tel:${phone}`} aria-label="חיוג"
-                  className="flex-1 h-11 rounded-2xl bg-[#0E6B5A] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
+                  className="flex-1 h-11 rounded-2xl bg-[#31594B] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
                   <Phone className="h-4 w-4" /> חיוג
                 </a>
               ) : (
@@ -554,14 +554,14 @@ export default function SupplierLeads() {
               )}
               {wa ? (
                 <a href={wa} target="_blank" rel="noreferrer" aria-label="וואטסאפ"
-                  className="flex-1 h-11 rounded-2xl bg-white text-[#0E6B5A] border border-[#0E6B5A]/30 text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
+                  className="flex-1 h-11 rounded-2xl bg-white text-[#31594B] border border-[#31594B]/30 text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
                   <MessageCircle className="h-4 w-4" /> וואטסאפ
                 </a>
               ) : null}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button aria-label="עוד"
-                    className="h-11 w-11 rounded-2xl bg-[#F3F7F5] text-[#64748B] border border-[#D5DED9] inline-flex items-center justify-center shrink-0">
+                    className="h-11 w-11 rounded-2xl bg-[#F5F1EA] text-[#64748B] border border-[#D9D0C1] inline-flex items-center justify-center shrink-0">
                     ⋯
                   </button>
                 </DropdownMenuTrigger>
@@ -606,7 +606,7 @@ export default function SupplierLeads() {
   const totalTrashed = trashedInterests.length;
 
   return (
-    <MobileShell className="bg-[#E4EBE7]">
+    <MobileShell className="bg-[#E8E3DB]">
       <ScreenHeader title="לידים" subtitle="פניות שממתינות לכם" />
 
       <div className="px-4 -mt-2 relative z-10 pb-24 space-y-3">
@@ -634,7 +634,7 @@ export default function SupplierLeads() {
                     className={
                       "rounded-xl px-2 py-2.5 text-center transition-colors " +
                       (active
-                        ? "bg-[#0E6B5A] text-white shadow-[0_6px_16px_-10px_rgba(14,107,90,0.7)]"
+                        ? "bg-[#31594B] text-white shadow-[0_6px_16px_-10px_rgba(14,107,90,0.7)]"
                         : "text-[#475569]")
                     }
                   >
@@ -657,7 +657,7 @@ export default function SupplierLeads() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="חיפוש שם, טלפון או הצעה"
-                  className={"w-full pr-9 pl-3 text-[13px] font-medium text-foreground placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0E6B5A] " + SUPPLIER.input}
+                  className={"w-full pr-9 pl-3 text-[13px] font-medium text-foreground placeholder:text-[#94A3B8] focus:outline-none focus:border-[#31594B] " + SUPPLIER.input}
                 />
                 {query && (
                   <button onClick={() => setQuery("")} aria-label="נקה"
@@ -668,7 +668,7 @@ export default function SupplierLeads() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-11 px-3.5 rounded-2xl bg-white border border-[#D5DED9] shadow-sm inline-flex items-center gap-1.5 text-[12px] font-bold text-[#0F172A] shrink-0">
+                  <button className="h-11 px-3.5 rounded-2xl bg-white border border-[#D9D0C1] shadow-sm inline-flex items-center gap-1.5 text-[12px] font-bold text-[#0F172A] shrink-0">
                     <ArrowUpDown className="h-3.5 w-3.5" /> מיון
                   </button>
                 </DropdownMenuTrigger>
@@ -713,8 +713,8 @@ export default function SupplierLeads() {
               )
             ) : visible.length === 0 ? (
               <div className={SUPPLIER.card + " p-7 text-center !rounded-2xl"}>
-                <div className="mx-auto h-14 w-14 rounded-2xl bg-[#E8F5F1] flex items-center justify-center mb-3">
-                  <Inbox className="h-6 w-6 text-[#0E6B5A]" />
+                <div className="mx-auto h-14 w-14 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
+                  <Inbox className="h-6 w-6 text-[#31594B]" />
                 </div>
                 <h3 className="text-[15px] font-bold text-[#0F172A]">
                   {query
@@ -738,13 +738,13 @@ export default function SupplierLeads() {
                 </p>
                 {!query && tab === "all" && !isSupplierLocked(approvalStatus) && (
                   <Link to="/supplier/offers/new"
-                    className="mt-4 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#0E6B5A] text-white text-[13px] font-bold">
+                    className="mt-4 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#31594B] text-white text-[13px] font-bold">
                     <PlusCircle className="h-4 w-4" /> יצירת הצעה
                   </Link>
                 )}
                 {!query && isSupplierLocked(approvalStatus) && (
                   <Link to="/supplier/profile/edit"
-                    className="mt-4 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#0E6B5A] text-white text-[13px] font-bold">
+                    className="mt-4 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#31594B] text-white text-[13px] font-bold">
                     השלמת פרופיל
                   </Link>
                 )}
@@ -778,7 +778,7 @@ export default function SupplierLeads() {
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setNoteEdit(null)}>ביטול</Button>
             <Button onClick={saveNotes} disabled={!noteEdit || statusBusy === noteEdit?.id}
-              className="bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white">
+              className="bg-[#31594B] hover:bg-[#31594B]/90 text-white">
               {statusBusy === noteEdit?.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "שמור"}
             </Button>
           </DialogFooter>
