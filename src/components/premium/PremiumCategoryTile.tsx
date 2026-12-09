@@ -11,11 +11,12 @@ type Props = {
   subtitle?: string;
   onClick?: () => void;
   className?: string;
+  /** Wide "featured" tile (e.g. turnkey contractor) */
+  wide?: boolean;
 };
 
 /**
- * Premium 3D category tile for the Categories pilot screen.
- * Soft neumorphic card + embossed brand icon well.
+ * Glossy neumorphic category tile — raised white card + shiny 3D icon orb.
  */
 export function PremiumCategoryTile({
   title,
@@ -25,6 +26,7 @@ export function PremiumCategoryTile({
   subtitle,
   onClick,
   className,
+  wide = false,
 }: Props) {
   const soon = typeof count === "number" && count === 0;
   const bottom =
@@ -36,41 +38,53 @@ export function PremiumCategoryTile({
       type="button"
       onClick={onClick}
       className={cn(
-        "gb-premium-tile group relative aspect-[1/1.08] w-full overflow-hidden",
-        "flex flex-col items-center justify-center gap-2.5 px-2.5 py-3.5",
-        "text-center touch-manipulation",
+        "gb-premium-tile group relative w-full overflow-hidden",
+        wide
+          ? "col-span-2 flex flex-row items-center gap-4 px-5 py-4 text-right min-h-[96px]"
+          : "aspect-[1/1.08] flex flex-col items-center justify-center gap-2.5 px-2.5 py-3.5 text-center",
+        "touch-manipulation",
         className,
       )}
       style={{
         borderRadius: PREMIUM.radius.lg,
         background: PREMIUM.grad.card,
-        boxShadow: PREMIUM.shadow.tile,
+        boxShadow: PREMIUM.shadow.neuOut,
         transition: PREMIUM.motion.press,
+        border: "1px solid rgba(255,255,255,0.9)",
       }}
     >
+      {/* Top-left light bevel */}
       <span
-        className="pointer-events-none absolute inset-x-3 top-0 h-10 opacity-70"
-        style={{ background: PREMIUM.grad.specular, borderRadius: PREMIUM.radius.lg }}
+        className="pointer-events-none absolute inset-0"
+        style={{
+          borderRadius: PREMIUM.radius.lg,
+          background: PREMIUM.grad.specular,
+          opacity: 0.55,
+        }}
         aria-hidden
       />
 
-      <PremiumIconWell Icon={Icon} size="md" />
+      <PremiumIconWell Icon={Icon} size={wide ? "lg" : "md"} />
 
-      <span
-        className="relative z-[1] block max-w-full px-0.5 text-[13px] font-extrabold leading-snug line-clamp-2"
-        style={{ color: PREMIUM.ink }}
-      >
-        {title}
-      </span>
-
-      {bottom && (
+      <span className={cn("relative z-[1] min-w-0", wide ? "flex-1" : "block max-w-full px-0.5")}>
         <span
-          className="relative z-[1] block text-[11px] font-semibold leading-none"
-          style={{ color: soon ? PREMIUM.muted : PREMIUM.brand }}
+          className={cn(
+            "block font-extrabold leading-snug",
+            wide ? "text-[16px]" : "text-[13px] line-clamp-2",
+          )}
+          style={{ color: PREMIUM.ink }}
         >
-          {bottom}
+          {title}
         </span>
-      )}
+        {bottom && (
+          <span
+            className={cn("mt-1 block font-semibold leading-none", wide ? "text-[12.5px]" : "text-[11px]")}
+            style={{ color: soon ? PREMIUM.muted : PREMIUM.brand }}
+          >
+            {bottom}
+          </span>
+        )}
+      </span>
     </button>
   );
 }

@@ -102,20 +102,24 @@ function ProjectTypeCircle({
       className="tap-target gb-premium-enter flex min-w-0 flex-1 flex-col items-center gap-2.5"
       style={{ transition: PREMIUM.motion.press }}
     >
-      <span className="relative mx-auto mb-3.5 block h-[104px] w-[104px]">
-        {/* Soft 3D photo frame */}
+      <span className="relative mx-auto mb-4 block h-[108px] w-[108px]">
+        {/* Thick glossy white/green beveled ring */}
         <span
-          className="absolute inset-0 overflow-hidden"
+          className="absolute inset-0 overflow-hidden rounded-full"
           style={{
-            borderRadius: "50%",
-            padding: selected ? 3 : 2,
-            background: selected ? PREMIUM.grad.brand : PREMIUM.grad.card,
-            boxShadow: selected ? PREMIUM.shadow.brandActive : PREMIUM.shadow.tile,
+            padding: selected ? 4 : 3,
+            background: selected ? PREMIUM.grad.ring : "linear-gradient(145deg,#FFFFFF 0%,#E8EEF2 100%)",
+            boxShadow: selected
+              ? `${PREMIUM.shadow.brandActive}, 0 0 0 4px rgba(52,168,142,0.22)`
+              : PREMIUM.shadow.neuOut,
           }}
         >
           <span
             className="block h-full w-full overflow-hidden rounded-full"
-            style={{ boxShadow: PREMIUM.shadow.neuIn }}
+            style={{
+              boxShadow: "inset 0 2px 8px rgba(15,23,42,0.22)",
+              border: "2px solid rgba(255,255,255,0.85)",
+            }}
           >
             <img
               src={def.img}
@@ -130,23 +134,24 @@ function ProjectTypeCircle({
 
         {selected && (
           <span
-            className="absolute z-20 grid h-[26px] w-[26px] place-items-center rounded-full text-white"
+            className="absolute z-20 grid h-[28px] w-[28px] place-items-center overflow-hidden rounded-full text-white"
             style={{
               top: -2,
               right: -2,
-              background: PREMIUM.grad.brand,
+              background: PREMIUM.grad.iconOrb,
               boxShadow: PREMIUM.shadow.brandActive,
             }}
           >
-            <Check size={14} strokeWidth={3} fill="none" />
+            <span className="pointer-events-none absolute inset-0" style={{ background: PREMIUM.grad.specular }} />
+            <Check size={14} strokeWidth={3} fill="none" className="relative z-[1]" />
           </span>
         )}
 
         <span
           className="absolute left-1/2 z-20"
-          style={{ bottom: 0, transform: "translate(-50%, 42%)" }}
+          style={{ bottom: -2, transform: "translate(-50%, 42%)" }}
         >
-          <PremiumIconWell Icon={Icon} size="sm" active={selected} />
+          <PremiumIconWell Icon={Icon} size="sm" />
         </span>
       </span>
 
@@ -166,7 +171,7 @@ function ProjectTypeCircle({
 }
 
 /**
- * Full-bleed atmospheric hero with glass search — premium 3D pilot.
+ * Atmospheric hero + glossy glass search — closer to the shiny reference.
  */
 function CategoryHeroSearch({
   value,
@@ -179,7 +184,7 @@ function CategoryHeroSearch({
     <div
       className="relative -mx-4 mb-6 overflow-hidden gb-premium-enter"
       style={{
-        minHeight: "calc(222px + env(safe-area-inset-top))",
+        minHeight: "calc(200px + env(safe-area-inset-top))",
         borderBottomLeftRadius: PREMIUM.radius.xl,
         borderBottomRightRadius: PREMIUM.radius.xl,
         boxShadow: PREMIUM.shadow.glass,
@@ -193,51 +198,42 @@ function CategoryHeroSearch({
           loading="lazy"
           decoding="async"
           fetchPriority="low"
-          className="h-full w-full object-cover"
-          style={{ objectPosition: "68% 42%", backgroundColor: BRAND }}
+          className="h-full w-full object-cover scale-[1.04]"
+          style={{ objectPosition: "68% 42%", backgroundColor: BRAND, filter: "saturate(1.05) brightness(1.02)" }}
         />
       </div>
 
+      {/* Soft emerald wash — keep photo readable like the reference */}
       <div
         className="absolute inset-0"
         style={{
           background: `
             linear-gradient(
-              105deg,
-              #0A5547 0%,
-              #0E6B5A 16%,
-              rgba(14,107,90,0.78) 34%,
-              rgba(14,107,90,0.32) 52%,
-              rgba(14,107,90,0.08) 68%,
-              transparent 84%
-            )
+              100deg,
+              rgba(7,74,62,0.55) 0%,
+              rgba(14,107,90,0.28) 28%,
+              rgba(14,107,90,0.08) 52%,
+              transparent 72%
+            ),
+            linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 35%, rgba(244,246,248,0.55) 100%)
           `,
         }}
       />
 
-      {/* Specular top edge */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-24"
-        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, transparent 100%)" }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-20"
+        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.35) 0%, transparent 100%)" }}
         aria-hidden
       />
 
-      <div
-        className="absolute inset-x-0 bottom-0 h-20"
-        style={{
-          background: "linear-gradient(to bottom, transparent 0%, rgba(243,240,234,0.55) 55%, #F3F0EA 100%)",
-        }}
-      />
-
-      <div className="relative flex min-h-[inherit] flex-col justify-end gap-4 px-4 pt-[env(safe-area-inset-top)] pb-7">
-        <div className="max-w-[15rem]">
-          <p className="m-0 text-[12px] font-bold tracking-[0.08em] text-white/75 uppercase">GroupBuild</p>
-          <h1 className="m-0 mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-white">
+      <div className="relative flex min-h-[inherit] flex-col justify-end gap-5 px-4 pt-[env(safe-area-inset-top)] pb-6">
+        <div className="max-w-[16rem]">
+          <p className="m-0 text-[11px] font-extrabold tracking-[0.14em] text-white/80 uppercase drop-shadow">
+            GroupBuild
+          </p>
+          <h1 className="m-0 mt-1 text-[27px] font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">
             בחרו תחום
           </h1>
-          <p className="m-0 mt-1.5 text-[13px] font-medium leading-snug text-white/85">
-            ספקים מאומתים לכל שלב בבית
-          </p>
         </div>
         <PremiumSearchField value={value} onChange={onChange} />
       </div>
@@ -555,21 +551,26 @@ export default function CategoriesList() {
                     }
                   />
                 ) : (
-                  <div className="grid grid-cols-3 gap-3">
-                    {filtered.map((s, i) => (
-                      <div
-                        key={s.key}
-                        className={cnEnter(i)}
-                      >
-                        <PremiumCategoryTile
-                          title={s.title}
-                          Icon={iconForStage(s.key)}
-                          count={countsReady ? s.serviceCount : undefined}
-                          countUnit="קטגוריות"
-                          onClick={() => openStage(s.key)}
-                        />
-                      </div>
-                    ))}
+                  <div className="grid grid-cols-3 gap-3.5">
+                    {filtered.map((s, i) => {
+                      const wide = s.key === "turnkey";
+                      return (
+                        <div
+                          key={s.key}
+                          className={cnEnter(i)}
+                          style={wide ? { gridColumn: "span 2" } : undefined}
+                        >
+                          <PremiumCategoryTile
+                            title={s.title}
+                            Icon={iconForStage(s.key)}
+                            count={countsReady ? s.serviceCount : undefined}
+                            countUnit="קטגוריות"
+                            onClick={() => openStage(s.key)}
+                            wide={wide}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </section>
@@ -580,35 +581,33 @@ export default function CategoriesList() {
                   style={{
                     borderRadius: PREMIUM.radius.lg,
                     background: PREMIUM.grad.card,
-                    boxShadow: PREMIUM.shadow.tile,
-                    border: "1px solid rgba(255,255,255,0.7)",
+                    boxShadow: PREMIUM.shadow.neuOut,
+                    border: "1px solid rgba(255,255,255,0.9)",
                   }}
                 >
-                  <div className="flex min-w-0 flex-1 items-start gap-3 p-4 text-right">
-                    <PremiumIconWell Icon={ShieldCheck} size="sm" />
+                  <div className="flex min-w-0 flex-1 items-center gap-3 p-4 text-right">
+                    <PremiumIconWell Icon={ShieldCheck} size="md" />
                     <div className="min-w-0">
-                      <strong className="mb-0.5 block text-[14px] leading-snug" style={{ color: BRAND }}>
+                      <strong className="mb-0.5 block text-[15px] leading-snug" style={{ color: BRAND }}>
                         ספקים מאומתים
                       </strong>
-                      <span className="block text-[12px] leading-snug" style={{ color: PREMIUM.muted }}>
+                      <span className="block text-[12.5px] leading-snug" style={{ color: PREMIUM.muted }}>
                         שקט נפשי לכל שלב בפרויקט
                       </span>
                     </div>
                   </div>
                   <div
-                    className="relative w-[118px] shrink-0 overflow-hidden"
-                    style={{
-                      boxShadow: "inset 8px 0 16px -10px rgba(15,23,42,0.18)",
-                    }}
+                    className="relative w-[124px] shrink-0 overflow-hidden"
+                    style={{ boxShadow: "inset 10px 0 18px -12px rgba(15,23,42,0.22)" }}
                   >
                     <img
                       src={finishesImg}
                       alt=""
-                      className="h-full min-h-[96px] w-full object-cover object-center"
+                      className="h-full min-h-[104px] w-full object-cover object-center"
                     />
                     <span
                       className="pointer-events-none absolute inset-0"
-                      style={{ background: PREMIUM.grad.specular, opacity: 0.35 }}
+                      style={{ background: PREMIUM.grad.specular, opacity: 0.4 }}
                       aria-hidden
                     />
                   </div>

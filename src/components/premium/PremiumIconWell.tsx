@@ -4,14 +4,15 @@ import { PREMIUM } from "@/lib/premiumDesign";
 
 type Size = "sm" | "md" | "lg";
 
-const SIZE: Record<Size, { box: number; icon: number; radius: number }> = {
-  sm: { box: 40, icon: 18, radius: 14 },
-  md: { box: 52, icon: 24, radius: 18 },
-  lg: { box: 64, icon: 28, radius: 22 },
+const SIZE: Record<Size, { box: number; icon: number }> = {
+  sm: { box: 42, icon: 18 },
+  md: { box: 56, icon: 24 },
+  lg: { box: 68, icon: 28 },
 };
 
 /**
- * Soft-3D brand icon well — embossed mint tile with specular highlight.
+ * Glossy emerald 3D icon orb — plastic sheen + specular highlight + soft glow.
+ * Matches the shiny reference icons (not flat line-art).
  */
 export function PremiumIconWell({
   Icon,
@@ -29,30 +30,53 @@ export function PremiumIconWell({
     <span
       aria-hidden
       className={cn("relative grid shrink-0 place-items-center", className)}
-      style={{
-        width: s.box,
-        height: s.box,
-        borderRadius: s.radius,
-        background: active ? PREMIUM.grad.brand : PREMIUM.grad.iconWell,
-        boxShadow: active ? PREMIUM.shadow.brandActive : PREMIUM.shadow.tile,
-        color: active ? "#FFFFFF" : PREMIUM.brand,
-      }}
+      style={{ width: s.box + 8, height: s.box + 8 }}
     >
-      {/* Specular shine */}
+      {/* Soft under-glow */}
       <span
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute left-1/2 top-[58%] h-[42%] w-[70%] -translate-x-1/2 rounded-full"
         style={{
-          borderRadius: s.radius,
-          background: PREMIUM.grad.specular,
-          opacity: active ? 0.35 : 0.7,
+          background: "radial-gradient(ellipse, rgba(14,107,90,0.35) 0%, transparent 70%)",
+          filter: "blur(4px)",
         }}
       />
-      <Icon
-        size={s.icon}
-        strokeWidth={active ? 2.2 : 1.85}
-        className="relative z-[1]"
-        style={{ color: "inherit", stroke: "currentColor" }}
-      />
+
+      <span
+        className="relative grid place-items-center overflow-hidden rounded-full"
+        style={{
+          width: s.box,
+          height: s.box,
+          background: PREMIUM.grad.iconOrb,
+          boxShadow: active
+            ? PREMIUM.shadow.brandActive
+            : `${PREMIUM.shadow.iconGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 6px rgba(5,54,46,0.45)`,
+          color: "#FFFFFF",
+        }}
+      >
+        {/* Specular glass shine */}
+        <span
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{ background: PREMIUM.grad.specular }}
+        />
+        {/* Top highlight oval */}
+        <span
+          className="pointer-events-none absolute left-[18%] top-[12%] h-[28%] w-[48%] rounded-full"
+          style={{
+            background: "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 100%)",
+            filter: "blur(0.5px)",
+          }}
+        />
+        <Icon
+          size={s.icon}
+          strokeWidth={2.15}
+          className="relative z-[1]"
+          style={{
+            color: "#FFFFFF",
+            stroke: "#FFFFFF",
+            filter: "drop-shadow(0 1px 1px rgba(5,54,46,0.35))",
+          }}
+        />
+      </span>
     </span>
   );
 }

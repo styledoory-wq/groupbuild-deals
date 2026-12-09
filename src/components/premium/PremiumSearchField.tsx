@@ -2,7 +2,7 @@ import { Search, X } from "lucide-react";
 import { PREMIUM } from "@/lib/premiumDesign";
 
 /**
- * Glass + soft-3D search field for premium surfaces.
+ * Extra-glossy glass search pill — frosted, rim-lit, embossed icon.
  */
 export function PremiumSearchField({
   value,
@@ -17,26 +17,30 @@ export function PremiumSearchField({
 }) {
   return (
     <label
-      className="relative flex h-[54px] w-full items-center gap-3 px-5"
+      className="relative flex h-[56px] w-full items-center gap-3 px-4"
       style={{
         borderRadius: PREMIUM.radius.pill,
-        background: PREMIUM.grad.glass,
+        background: "linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.62) 100%)",
         boxShadow: PREMIUM.shadow.glass,
-        backdropFilter: "blur(18px) saturate(160%)",
-        WebkitBackdropFilter: "blur(18px) saturate(160%)",
-        border: "1px solid rgba(255,255,255,0.55)",
+        backdropFilter: "blur(22px) saturate(180%)",
+        WebkitBackdropFilter: "blur(22px) saturate(180%)",
+        border: "1.5px solid rgba(255,255,255,0.75)",
       }}
     >
       <span
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+        className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full"
         style={{
-          background: PREMIUM.grad.iconWell,
-          boxShadow: PREMIUM.shadow.neuOut,
-          color: PREMIUM.brand,
+          background: PREMIUM.grad.iconOrb,
+          boxShadow: `${PREMIUM.shadow.iconGlow}, inset 0 1px 2px rgba(255,255,255,0.55)`,
+          color: "#fff",
         }}
         aria-hidden
       >
-        <Search size={18} strokeWidth={2.1} />
+        <span
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{ background: PREMIUM.grad.specular }}
+        />
+        <Search size={18} strokeWidth={2.3} className="relative z-[1]" />
       </span>
       <input
         value={value}
@@ -44,7 +48,7 @@ export function PremiumSearchField({
         placeholder={placeholder}
         aria-label={ariaLabel}
         dir="rtl"
-        className="w-full border-0 bg-transparent text-right text-[14.5px] font-medium outline-none placeholder:font-medium"
+        className="w-full border-0 bg-transparent text-right text-[14.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#94A3B8]"
         style={{ color: PREMIUM.ink }}
       />
       {value ? (
