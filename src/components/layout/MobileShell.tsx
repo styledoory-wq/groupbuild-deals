@@ -45,7 +45,7 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
       {user ? (
         <header
           dir="rtl"
-          className="hidden lg:flex fixed top-0 left-0 h-14 bg-white border-b border-[#ECEEF2] z-[70] items-center px-6 gap-6"
+          className="hidden lg:flex fixed top-0 left-0 h-14 bg-card border-b border-[#DED7CC] z-[70] items-center px-6 gap-6"
           style={{ right: 248 }}
         >
           <form className="flex-1 max-w-xl" role="search" onSubmit={submitSearch}>
@@ -59,7 +59,7 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
                 enterKeyHint="search"
                 aria-label="חיפוש באתר"
                 placeholder="חיפוש..."
-                className="[&::-webkit-search-cancel-button]:appearance-none w-full h-9 rounded-full bg-[#F4F6F9] border border-transparent pr-9 pl-4 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0E6B5A] focus:bg-white transition"
+                className="[&::-webkit-search-cancel-button]:appearance-none w-full h-9 rounded-full bg-[#F3EFE8] border border-transparent pr-9 pl-4 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#31594B] focus:bg-white transition"
               />
             </div>
             <button type="submit" className="sr-only">חפש</button>
@@ -67,13 +67,13 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
           <div className="flex items-center gap-3">
             <Link
               to="/resident/notifications"
-              className="h-11 w-11 rounded-full hover:bg-[#F4F6F9] flex items-center justify-center text-[#1F2937]"
+              className="h-11 w-11 rounded-full hover:bg-[#F3EFE8] flex items-center justify-center text-[#1F2937]"
               aria-label="התראות"
             >
               <Bell className="h-[18px] w-[18px]" />
             </Link>
 
-            <div className="h-9 w-9 rounded-full bg-[#0E6B5A] text-white flex items-center justify-center text-[12px] font-bold">
+            <div className="h-9 w-9 rounded-full bg-[#31594B] text-white flex items-center justify-center text-[12px] font-bold">
               {(user?.name ?? "?").slice(0, 1)}
             </div>
           </div>
@@ -81,13 +81,13 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
       ) : (
         <header
           dir="rtl"
-          className="hidden lg:flex fixed top-0 left-0 right-0 h-14 bg-white border-b border-[#ECEEF2] z-[70] items-center px-6 gap-6"
+          className="hidden lg:flex fixed top-0 left-0 right-0 h-14 bg-card border-b border-[#DED7CC] z-[70] items-center px-6 gap-6"
         >
-          <Link to="/" className="font-extrabold text-[#0E6B5A] text-[16px] tracking-tight">GroupBuild</Link>
+          <Link to="/" className="font-extrabold text-[#31594B] text-[16px] tracking-tight">GroupBuild</Link>
           <div className="flex-1" />
           <Link
             to="/auth/resident?mode=signin"
-            className="text-[#0E6B5A] font-semibold text-[13px] border border-[#0E6B5A]/25 px-4 py-1.5 rounded-full hover:bg-[#0E6B5A]/5 transition-colors"
+            className="text-[#31594B] font-semibold text-[13px] border border-[#31594B]/25 px-4 py-1.5 rounded-full hover:bg-[#31594B]/5 transition-colors"
           >
             התחברות
           </Link>
