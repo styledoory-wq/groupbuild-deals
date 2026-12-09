@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -8,21 +8,48 @@ export type PremiumNavItem = {
   to: string;
   label: string;
   icon: LucideIcon;
+  /** Custom matcher. Must be exclusive across items for a given path. */
   match?: (path: string) => boolean;
   badge?: number;
 };
 
-function isActivePath(pathname: string, to: string, match?: (path: string) => boolean) {
-  if (match) return match(pathname);
-  const roleRoots = new Set(["/resident", "/supplier", "/admin"]);
-  if (roleRoots.has(to) || to === "/" || to === "/home") {
-    return pathname === to || pathname === `${to}/`;
-  }
-  return pathname === to || pathname.startsWith(`${to}/`);
+/**
+ * Pick exactly one active tab: prefer custom matchers, then longest matching prefix.
+ * Role/home roots only win on exact path.
+ */
+export function resolveActiveNavIndex(pathname: string, items: PremiumNavItem[]): number {
+  // 1) Custom matchers that return true — pick the longest `to` among them
+  let best = -1;
+  let bestLen = -1;
+  items.forEach((item, i) => {
+    if (!item.match) return;
+    if (!item.match(pathname)) return;
+    const len = item.to.length;
+    if (len > bestLen) {
+      bestLen = len;
+      best = i;
+    }
+  });
+  if (best >= 0) return best;
+
+  // 2) Fallback: longest prefix, but exact-only for short roots
+  const roots = new Set(["/", "/home", "/resident", "/supplier", "/admin"]);
+  items.forEach((item, i) => {
+    const exact = pathname === item.to || pathname === `${item.to}/`;
+    const nested = !roots.has(item.to) && (pathname === item.to || pathname.startsWith(`${item.to}/`));
+    if (!exact && !nested) return;
+    const len = item.to.length;
+    if (len > bestLen) {
+      bestLen = len;
+      best = i;
+    }
+  });
+  return best;
 }
 
 /**
- * Spec-exact floating dock — used app-wide.
+ * Spec floating dock — single active tab from Router pathname only.
+ * Never rely on NavLink's default `.active` (it double-marks home + nested).
  */
 function PremiumFloatingNavImpl({
   items,
@@ -33,6 +60,10 @@ function PremiumFloatingNavImpl({
 }) {
   const location = useLocation();
   const cols = Math.min(Math.max(items.length, 3), 5);
+  const activeIndex = useMemo(
+    () => resolveActiveNavIndex(location.pathname, items),
+    [location.pathname, items],
+  );
 
   return (
     <nav
@@ -41,18 +72,21 @@ function PremiumFloatingNavImpl({
       className="gb-dock lg:hidden [.keyboard-open_&]:translate-y-[120%] [.keyboard-open_&]:pointer-events-none"
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
     >
-      {items.map(({ to, label, icon: Icon, match, badge }) => {
-        const active = isActivePath(location.pathname, to, match);
+      {items.map(({ to, label, icon: Icon, badge }, index) => {
+        const active = index === activeIndex;
         return (
           <NavLink
             key={to}
             to={to}
+            end={to === "/" || to === "/home" || to === "/resident" || to === "/supplier" || to === "/admin"}
             data-nav={to}
+            aria-current={active ? "page" : undefined}
             onFocus={() => preloadRoute(to)}
             onMouseEnter={() => preloadRoute(to)}
             onPointerDown={() => preloadRoute(to)}
             onTouchStart={() => preloadRoute(to)}
-            className={cn("gb-dock-item", active && "active")}
+            // Function form: ignore RR's isActive — we own exclusivity
+            className={() => cn("gb-dock-item", active && "is-active")}
           >
             <span className="relative inline-grid place-items-center">
               <Icon strokeWidth={active ? 2.2 : 1.8} />

@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Home as HomeIcon } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
-import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
+import { PremiumCategoryTile } from "@/components/premium";
 import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { PROJECT_TYPE_META, stageMeta, type ProjectType } from "@/lib/stageCatalog";
-import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
+import { premiumCategoryImage, premiumStageImage } from "@/lib/premiumStageIcons";
 import {
   loadCategoryProjectStages,
   peekCategoryProjectStages,
   type StageRow,
 } from "@/lib/supplierCatalog";
-
-const BRAND = "#0E6B5A";
 
 interface SupplierLite { id: string; categories: string[] }
 type SupplierRow = { id: string; categories: string[] | null };
@@ -56,7 +54,6 @@ export default function CategoryStages() {
         setResolvedStageKey(sk);
         setCatIds(ids);
       } catch {
-        // Fallback to direct queries if shared cache path fails.
         let sk = stageKeyParam;
         if (!sk) {
           const { data: first } = await supabase
@@ -116,7 +113,7 @@ export default function CategoryStages() {
   }, [suppliers]);
 
   const stageInfo = stageMeta(type, resolvedStageKey);
-  const StageIcon = iconForStage(resolvedStageKey);
+  const stageIcon = premiumStageImage(resolvedStageKey);
 
   const services = useMemo(() => {
     return catIds.flatMap((id) => {
@@ -137,86 +134,80 @@ export default function CategoryStages() {
       style={{ fontFamily: "var(--font-family)", color: "var(--text-primary)", background: "var(--page-bg)" }}
     >
       <div
-        className="mx-auto w-full max-w-[var(--app-max-w)] px-4 pt-[calc(env(safe-area-inset-top)+16px)]"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 32px)" }}
+        className="mx-auto w-full max-w-[var(--app-max-w)]"
+        style={{
+          paddingInline: "var(--page-padding)",
+          paddingTop: "calc(env(safe-area-inset-top) + 16px)",
+          paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)",
+        }}
       >
         <div className="flex items-center justify-between mb-4">
           <button
+            type="button"
             onClick={() => navigate("/resident/categories")}
             aria-label="חזרה"
-            className="w-9 h-9 rounded-full bg-white border border-[#EEF1EF] flex items-center justify-center active:scale-95 transition-transform"
-            style={{ boxShadow: "0 4px 12px rgba(16,24,40,0.08)" }}
+            className="gb-card !w-9 !h-9 !p-0 !rounded-full"
           >
-            <ChevronRight className="h-5 w-5 text-[#1A1A1A]" strokeWidth={2.5} />
+            <ChevronRight className="h-5 w-5" style={{ color: "var(--text-primary)" }} strokeWidth={2.5} />
           </button>
           <div className="text-center">
-            <p className="text-[11px] font-bold text-gray-500 leading-tight">{typeMeta.label}</p>
-            <h1 className="text-[18px] font-extrabold text-[#1A1A1A] leading-tight">
+            <p className="text-[11px] font-bold leading-tight" style={{ color: "var(--text-secondary)" }}>
+              {typeMeta.label}
+            </p>
+            <h1 className="text-[18px] font-extrabold leading-tight" style={{ color: "var(--text-primary)" }}>
               {stageInfo.title}
             </h1>
           </div>
           <button
-            onClick={() => navigate("/resident/dashboard")}
+            type="button"
+            onClick={() => navigate("/resident")}
             aria-label="בית"
             className="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-transform"
-            style={{ background: "rgba(14,107,90,0.10)", color: BRAND }}
+            style={{ background: "rgba(8,120,93,0.10)", color: "var(--brand-primary)" }}
           >
             <HomeIcon className="h-5 w-5" strokeWidth={2.2} />
           </button>
         </div>
 
-        <div className="text-[11.5px] text-gray-500 mb-4 flex items-center gap-1.5 flex-wrap">
-          <button onClick={() => navigate("/resident/categories")} className="hover:text-[#0E6B5A] font-medium">
+        <div className="text-[11.5px] mb-4 flex items-center gap-1.5 flex-wrap" style={{ color: "var(--text-secondary)" }}>
+          <button type="button" onClick={() => navigate("/resident/categories")} className="font-medium" style={{ color: "var(--brand-primary)" }}>
             {typeMeta.label}
           </button>
           <ChevronLeft className="h-3 w-3 shrink-0" />
-          <span className="font-extrabold text-[#1A1A1A]">{stageInfo.title}</span>
+          <span className="font-extrabold" style={{ color: "var(--text-primary)" }}>{stageInfo.title}</span>
         </div>
 
-        {/* Stage summary */}
-        <div
-          className="rounded-[22px] mb-5 p-4 flex items-center gap-3 bg-white border border-[#EEF1EF]"
-          style={{ boxShadow: "0 8px 20px -14px rgba(16,24,40,0.14)" }}
-        >
-          <span
-            className="grid place-items-center w-14 h-14 rounded-full shrink-0"
-            style={{ background: "rgba(14,107,90,0.08)", color: BRAND }}
-          >
-            <StageIcon size={28} strokeWidth={1.7} />
+        <div className="gb-card gb-card--wide mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
+          {stageIcon ? (
+            <img src={stageIcon} alt="" className="gb-card-icon gb-card-icon--lg !mb-0" width={40} height={40} decoding="async" />
+          ) : null}
+          <span className="min-w-0 flex-1 text-right">
+            <span className="gb-card-title !text-[16px] !leading-tight block">{stageInfo.title}</span>
+            <span className="gb-card-subtitle block mt-0.5">בחר שירות ונציג לך את הספקים המומלצים</span>
           </span>
-          <div className="flex-1 min-w-0 text-right">
-            <h2 className="text-[18px] font-extrabold text-[#1A1A1A] leading-tight">
-              {stageInfo.title}
-            </h2>
-            <p className="text-[12px] text-gray-500 leading-snug mt-1">
-              בחר שירות ונציג לך את הספקים המומלצים
-            </p>
-          </div>
         </div>
 
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[16px] font-extrabold text-[#1A1A1A] m-0">שירותים בתחום</h3>
-          <span className="text-[12px] font-semibold text-[#6B7280]">{services.length} קטגוריות</span>
+          <h3 className="text-[16px] font-extrabold m-0" style={{ color: "var(--text-primary)" }}>שירותים בתחום</h3>
+          <span className="text-[12px] font-semibold" style={{ color: "var(--text-secondary)" }}>{services.length} קטגוריות</span>
         </div>
 
         {services.length === 0 ? (
-          <div
-            className="rounded-[22px] p-6 text-center text-[13px] text-gray-500 bg-white border border-[#EEF1EF]"
-            style={{ boxShadow: "0 8px 20px -14px rgba(16,24,40,0.14)" }}
-          >
-            שירותים יתווספו בקרוב בשלב זה
+          <div className="gb-card !h-auto !py-6 !cursor-default" style={{ pointerEvents: "none" }}>
+            <span className="gb-card-subtitle">שירותים יתווספו בקרוב בשלב זה</span>
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-3.5">
-            {services.map((c) => (
-              <Link key={c.id} to={`/resident/categories/${c.id}`} className="block">
-                <CategorySquareCard
-                  title={c.name}
-                  Icon={iconForCategory(c.id, c.name)}
-                  count={c.count}
-                  as="div"
-                />
-              </Link>
+          <div className="categories-grid">
+            {services.map((c, i) => (
+              <PremiumCategoryTile
+                key={c.id}
+                title={c.name}
+                iconSrc={premiumCategoryImage(c.id, c.name)}
+                count={c.count}
+                countUnit="ספקים"
+                eager={i < 6}
+                onClick={() => navigate(`/resident/categories/${c.id}`)}
+              />
             ))}
           </div>
         )}

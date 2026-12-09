@@ -9,11 +9,13 @@ type Props = {
   onClick?: () => void;
   className?: string;
   wide?: boolean;
+  /** Eager for above-the-fold; lazy elsewhere */
+  eager?: boolean;
 };
 
 /**
- * Spec-exact neumorphic category card (GPT recovery CSS).
- * Press → momentary emerald glow only.
+ * Spec-exact neumorphic category card.
+ * Press → momentary emerald glow; motion via transform only.
  */
 export function PremiumCategoryTile({
   title,
@@ -24,6 +26,7 @@ export function PremiumCategoryTile({
   onClick,
   className,
   wide = false,
+  eager = false,
 }: Props) {
   const soon = typeof count === "number" && count === 0;
   const bottom =
@@ -44,6 +47,9 @@ export function PremiumCategoryTile({
           width={wide ? 40 : 36}
           height={wide ? 40 : 36}
           draggable={false}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={eager ? "high" : "low"}
         />
       ) : null}
       <span className={wide ? "min-w-0 flex-1" : undefined}>

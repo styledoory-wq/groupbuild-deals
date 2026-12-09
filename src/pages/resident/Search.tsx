@@ -9,7 +9,7 @@ import { SupplierLogo } from "@/components/suppliers/SupplierLogo";
 import { Seo } from "@/components/seo/Seo";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
-import { iconForCategory } from "@/lib/categoryIcons";
+import { premiumCategoryImage } from "@/lib/premiumStageIcons";
 import { useApp } from "@/store/AppStore";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
@@ -174,23 +174,35 @@ export default function SearchPage() {
                   </h2>
                   <div className="space-y-2.5">
                     {catalog.map((h) => {
-                      const CategoryIcon = iconForCategory(h.id, h.name);
+                      const icon = premiumCategoryImage(h.id, h.name);
                       return (
                         <Link
                           key={h.id}
                           to={catalogHref(h)}
-                          className="flex items-center gap-3 bg-white rounded-[20px] p-3 shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)] active:scale-[0.99] transition-transform"
+                          className="flex items-center gap-3 p-3 active:scale-[0.99] transition-transform"
+                          style={{
+                            borderRadius: "var(--card-radius)",
+                            background: "var(--card-gradient)",
+                            border: "1.5px solid rgba(255,255,255,0.85)",
+                            boxShadow: "0 5px 8px -3px rgba(38,75,66,0.16), inset 0 1px 2px rgba(255,255,255,0.95)",
+                            transitionDuration: "120ms",
+                          }}
                         >
-                          <span className="h-11 w-11 rounded-2xl bg-[#0E6B5A]/10 flex items-center justify-center shrink-0">
-                            <CategoryIcon className="h-5 w-5 text-[#0E6B5A]" strokeWidth={2} />
+                          <span
+                            className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
+                            style={{ background: "rgba(8,120,93,0.08)" }}
+                          >
+                            {icon ? (
+                              <img src={icon} alt="" width={28} height={28} className="object-contain" loading="lazy" decoding="async" />
+                            ) : null}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[15px] text-[#1F2937] truncate tracking-tight">{h.name}</p>
-                            <p className="text-[11px] text-[#0E6B5A] font-semibold mt-0.5">
+                            <p className="font-bold text-[15px] truncate tracking-tight" style={{ color: "var(--text-primary)" }}>{h.name}</p>
+                            <p className="text-[11px] font-semibold mt-0.5" style={{ color: "var(--brand-primary)" }}>
                               {h.supplier_count > 0 ? `${h.supplier_count} ספקים` : "בקרוב"}
                             </p>
                           </div>
-                          <ChevronLeft className="h-4 w-4 text-[#6B7280] shrink-0" strokeWidth={2.2} />
+                          <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: "var(--text-secondary)" }} strokeWidth={2.2} />
                         </Link>
                       );
                     })}
