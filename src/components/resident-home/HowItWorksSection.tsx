@@ -22,7 +22,7 @@ export function HowItWorksSection() {
   return (
     <section className="px-4 mt-6">
       <Reveal>
-        <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#E8F5F1] text-[#0E6B5A] text-[11px] font-extrabold mb-2.5">
+        <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
           3 צעדים
         </div>
         <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
@@ -37,7 +37,7 @@ export function HowItWorksSection() {
         {STEPS.map((s, i) => (
           <Reveal key={s.n} delayMs={80 * (i + 1)}>
             <article className="grid grid-cols-[44px_1fr] gap-3 p-3.5 rounded-[20px] gb-premium-surface">
-              <div className="h-11 w-11 rounded-2xl bg-[#E8F5F1] text-[#0E6B5A] font-extrabold text-[16px] flex items-center justify-center">
+              <div className="h-11 w-11 rounded-2xl bg-[#EAE5DC] text-[#31594B] font-extrabold text-[16px] flex items-center justify-center">
                 {s.n}
               </div>
               <div>
