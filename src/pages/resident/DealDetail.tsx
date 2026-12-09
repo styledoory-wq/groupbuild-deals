@@ -1012,90 +1012,11 @@ export default function DealDetail() {
 
   // Tier computations for the integrated green pricing card
   const sortedTiers = [...tiers].sort((a, b) => a.minParticipants - b.minParticipants);
-  const activeIdx = activeTier
-    ? sortedTiers.findIndex((t) => t.minParticipants === activeTier.minParticipants)
-    : -1;
-  // "Has anyone actually joined?" — drives whether to show a starter slot.
-  const hasAnyJoiners = participantCount > 0 && activeIdx >= 0;
-  const stepCount = sortedTiers.length;
-  const ladderFill = stepCount > 1 && activeIdx >= 0
-    ? Math.round((activeIdx / (stepCount - 1)) * 100)
-    : activeIdx >= 0 ? 100 : 0;
-  const bestTier = sortedTiers[sortedTiers.length - 1];
-  const bestDisplay = bestTier ? describeTier(offerType, bestTier) : null;
+  const bestDisplay = sortedTiers.length ? describeTier(offerType, sortedTiers[sortedTiers.length - 1]) : null;
   const activeDisplay = activeTier ? describeTier(offerType, activeTier) : null;
-  const savingsPerPerson =
-    bestDisplay?.effectivePrice != null && activeDisplay?.effectivePrice != null
-      ? Math.max(0, activeDisplay.effectivePrice - bestDisplay.effectivePrice)
-      : null;
-
-  // ----- Build a 3-slot window of tier blocks (past / active / future) -----
-  // When no one has joined yet, prepend a synthetic "current state" card so the
-  // user sees both where things stand now AND the first price-drop target.
-  type WindowItem =
-    | { kind: "starter"; state: "active" }
-    | { kind: "tier"; tier: OfferTier; state: "past" | "active" | "future" };
-
-  const tierWindow: WindowItem[] = (() => {
-    if (sortedTiers.length === 0) return [];
-    if (!hasAnyJoiners) {
-      const visible = sortedTiers.slice(0, 2);
-      return [
-        { kind: "starter", state: "active" } as const,
-        ...visible.map((t) => ({ kind: "tier" as const, tier: t, state: "future" as const })),
-      ];
-    }
-    if (sortedTiers.length <= 3) {
-      return sortedTiers.map((t, idx) => ({
-        kind: "tier" as const,
-        tier: t,
-        state: (idx < activeIdx ? "past" : idx === activeIdx ? "active" : "future") as "past" | "active" | "future",
-      }));
-    }
-    let start = Math.max(0, activeIdx - 1);
-    if (start + 3 > sortedTiers.length) start = sortedTiers.length - 3;
-    return sortedTiers.slice(start, start + 3).map((t) => {
-      const idxInAll = sortedTiers.findIndex((x) => x.minParticipants === t.minParticipants);
-      return {
-        kind: "tier" as const,
-        tier: t,
-        state: (idxInAll < activeIdx ? "past" : idxInAll === activeIdx ? "active" : "future") as "past" | "active" | "future",
-      };
-    });
-  })();
-
-  // Current effective price — what the user actually pays right now.
-  // When nobody has joined yet, show the BASE price (reference) so the user
-  // understands the group discount hasn't kicked in. Falls back to the first
-  // tier / display price only if no reference price is configured.
-  const currentEffectivePrice = hasAnyJoiners
-    ? (activeDisplay?.effectivePrice ?? display.effectivePrice ?? null)
-    : (display.referencePrice ?? display.effectivePrice ?? null);
-
-  // Savings per person if we advance to the NEXT tier (immediate motivation)
+  const currentEffectivePrice = activeTier && participantCount >= activeTier.minParticipants ? activeDisplay?.effectivePrice ?? null : (deal.base_price || deal.original_price || null);
   const nextDisplay = nextTier ? describeTier(offerType, nextTier) : null;
-  const savingsToNext =
-    currentEffectivePrice != null && nextDisplay?.effectivePrice != null
-      ? Math.max(0, currentEffectivePrice - nextDisplay.effectivePrice)
-      : null;
-  // For percentage offers (no shekel prices), motivation is shown as extra discount points.
-  const extraDiscountToNext =
-    nextDisplay?.discountPercent != null && activeDisplay?.discountPercent != null
-      ? Math.max(0, nextDisplay.discountPercent - activeDisplay.discountPercent)
-      : null;
-  // Total group savings — relative to the FIRST tier's price (entry-point price),
-  // so we don't show fake savings just because someone joined the lowest tier.
-  const firstTier = sortedTiers[0];
-  const firstTierDisplay = firstTier ? describeTier(offerType, firstTier) : null;
-  const groupSavings =
-    firstTierDisplay?.effectivePrice != null && currentEffectivePrice != null
-      ? Math.max(0, firstTierDisplay.effectivePrice - currentEffectivePrice) * participantCount
-      : 0;
-  // Total max savings possible — from the reference (no-group) price all the way to the best tier
-  const maxPossibleSavings =
-    display.referencePrice != null && bestDisplay?.effectivePrice != null
-      ? Math.max(0, display.referencePrice - bestDisplay.effectivePrice)
-      : savingsPerPerson;
+  const savingsToNext = currentEffectivePrice != null && nextDisplay?.effectivePrice != null ? Math.max(0,currentEffectivePrice-nextDisplay.effectivePrice) : null;
 
   const handleWhatsAppShare = () => {
     if (typeof window === "undefined") return;
@@ -1106,13 +1027,6 @@ export default function DealDetail() {
     const text = `🏘️ ${deal.title}\n\n${tierLine}\n\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
-
-  const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-    <h2 className="text-[16px] font-extrabold text-[#1F2937] mb-3 px-1 flex items-center gap-2">
-      <span className="w-1 h-5 bg-[#0E6B5A] rounded-full" />
-      {children}
-    </h2>
-  );
 
   return (
     <MobileShell className="gb-deal-detail">
@@ -1492,7 +1406,7 @@ export default function DealDetail() {
       )}
 
       {/* Spacer for sticky CTA */}
-      <div aria-hidden className="h-48" />
+      <div aria-hidden className="h-24" />
 
 
 
@@ -1500,7 +1414,7 @@ export default function DealDetail() {
       {!isSupplierPreview && !isRegularListing && (
       <div
         className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 12px)" }}
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
       >
         <div className="gb-deal-action pointer-events-auto w-full max-w-screen-sm px-4 pt-2 pb-2">
           {interested ? (
@@ -1542,7 +1456,7 @@ export default function DealDetail() {
                 <Button
                   onClick={handleJoinClick}
                   disabled={submittingInterest || joinBlocked}
-                  className="flex-1 h-14 rounded-2xl bg-[#0E6B5A] hover:bg-[#0E6B5A]/95 text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40 disabled:opacity-60"
+                  className="gb-premium-cta flex-1 h-14 rounded-2xl text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40 disabled:opacity-60"
                 >
                   {submittingInterest || feeLoading ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -1574,14 +1488,14 @@ export default function DealDetail() {
       {!isSupplierPreview && isRegularListing && (
         <div
           className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 12px)" }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
         >
           <div className="gb-deal-action pointer-events-auto w-full max-w-screen-sm px-4 pt-2 pb-2">
             <div className="flex items-stretch gap-2">
               <Button
                 onClick={handleRequestGroupBuy}
                 disabled={groupBuyRequested}
-                className="flex-1 h-14 rounded-2xl bg-[#0E6B5A] hover:bg-[#0E6B5A]/95 text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40"
+                className="gb-premium-cta flex-1 h-14 rounded-2xl text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40"
               >
                 <Users className="h-4 w-4 ml-1.5" />
                 {groupBuyRequested ? "הבקשה נשלחה ✓" : "בקש קבוצת רכישה"}
@@ -1605,13 +1519,13 @@ export default function DealDetail() {
       {isSupplierPreview && (
         <div
           className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 12px)" }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
         >
           <div className="gb-deal-action pointer-events-auto w-full max-w-screen-sm px-4 pt-2 pb-2">
             <div className="flex items-stretch gap-2">
               <Link
                 to={`/supplier/offers/${deal.id}/edit`}
-                className="flex-1 h-14 rounded-2xl bg-[#0E6B5A] hover:bg-[#0E6B5A]/95 text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40 flex items-center justify-center gap-2"
+                className="gb-premium-cta flex-1 h-14 rounded-2xl text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40 flex items-center justify-center gap-2"
               >
                 <Pencil className="h-4 w-4" />
                 עריכת ההצעה
@@ -1891,7 +1805,7 @@ export default function DealDetail() {
         </DialogContent>
       </Dialog>
 
-      <BottomNav role={isSupplierPreview ? "supplier" : "resident"} />
+      {/* Deal detail has a dedicated action dock; back navigation remains in the header. */}
     </MobileShell>
   );
 }
