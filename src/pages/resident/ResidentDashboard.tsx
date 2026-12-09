@@ -369,7 +369,7 @@ export default function ResidentDashboard() {
             {city && (
               <button
                 onClick={() => navigate("/resident/profile/edit")}
-                className="mt-1.5 inline-flex items-center gap-1 text-[12px] text-[#0E6B5A] font-medium active:opacity-70"
+                className="mt-1.5 inline-flex items-center gap-1 text-[12px] text-[#31594B] font-medium active:opacity-70"
               >
                 <MapPin className="h-3 w-3" strokeWidth={2.4} /> {city}
               </button>
@@ -395,11 +395,11 @@ export default function ResidentDashboard() {
         <section className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/my-offers")}
-            className="gb-premium-cta w-full text-right rounded-3xl p-5 border border-[#0E6B5A] shadow-[0_10px_30px_-12px_rgba(14,107,90,0.45)] active:scale-[0.99] transition-transform relative overflow-hidden"
-            style={{ background: "linear-gradient(135deg,#0E6B5A 0%,#0A5547 60%,#063C33 100%)" }}
+            className="gb-premium-cta w-full text-right rounded-3xl p-5 border border-[#31594B] shadow-[0_10px_30px_-12px_rgba(14,107,90,0.45)] active:scale-[0.99] transition-transform relative overflow-hidden"
+            style={{ background: "linear-gradient(135deg,#31594B 0%,#263F34 60%,#192F28 100%)" }}
           >
             <div className="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-12 -right-6 w-48 h-48 rounded-full bg-[#34A88E]/25 blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-12 -right-6 w-48 h-48 rounded-full bg-[#789386]/25 blur-3xl pointer-events-none" />
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-3">
                 <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full border border-white/20">
@@ -436,22 +436,22 @@ export default function ResidentDashboard() {
         {isCommittee && (
           <section className="px-5 mt-5">
             <div
-              className="rounded-3xl p-5 border border-[#0E6B5A]/20 shadow-sm relative overflow-hidden"
-              style={{ background: "linear-gradient(135deg,#FFFFFF 0%,#E8F1EE 100%)" }}
+              className="rounded-3xl p-5 border border-[#31594B]/20 shadow-sm relative overflow-hidden"
+              style={{ background: "linear-gradient(135deg,#FFFFFF 0%,#EAE5DC 100%)" }}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="h-9 w-9 rounded-2xl bg-[#0E6B5A] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-2xl bg-[#31594B] flex items-center justify-center">
                     <Building2 className="h-4 w-4 text-white" strokeWidth={2.4} />
                   </div>
                   <div className="text-right">
                     <div className="text-[15px] font-bold text-[#1C1C1E] tracking-tight leading-tight">ועד הבית שלי</div>
-                    <div className="text-[11px] text-[#0E6B5A] font-semibold mt-0.5">נציג מאושר</div>
+                    <div className="text-[11px] text-[#31594B] font-semibold mt-0.5">נציג מאושר</div>
                   </div>
                 </div>
                 <button
                   onClick={() => navigate("/committee")}
-                  className="text-[12px] font-semibold text-[#0E6B5A] inline-flex items-center gap-0.5"
+                  className="text-[12px] font-semibold text-[#31594B] inline-flex items-center gap-0.5"
                 >
                   ניהול <ChevronLeft className="h-3 w-3" strokeWidth={2.4} />
                 </button>
@@ -466,13 +466,13 @@ export default function ResidentDashboard() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setQuoteOpen(true)}
-                  className="bg-[#0E6B5A] text-white rounded-2xl py-3 px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition"
+                  className="bg-[#31594B] text-white rounded-2xl py-3 px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={2.6} /> יזום עסקה
                 </button>
                 <button
                   onClick={() => navigate("/committee")}
-                  className="bg-white border border-[#0E6B5A]/20 text-[#0E6B5A] rounded-2xl py-3 px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition"
+                  className="bg-white border border-[#31594B]/20 text-[#31594B] rounded-2xl py-3 px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition"
                 >
                   <ClipboardList className="h-3.5 w-3.5" strokeWidth={2.6} /> משימות וניהול
                 </button>
@@ -492,7 +492,7 @@ export default function ResidentDashboard() {
               onClick={() => navigate("/resident/categories")}
               className="w-full text-right gb-premium-surface rounded-3xl shadow-sm p-5 active:scale-[0.99] transition-transform"
             >
-              <div className="text-[12px] text-[#0E6B5A] font-semibold mb-1">חיפוש לפי קטגוריה</div>
+              <div className="text-[12px] text-[#31594B] font-semibold mb-1">חיפוש לפי קטגוריה</div>
               <div className="text-[17px] font-bold text-[#1C1C1E] tracking-tight leading-tight">
                 מה אתה צריך עכשיו?
               </div>
@@ -508,7 +508,7 @@ export default function ResidentDashboard() {
         <div className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/demand/new")}
-            className="w-full text-right bg-gradient-to-l from-[#0E6B5A] to-[#137a68] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
+            className="w-full text-right bg-gradient-to-l from-[#31594B] to-[#537463] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -536,7 +536,7 @@ export default function ResidentDashboard() {
         <SectionHeader
           title="בשבילך עכשיו"
           subtitle="הצעות חמות באזורך"
-          action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#0E6B5A]">הצג הכל</button>}
+          action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#31594B]">הצג הכל</button>}
         />
         <div className="mt-3">
           {feedLoading && feedItems.length === 0 ? (
@@ -552,10 +552,10 @@ export default function ResidentDashboard() {
                   className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] bg-white overflow-hidden animate-pulse"
                   style={{ minHeight: 200 }}
                 >
-                  <div className="h-28 bg-[#EEEAE3]" />
+                  <div className="h-28 bg-[#E0D9CF]" />
                   <div className="p-3 space-y-2">
-                    <div className="h-3 w-3/4 rounded bg-[#EEEAE3]" />
-                    <div className="h-3 w-1/2 rounded bg-[#EEEAE3]" />
+                    <div className="h-3 w-3/4 rounded bg-[#E0D9CF]" />
+                    <div className="h-3 w-1/2 rounded bg-[#E0D9CF]" />
                   </div>
                 </div>
               ))}
@@ -583,10 +583,10 @@ export default function ResidentDashboard() {
               )}
               <button
                 onClick={() => navigate("/resident/deals")}
-                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#0E6B5A]/40 bg-white flex flex-col items-center justify-center gap-2 text-[#0E6B5A] active:scale-[0.98] transition"
+                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 bg-white flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
                 style={{ minHeight: 200 }}
               >
-                <div className="h-10 w-10 rounded-full bg-[#0E6B5A]/10 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#31594B]/10 flex items-center justify-center">
                   <TrendingUp className="h-4 w-4" strokeWidth={2.4} />
                 </div>
                 <span className="text-[12px] font-semibold">הצג הכל</span>
@@ -641,7 +641,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
       <SectionHeader
         title="הפרויקט שלי"
         subtitle={`${p.progressPct}% הושלם`}
-        action={<button onClick={onOpen} className="text-[14px] font-medium text-[#0E6B5A]">ניהול פרויקט</button>}
+        action={<button onClick={onOpen} className="text-[14px] font-medium text-[#31594B]">ניהול פרויקט</button>}
       />
       <div className="mt-3 w-full gb-premium-surface rounded-3xl shadow-sm p-4">
         <button onClick={onOpen} className="w-full text-right active:scale-[0.99] transition-transform">
@@ -650,7 +650,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
               <div className="text-[16px] font-bold text-[#1C1C1E] tracking-tight leading-tight truncate">{title}</div>
               <div className="text-[12px] text-[#8E8E93] mt-1 truncate">שלב נוכחי: {stageLabel}</div>
             </div>
-            <span className="shrink-0 text-[10px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-1 rounded-full">
+            <span className="shrink-0 text-[10px] font-bold text-[#31594B] bg-[#31594B]/10 px-2 py-1 rounded-full">
               {stages.length > 0 ? `שלב ${currentIdx + 1}/${stages.length}` : "פעיל"}
             </span>
           </div>
@@ -695,7 +695,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
 
 function MiniInfo({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="bg-[#FAFAF7] rounded-xl p-2.5 text-center border border-[#F1EFEA]">
+    <div className="bg-[#F6F2EA] rounded-xl p-2.5 text-center border border-[#F1EFEA]">
       <div className="text-[10px] text-[#8E8E93] mb-0.5 font-medium">{label}</div>
       <div className="text-[13px] font-bold text-[#1C1C1E] tabular-nums truncate">{value}</div>
       {hint && <div className="text-[9.5px] text-[#8E8E93] mt-0.5 tabular-nums truncate">{hint}</div>}
@@ -708,7 +708,7 @@ function Kpi({ label, value, accent }: { label: string; value: string; accent?: 
   return (
     <div className="gb-premium-surface rounded-2xl p-3">
       <div className="text-[11px] font-medium text-[#8E8E93] mb-1">{label}</div>
-      <div className={`text-[20px] font-bold tracking-tight leading-none tabular-nums truncate ${accent ? "text-[#0E6B5A]" : "text-[#1C1C1E]"}`}>{value}</div>
+      <div className={`text-[20px] font-bold tracking-tight leading-none tabular-nums truncate ${accent ? "text-[#31594B]" : "text-[#1C1C1E]"}`}>{value}</div>
     </div>
   );
 }
@@ -779,15 +779,15 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
         </div>
         <div className="mt-auto pt-2 flex items-center justify-between">
           {discount > 0 ? (
-            <span className="inline-flex items-center gap-1 text-[10px] text-[#0E6B5A] font-semibold bg-[#0E6B5A]/10 px-1.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[10px] text-[#31594B] font-semibold bg-[#31594B]/10 px-1.5 py-0.5 rounded-full">
               <TrendingUp className="h-2.5 w-2.5" strokeWidth={2.4} /> חיסכון {discount}%
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[10px] text-[#0E6B5A] font-semibold">
+            <span className="inline-flex items-center gap-1 text-[10px] text-[#31594B] font-semibold">
               <TrendingUp className="h-2.5 w-2.5" strokeWidth={2.4} /> פעיל
             </span>
           )}
-          <span className="text-[11px] font-semibold text-[#0E6B5A]">לפרטים ←</span>
+          <span className="text-[11px] font-semibold text-[#31594B]">לפרטים ←</span>
         </div>
       </div>
     </button>
@@ -806,7 +806,7 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
             key={i}
             className="h-9 w-9 rounded-full border-2 border-white flex items-center justify-center text-white text-[11px] font-semibold"
             style={{
-              background: ["#0E6B5A", "#34A88E", "#1F4D45"][i],
+              background: ["#31594B", "#789386", "#1F4D45"][i],
               marginRight: i === 0 ? 0 : -12,
               zIndex: 3 - i,
             }}
@@ -816,7 +816,7 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
         ))}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[12px] text-[#0E6B5A] font-semibold mb-0.5 inline-flex items-center gap-1">
+        <div className="text-[12px] text-[#31594B] font-semibold mb-0.5 inline-flex items-center gap-1">
           <Users className="h-3 w-3" strokeWidth={2.4} />
           {joiners} שכנים הצטרפו
         </div>
