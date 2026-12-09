@@ -6,7 +6,7 @@ export function WhatIsSection() {
       {/* eager: card overlaps the hero and must be sharp on first paint */}
       <Reveal eager>
         <div className="gb-premium-surface rounded-[24px] p-5">
-          <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#E8F5F1] text-[#0E6B5A] text-[11px] font-extrabold mb-2.5">
+          <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
             למה זה משתלם
           </div>
           <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
@@ -18,7 +18,7 @@ export function WhatIsSection() {
 
           <div
             className="mt-4 rounded-[22px] p-4 text-white space-y-2.5 shadow-[0_12px_28px_-16px_rgba(14,107,90,0.45)]"
-            style={{ background: "linear-gradient(135deg, #0E6B5A 0%, #1A8870 55%, #34A88E 100%)" }}
+            style={{ background: "linear-gradient(135deg, #31594B 0%, #537463 55%, #789386 100%)" }}
           >
             {[
               "דיירים בפרויקט / בניין",
