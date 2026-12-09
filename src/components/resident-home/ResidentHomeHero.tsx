@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
 import { UserCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
 import { useRef } from "react";
 import { GlobalSearchBar } from "@/components/public/GlobalSearchBar";
 import { HeroBrandLockup } from "@/components/marketing/HeroBrandLockup";
 import { HeroBackground } from "@/components/marketing/HeroBackground";
 import { MotionHover } from "@/components/motion/MotionHover";
-import { useHeroScrollMotion } from "@/lib/motion/useHeroScrollMotion";
 import { RESIDENT_HERO_BG, RESIDENT_HERO_LQIP } from "@/lib/heroBackgrounds";
 
 const QUICK_CHIPS = [
@@ -32,9 +30,6 @@ function setResidentIntent() {
  */
 export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
-  const { bgScale, bgY, titleY, titleOpacity } = useHeroScrollMotion(heroRef, isMobile);
-  const motionOn = false;
 
   const titleBlock = (
     <>
@@ -111,8 +106,6 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         lqip={RESIDENT_HERO_LQIP}
         objectPosition="center 30%"
         enabled={false}
-        motionScale={bgScale}
-        motionY={bgY}
       />
 
       <div
@@ -157,31 +150,11 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         </header>
 
         <div className="max-w-[17.5rem] mt-2">
-          {motionOn ? (
-            <motion.div
-              initial={{ opacity: 0.92, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <motion.div style={{ y: titleY, opacity: titleOpacity }}>{titleBlock}</motion.div>
-            </motion.div>
-          ) : (
-            titleBlock
-          )}
+          {titleBlock}
         </div>
 
         <div className="mt-auto pt-6 w-full max-w-md pb-2">
-          {motionOn ? (
-            <motion.div
-              initial={{ opacity: 0.92, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {ctaBlock}
-            </motion.div>
-          ) : (
-            ctaBlock
-          )}
+          {ctaBlock}
         </div>
       </div>
     </section>
