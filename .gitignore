@@ -29,3 +29,6 @@ resources/*/.splash-source.png
 *.njsproj
 *.sln
 *.sw?
+
+# Generated deterministic catalog icons
+/public/assets/icons-emerald-v1/
