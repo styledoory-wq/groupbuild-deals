@@ -13,7 +13,12 @@ const WANTS_ADMIN = MODE !== "residents" && MODE !== "suppliers";
 const routePreloads: Record<string, PreloadFn> = {
   ...(WANTS_RESIDENT
     ? {
-        // Primary tabs are eager in ResidentRoutes — keep preload as no-ops / detail pages.
+        // Primary tabs are eager — keep preload as no-ops / detail pages.
+        "/": () => Promise.resolve(),
+        "/home": () => Promise.resolve(),
+        "/categories": () => Promise.resolve(),
+        "/search": () => Promise.resolve(),
+        "/deals": () => Promise.resolve(),
         "/resident": () => Promise.resolve(),
         "/resident/deals": () => Promise.resolve(),
         "/resident/search": () => Promise.resolve(),

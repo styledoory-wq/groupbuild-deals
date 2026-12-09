@@ -28,9 +28,11 @@ export default function Gateway() {
     navigate(user.role === "supplier" ? "/supplier" : "/resident", { replace: true });
   }, [authReady, user, needsOnboarding, navigate]);
 
-  if (!authReady || user) {
+  // Logged-in users redirect — keep a soft shell instead of a blank wait.
+  if (user) {
     return <div style={{ minHeight: "100dvh", background: "#F7F5F0" }} aria-hidden />;
   }
+  // Guests (and still-checking auth) see the chooser immediately.
 
   return (
     <div

@@ -9,6 +9,12 @@ import Gateway from "@/pages/marketing/Gateway";
 import SuppliersLanding from "@/pages/marketing/SuppliersLanding";
 import ResidentsLanding from "@/pages/marketing/ResidentsLanding";
 
+// Guest discovery tabs are eager — same screens as resident bottom-nav.
+import CategoriesList from "@/pages/resident/CategoriesList";
+import CategorySuppliers from "@/pages/resident/CategorySuppliers";
+import DealsList from "@/pages/resident/DealsList";
+import SearchPage from "@/pages/resident/Search";
+
 const Auth = lazy(() => import("@/pages/Auth"));
 const Onboarding = lazy(() => import("@/pages/Onboarding"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
@@ -20,14 +26,10 @@ const SupplierProfile = lazy(() => import("@/pages/SupplierProfile"));
 const PublicSupplierRedirect = lazy(() => import("@/pages/public/PublicSupplierRedirect"));
 const PublicCategoryRedirect = lazy(() => import("@/pages/public/PublicCategoryRedirect"));
 const CityCategoryPage = lazy(() => import("@/pages/public/CityCategoryPage"));
-const CategoriesList = lazy(() => import("@/pages/resident/CategoriesList"));
-const CategorySuppliers = lazy(() => import("@/pages/resident/CategorySuppliers"));
-const DealsList = lazy(() => import("@/pages/resident/DealsList"));
 const DealDetail = lazy(() => import("@/pages/resident/DealDetail"));
 const SharedDeal = lazy(() => import("@/pages/SharedDeal"));
 const DeepLinkRedirect = lazy(() => import("@/pages/public/DeepLinkRedirect"));
 const Browse = lazy(() => import("@/pages/Browse"));
-const SearchPage = lazy(() => import("@/pages/resident/Search"));
 const PublicPrivacy = lazy(() => import("@/pages/Privacy"));
 const PublicSupport = lazy(() => import("@/pages/Support"));
 const NotificationSettings = lazy(() => import("@/pages/NotificationSettings"));

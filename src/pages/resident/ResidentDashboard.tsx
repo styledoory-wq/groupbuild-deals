@@ -24,6 +24,7 @@ import { CURRENT_IDX_KEY } from "@/lib/projectStore";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
 import { InviteSupplierSheet } from "@/components/resident/InviteSupplierSheet";
 import { getCreditSummary } from "@/lib/supplierReferral";
+import { peekDealsList } from "@/lib/dealsListCache";
 
 const STAGES: { id: StageId; title: string; description: string; icon: typeof PencilRuler; dbStage?: string }[] = [
   { id: "planning",     title: "תכנון ועיצוב",       description: "אדריכלות ועיצוב פנים",            icon: PencilRuler, dbStage: "planning" },
@@ -48,6 +49,22 @@ interface MiniDeal {
   joiners?: number;
 }
 
+function seedAreaDeals(): MiniDeal[] {
+  const cached = peekDealsList("all");
+  if (!cached?.deals?.length) return [];
+  return cached.deals
+    .filter((d) => d.status === "active")
+    .slice(0, 5)
+    .map((d) => ({
+      id: d.id,
+      title: d.title,
+      cover_image_url: d.cover_image_url,
+      supplier_name: d.supplier_name,
+      discount_percentage: d.discount_percentage,
+      joiners: cached.counts[d.id] ?? 0,
+    }));
+}
+
 type FeedItem =
   | { kind: "deal"; deal: MiniDeal }
   | { kind: "activity"; dealId: string; dealTitle: string; joiners: number };
@@ -62,7 +79,8 @@ export default function ResidentDashboard() {
   const [projectName, setProjectName] = useState("");
   const [currentStage, setCurrentStage] = useState<StageId>("planning");
   const [journey, setJourney] = useState<JourneyId>("new_build");
-  const [areaDeals, setAreaDeals] = useState<MiniDeal[]>([]);
+  const [areaDeals, setAreaDeals] = useState<MiniDeal[]>(() => seedAreaDeals());
+  const [feedLoading, setFeedLoading] = useState(() => seedAreaDeals().length === 0);
   const [areaSuppliersCount, setAreaSuppliersCount] = useState(0);
   const [joinedCount, setJoinedCount] = useState(0);
   const [estimatedSavings, setEstimatedSavings] = useState(0);
@@ -80,6 +98,7 @@ export default function ResidentDashboard() {
     let cancelled = false;
     (async () => {
       try {
+        if (areaDeals.length === 0) setFeedLoading(true);
         const uid = user.id;
         const { data: prof } = await supabase
           .from("profiles")
@@ -256,11 +275,15 @@ export default function ResidentDashboard() {
         setJourney(jr);
         setAreaDeals(nextDeals); setAreaSuppliersCount(supCountRes.count ?? 0); setJoinedCount(joined);
         setEstimatedSavings(savings);
+        setFeedLoading(false);
       } catch (e) {
         console.error("[ResidentDashboard] load error", e);
+        if (!cancelled) setFeedLoading(false);
       }
     })();
     return () => { cancelled = true; };
+    // areaDeals seed is only for first paint — omit from deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, user?.id, user?.name]);
 
   // Detect committee role + load building stats
@@ -516,7 +539,28 @@ export default function ResidentDashboard() {
           action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#0E6B5A]">הצג הכל</button>}
         />
         <div className="mt-3">
-          {feedItems.length === 0 ? (
+          {feedLoading && feedItems.length === 0 ? (
+            <div
+              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              dir="rtl"
+              aria-busy
+              aria-label="טוען הצעות"
+            >
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] bg-white overflow-hidden animate-pulse"
+                  style={{ minHeight: 200 }}
+                >
+                  <div className="h-28 bg-[#EEEAE3]" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-3 w-3/4 rounded bg-[#EEEAE3]" />
+                    <div className="h-3 w-1/2 rounded bg-[#EEEAE3]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : feedItems.length === 0 ? (
             <div className="mx-5 bg-white rounded-3xl border border-[#E5E5EA] shadow-sm p-7 text-center">
               <div className="h-12 w-12 mx-auto rounded-2xl bg-[#F7F5F0] flex items-center justify-center mb-3">
                 <Sparkles className="h-5 w-5 text-[#8E8E93]" />

@@ -8,12 +8,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { PROJECT_TYPE_META, stageMeta, type ProjectType } from "@/lib/stageCatalog";
 import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
+import {
+  loadCategoryProjectStages,
+  peekCategoryProjectStages,
+  type StageRow,
+} from "@/lib/supplierCatalog";
 
 const BRAND = "#0E6B5A";
 
 interface SupplierLite { id: string; categories: string[] }
 type SupplierRow = { id: string; categories: string[] | null };
 type SupplierCategoryRow = { supplier_id: string; category_id: string };
+
+function resolveStageCats(rows: StageRow[], type: ProjectType, stageKeyParam: string) {
+  const forType = rows
+    .filter((r) => r.project_type === type)
+    .sort((a, b) => a.display_order - b.display_order);
+  const sk = stageKeyParam || forType[0]?.stage_key || "";
+  const ids = sk
+    ? forType.filter((r) => r.stage_key === sk).map((r) => r.category_id)
+    : [];
+  return { sk, ids };
+}
 
 export default function CategoryStages() {
   const { categories } = useApp();
@@ -23,28 +39,22 @@ export default function CategoryStages() {
   const stageKeyParam = params.get("stage") || "";
   const typeMeta = PROJECT_TYPE_META[type] ?? PROJECT_TYPE_META.new;
 
-  const [catIds, setCatIds] = useState<string[]>([]);
-  const [resolvedStageKey, setResolvedStageKey] = useState<string>(stageKeyParam);
+  const seeded = (() => {
+    const rows = peekCategoryProjectStages();
+    return rows ? resolveStageCats(rows, type, stageKeyParam) : null;
+  })();
+  const [catIds, setCatIds] = useState<string[]>(() => seeded?.ids ?? []);
+  const [resolvedStageKey, setResolvedStageKey] = useState<string>(seeded?.sk || stageKeyParam);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const { loadCategoryProjectStages } = await import("@/lib/supplierCatalog");
         const rows = await loadCategoryProjectStages();
         if (cancelled) return;
-        const forType = rows
-          .filter((r) => r.project_type === type)
-          .sort((a, b) => a.display_order - b.display_order);
-        let sk = stageKeyParam;
-        if (!sk) sk = forType[0]?.stage_key ?? "";
+        const { sk, ids } = resolveStageCats(rows, type, stageKeyParam);
         setResolvedStageKey(sk);
-        if (!sk) { setCatIds([]); return; }
-        setCatIds(
-          forType
-            .filter((r) => r.stage_key === sk)
-            .map((r) => r.category_id),
-        );
+        setCatIds(ids);
       } catch {
         // Fallback to direct queries if shared cache path fails.
         let sk = stageKeyParam;

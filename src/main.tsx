@@ -1,14 +1,11 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import "@fontsource/urbanist/400.css";
-import "@fontsource/urbanist/600.css";
-import "@fontsource/urbanist/700.css";
-import "@fontsource/urbanist/800.css";
-import "@fontsource/epilogue/400.css";
-import "@fontsource/epilogue/500.css";
-import "@fontsource/epilogue/600.css";
-import "@fontsource/epilogue/700.css";
+// Critical path: only the body/UI Hebrew font. Urbanist/Epilogue load with BudgetPlanner.
+import "@fontsource/heebo/400.css";
+import "@fontsource/heebo/600.css";
+import "@fontsource/heebo/700.css";
+import "@fontsource/heebo/800.css";
 
 import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { initNative } from "@/lib/nativeInit";

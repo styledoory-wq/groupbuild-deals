@@ -15,6 +15,13 @@ import { useLocation } from "react-router-dom";
  */
 
 const PRIMARY_TABS = [
+  // Guest discovery tabs (public paths)
+  "/",
+  "/home",
+  "/categories",
+  "/search",
+  "/deals",
+  // Signed-in resident tabs
   "/resident",
   "/resident/deals",
   "/resident/categories",

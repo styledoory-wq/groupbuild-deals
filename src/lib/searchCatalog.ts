@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { cachedQuery, getCachedValue, peekCachedValue } from "@/lib/clientCache";
+import type { Category } from "@/types";
 
 export type CatalogSearchHit = {
   id: string;
@@ -22,6 +23,34 @@ function cacheKey(term: string) {
 export function peekCatalogSearch(term: string): CatalogSearchHit[] | null {
   const key = cacheKey(term);
   return getCachedValue<CatalogSearchHit[]>(key, TTL) ?? peekCachedValue<CatalogSearchHit[]>(key);
+}
+
+/**
+ * Instant local filter over already-loaded categories (AppStore).
+ * Used to paint results before the RPC returns.
+ */
+export function localCatalogSearch(categories: Category[], term: string): CatalogSearchHit[] {
+  const q = term.trim().toLowerCase();
+  if (!q || !categories.length) return [];
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  return categories
+    .filter((c) => c.name.toLowerCase().includes(q))
+    .map((c) => {
+      const parent = c.parentId ? byId.get(c.parentId) : null;
+      const starts = c.name.toLowerCase().startsWith(q);
+      return {
+        id: c.id,
+        name: c.name,
+        icon: c.icon ?? null,
+        level: c.level ?? 2,
+        parent_id: c.parentId,
+        path: parent?.name ?? null,
+        supplier_count: 0,
+        score: starts ? 2 : 1,
+      } satisfies CatalogSearchHit;
+    })
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "he"))
+    .slice(0, 24);
 }
 
 /** Cached catalog RPC — shared by Search + CategoriesList. */

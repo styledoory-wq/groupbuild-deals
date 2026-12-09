@@ -9,8 +9,9 @@ import { Seo } from "@/components/seo/Seo";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
 import { iconForCategory } from "@/lib/categoryIcons";
+import { useApp } from "@/store/AppStore";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
-import { peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
+import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
 import { isShowcase, SHOWCASE_SUPPLIERS_LIST, SHOWCASE_CATALOG, SHOWCASE_SEARCH_QUERY } from "@/lib/showcase";
 
 type SupplierRow = {
@@ -32,6 +33,7 @@ function catalogHref(hit: CatalogHit) {
 }
 
 export default function SearchPage() {
+  const { categories } = useApp();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(() => params.get("q") ?? (isShowcase() ? SHOWCASE_SEARCH_QUERY : ""));
   const [suppliers, setSuppliers] = useState<SupplierRow[]>([]);
@@ -67,16 +69,18 @@ export default function SearchPage() {
       return;
     }
 
-    // Paint cached catalog hits immediately (no spinner flash on repeat searches).
+    // Instant paint: RPC cache, else local AppStore categories — never blank on first keystroke.
     const cachedHits = peekCatalogSearch(term);
-    if (cachedHits) {
-      setCatalog(cachedHits);
+    const localHits = cachedHits ?? localCatalogSearch(categories, term);
+    if (localHits.length) {
+      setCatalog(localHits);
       setLoading(false);
+    } else {
+      setLoading(true);
     }
 
     let cancelled = false;
     const t = setTimeout(async () => {
-      if (!cachedHits) setLoading(true);
       const suppliersKey = `search_suppliers:${term.toLowerCase()}`;
       try {
         const [cat, sup] = await Promise.all([
@@ -94,19 +98,19 @@ export default function SearchPage() {
           }, 3 * 60_000),
         ]);
         if (cancelled) return;
-        setCatalog(cat);
+        setCatalog(cat.length ? cat : localHits);
         setSuppliers(sup);
       } catch {
         if (cancelled) return;
-        if (!cachedHits) setCatalog([]);
+        if (!localHits.length) setCatalog([]);
         const staleSup = getCachedValue<SupplierRow[]>(suppliersKey, 3 * 60_000);
         if (staleSup) setSuppliers(staleSup);
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }, 180);
+    }, 140);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [term]);
+  }, [term, categories]);
 
   const hasResults = catalog.length + suppliers.length > 0;
 
