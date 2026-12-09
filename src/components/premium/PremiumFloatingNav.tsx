@@ -13,7 +13,7 @@ export type PremiumNavItem = {
 };
 
 /**
- * Floating glass dock — raised glossy active tab with surrounding illumination.
+ * Floating nearly-opaque white dock — raised green active square (exact mock).
  */
 function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
   const location = useLocation();
@@ -28,13 +28,13 @@ function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
       <div
         className="flex items-stretch justify-between gap-0.5 px-1.5"
         style={{
-          height: "calc(var(--nav-h) + 10px)",
-          borderRadius: PREMIUM.radius.xl,
-          background: "linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.74) 100%)",
-          boxShadow: PREMIUM.shadow.dock,
-          backdropFilter: "blur(24px) saturate(180%)",
-          WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          border: "1.5px solid rgba(255,255,255,0.75)",
+          height: "calc(var(--nav-h) + 8px)",
+          borderRadius: 28,
+          background: "rgba(255,255,255,0.97)",
+          boxShadow: "0 16px 36px -14px rgba(15,23,42,0.22), 0 4px 12px -6px rgba(14,107,90,0.1)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid rgba(255,255,255,0.9)",
         }}
       >
         {items.map(({ to, label, icon: Icon, match }) => {
@@ -50,52 +50,47 @@ function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
               onPointerDown={() => preloadRoute(to)}
               onTouchStart={() => preloadRoute(to)}
               className={cn(
-                "relative flex flex-1 flex-col items-center justify-center gap-1 touch-manipulation transition-transform duration-150",
+                "relative flex flex-1 flex-col items-center justify-center gap-1 touch-manipulation",
                 "active:scale-[0.96]",
               )}
-              style={{ minHeight: "var(--tap)", color: active ? "#FFFFFF" : PREMIUM.muted }}
+              style={{ minHeight: "var(--tap)", color: active ? "#FFFFFF" : "#9CA3AF" }}
             >
               <span
-                className="relative grid place-items-center overflow-visible"
+                className="relative grid place-items-center"
                 style={{
-                  width: active ? 50 : 40,
-                  height: active ? 40 : 32,
-                  borderRadius: 15,
+                  width: active ? 46 : 36,
+                  height: active ? 36 : 28,
+                  borderRadius: 14,
                   background: active ? PREMIUM.grad.brand : "transparent",
                   boxShadow: active
-                    ? `${PREMIUM.shadow.brandActive}, 0 0 0 2px rgba(52,168,142,0.35), 0 0 22px 6px rgba(52,168,142,0.4)`
+                    ? "0 8px 18px -6px rgba(14,107,90,0.5), 0 0 16px 2px rgba(52,168,142,0.35), inset 0 1px 0 rgba(255,255,255,0.35)"
                     : "none",
                   color: active ? "#fff" : "inherit",
                   transition: PREMIUM.motion.press,
-                  transform: active ? "translateY(-3px)" : undefined,
                 }}
               >
                 {active && (
-                  <>
-                    <span
-                      className="pointer-events-none absolute inset-0 overflow-hidden"
-                      style={{ background: PREMIUM.grad.specular, opacity: 0.55, borderRadius: 15 }}
-                      aria-hidden
-                    />
-                    <span
-                      className="pointer-events-none absolute left-[16%] top-[10%] h-[34%] w-[52%] rounded-full"
-                      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.75), transparent)" }}
-                      aria-hidden
-                    />
-                  </>
+                  <span
+                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                    style={{
+                      borderRadius: 14,
+                      background: "linear-gradient(125deg, rgba(255,255,255,0.4) 0%, transparent 45%)",
+                    }}
+                    aria-hidden
+                  />
                 )}
                 <Icon
                   className="relative z-[1] shrink-0"
-                  style={{ width: 21, height: 21 }}
-                  strokeWidth={active ? 2.45 : 1.9}
+                  style={{ width: 20, height: 20 }}
+                  strokeWidth={active ? 2.3 : 1.75}
                 />
               </span>
               <span
                 className={cn(
-                  "max-w-full truncate px-0.5 text-[10.5px] leading-none tracking-tight",
+                  "max-w-full truncate px-0.5 text-[10px] leading-none tracking-tight",
                   active ? "font-extrabold" : "font-semibold",
                 )}
-                style={{ color: active ? PREMIUM.brand : undefined }}
+                style={{ color: active ? PREMIUM.brand : "#9CA3AF" }}
               >
                 {label}
               </span>

@@ -31,38 +31,29 @@ export const PREMIUM = {
     pill: 999,
   },
   shadow: {
-    /** Classic soft neumorphism on cool gray */
+    /** Soft neumorphism — lighter, matching mock */
     neuOut:
-      "10px 10px 22px rgba(163,177,198,0.42), -8px -8px 20px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,0.9)",
+      "7px 8px 16px rgba(163,177,198,0.28), -6px -6px 14px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,0.9)",
     neuIn:
-      "inset 6px 6px 14px rgba(163,177,198,0.35), inset -5px -5px 12px rgba(255,255,255,0.95)",
-    /** Glossy floating glass */
+      "inset 5px 5px 12px rgba(163,177,198,0.28), inset -4px -4px 10px rgba(255,255,255,0.95)",
     glass:
-      "0 20px 44px -16px rgba(15,23,42,0.20), 0 6px 16px -8px rgba(14,107,90,0.14), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(14,107,90,0.04)",
-    /** Raised white tile */
+      "0 14px 32px -14px rgba(15,23,42,0.16), inset 0 1px 0 rgba(255,255,255,0.9)",
     tile:
-      "12px 12px 24px rgba(163,177,198,0.38), -8px -8px 18px rgba(255,255,255,1), inset 0 1px 1px rgba(255,255,255,0.98)",
-    /** Glossy emerald CTA / active */
+      "7px 8px 16px rgba(163,177,198,0.28), -6px -6px 14px rgba(255,255,255,0.95)",
     brandActive:
-      "0 16px 32px -10px rgba(14,107,90,0.55), 0 4px 10px -4px rgba(14,107,90,0.35), inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(7,74,62,0.35)",
-    /** Floating dock */
+      "0 12px 24px -8px rgba(14,107,90,0.45), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(7,74,62,0.3)",
     dock:
-      "0 24px 50px -18px rgba(15,23,42,0.28), 0 10px 20px -12px rgba(14,107,90,0.18), inset 0 1px 0 rgba(255,255,255,0.98)",
-    /** Soft under-glow for glossy icons */
+      "0 16px 36px -14px rgba(15,23,42,0.22), 0 4px 12px -6px rgba(14,107,90,0.1)",
     iconGlow:
-      "0 10px 18px -6px rgba(14,107,90,0.45), 0 2px 6px rgba(14,107,90,0.2)",
-    /**
-     * Surrounding emerald illumination (selected / pressed) —
-     * matches the glowing ring around the active project circle in the mock.
-     */
+      "0 8px 14px -4px rgba(14,107,90,0.35)",
     litRing:
-      "0 0 0 3px rgba(52,168,142,0.55), 0 0 18px 4px rgba(52,168,142,0.55), 0 0 40px 10px rgba(14,107,90,0.32)",
+      "0 0 0 3px rgba(52,168,142,0.7), 0 0 18px 5px rgba(52,168,142,0.5), 0 0 36px 10px rgba(14,107,90,0.28)",
     litTile:
-      "0 0 0 2px rgba(52,168,142,0.55), 0 0 22px 6px rgba(52,168,142,0.42), 0 0 44px 14px rgba(14,107,90,0.22), 10px 10px 22px rgba(163,177,198,0.28), -8px -8px 18px rgba(255,255,255,0.95)",
+      "0 0 0 2px rgba(52,168,142,0.55), 0 0 20px 5px rgba(52,168,142,0.4), 0 0 40px 12px rgba(14,107,90,0.2), 7px 8px 16px rgba(163,177,198,0.25)",
   },
   grad: {
     page:
-      "radial-gradient(ellipse 90% 55% at 100% 100%, rgba(52,168,142,0.16) 0%, transparent 55%), radial-gradient(ellipse 80% 50% at 0% 100%, rgba(14,107,90,0.10) 0%, transparent 50%), linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 45%, #EEF2F6 100%)",
+      "radial-gradient(ellipse 110% 70% at 0% 108%, rgba(52,168,142,0.28) 0%, transparent 55%), radial-gradient(ellipse 90% 55% at 100% 105%, rgba(14,107,90,0.18) 0%, transparent 50%), linear-gradient(180deg, #F7F9FB 0%, #EEF2F6 48%, #E8EEF3 100%)",
     brand:
       "linear-gradient(145deg, #5ED4B0 0%, #34A88E 28%, #0E6B5A 68%, #074A3E 100%)",
     brandSoft:

@@ -2,27 +2,29 @@ import { useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PREMIUM } from "@/lib/premiumDesign";
-import { PremiumIconWell } from "./PremiumIconWell";
+import { PremiumGlossIcon } from "./PremiumGlossIcon";
+import { PremiumSculptIcon } from "./PremiumSculptIcon";
 
 type Props = {
   title: string;
   Icon: LucideIcon;
+  iconSrc?: string | null;
   count?: number;
   countUnit?: string;
   subtitle?: string;
   onClick?: () => void;
   className?: string;
-  /** Wide "featured" tile (e.g. turnkey contractor) */
   wide?: boolean;
 };
 
 /**
- * Exact-mock neumorphic category tile.
- * Press → surrounding emerald illumination (like the selected project ring).
+ * Soft neumorphic category tile — glossy 3D PNG icons when available.
+ * Surrounding emerald illumination on press.
  */
 export function PremiumCategoryTile({
   title,
   Icon,
+  iconSrc,
   count,
   countUnit = "ספקים",
   subtitle,
@@ -55,14 +57,14 @@ export function PremiumCategoryTile({
       className={cn(
         "gb-premium-tile group relative w-full overflow-visible",
         wide
-          ? "col-span-2 flex flex-row items-center gap-4 px-5 py-4 text-right min-h-[96px]"
-          : "aspect-[1/1.08] flex flex-col items-center justify-center gap-2.5 px-2.5 py-3.5 text-center",
+          ? "flex min-h-[92px] flex-row items-center gap-4 px-5 py-4 text-right"
+          : "aspect-square flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center",
         "touch-manipulation",
         className,
       )}
       style={{
-        borderRadius: PREMIUM.radius.lg,
-        background: PREMIUM.grad.card,
+        borderRadius: 22,
+        background: "linear-gradient(160deg, #FFFFFF 0%, #F8FAFC 100%)",
         boxShadow: PREMIUM.shadow.neuOut,
         transition: PREMIUM.motion.press,
         border: "1px solid rgba(255,255,255,0.95)",
@@ -71,20 +73,23 @@ export function PremiumCategoryTile({
       <span
         className="pointer-events-none absolute inset-0 overflow-hidden"
         style={{
-          borderRadius: PREMIUM.radius.lg,
-          background: PREMIUM.grad.specular,
-          opacity: 0.5,
+          borderRadius: 22,
+          background: "linear-gradient(135deg, rgba(255,255,255,0.9) 0%, transparent 42%)",
         }}
         aria-hidden
       />
 
-      <PremiumIconWell Icon={Icon} size={wide ? "lg" : "md"} />
+      {iconSrc ? (
+        <PremiumGlossIcon src={iconSrc} size={wide ? "lg" : "md"} />
+      ) : (
+        <PremiumSculptIcon Icon={Icon} size={wide ? "lg" : "md"} />
+      )}
 
       <span className={cn("relative z-[1] min-w-0", wide ? "flex-1" : "block max-w-full px-0.5")}>
         <span
           className={cn(
             "block font-extrabold leading-snug",
-            wide ? "text-[16px]" : "text-[13px] line-clamp-2",
+            wide ? "text-[15px]" : "text-[12.5px] line-clamp-2",
           )}
           style={{ color: PREMIUM.ink }}
         >
@@ -92,8 +97,8 @@ export function PremiumCategoryTile({
         </span>
         {bottom && (
           <span
-            className={cn("mt-1 block font-semibold leading-none", wide ? "text-[12.5px]" : "text-[11px]")}
-            style={{ color: soon ? PREMIUM.muted : PREMIUM.brand }}
+            className={cn("mt-1 block font-medium leading-none", wide ? "text-[12px]" : "text-[11px]")}
+            style={{ color: PREMIUM.muted }}
           >
             {bottom}
           </span>

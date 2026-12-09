@@ -1,82 +1,54 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PREMIUM } from "@/lib/premiumDesign";
+import { PremiumGlossIcon } from "./PremiumGlossIcon";
+import { PremiumSculptIcon } from "./PremiumSculptIcon";
 
 type Size = "sm" | "md" | "lg";
 
-const SIZE: Record<Size, { box: number; icon: number }> = {
-  sm: { box: 42, icon: 18 },
-  md: { box: 56, icon: 24 },
-  lg: { box: 68, icon: 28 },
-};
-
 /**
- * Glossy emerald 3D icon orb — plastic sheen + specular highlight + soft glow.
- * Matches the shiny reference icons (not flat line-art).
+ * Project-type emblem: white neumorphic disc + glossy 3D icon (mock).
  */
 export function PremiumIconWell({
   Icon,
+  iconSrc,
   size = "md",
-  active = false,
+  active: _active = false,
   className,
+  variant = "emblem",
 }: {
   Icon: LucideIcon;
+  iconSrc?: string | null;
   size?: Size;
   active?: boolean;
   className?: string;
+  variant?: "emblem" | "bare";
 }) {
-  const s = SIZE[size];
+  const inner =
+    iconSrc != null ? (
+      <PremiumGlossIcon src={iconSrc} size={size === "lg" ? "md" : "sm"} />
+    ) : (
+      <PremiumSculptIcon Icon={Icon} size={size === "lg" ? "md" : "sm"} />
+    );
+
+  if (variant === "bare") {
+    return <span className={className}>{inner}</span>;
+  }
+
+  const box = size === "sm" ? 40 : size === "lg" ? 52 : 44;
   return (
     <span
       aria-hidden
-      className={cn("relative grid shrink-0 place-items-center", className)}
-      style={{ width: s.box + 8, height: s.box + 8 }}
+      className={cn("relative grid shrink-0 place-items-center overflow-visible rounded-full", className)}
+      style={{
+        width: box,
+        height: box,
+        background: "linear-gradient(145deg, #FFFFFF 0%, #F3F6F9 55%, #E6ECF2 100%)",
+        boxShadow:
+          "6px 8px 14px rgba(163,177,198,0.4), -4px -4px 10px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,1)",
+        border: "1px solid rgba(255,255,255,0.95)",
+      }}
     >
-      {/* Soft under-glow */}
-      <span
-        className="pointer-events-none absolute left-1/2 top-[58%] h-[42%] w-[70%] -translate-x-1/2 rounded-full"
-        style={{
-          background: "radial-gradient(ellipse, rgba(14,107,90,0.35) 0%, transparent 70%)",
-          filter: "blur(4px)",
-        }}
-      />
-
-      <span
-        className="relative grid place-items-center overflow-hidden rounded-full"
-        style={{
-          width: s.box,
-          height: s.box,
-          background: PREMIUM.grad.iconOrb,
-          boxShadow: active
-            ? PREMIUM.shadow.brandActive
-            : `${PREMIUM.shadow.iconGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 6px rgba(5,54,46,0.45)`,
-          color: "#FFFFFF",
-        }}
-      >
-        {/* Specular glass shine */}
-        <span
-          className="pointer-events-none absolute inset-0 rounded-full"
-          style={{ background: PREMIUM.grad.specular }}
-        />
-        {/* Top highlight oval */}
-        <span
-          className="pointer-events-none absolute left-[18%] top-[12%] h-[28%] w-[48%] rounded-full"
-          style={{
-            background: "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 100%)",
-            filter: "blur(0.5px)",
-          }}
-        />
-        <Icon
-          size={s.icon}
-          strokeWidth={2.15}
-          className="relative z-[1]"
-          style={{
-            color: "#FFFFFF",
-            stroke: "#FFFFFF",
-            filter: "drop-shadow(0 1px 1px rgba(5,54,46,0.35))",
-          }}
-        />
-      </span>
+      {inner}
     </span>
   );
 }

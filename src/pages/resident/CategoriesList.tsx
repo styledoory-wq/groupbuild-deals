@@ -10,7 +10,6 @@ import {
   LayoutGrid,
   PaintRoller,
   Search,
-  ShieldCheck,
   Tag,
   User,
   type LucideIcon,
@@ -20,11 +19,13 @@ import {
   PremiumCategoryTile,
   PremiumFloatingNav,
   PremiumIconWell,
+  PremiumSculptIcon,
   PremiumSearchField,
 } from "@/components/premium";
 import { DesktopSidebar } from "@/components/layout/DesktopSidebar";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
 import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
+import { PROJECT_TYPE_IMG, premiumStageImage } from "@/lib/premiumStageIcons";
 import { Seo } from "@/components/seo/Seo";
 import { useApp } from "@/store/AppStore";
 import { PREMIUM } from "@/lib/premiumDesign";
@@ -37,7 +38,6 @@ import {
   peekCategoryProjectStages,
   type StageRow,
 } from "@/lib/supplierCatalog";
-import finishesImg from "@/assets/stages/stage-finishes.jpg";
 import heroAtmosphereImg from "@/assets/categories-hero-living.jpg";
 import projectNewBuildImg from "@/assets/project-new-build.jpg";
 import projectRenoImg from "@/assets/project-renovation.jpg";
@@ -62,7 +62,7 @@ const PROJECT_TYPES: ProjectTypeDef[] = [
   {
     id: "new",
     title: "בנייה חדשה",
-    subtitle: "הכל לבניית בית חדש",
+    subtitle: "הכל לבנייה בית חדש",
     img: projectNewBuildImg,
     Icon: HomeIcon,
   },
@@ -75,7 +75,7 @@ const PROJECT_TYPES: ProjectTypeDef[] = [
   },
   {
     id: "building",
-    title: "בניין משותף",
+    title: "בנייה משותפת",
     subtitle: "ועד בית ואחזקה",
     img: projectBuildingImg,
     Icon: Building2,
@@ -99,42 +99,38 @@ function ProjectTypeCircle({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="tap-target gb-premium-enter flex min-w-0 flex-1 flex-col items-center gap-2.5"
+      className="tap-target gb-premium-enter flex min-w-0 flex-1 flex-col items-center gap-2"
       style={{ transition: PREMIUM.motion.press }}
     >
-      {/* Outer halo pad so the green glow can breathe like the mock */}
-      <span className="relative mx-auto mb-5 block h-[116px] w-[116px]">
+      <span className="relative mx-auto mb-4 block h-[108px] w-[108px]">
+        {/* Soft diffuse emerald halo when selected — exact mock illumination */}
         {selected && (
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-[-10px] rounded-full"
+            className="pointer-events-none absolute inset-[-12px] rounded-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(94,212,176,0.55) 0%, rgba(52,168,142,0.28) 42%, transparent 70%)",
-              filter: "blur(2px)",
-              animation: "gb-premium-glow-pulse 1.8s ease-in-out infinite",
+                "radial-gradient(circle, rgba(94,212,176,0.6) 0%, rgba(52,168,142,0.32) 40%, transparent 72%)",
+              filter: "blur(3px)",
             }}
           />
         )}
 
-        {/* Thick WHITE 3D beveled frame (exact mock) + green illumination when lit */}
+        {/* Thin white photo ring; selected = soft emerald outer glow (exact mock) */}
         <span
-          className={selected ? "gb-premium-glow-ring absolute inset-0 rounded-full" : "absolute inset-0 rounded-full"}
+          className="absolute inset-0 rounded-full overflow-hidden"
           style={{
-            padding: 5,
-            background: "linear-gradient(145deg, #FFFFFF 0%, #F4F7FA 42%, #DDE5EE 100%)",
+            padding: 2,
+            background: "#FFFFFF",
             boxShadow: selected
-              ? undefined
-              : "10px 12px 22px rgba(163,177,198,0.4), -8px -8px 18px rgba(255,255,255,0.98), inset 0 1px 0 rgba(255,255,255,1)",
-            border: selected ? "2px solid rgba(52,168,142,0.85)" : "1px solid rgba(255,255,255,0.95)",
+              ? "0 0 0 2.5px rgba(52,168,142,0.95), 0 0 22px 6px rgba(52,168,142,0.55), 0 0 40px 12px rgba(14,107,90,0.28), 0 8px 16px -8px rgba(15,23,42,0.2)"
+              : "0 8px 18px -8px rgba(15,23,42,0.22), 0 2px 6px rgba(163,177,198,0.25)",
+            border: "2px solid #FFFFFF",
           }}
         >
           <span
             className="block h-full w-full overflow-hidden rounded-full"
-            style={{
-              boxShadow: "inset 0 3px 10px rgba(15,23,42,0.28)",
-              border: "3px solid #FFFFFF",
-            }}
+            style={{ boxShadow: "inset 0 2px 6px rgba(15,23,42,0.2)" }}
           >
             <img
               src={def.img}
@@ -149,28 +145,32 @@ function ProjectTypeCircle({
 
         {selected && (
           <span
-            className="absolute z-20 grid h-[30px] w-[30px] place-items-center overflow-hidden rounded-full text-white"
+            className="absolute z-20 grid h-[26px] w-[26px] place-items-center rounded-full text-white"
             style={{
-              top: -4,
-              right: -4,
-              background: PREMIUM.grad.iconOrb,
-              boxShadow: `${PREMIUM.shadow.brandActive}, 0 0 14px 3px rgba(52,168,142,0.55)`,
+              top: -2,
+              right: -2,
+              background: "#34A88E",
+              boxShadow: "0 4px 10px rgba(14,107,90,0.4), 0 0 10px 2px rgba(52,168,142,0.45)",
             }}
           >
-            <span className="pointer-events-none absolute inset-0" style={{ background: PREMIUM.grad.specular }} />
-            <Check size={15} strokeWidth={3} fill="none" className="relative z-[1]" />
+            <Check size={13} strokeWidth={3} fill="none" />
           </span>
         )}
 
         <span
           className="absolute left-1/2 z-20"
-          style={{ bottom: -4, transform: "translate(-50%, 42%)" }}
+          style={{ bottom: 0, transform: "translate(-50%, 50%)" }}
         >
-          <PremiumIconWell Icon={Icon} size="sm" />
+          <PremiumIconWell
+            Icon={Icon}
+            iconSrc={PROJECT_TYPE_IMG[def.id]}
+            size="sm"
+            variant="emblem"
+          />
         </span>
       </span>
 
-      <span className="px-0.5 text-center">
+      <span className="px-0.5 pt-1 text-center">
         <span
           className="block text-[13px] font-extrabold leading-tight"
           style={{ color: selected ? BRAND : PREMIUM.ink }}
@@ -186,7 +186,7 @@ function ProjectTypeCircle({
 }
 
 /**
- * Reference-exact hero: blurred interior photo + floating glass search pill.
+ * Exact mock hero: strongly blurred interior + glass search only (no title).
  */
 function CategoryHeroSearch({
   value,
@@ -197,12 +197,11 @@ function CategoryHeroSearch({
 }) {
   return (
     <div
-      className="relative -mx-4 mb-5 overflow-hidden gb-premium-enter"
+      className="relative -mx-4 mb-4 overflow-hidden gb-premium-enter"
       style={{
-        minHeight: "calc(168px + env(safe-area-inset-top))",
-        borderBottomLeftRadius: PREMIUM.radius.xl,
-        borderBottomRightRadius: PREMIUM.radius.xl,
-        boxShadow: PREMIUM.shadow.glass,
+        minHeight: "calc(210px + env(safe-area-inset-top))",
+        borderBottomLeftRadius: 36,
+        borderBottomRightRadius: 36,
       }}
     >
       <div className="absolute inset-0">
@@ -213,11 +212,11 @@ function CategoryHeroSearch({
           loading="lazy"
           decoding="async"
           fetchPriority="low"
-          className="h-full w-full object-cover scale-[1.06]"
+          className="h-full w-full object-cover scale-[1.08]"
           style={{
-            objectPosition: "68% 42%",
+            objectPosition: "62% 40%",
             backgroundColor: BRAND,
-            filter: "blur(1.5px) saturate(1.08) brightness(1.05)",
+            filter: "blur(5px) saturate(1.1) brightness(1.04)",
           }}
         />
       </div>
@@ -226,15 +225,13 @@ function CategoryHeroSearch({
         className="absolute inset-0"
         style={{
           background: `
-            linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(244,246,248,0.15) 40%, rgba(244,246,248,0.72) 100%),
-            linear-gradient(105deg, rgba(14,107,90,0.22) 0%, transparent 55%)
+            linear-gradient(105deg, rgba(14,107,90,0.28) 0%, rgba(14,107,90,0.08) 38%, transparent 62%),
+            linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(238,242,246,0.2) 55%, rgba(238,242,246,0.85) 100%)
           `,
         }}
       />
 
-      <div
-        className="relative flex min-h-[inherit] flex-col justify-end gap-3 px-4 pt-[calc(env(safe-area-inset-top)+18px)] pb-5"
-      >
+      <div className="relative flex min-h-[inherit] flex-col justify-end px-4 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">
         <PremiumSearchField value={value} onChange={onChange} />
       </div>
     </div>
@@ -459,7 +456,7 @@ export default function CategoriesList() {
                           to={`/resident/categories/${h.id}`}
                           className="flex items-center gap-3 px-3.5 py-3 active:scale-[0.99] transition-transform"
                         >
-                          <PremiumIconWell Icon={HitIcon} size="sm" />
+                          <PremiumSculptIcon Icon={HitIcon} size="sm" />
                           <span className="min-w-0 flex-1 text-right">
                             <span
                               className="block truncate text-[15px] font-extrabold leading-6"
@@ -483,7 +480,7 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="mb-7 flex items-start justify-between gap-1.5 px-0.5 gb-premium-enter gb-premium-enter-delay-1">
+              <div className="mb-6 flex items-start justify-between gap-1.5 px-0.5 gb-premium-enter gb-premium-enter-delay-1">
                 {PROJECT_TYPES.map((def) => (
                   <ProjectTypeCircle
                     key={def.id}
@@ -495,8 +492,8 @@ export default function CategoriesList() {
               </div>
 
               <section className="gb-premium-enter gb-premium-enter-delay-2">
-                <div className="mb-3.5 flex items-center justify-between">
-                  <h2 className="m-0 text-[17px] font-extrabold tracking-tight" style={{ color: PREMIUM.ink }}>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="m-0 text-[16px] font-extrabold tracking-tight" style={{ color: PREMIUM.ink }}>
                     קטגוריות מובילות
                   </h2>
                   <button
@@ -505,13 +502,8 @@ export default function CategoriesList() {
                       const first = filtered[0];
                       if (first) openStage(first.key);
                     }}
-                    className="gb-premium-btn-lit inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 text-[12.5px] font-extrabold active:scale-95 transition-transform"
-                    style={{
-                      color: BRAND,
-                      background: PREMIUM.grad.brandSoft,
-                      boxShadow: PREMIUM.shadow.neuOut,
-                      transition: PREMIUM.motion.press,
-                    }}
+                    className="gb-premium-btn-lit inline-flex items-center gap-0.5 bg-transparent p-0 text-[12.5px] font-bold active:opacity-70"
+                    style={{ color: BRAND }}
                   >
                     הצג הכל
                     <ChevronLeft size={14} strokeWidth={2.5} />
@@ -553,7 +545,7 @@ export default function CategoriesList() {
                     }
                   />
                 ) : (
-                  <div className="grid grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-3 gap-3">
                     {filtered.map((s, i) => {
                       const wide = s.key === "turnkey";
                       return (
@@ -565,6 +557,7 @@ export default function CategoriesList() {
                           <PremiumCategoryTile
                             title={s.title}
                             Icon={iconForStage(s.key)}
+                            iconSrc={premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
                             countUnit="קטגוריות"
                             onClick={() => openStage(s.key)}
@@ -576,45 +569,6 @@ export default function CategoriesList() {
                   </div>
                 )}
               </section>
-
-              {!errorMsg && filtered.length > 0 && (
-                <aside
-                  className="mt-7 flex items-stretch overflow-hidden gb-premium-enter gb-premium-enter-delay-3"
-                  style={{
-                    borderRadius: PREMIUM.radius.lg,
-                    background: PREMIUM.grad.card,
-                    boxShadow: PREMIUM.shadow.neuOut,
-                    border: "1px solid rgba(255,255,255,0.9)",
-                  }}
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-3 p-4 text-right">
-                    <PremiumIconWell Icon={ShieldCheck} size="md" />
-                    <div className="min-w-0">
-                      <strong className="mb-0.5 block text-[15px] leading-snug" style={{ color: BRAND }}>
-                        ספקים מאומתים
-                      </strong>
-                      <span className="block text-[12.5px] leading-snug" style={{ color: PREMIUM.muted }}>
-                        שקט נפשי לכל שלב בפרויקט
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    className="relative w-[124px] shrink-0 overflow-hidden"
-                    style={{ boxShadow: "inset 10px 0 18px -12px rgba(15,23,42,0.22)" }}
-                  >
-                    <img
-                      src={finishesImg}
-                      alt=""
-                      className="h-full min-h-[104px] w-full object-cover object-center"
-                    />
-                    <span
-                      className="pointer-events-none absolute inset-0"
-                      style={{ background: PREMIUM.grad.specular, opacity: 0.4 }}
-                      aria-hidden
-                    />
-                  </div>
-                </aside>
-              )}
             </>
           )}
         </div>

@@ -77,7 +77,7 @@
     --premium-tile: 12px 12px 24px rgba(163,177,198,0.38), -8px -8px 18px rgba(255,255,255,1), inset 0 1px 1px rgba(255,255,255,0.98);
     --premium-glass: 0 20px 44px -16px rgba(15,23,42,0.20), 0 6px 16px -8px rgba(14,107,90,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
     --premium-dock: 0 24px 50px -18px rgba(15,23,42,0.28), 0 10px 20px -12px rgba(14,107,90,0.18), inset 0 1px 0 rgba(255,255,255,0.98);
-    --premium-page: radial-gradient(ellipse 90% 55% at 100% 100%, rgba(52,168,142,0.16) 0%, transparent 55%), radial-gradient(ellipse 80% 50% at 0% 100%, rgba(14,107,90,0.10) 0%, transparent 50%), linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 45%, #EEF2F6 100%);
+    --premium-page: radial-gradient(ellipse 110% 70% at 0% 108%, rgba(52,168,142,0.28) 0%, transparent 55%), radial-gradient(ellipse 90% 55% at 100% 105%, rgba(14,107,90,0.18) 0%, transparent 50%), linear-gradient(180deg, #F7F9FB 0%, #EEF2F6 48%, #E8EEF3 100%);
 
   }
 }
