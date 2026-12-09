@@ -14,9 +14,7 @@ interface BackHeaderProps {
 }
 
 /**
- * Unified sticky header for inner pages.
- * Metrics locked to the shared header system: 56px row, px-5,
- * 44×44 circular back button with the same ChevronRight icon as PageHeader.
+ * Unified sticky header — Premium glass on page background.
  */
 export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeaderProps) {
   const smartBack = useSmartBack(backTo);
@@ -26,14 +24,27 @@ export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeade
   };
   return (
     <header
-      className="sticky top-0 z-30 bg-background/90 backdrop-blur-xl border-b border-border/60"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
+      className="sticky top-0 z-30 border-b border-white/60"
+      style={{
+        paddingTop: "env(safe-area-inset-top)",
+        background: "rgba(248,250,250,0.88)",
+        backdropFilter: "blur(18px) saturate(140%)",
+        WebkitBackdropFilter: "blur(18px) saturate(140%)",
+        boxShadow: "0 4px 12px rgba(38,75,66,0.06)",
+      }}
     >
-      <div className="max-w-2xl mx-auto px-5 h-14 flex items-center gap-2">
+      <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2">
         {onBack !== false ? (
           <button
             onClick={handleBack}
-            className="h-11 w-11 -mr-2 shrink-0 rounded-full flex items-center justify-center text-foreground hover:bg-muted active:scale-95 transition-transform duration-150 touch-manipulation"
+            className="h-11 w-11 -mr-2 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-150 touch-manipulation"
+            style={{
+              color: "var(--text-primary)",
+              background: "var(--card-gradient)",
+              boxShadow:
+                "0 4px 8px rgba(38,75,66,.14), inset 0 1px 2px rgba(255,255,255,.95)",
+              border: "1px solid rgba(255,255,255,.85)",
+            }}
             aria-label="חזרה"
           >
             <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.2} />
@@ -42,16 +53,18 @@ export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeade
           <div className="w-11 shrink-0" />
         )}
         <div className="flex-1 min-w-0">
-          {/* Not the page H1 — that lives in page content. This is a nav label. */}
           <div
-            className="text-[16px] font-bold tracking-tight text-foreground truncate"
+            className="text-[16px] font-extrabold tracking-tight truncate"
+            style={{ color: "var(--text-primary)" }}
             role="heading"
             aria-level={2}
           >
             {title}
           </div>
           {subtitle && (
-            <p className="text-[12px] font-medium text-muted-foreground truncate">{subtitle}</p>
+            <p className="text-[12px] font-medium truncate" style={{ color: "var(--text-secondary)" }}>
+              {subtitle}
+            </p>
           )}
         </div>
         {right && <div className="shrink-0 flex items-center gap-1">{right}</div>}

@@ -1775,7 +1775,7 @@ export default function DealDetail() {
       {!isSupplierPreview && !isRegularListing && (
       <div
         className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 8px)" }}
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 8px)" }}
       >
         <div className="pointer-events-auto w-full max-w-screen-sm px-4 pt-5 pb-2 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0]/95 to-transparent">
           {interested ? (
@@ -1849,7 +1849,7 @@ export default function DealDetail() {
       {!isSupplierPreview && isRegularListing && (
         <div
           className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 8px)" }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 8px)" }}
         >
           <div className="pointer-events-auto w-full max-w-screen-sm px-4 pt-5 pb-2 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0]/95 to-transparent">
             <div className="flex items-stretch gap-2">
@@ -1880,7 +1880,7 @@ export default function DealDetail() {
       {isSupplierPreview && (
         <div
           className="fixed inset-x-0 z-50 flex justify-center pointer-events-none"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 8px)" }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 8px)" }}
         >
           <div className="pointer-events-auto w-full max-w-screen-sm px-4 pt-5 pb-2 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0]/95 to-transparent">
             <div className="flex items-stretch gap-2">
@@ -1915,7 +1915,7 @@ export default function DealDetail() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
-            <div className="rounded-xl bg-[#F7F5F0] p-3 text-[12px] leading-relaxed text-[#1F2937]">
+            <div className="rounded-xl bg-[var(--page-bg)] p-3 text-[12px] leading-relaxed text-[#1F2937]">
               <div className="flex items-start gap-2">
                 <Users className="h-4 w-4 mt-0.5 text-[#0E6B5A] shrink-0" />
                 <div>

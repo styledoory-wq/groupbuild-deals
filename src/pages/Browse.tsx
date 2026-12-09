@@ -144,7 +144,7 @@ export default function Browse() {
   const returnUrl = encodeURIComponent("/browse");
 
   return (
-    <div dir="rtl" className="min-h-screen w-full bg-[#F7F5F0]">
+    <div dir="rtl" className="min-h-screen w-full bg-[var(--page-bg)]">
       <Seo
         title="עיון חופשי — עסקאות וספקים לדיירים חדשים | GroupBuild"
         description="גלו הצעות פעילות וספקים מובילים לפרויקטים חדשים. ללא הרשמה: צפייה, פרטי קשר ומידע מלא על כל עסק."

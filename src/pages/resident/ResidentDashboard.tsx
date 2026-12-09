@@ -354,10 +354,10 @@ export default function ResidentDashboard() {
   }, [areaDeals]);
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full bg-[#F7F5F0]">
+    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full bg-[var(--page-bg)]">
       <div
         className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)" }}
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         {/* Top bar */}
         <header className="px-5 pt-5 pb-1 flex items-start justify-between">
@@ -562,7 +562,7 @@ export default function ResidentDashboard() {
             </div>
           ) : feedItems.length === 0 ? (
             <div className="mx-5 bg-white rounded-3xl border border-[#E5E5EA] shadow-sm p-7 text-center">
-              <div className="h-12 w-12 mx-auto rounded-2xl bg-[#F7F5F0] flex items-center justify-center mb-3">
+              <div className="h-12 w-12 mx-auto rounded-2xl bg-[var(--page-bg)] flex items-center justify-center mb-3">
                 <Sparkles className="h-5 w-5 text-[#8E8E93]" />
               </div>
               <p className="text-[13px] text-[#8E8E93] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
@@ -740,7 +740,7 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
       onClick={onClick}
       className="tap-target bg-white border border-[#E5E5EA] rounded-3xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition"
     >
-      <div className="h-10 w-10 rounded-2xl bg-[#F7F5F0] flex items-center justify-center">
+      <div className="h-10 w-10 rounded-2xl bg-[var(--page-bg)] flex items-center justify-center">
         <Icon className="h-[18px] w-[18px] text-[#1C1C1E]" strokeWidth={2} />
       </div>
       <span className="text-[12px] font-semibold text-[#1C1C1E] tracking-tight">{label}</span>
@@ -756,7 +756,7 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
       className="snap-start shrink-0 basis-[78%] max-w-[300px] text-right bg-white border border-[#E5E5EA] rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition flex flex-col"
       style={{ minHeight: 200, maxHeight: 220 }}
     >
-      <div className="relative h-[92px] bg-[#F7F5F0] overflow-hidden shrink-0">
+      <div className="relative h-[92px] bg-[var(--page-bg)] overflow-hidden shrink-0">
         {deal.cover_image_url ? (
           <SmartImg src={deal.cover_image_url} size="card" alt={deal.title} className="w-full h-full object-cover" />
         ) : (

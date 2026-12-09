@@ -95,7 +95,7 @@ export default function CityCategoryPage() {
   };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F7F5F0]">
+    <div dir="rtl" className="min-h-screen bg-[var(--page-bg)]">
       <Helmet>
         <title>{title}</title>
         <meta name="description" content={description} />

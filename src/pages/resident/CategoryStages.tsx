@@ -133,12 +133,12 @@ export default function CategoryStages() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen min-h-[100dvh] w-full bg-slate-50"
-      style={{ fontFamily: "'Heebo', system-ui, sans-serif", color: "#0F172A" }}
+      className="min-h-screen min-h-[100dvh] w-full"
+      style={{ fontFamily: "var(--font-family)", color: "var(--text-primary)", background: "var(--page-bg)" }}
     >
       <div
         className="mx-auto w-full max-w-[var(--app-max-w)] px-4 pt-[calc(env(safe-area-inset-top)+16px)]"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 32px)" }}
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 32px)" }}
       >
         <div className="flex items-center justify-between mb-4">
           <button

@@ -812,7 +812,7 @@ export default function OfferEditor() {
       </header>
 
       <div className="px-5 pt-6 relative z-10"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 108px)" }}>
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 108px)" }}>
 
         {/* Step lead — large title + subtitle */}
         <div className="mb-6">
@@ -1134,7 +1134,7 @@ export default function OfferEditor() {
       </div>
 
       {/* Smart sticky footer — Back · missing indicator · Continue/Publish */}
-      <div className="fixed inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] px-4 pt-2 pb-3 bottom-[calc(env(safe-area-inset-bottom)+var(--nav-h))] [.keyboard-open_&]:bottom-[var(--kb-h,0px)] lg:!bottom-0">
+      <div className="fixed inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] px-4 pt-2 pb-3 bottom-[calc(env(safe-area-inset-bottom)+var(--dock-height))] [.keyboard-open_&]:bottom-[var(--kb-h,0px)] lg:!bottom-0">
         <div className="max-w-md mx-auto">
           {/* Missing-fields indicator */}
           <div className="h-4 mb-1.5 flex items-center justify-center">

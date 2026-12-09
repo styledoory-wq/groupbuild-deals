@@ -195,7 +195,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
 
   return (
     <MobileShell>
-      <div className="bg-slate-50 min-h-screen pb-24" dir="rtl">
+      <div className="min-h-screen bg-[var(--page-bg)] pb-24" dir="rtl">
         <div className="px-4 max-w-2xl mx-auto" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
           {/* Sticky Header — offset for iPhone Dynamic Island / status bar */}
           <header className="sticky z-20 bg-slate-50/92 backdrop-blur-md pb-3 pt-2 -mx-4 px-4" style={{ top: "env(safe-area-inset-top)" }}>

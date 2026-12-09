@@ -15,6 +15,7 @@ import { BenefitsSection } from "@/components/resident-home/BenefitsSection";
 import { ResidentHomeCta } from "@/components/resident-home/ResidentHomeCta";
 import { Reveal } from "@/components/resident-home/Reveal";
 import { cn } from "@/lib/utils";
+import { BottomNav } from "@/components/layout/BottomNav";
 
 /**
  * Residents Home — premium discovery entry point at "/".
@@ -34,7 +35,7 @@ export default function ResidentsHome() {
     <div
       dir="rtl"
       className="min-h-[100dvh] w-full flex justify-center text-[#0B1220] overflow-x-hidden"
-      style={{ background: "#F7F5F0" }}
+      style={{ background: "var(--page-bg)" }}
     >
       <Seo
         title="GroupBuild — כוח קנייה קבוצתי לדיירים"
@@ -47,7 +48,7 @@ export default function ResidentsHome() {
 
       <div
         className="relative w-full max-w-screen-sm flex flex-col"
-        style={{ paddingBottom: "max(env(safe-area-inset-bottom), 28px)" }}
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <ResidentHomeHero signedIn={signedIn} />
 
@@ -83,6 +84,7 @@ export default function ResidentsHome() {
           )}
         </Reveal>
       </div>
+      <BottomNav role="resident" />
     </div>
   );
 }

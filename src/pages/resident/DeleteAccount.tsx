@@ -41,7 +41,7 @@ export default function DeleteAccount() {
   };
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full" style={{ background: "#F7F5F0" }}>
+    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
       <div className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)] pb-12">
         <div className="px-5 pt-4">
           <button
@@ -103,7 +103,7 @@ export default function DeleteAccount() {
 
             <button
               onClick={() => navigate(-1)}
-              className="mt-3 w-full h-[48px] rounded-2xl flex items-center justify-center bg-[#F7F5F0] text-[#1F2937] font-bold text-[14px]"
+              className="mt-3 w-full h-[48px] rounded-2xl flex items-center justify-center bg-[var(--page-bg)] text-[#1F2937] font-bold text-[14px]"
             >
               ביטול
             </button>

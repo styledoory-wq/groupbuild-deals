@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search as SearchIcon, Store, X, ChevronLeft } from "lucide-react";
+import { Search as SearchIcon, Store, ChevronLeft } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { BackHeader, SkeletonList, EmptyState } from "@/components/ds";
+import { PremiumSearchField } from "@/components/premium";
 import { supabase } from "@/integrations/supabase/client";
 import { SupplierLogo } from "@/components/suppliers/SupplierLogo";
 import { Seo } from "@/components/seo/Seo";
@@ -115,7 +116,7 @@ export default function SearchPage() {
   const hasResults = catalog.length + suppliers.length > 0;
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full overflow-x-hidden" style={{ background: "#F7F5F0" }}>
+    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full overflow-x-hidden" style={{ background: "var(--page-bg)" }}>
       <PullToRefreshIndicator {...ptr} />
       <Seo
         title="חיפוש ספקים ובעלי מקצוע לפי שירות | GroupBuild"
@@ -125,38 +126,18 @@ export default function SearchPage() {
       />
       <div
         className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)" }}
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <BackHeader title="חיפוש" subtitle="חפש שירותים, קטגוריות וספקים בכל עץ הקטגוריות" />
         <h1 className="sr-only">חיפוש ספקים ובעלי מקצוע ב־GroupBuild</h1>
 
-        {/* Search field */}
-        <div className="px-5 mt-2">
-          <div className="relative">
-            <SearchIcon className="absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#6B7280] pointer-events-none" strokeWidth={2} />
-            <input
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              type="search"
-              inputMode="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              aria-label="חיפוש ספקים, קטגוריות ושירותים"
-              placeholder="חפש: דלתות, מזגן, סולארי, חשמלאי..."
-              className="[&::-webkit-search-cancel-button]:appearance-none w-full h-14 rounded-[20px] bg-white border border-[#ECEEF2] pr-12 pl-12 text-[15px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0E6B5A] focus:ring-[3px] focus:ring-[#0E6B5A]/15 shadow-[0_4px_16px_-6px_rgba(10,31,61,0.08)] transition"
-              dir="rtl"
-            />
-            {q && (
-              <button
-                onClick={() => setQ("")}
-                className="tap-target absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-[#F7F5F0] flex items-center justify-center active:scale-90 transition-transform"
-                aria-label="נקה"
-              >
-                <X className="h-4 w-4 text-[#6B7280]" strokeWidth={2.4} />
-              </button>
-            )}
-          </div>
+        <div className="px-4 mt-2">
+          <PremiumSearchField
+            value={q}
+            onChange={setQ}
+            placeholder="חפש: דלתות, מזגן, סולארי, חשמלאי..."
+            aria-label="חיפוש ספקים, קטגוריות ושירותים"
+          />
         </div>
 
         {/* Content */}

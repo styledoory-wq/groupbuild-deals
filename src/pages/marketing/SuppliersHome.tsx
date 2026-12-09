@@ -19,7 +19,7 @@ export default function SuppliersHome() {
     <div
       dir="rtl"
       className="min-h-[100dvh] w-full flex justify-center text-[#0B1220] overflow-x-hidden"
-      style={{ background: "#F7F5F0" }}
+      style={{ background: "var(--page-bg)" }}
     >
       <Seo
         title="GroupBuild לספקים — לידים חמים מפרויקטים אמיתיים"

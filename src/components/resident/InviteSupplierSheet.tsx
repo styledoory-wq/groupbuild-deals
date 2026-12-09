@@ -144,7 +144,7 @@ export function InviteSupplierSheet({ open, onOpenChange }: Props) {
           </div>
         ) : (
           <>
-            <div className="mt-5 rounded-2xl bg-[#F7F5F0] border border-[#E5E5EA] px-4 py-3 text-right space-y-3">
+            <div className="mt-5 rounded-2xl bg-[var(--page-bg)] border border-[#E5E5EA] px-4 py-3 text-right space-y-3">
               <div>
                 <div className="text-[11px] font-medium text-[#8E8E93] mb-1">קוד ההפניה שלי</div>
                 <div className="flex items-center justify-between gap-2">

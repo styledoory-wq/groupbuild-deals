@@ -485,7 +485,7 @@ export default function SupplierOnboarding() {
         style={{ background: "linear-gradient(180deg, #F3F7F5 0%, #F7F5F0 42%, #F7F5F0 100%)" }}
       >
         {/* Sticky wizard header */}
-        <div className="sticky top-0 z-20 border-b border-[#0E6B5A]/10 bg-[#F7F5F0]/92 backdrop-blur-md px-4 pt-4 pb-3">
+        <div className="sticky top-0 z-20 border-b border-[#0E6B5A]/10 bg-[var(--page-bg)]/92 backdrop-blur-md px-4 pt-4 pb-3">
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="min-w-0">
               <p className="text-[11px] font-bold tracking-wide text-[#0E6B5A] uppercase">
@@ -811,7 +811,7 @@ export default function SupplierOnboarding() {
         {/* Sticky footer */}
         <div
           className="fixed inset-x-0 z-30 px-4 pb-3 pt-3 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0] to-transparent"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 8px)" }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 8px)" }}
         >
           <div className="flex gap-2 max-w-lg mx-auto">
             {stepIndex > 0 && (

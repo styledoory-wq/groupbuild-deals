@@ -26,7 +26,7 @@ export function WhatsAppHelpButton({
   if (!url) return null;
   const href = `${url}?text=${encodeURIComponent(message)}`;
 
-  // Default: sit above the floating BottomNav (var(--nav-h)) + safe area.
+  // Default: sit above the floating BottomNav (var(--dock-height)) + safe area.
   const bottomStyle =
     bottomOffset != null
       ? { bottom: `calc(env(safe-area-inset-bottom) + ${bottomOffset}px)` }
