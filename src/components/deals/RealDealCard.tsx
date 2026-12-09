@@ -110,7 +110,15 @@ function RealDealCardImpl({
 
   return (
     <Link to={to ?? `/resident/deals/${deal.id}`} className="block group">
-      <article className="bg-white rounded-[20px] overflow-hidden border border-[#ECEEF2] shadow-[0_1px_3px_rgba(17,24,39,0.04)] hover:shadow-[0_8px_24px_-12px_rgba(17,24,39,0.15)] hover:-translate-y-[1px] transition-all duration-200 flex flex-col h-full">
+      <article
+        className="overflow-hidden rounded-[18px] transition-all duration-200 flex flex-col h-full hover:-translate-y-[1px] active:scale-[0.98]"
+        style={{
+          background: "var(--card-gradient)",
+          border: "1.5px solid rgba(255,255,255,.85)",
+          boxShadow:
+            "0 7px 10px -4px rgba(38,75,66,.24), 0 3px 5px rgba(31,56,49,.10), inset 0 2px 3px rgba(255,255,255,.98)",
+        }}
+      >
         {/* Square image top half */}
         <div className="relative aspect-square w-full overflow-hidden bg-[#F4F6FA]">
           {cover ? (

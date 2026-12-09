@@ -54,12 +54,12 @@ export default function MyCredits() {
 
   return (
     <MobileShell>
-      <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full bg-[#F7F5F0]">
+      <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full bg-[var(--page-bg)]">
         <BackHeader title="הקרדיטים שלי" backTo="/resident/profile" />
 
         <div
           className="mx-auto w-full max-w-[var(--app-max-w)] px-5 pt-4"
-          style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)" }}
+          style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
         >
           {loading ? (
             <LoadingState fullHeight={false} label="טוען קרדיטים..." />

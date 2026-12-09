@@ -472,7 +472,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
     <div
       dir="rtl"
       className="auth-screen min-h-[100dvh] w-full flex justify-center text-[#1F2937] relative overflow-hidden"
-      style={{ background: "linear-gradient(170deg, #F7F5F0 0%, #EFEAE0 100%)" }}
+      style={{ background: "linear-gradient(170deg, var(--page-bg) 0%, #DDE5E3 100%)" }}
     >
       <Seo title={"התחברות והרשמה | GroupBuild"} description={"כניסה או הרשמה מהירה לפלטפורמת GroupBuild — לדיירים ולספקים."} path="/auth" noindex />
       {/* Brand-tinted background — emerald glows + faint logo watermark */}

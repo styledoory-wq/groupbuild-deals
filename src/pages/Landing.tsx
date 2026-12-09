@@ -15,7 +15,7 @@ export default function Landing() {
   const smartBack = useSmartBack();
 
   return (
-    <div dir="rtl" className="min-h-[100dvh] w-full" style={{ backgroundColor: "#F7F5F0" }}>
+    <div dir="rtl" className="min-h-[100dvh] w-full" style={{ backgroundColor: "var(--page-bg)" }}>
       <Seo title={"איך זה עובד | GroupBuild"} description={"מדריך קצר: איך רכישה קבוצתית עובדת ב-GroupBuild — מהצטרפות לפרויקט ועד קבלת המחיר הקבוצתי."} path="/landing" />
       <div
         className="relative z-10 w-full max-w-[var(--app-max-w,640px)] mx-auto flex flex-col"

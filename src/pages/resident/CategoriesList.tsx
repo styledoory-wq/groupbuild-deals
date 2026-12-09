@@ -7,25 +7,20 @@ import {
   Check,
   ChevronLeft,
   Home as HomeIcon,
-  LayoutGrid,
   PaintRoller,
   Search,
-  Tag,
-  User,
   type LucideIcon,
 } from "lucide-react";
 import { EmptyState } from "@/components/ds";
 import {
   PremiumCategoryTile,
-  PremiumFloatingNav,
   PremiumSearchField,
 } from "@/components/premium";
-import { DesktopSidebar } from "@/components/layout/DesktopSidebar";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
 import { premiumStageImage } from "@/lib/premiumStageIcons";
 import { Seo } from "@/components/seo/Seo";
 import { useApp } from "@/store/AppStore";
-import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
 import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
 import { invalidateCache } from "@/lib/clientCache";
 import {
@@ -39,7 +34,6 @@ import projectNewBuildImg from "@/assets/project-new-build.jpg";
 import projectRenoImg from "@/assets/project-renovation.jpg";
 import projectBuildingImg from "@/assets/project-building.jpg";
 
-const HOME_PATH = IS_RESIDENTS_BUILD || IS_SUPPLIERS_BUILD ? "/" : "/home";
 const STORAGE_KEY = "gb:projectType";
 
 type UiProjectType = Extract<ProjectType, "new" | "reno" | "building">;
@@ -183,7 +177,7 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 
 export default function CategoriesList() {
   const navigate = useNavigate();
-  const { categories: appCategories, user, authReady } = useApp();
+  const { categories: appCategories } = useApp();
 
   const [selectedProject, setSelectedProject] = useState<UiProjectType>(() => {
     try {
@@ -283,23 +277,6 @@ export default function CategoriesList() {
   const openStage = (stageKey: string) => {
     navigate(`/resident/categories/stages?type=${selectedProject}&stage=${stageKey}`);
   };
-
-  const signedInResident = authReady && !!user && user.role === "resident";
-  const navItems = signedInResident
-    ? [
-        { to: "/resident", label: "בית", icon: HomeIcon },
-        { to: "/resident/deals", label: "עסקאות", icon: Tag },
-        { to: "/resident/categories", label: "קטגוריות", icon: LayoutGrid },
-        { to: "/resident/search", label: "חיפוש", icon: Search },
-        { to: "/resident/profile", label: "פרופיל", icon: User },
-      ]
-    : [
-        { to: HOME_PATH, label: "בית", icon: HomeIcon, match: (p: string) => p === "/" || p === "/home" },
-        { to: "/deals", label: "עסקאות", icon: Tag, match: (p: string) => p.startsWith("/deals") || p.startsWith("/resident/deals") },
-        { to: "/categories", label: "קטגוריות", icon: LayoutGrid, match: (p: string) => p.startsWith("/categories") || p.startsWith("/resident/categories") },
-        { to: "/search", label: "חיפוש", icon: Search, match: (p: string) => p.startsWith("/search") || p.startsWith("/resident/search") },
-        { to: "/auth", label: "פרופיל", icon: User, match: (p: string) => p.startsWith("/auth") || p.startsWith("/resident/profile") },
-      ];
 
   return (
     <>
@@ -463,8 +440,7 @@ export default function CategoriesList() {
           )}
         </div>
 
-        {signedInResident && <DesktopSidebar role="resident" />}
-        <PremiumFloatingNav items={navItems} />
+        <BottomNav role="resident" />
       </div>
     </>
   );

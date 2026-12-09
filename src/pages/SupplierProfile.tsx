@@ -344,7 +344,7 @@ export default function SupplierProfile() {
           <meta name="robots" content="noindex, nofollow" />
           <meta name="description" content="הכתובת שביקשת אינה זמינה יותר או שהעסק אינו פעיל." />
         </Helmet>
-        <div className="bg-slate-50 min-h-screen px-4 pt-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }} dir="rtl">
+        <div className="min-h-screen bg-[var(--page-bg)] px-4 pt-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }} dir="rtl">
           <button
             type="button"
             onClick={() => smartBack()}

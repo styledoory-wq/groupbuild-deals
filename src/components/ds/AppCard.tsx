@@ -13,8 +13,7 @@ interface AppCardProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * Unified card primitive. Soft shadow, rounded-[var(--radius)], no border by default.
- * Press: scale(0.98) at 180ms.
+ * Unified card primitive — Premium neumorphic surface.
  */
 export const AppCard = forwardRef<HTMLElement, AppCardProps>(function AppCard(
   { variant = "default", tint, to, padded = true, className = "", style, children, ...rest },
@@ -24,17 +23,20 @@ export const AppCard = forwardRef<HTMLElement, AppCardProps>(function AppCard(
   const baseStyle: React.CSSProperties = {
     background:
       variant === "tinted" && tint
-        ? `linear-gradient(180deg, hsl(var(--card)) 0%, ${tint} 100%)`
-        : "hsl(var(--card))",
-    boxShadow: dim ? "var(--shadow-soft)" : "var(--shadow-card)",
+        ? `linear-gradient(180deg, var(--card-top) 0%, ${tint} 100%)`
+        : "var(--card-gradient)",
+    boxShadow: dim
+      ? "0 3px 5px rgba(31,56,49,.08), inset 0 1px 2px rgba(255,255,255,.9)"
+      : "0 7px 10px -4px rgba(38,75,66,.24), 0 3px 5px rgba(31,56,49,.10), inset 0 2px 3px rgba(255,255,255,.98), inset 0 -3px 4px rgba(105,135,128,.14)",
+    border: "1.5px solid rgba(255,255,255,.85)",
     opacity: dim ? 0.62 : 1,
     transition: `transform ${MOTION.base} ${MOTION.ease}, box-shadow ${MOTION.base} ${MOTION.ease}`,
     ...style,
   };
 
-  const cls = `relative rounded-[var(--radius)] ${padded ? "p-4" : ""} ${
+  const cls = `relative rounded-[18px] ${padded ? "p-4" : ""} ${
     to && !dim
-      ? "block touch-manipulation active:scale-[0.98] hover:shadow-[var(--shadow-elevated)]"
+      ? "block touch-manipulation active:scale-[0.97] hover:shadow-[0_10px_16px_-6px_rgba(38,75,66,.28)]"
       : ""
   } ${className}`;
 

@@ -6,7 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { SupplierCompleteness } from "@/lib/supplierCompleteness";
 
-export const SUPPLIER_PAGE_BG = "#E4EBE7";
+export const SUPPLIER_PAGE_BG = "#E6ECEC";
 export const SUPPLIER_BG = SUPPLIER_PAGE_BG; // backwards-compatible alias
 export const SUPPLIER_GREEN = "#0E6B5A";
 

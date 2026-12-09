@@ -129,7 +129,7 @@ export default function Onboarding() {
 
   if (checking) {
     return (
-      <div dir="rtl" className="min-h-[100dvh] flex items-center justify-center bg-[#F7F5F0]">
+      <div dir="rtl" className="min-h-[100dvh] flex items-center justify-center bg-[var(--page-bg)]">
         <Loader2 className="h-6 w-6 animate-spin text-[#0E6B5A]" />
       </div>
     );

@@ -36,7 +36,7 @@ export default function ProjectJoin() {
   }, [authReady, user, token, status, navigate]);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F7F5F0] flex items-center justify-center p-6">
+    <div dir="rtl" className="min-h-screen bg-[var(--page-bg)] flex items-center justify-center p-6">
       <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-lg text-center">
         <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-[#0E6B5A]/10 text-[#0E6B5A]">
           {status === "done" ? <Check className="h-8 w-8" /> :

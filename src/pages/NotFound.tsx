@@ -24,7 +24,7 @@ const NotFound = () => {
     <div
       dir="rtl"
       className="min-h-dvh flex items-center justify-center px-6"
-      style={{ background: "#F7F5F0", paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
+      style={{ background: "var(--page-bg)", paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <Seo
         title="העמוד לא נמצא | GroupBuild"

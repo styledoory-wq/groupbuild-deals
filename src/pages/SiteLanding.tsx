@@ -33,10 +33,10 @@ export default function SiteLanding() {
   const goLogin = () => navigate("/auth");
 
   return (
-    <div dir="rtl" className="min-h-screen w-full bg-[#F7F5F0] text-[#0B1220] font-[Heebo,system-ui]">
+    <div dir="rtl" className="min-h-screen w-full bg-[var(--page-bg)] text-[#0B1220] font-[Heebo,system-ui]">
       <Seo title={"GroupBuild — פלטפורמת רכישה קבוצתית לפרויקטים חדשים"} description={"מצטרפים לשכנים בפרויקט, מקבלים כוח קנייה קבוצתי וחוסכים על ריהוט, מיזוג, שיפוצים ושירותים."} path="/site" />
       {/* ===== Top Nav ===== */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-[#F7F5F0]/80 border-b border-black/5">
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-[var(--page-bg)]/80 border-b border-black/5">
         <div className="max-w-7xl mx-auto px-5 lg:px-10 h-16 flex items-center justify-between">
           <BrandLogo variant="dark" size="sm" />
           <nav className="hidden md:flex items-center gap-8 text-[14px] font-semibold text-[#1F2937]/80">
@@ -288,7 +288,7 @@ export default function SiteLanding() {
               </ul>
               <button
                 onClick={() => navigate("/auth?mode=signup&role=supplier")}
-                className="mt-7 inline-flex items-center gap-1.5 h-12 px-6 rounded-full text-[14px] font-bold text-[#0B1220] bg-white hover:bg-[#F7F5F0] transition"
+                className="mt-7 inline-flex items-center gap-1.5 h-12 px-6 rounded-full text-[14px] font-bold text-[#0B1220] bg-white hover:bg-[var(--page-bg)] transition"
               >
                 הצטרפו כספק
                 <ArrowLeft className="h-4 w-4" />
@@ -400,11 +400,11 @@ export default function SiteLanding() {
               return (
                 <div
                   key={i}
-                  className="rounded-2xl border border-black/8 bg-[#F7F5F0]/50 overflow-hidden transition-all"
+                  className="rounded-2xl border border-black/8 bg-[var(--page-bg)]/50 overflow-hidden transition-all"
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : i)}
-                    className="w-full flex items-center justify-between gap-4 p-5 text-right hover:bg-[#F7F5F0] transition"
+                    className="w-full flex items-center justify-between gap-4 p-5 text-right hover:bg-[var(--page-bg)] transition"
                   >
                     <span className="text-[15px] font-bold text-[#0B1220] tracking-tight">{item.q}</span>
                     <ChevronDown
@@ -440,7 +440,7 @@ export default function SiteLanding() {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={goApp}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full text-[15px] font-bold text-[#0B1220] bg-white hover:bg-[#F7F5F0] shadow-[0_12px_28px_-12px_rgba(0,0,0,0.4)] hover:scale-[1.02] transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full text-[15px] font-bold text-[#0B1220] bg-white hover:bg-[var(--page-bg)] shadow-[0_12px_28px_-12px_rgba(0,0,0,0.4)] hover:scale-[1.02] transition"
               >
                 כניסה לאפליקציה
                 <ArrowLeft className="h-4 w-4" />

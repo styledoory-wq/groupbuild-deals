@@ -219,7 +219,7 @@ export default function CreateDemand() {
                     onClick={() => setProjectType(t.value)}
                     className={`p-4 rounded-2xl border-2 text-right transition ${active ? "border-[#0E6B5A] bg-[#0E6B5A]/5" : "border-[#E5E5EA] bg-white"}`}
                   >
-                    <div className={`h-10 w-10 rounded-xl flex items-center justify-center mb-2 ${active ? "bg-[#0E6B5A] text-white" : "bg-[#F7F5F0] text-[#8E8E93]"}`}>
+                    <div className={`h-10 w-10 rounded-xl flex items-center justify-center mb-2 ${active ? "bg-[#0E6B5A] text-white" : "bg-[var(--page-bg)] text-[#8E8E93]"}`}>
                       <Icon className="h-5 w-5" strokeWidth={2.2} />
                     </div>
                     <div className="text-[14px] font-semibold text-[#1C1C1E]">{t.label}</div>
@@ -337,7 +337,7 @@ export default function CreateDemand() {
                 className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px]"
               />
             </label>
-            <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E5E5EA] text-[12px] text-[#8E8E93] leading-relaxed">
+            <div className="p-3 rounded-xl bg-[var(--page-bg)] border border-[#E5E5EA] text-[12px] text-[#8E8E93] leading-relaxed">
               <ClipboardList className="h-4 w-4 inline ml-1 text-[#0E6B5A]" />
               העלאת תמונות ומסמכים תהיה זמינה בקרוב. בינתיים אפשר לפרט בשדה התיאור.
             </div>

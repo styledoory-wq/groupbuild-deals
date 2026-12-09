@@ -730,7 +730,7 @@ export default function ProjectManagement() {
       >
         <div
           className="mx-auto w-full max-w-[var(--app-max-w)] px-5 pt-[calc(env(safe-area-inset-top)+18px)] flex items-center justify-center"
-          style={{ minHeight: "60dvh", paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)" }}
+          style={{ minHeight: "60dvh", paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
         >
           {projectError ? (
             <ErrorState
@@ -755,7 +755,7 @@ export default function ProjectManagement() {
     >
       <div
         className="mx-auto w-full max-w-[var(--app-max-w)] px-5 pt-[calc(env(safe-area-inset-top)+18px)]"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)" }}
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         {/* Top bar */}
         <div className="flex items-center justify-between mb-4">
