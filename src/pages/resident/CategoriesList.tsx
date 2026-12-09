@@ -102,23 +102,38 @@ function ProjectTypeCircle({
       className="tap-target gb-premium-enter flex min-w-0 flex-1 flex-col items-center gap-2.5"
       style={{ transition: PREMIUM.motion.press }}
     >
-      <span className="relative mx-auto mb-4 block h-[108px] w-[108px]">
-        {/* Thick glossy white/green beveled ring */}
+      {/* Outer halo pad so the green glow can breathe like the mock */}
+      <span className="relative mx-auto mb-5 block h-[116px] w-[116px]">
+        {selected && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-[-10px] rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(94,212,176,0.55) 0%, rgba(52,168,142,0.28) 42%, transparent 70%)",
+              filter: "blur(2px)",
+              animation: "gb-premium-glow-pulse 1.8s ease-in-out infinite",
+            }}
+          />
+        )}
+
+        {/* Thick WHITE 3D beveled frame (exact mock) + green illumination when lit */}
         <span
-          className="absolute inset-0 overflow-hidden rounded-full"
+          className={selected ? "gb-premium-glow-ring absolute inset-0 rounded-full" : "absolute inset-0 rounded-full"}
           style={{
-            padding: selected ? 4 : 3,
-            background: selected ? PREMIUM.grad.ring : "linear-gradient(145deg,#FFFFFF 0%,#E8EEF2 100%)",
+            padding: 5,
+            background: "linear-gradient(145deg, #FFFFFF 0%, #F4F7FA 42%, #DDE5EE 100%)",
             boxShadow: selected
-              ? `${PREMIUM.shadow.brandActive}, 0 0 0 4px rgba(52,168,142,0.22)`
-              : PREMIUM.shadow.neuOut,
+              ? undefined
+              : "10px 12px 22px rgba(163,177,198,0.4), -8px -8px 18px rgba(255,255,255,0.98), inset 0 1px 0 rgba(255,255,255,1)",
+            border: selected ? "2px solid rgba(52,168,142,0.85)" : "1px solid rgba(255,255,255,0.95)",
           }}
         >
           <span
             className="block h-full w-full overflow-hidden rounded-full"
             style={{
-              boxShadow: "inset 0 2px 8px rgba(15,23,42,0.22)",
-              border: "2px solid rgba(255,255,255,0.85)",
+              boxShadow: "inset 0 3px 10px rgba(15,23,42,0.28)",
+              border: "3px solid #FFFFFF",
             }}
           >
             <img
@@ -134,22 +149,22 @@ function ProjectTypeCircle({
 
         {selected && (
           <span
-            className="absolute z-20 grid h-[28px] w-[28px] place-items-center overflow-hidden rounded-full text-white"
+            className="absolute z-20 grid h-[30px] w-[30px] place-items-center overflow-hidden rounded-full text-white"
             style={{
-              top: -2,
-              right: -2,
+              top: -4,
+              right: -4,
               background: PREMIUM.grad.iconOrb,
-              boxShadow: PREMIUM.shadow.brandActive,
+              boxShadow: `${PREMIUM.shadow.brandActive}, 0 0 14px 3px rgba(52,168,142,0.55)`,
             }}
           >
             <span className="pointer-events-none absolute inset-0" style={{ background: PREMIUM.grad.specular }} />
-            <Check size={14} strokeWidth={3} fill="none" className="relative z-[1]" />
+            <Check size={15} strokeWidth={3} fill="none" className="relative z-[1]" />
           </span>
         )}
 
         <span
           className="absolute left-1/2 z-20"
-          style={{ bottom: -2, transform: "translate(-50%, 42%)" }}
+          style={{ bottom: -4, transform: "translate(-50%, 42%)" }}
         >
           <PremiumIconWell Icon={Icon} size="sm" />
         </span>
@@ -171,7 +186,7 @@ function ProjectTypeCircle({
 }
 
 /**
- * Atmospheric hero + glossy glass search — closer to the shiny reference.
+ * Reference-exact hero: blurred interior photo + floating glass search pill.
  */
 function CategoryHeroSearch({
   value,
@@ -182,9 +197,9 @@ function CategoryHeroSearch({
 }) {
   return (
     <div
-      className="relative -mx-4 mb-6 overflow-hidden gb-premium-enter"
+      className="relative -mx-4 mb-5 overflow-hidden gb-premium-enter"
       style={{
-        minHeight: "calc(200px + env(safe-area-inset-top))",
+        minHeight: "calc(168px + env(safe-area-inset-top))",
         borderBottomLeftRadius: PREMIUM.radius.xl,
         borderBottomRightRadius: PREMIUM.radius.xl,
         boxShadow: PREMIUM.shadow.glass,
@@ -198,43 +213,28 @@ function CategoryHeroSearch({
           loading="lazy"
           decoding="async"
           fetchPriority="low"
-          className="h-full w-full object-cover scale-[1.04]"
-          style={{ objectPosition: "68% 42%", backgroundColor: BRAND, filter: "saturate(1.05) brightness(1.02)" }}
+          className="h-full w-full object-cover scale-[1.06]"
+          style={{
+            objectPosition: "68% 42%",
+            backgroundColor: BRAND,
+            filter: "blur(1.5px) saturate(1.08) brightness(1.05)",
+          }}
         />
       </div>
 
-      {/* Soft emerald wash — keep photo readable like the reference */}
       <div
         className="absolute inset-0"
         style={{
           background: `
-            linear-gradient(
-              100deg,
-              rgba(7,74,62,0.55) 0%,
-              rgba(14,107,90,0.28) 28%,
-              rgba(14,107,90,0.08) 52%,
-              transparent 72%
-            ),
-            linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 35%, rgba(244,246,248,0.55) 100%)
+            linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(244,246,248,0.15) 40%, rgba(244,246,248,0.72) 100%),
+            linear-gradient(105deg, rgba(14,107,90,0.22) 0%, transparent 55%)
           `,
         }}
       />
 
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-20"
-        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.35) 0%, transparent 100%)" }}
-        aria-hidden
-      />
-
-      <div className="relative flex min-h-[inherit] flex-col justify-end gap-5 px-4 pt-[env(safe-area-inset-top)] pb-6">
-        <div className="max-w-[16rem]">
-          <p className="m-0 text-[11px] font-extrabold tracking-[0.14em] text-white/80 uppercase drop-shadow">
-            GroupBuild
-          </p>
-          <h1 className="m-0 mt-1 text-[27px] font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">
-            בחרו תחום
-          </h1>
-        </div>
+        className="relative flex min-h-[inherit] flex-col justify-end gap-3 px-4 pt-[calc(env(safe-area-inset-top)+18px)] pb-5"
+      >
         <PremiumSearchField value={value} onChange={onChange} />
       </div>
     </div>
@@ -402,9 +402,10 @@ export default function CategoriesList() {
       ]
     : [
         { to: HOME_PATH, label: "בית", icon: HomeIcon, match: (p: string) => p === "/" || p === "/home" },
+        { to: "/deals", label: "עסקאות", icon: Tag, match: (p: string) => p.startsWith("/deals") || p.startsWith("/resident/deals") },
         { to: "/categories", label: "קטגוריות", icon: LayoutGrid, match: (p: string) => p.startsWith("/categories") || p.startsWith("/resident/categories") },
         { to: "/search", label: "חיפוש", icon: Search, match: (p: string) => p.startsWith("/search") || p.startsWith("/resident/search") },
-        { to: "/deals", label: "דילים", icon: Tag, match: (p: string) => p.startsWith("/deals") || p.startsWith("/resident/deals") },
+        { to: "/auth", label: "פרופיל", icon: User, match: (p: string) => p.startsWith("/auth") || p.startsWith("/resident/profile") },
       ];
 
   return (
@@ -504,11 +505,12 @@ export default function CategoriesList() {
                       const first = filtered[0];
                       if (first) openStage(first.key);
                     }}
-                    className="inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 text-[12.5px] font-extrabold active:scale-95 transition-transform"
+                    className="gb-premium-btn-lit inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 text-[12.5px] font-extrabold active:scale-95 transition-transform"
                     style={{
                       color: BRAND,
                       background: PREMIUM.grad.brandSoft,
                       boxShadow: PREMIUM.shadow.neuOut,
+                      transition: PREMIUM.motion.press,
                     }}
                   >
                     הצג הכל

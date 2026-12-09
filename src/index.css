@@ -282,9 +282,34 @@
     transform: translateY(-3px);
     box-shadow: 14px 16px 28px rgba(163,177,198,0.45), -10px -10px 20px rgba(255,255,255,1), inset 0 1px 1px rgba(255,255,255,1);
   }
-  .gb-premium-tile:active {
-    transform: translateY(1px) scale(0.985);
-    box-shadow: var(--premium-neu-in);
+  /* Surrounding emerald illumination on press — matches the mock glow ring */
+  .gb-premium-tile:active,
+  .gb-premium-tile[data-lit="true"] {
+    transform: translateY(0) scale(1.02);
+    box-shadow:
+      0 0 0 3px rgba(52,168,142,0.65),
+      0 0 22px 6px rgba(52,168,142,0.48),
+      0 0 48px 14px rgba(14,107,90,0.28),
+      10px 10px 22px rgba(163,177,198,0.28),
+      -8px -8px 18px rgba(255,255,255,0.95) !important;
+  }
+
+  .gb-premium-glow-ring {
+    box-shadow:
+      0 0 0 3px rgba(52,168,142,0.6),
+      0 0 20px 5px rgba(52,168,142,0.5),
+      0 0 42px 12px rgba(14,107,90,0.3),
+      8px 10px 20px rgba(163,177,198,0.28),
+      -6px -6px 16px rgba(255,255,255,0.95);
+    animation: gb-premium-glow-pulse 1.8s ease-in-out infinite;
+  }
+
+  .gb-premium-btn-lit:active,
+  .gb-premium-btn-lit[data-lit="true"] {
+    box-shadow:
+      0 0 0 2px rgba(52,168,142,0.55),
+      0 0 18px 4px rgba(52,168,142,0.45),
+      0 0 36px 10px rgba(14,107,90,0.22) !important;
   }
 
   .gb-premium-enter {
@@ -297,12 +322,33 @@
     from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
     to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
+  @keyframes gb-premium-glow-pulse {
+    0%, 100% {
+      box-shadow:
+        0 0 0 3px rgba(52,168,142,0.55),
+        0 0 18px 4px rgba(52,168,142,0.45),
+        0 0 36px 10px rgba(14,107,90,0.26),
+        8px 10px 20px rgba(163,177,198,0.28),
+        -6px -6px 16px rgba(255,255,255,0.95);
+    }
+    50% {
+      box-shadow:
+        0 0 0 4px rgba(94,212,176,0.7),
+        0 0 28px 8px rgba(52,168,142,0.58),
+        0 0 52px 16px rgba(14,107,90,0.34),
+        8px 10px 20px rgba(163,177,198,0.28),
+        -6px -6px 16px rgba(255,255,255,0.95);
+    }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .gb-premium-enter,
     .gb-premium-enter-delay-1,
     .gb-premium-enter-delay-2,
     .gb-premium-enter-delay-3 {
+      animation: none !important;
+    }
+    .gb-premium-glow-ring {
       animation: none !important;
     }
   }

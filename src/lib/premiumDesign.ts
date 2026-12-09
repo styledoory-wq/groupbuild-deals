@@ -51,6 +51,14 @@ export const PREMIUM = {
     /** Soft under-glow for glossy icons */
     iconGlow:
       "0 10px 18px -6px rgba(14,107,90,0.45), 0 2px 6px rgba(14,107,90,0.2)",
+    /**
+     * Surrounding emerald illumination (selected / pressed) —
+     * matches the glowing ring around the active project circle in the mock.
+     */
+    litRing:
+      "0 0 0 3px rgba(52,168,142,0.55), 0 0 18px 4px rgba(52,168,142,0.55), 0 0 40px 10px rgba(14,107,90,0.32)",
+    litTile:
+      "0 0 0 2px rgba(52,168,142,0.55), 0 0 22px 6px rgba(52,168,142,0.42), 0 0 44px 14px rgba(14,107,90,0.22), 10px 10px 22px rgba(163,177,198,0.28), -8px -8px 18px rgba(255,255,255,0.95)",
   },
   grad: {
     page:

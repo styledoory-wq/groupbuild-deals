@@ -13,7 +13,7 @@ export type PremiumNavItem = {
 };
 
 /**
- * Floating glass dock with glossy raised active tab.
+ * Floating glass dock — raised glossy active tab with surrounding illumination.
  */
 function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
   const location = useLocation();
@@ -30,15 +30,17 @@ function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
         style={{
           height: "calc(var(--nav-h) + 10px)",
           borderRadius: PREMIUM.radius.xl,
-          background: "linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 100%)",
+          background: "linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.74) 100%)",
           boxShadow: PREMIUM.shadow.dock,
           backdropFilter: "blur(24px) saturate(180%)",
           WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          border: "1.5px solid rgba(255,255,255,0.7)",
+          border: "1.5px solid rgba(255,255,255,0.75)",
         }}
       >
         {items.map(({ to, label, icon: Icon, match }) => {
-          const active = match ? match(location.pathname) : location.pathname === to || location.pathname.startsWith(`${to}/`);
+          const active = match
+            ? match(location.pathname)
+            : location.pathname === to || location.pathname.startsWith(`${to}/`);
           return (
             <NavLink
               key={to}
@@ -54,28 +56,30 @@ function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
               style={{ minHeight: "var(--tap)", color: active ? "#FFFFFF" : PREMIUM.muted }}
             >
               <span
-                className="relative grid place-items-center overflow-hidden"
+                className="relative grid place-items-center overflow-visible"
                 style={{
-                  width: active ? 48 : 40,
-                  height: active ? 38 : 32,
+                  width: active ? 50 : 40,
+                  height: active ? 40 : 32,
                   borderRadius: 15,
                   background: active ? PREMIUM.grad.brand : "transparent",
-                  boxShadow: active ? PREMIUM.shadow.brandActive : "none",
+                  boxShadow: active
+                    ? `${PREMIUM.shadow.brandActive}, 0 0 0 2px rgba(52,168,142,0.35), 0 0 22px 6px rgba(52,168,142,0.4)`
+                    : "none",
                   color: active ? "#fff" : "inherit",
                   transition: PREMIUM.motion.press,
-                  transform: active ? "translateY(-2px)" : undefined,
+                  transform: active ? "translateY(-3px)" : undefined,
                 }}
               >
                 {active && (
                   <>
                     <span
-                      className="pointer-events-none absolute inset-0"
+                      className="pointer-events-none absolute inset-0 overflow-hidden"
                       style={{ background: PREMIUM.grad.specular, opacity: 0.55, borderRadius: 15 }}
                       aria-hidden
                     />
                     <span
                       className="pointer-events-none absolute left-[16%] top-[10%] h-[34%] w-[52%] rounded-full"
-                      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.7), transparent)" }}
+                      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.75), transparent)" }}
                       aria-hidden
                     />
                   </>
@@ -89,9 +93,9 @@ function PremiumFloatingNavImpl({ items }: { items: PremiumNavItem[] }) {
               <span
                 className={cn(
                   "max-w-full truncate px-0.5 text-[10.5px] leading-none tracking-tight",
-                  active ? "font-extrabold text-[#0E6B5A]" : "font-semibold",
+                  active ? "font-extrabold" : "font-semibold",
                 )}
-                style={active ? { color: PREMIUM.brand } : undefined}
+                style={{ color: active ? PREMIUM.brand : undefined }}
               >
                 {label}
               </span>

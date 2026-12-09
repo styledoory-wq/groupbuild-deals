@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PREMIUM } from "@/lib/premiumDesign";
@@ -16,7 +17,8 @@ type Props = {
 };
 
 /**
- * Glossy neumorphic category tile — raised white card + shiny 3D icon orb.
+ * Exact-mock neumorphic category tile.
+ * Press → surrounding emerald illumination (like the selected project ring).
  */
 export function PremiumCategoryTile({
   title,
@@ -32,13 +34,26 @@ export function PremiumCategoryTile({
   const bottom =
     subtitle ??
     (typeof count === "number" ? (soon ? "בקרוב" : `${count} ${countUnit}`) : null);
+  const litTimer = useRef<number | null>(null);
+
+  const flashLit = (el: HTMLButtonElement) => {
+    el.dataset.lit = "true";
+    if (litTimer.current) window.clearTimeout(litTimer.current);
+    litTimer.current = window.setTimeout(() => {
+      delete el.dataset.lit;
+    }, 420);
+  };
 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => {
+        flashLit(e.currentTarget);
+        onClick?.();
+      }}
+      onPointerDown={(e) => flashLit(e.currentTarget)}
       className={cn(
-        "gb-premium-tile group relative w-full overflow-hidden",
+        "gb-premium-tile group relative w-full overflow-visible",
         wide
           ? "col-span-2 flex flex-row items-center gap-4 px-5 py-4 text-right min-h-[96px]"
           : "aspect-[1/1.08] flex flex-col items-center justify-center gap-2.5 px-2.5 py-3.5 text-center",
@@ -50,16 +65,15 @@ export function PremiumCategoryTile({
         background: PREMIUM.grad.card,
         boxShadow: PREMIUM.shadow.neuOut,
         transition: PREMIUM.motion.press,
-        border: "1px solid rgba(255,255,255,0.9)",
+        border: "1px solid rgba(255,255,255,0.95)",
       }}
     >
-      {/* Top-left light bevel */}
       <span
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
         style={{
           borderRadius: PREMIUM.radius.lg,
           background: PREMIUM.grad.specular,
-          opacity: 0.55,
+          opacity: 0.5,
         }}
         aria-hidden
       />
