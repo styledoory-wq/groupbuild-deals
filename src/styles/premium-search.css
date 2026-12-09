@@ -7,7 +7,7 @@
   width: 100vw;
   max-width: 100vw;
   margin-inline: calc(50% - 50vw);
-  height: calc(166px + env(safe-area-inset-top));
+  height: calc(144px + env(safe-area-inset-top));
   overflow: hidden;
   border-radius: 0;
 }
@@ -34,15 +34,15 @@
     linear-gradient(
       to top,
       var(--page-bg) 0%,
-      rgba(230, 236, 236, .98) 12px,
-      rgba(230, 236, 236, .80) 34px,
-      rgba(230, 236, 236, .35) 62px,
+      rgba(var(--page-rgb), .98) 12px,
+      rgba(var(--page-rgb), .80) 34px,
+      rgba(var(--page-rgb), .35) 62px,
       transparent 100px
     ),
     linear-gradient(
       90deg,
-      rgba(0, 81, 63, 0.84) 0%,
-      rgba(8, 120, 93, 0.42) 42%,
+      rgba(36,61,49,.68) 0%,
+      rgba(53,82,66,.28) 42%,
       transparent 78%
     );
 }
@@ -56,17 +56,17 @@
   max-width: 480px;
   height: var(--search-height);
   margin: 0 auto;
-  margin-top: calc(env(safe-area-inset-top) + 38px);
+  margin-top: calc(env(safe-area-inset-top) + 14px);
   padding-inline: 18px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: 28px;
   border: 1.5px solid rgba(255, 255, 255, 0.9);
   background: var(--search-glass);
   /* Glass blur ONLY on search bar */
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(90%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   box-shadow:
-    0 4px 10px rgba(0, 40, 31, 0.14),
+    0 4px 10px rgba(63,52,36,.18),
     inset 0 1px 3px rgba(255, 255, 255, 0.85);
 }
 
@@ -85,14 +85,14 @@
 }
 
 .gb-search input::placeholder {
-  color: #657278;
+  color: var(--text-secondary);
 }
 
 .gb-search svg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  color: #657278;
+  color: var(--text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {
