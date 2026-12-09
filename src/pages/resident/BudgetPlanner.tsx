@@ -4,6 +4,14 @@ import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { BackHeader } from "@/components/ds";
 
+// Budget screens are the only heavy consumers of these display fonts.
+void import("@fontsource/urbanist/600.css");
+void import("@fontsource/urbanist/700.css");
+void import("@fontsource/urbanist/800.css");
+void import("@fontsource/epilogue/400.css");
+void import("@fontsource/epilogue/600.css");
+void import("@fontsource/epilogue/700.css");
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";

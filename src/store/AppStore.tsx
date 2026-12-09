@@ -5,11 +5,36 @@ import { withTimeout } from "@/lib/safeAsync";
 import { isAdminEmail, setAdminSession } from "@/lib/auth";
 
 const CACHE_TTL = 5 * 60_000;
+const LAST_ROLE_KEY = "gb:last-role";
+const LAST_NAME_KEY = "gb:last-name";
 let projectsCache: { data: Project[]; at: number } | null = null;
 let categoriesCache: { data: Category[]; at: number } | null = null;
 let projectsInflight: Promise<Project[]> | null = null;
 let categoriesInflight: Promise<Category[]> | null = null;
 const notificationsCache: Record<string, { data: AppNotification[]; at: number }> = {};
+
+function readCachedRole(email: string): Role {
+  try {
+    const r = localStorage.getItem(LAST_ROLE_KEY);
+    if (r === "resident" || r === "supplier" || r === "admin") return r;
+  } catch { /* noop */ }
+  return isAdminEmail(email) ? "admin" : "resident";
+}
+
+function persistIdentity(role: Role, name: string) {
+  try {
+    localStorage.setItem(LAST_ROLE_KEY, role);
+    if (name) localStorage.setItem(LAST_NAME_KEY, name);
+  } catch { /* noop */ }
+}
+
+function readCachedName(email: string) {
+  try {
+    return localStorage.getItem(LAST_NAME_KEY) || email;
+  } catch {
+    return email;
+  }
+}
 
 interface AppState {
   user: User | null;
@@ -157,14 +182,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           !supplierRow?.id;
 
         if (cancelled) return;
-        setUser({
+        const nextUser = {
           id: uid,
           role: resolvedRole,
           name: profile?.full_name ?? profile?.business_name ?? email,
           phone: profile?.phone ?? "",
           email: profile?.email ?? email,
           projectId: profile?.project_id ?? undefined,
-        });
+        };
+        setUser(nextUser);
+        persistIdentity(resolvedRole, nextUser.name);
         setNeedsOnboarding(onboarding);
         if (resolvedRole === "admin") setAdminSession(true);
       } catch (err) {
@@ -175,13 +202,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (hydratingUserRef.current === uid) hydratingUserRef.current = null;
         if (cancelled) return;
         // Fallback: set a minimal user so UI isn't stuck and logout button works
+        const fallbackRole = isAdminEmail(email) ? "admin" : "resident";
         setUser({
           id: uid,
-          role: isAdminEmail(email) ? "admin" : "resident",
+          role: fallbackRole,
           name: email,
           phone: "",
           email,
         });
+        persistIdentity(fallbackRole, email);
       } finally {
         if (!cancelled) setAuthReady(true);
       }
@@ -189,13 +218,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     void (async () => {
       try {
-        const { data } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות", 3500);
+        const { data } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות", 2500);
         const session = data.session;
         if (!session) {
           if (!cancelled) { setUser(null); setAuthReady(true); }
           return;
         }
-        await hydrate(session.user.id, session.user.email ?? "");
+        const email = session.user.email ?? "";
+        // Unlock splash/UI immediately with last-known role; refine in background.
+        if (!cancelled) {
+          setUser({
+            id: session.user.id,
+            role: readCachedRole(email),
+            name: readCachedName(email),
+            phone: "",
+            email,
+          });
+          setAuthReady(true);
+        }
+        void hydrate(session.user.id, email);
       } catch (err) {
         console.error("[AppStore] session check failed", err);
         if (!cancelled) { setUser(null); setAuthReady(true); }
@@ -210,7 +251,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAuthReady(true);
         return;
       }
-      void hydrate(session.user.id, session.user.email ?? "");
+      const email = session.user.email ?? "";
+      // Fresh sign-in: unlock immediately, then hydrate.
+      setUser((prev) => prev ?? {
+        id: session.user.id,
+        role: readCachedRole(email),
+        name: readCachedName(email),
+        phone: "",
+        email,
+      });
+      setAuthReady(true);
+      void hydrate(session.user.id, email);
       // Apple/Google only expose the display name on first authorization — persist it once.
       void import("@/lib/appleIdentity").then((m) =>
         m.backfillOAuthProfileName(session.user.id)

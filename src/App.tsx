@@ -10,7 +10,6 @@ import { AppProvider, useApp } from "@/store/AppStore";
 import { RouteTransition } from "@/components/layout/RouteTransition";
 import { SplashScreen } from "@/components/SplashScreen";
 import { preloadRoleRoutes } from "@/lib/routePreload";
-import { prefetchEntryHero, resolveEntryHeroSrc } from "@/lib/prefetchEntryHero";
 import { prefetchResidentTabs } from "@/lib/prefetchTabs";
 import { prefetchSupplierCatalog } from "@/lib/supplierCatalog";
 import { TermsAcceptanceGate } from "./components/terms/TermsAcceptanceGate";
@@ -90,12 +89,10 @@ const PreloadImportantRoutes = () => {
       }
       if (includesResidentRoutes && (!role || role === "resident")) {
         void import("./pages/resident/DealDetail");
-        void import("./pages/resident/CategorySuppliers");
-        void import("./pages/resident/CategoryStages");
         prefetchResidentTabs();
         prefetchSupplierCatalog();
       }
-    }, 80);
+    }, 40);
 
     return () => window.clearTimeout(warmTabs);
   }, [authReady, role]);
@@ -104,24 +101,8 @@ const PreloadImportantRoutes = () => {
 
 const AppSplash = () => {
   const { authReady } = useApp();
-  // Landing heroes already paint via LQIP — never block splash on full image decode.
-  const [heroReady, setHeroReady] = useState(() => resolveEntryHeroSrc() == null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const maxWait = window.setTimeout(() => {
-      if (!cancelled) setHeroReady(true);
-    }, 280);
-    void prefetchEntryHero().then(() => {
-      if (!cancelled) setHeroReady(true);
-    });
-    return () => {
-      cancelled = true;
-      window.clearTimeout(maxWait);
-    };
-  }, []);
-
-  return <SplashScreen ready={authReady && heroReady} minDurationMs={480} />;
+  // Heroes paint via LQIP — splash only waits for session check.
+  return <SplashScreen ready={authReady} minDurationMs={320} />;
 };
 
 const App = () => (

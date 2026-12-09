@@ -69,7 +69,7 @@ export function SplashScreen({ ready, minDurationMs = 480 }: { ready: boolean; m
         />
         <span
           className="mt-4 text-[clamp(1.55rem,5.6vw,1.95rem)] font-extrabold leading-none tracking-tight text-foreground"
-          style={{ fontFamily: "'Rubik', 'Heebo', system-ui, sans-serif" }}
+          style={{ fontFamily: "'Heebo', system-ui, sans-serif" }}
         >
           GroupBuild
         </span>

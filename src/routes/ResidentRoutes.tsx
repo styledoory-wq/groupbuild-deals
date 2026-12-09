@@ -9,9 +9,10 @@ import DealsList from "@/pages/resident/DealsList";
 import ResidentProfile from "@/pages/resident/ResidentProfile";
 import SearchPage from "@/pages/resident/Search";
 
+import CategoryStages from "@/pages/resident/CategoryStages";
+import CategorySuppliers from "@/pages/resident/CategorySuppliers";
+
 const ProjectsList = lazy(() => import("@/pages/resident/ProjectsList"));
-const CategoryStages = lazy(() => import("@/pages/resident/CategoryStages"));
-const CategorySuppliers = lazy(() => import("@/pages/resident/CategorySuppliers"));
 const ProjectManagement = lazy(() => import("@/pages/resident/ProjectManagement"));
 const ProjectJoin = lazy(() => import("@/pages/resident/ProjectJoin"));
 const DealDetail = lazy(() => import("@/pages/resident/DealDetail"));

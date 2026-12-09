@@ -18,7 +18,8 @@ import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
 import { iconForCategory, iconForStage } from "@/lib/categoryIcons";
 import { Seo } from "@/components/seo/Seo";
-import { peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
+import { useApp } from "@/store/AppStore";
+import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
 import { invalidateCache } from "@/lib/clientCache";
 import {
   CATEGORY_STAGES_KEY,
@@ -275,6 +276,7 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 
 export default function CategoriesList() {
   const navigate = useNavigate();
+  const { categories: appCategories } = useApp();
 
   const [selectedProject, setSelectedProject] = useState<UiProjectType>(() => {
     try {
@@ -305,8 +307,9 @@ export default function CategoriesList() {
       return;
     }
     const cached = peekCatalogSearch(term);
-    if (cached) {
-      setCatalogHits(cached);
+    const local = cached ?? localCatalogSearch(appCategories, term);
+    if (local.length) {
+      setCatalogHits(local);
       setSearching(false);
     } else {
       setSearching(true);
@@ -316,18 +319,18 @@ export default function CategoriesList() {
       try {
         const data = await searchCatalog(term);
         if (cancelled) return;
-        setCatalogHits(data);
+        setCatalogHits(data.length ? data : local);
       } catch {
-        if (!cancelled && !cached) setCatalogHits([]);
+        if (!cancelled && !local.length) setCatalogHits([]);
       } finally {
         if (!cancelled) setSearching(false);
       }
-    }, 180);
+    }, 140);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [query]);
+  }, [query, appCategories]);
 
   // Start with static stages so the grid never flashes empty/skeleton.
   const [stagesByType, setStagesByType] = useState<Record<string, StageItem[]>>(() => {
