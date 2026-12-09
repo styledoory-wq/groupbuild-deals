@@ -18,7 +18,7 @@ import {
 } from "@/components/premium";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { stageMeta, STAGE_ORDER, type ProjectType } from "@/lib/stageCatalog";
-import { premiumStageImage } from "@/lib/premiumStageIcons";
+import { premiumCategoryImage, premiumStageImage } from "@/lib/premiumStageIcons";
 import { Seo } from "@/components/seo/Seo";
 import { useApp } from "@/store/AppStore";
 import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
@@ -296,10 +296,10 @@ export default function CategoriesList() {
         }}
       >
         <div
-          className="mx-auto w-full max-w-[390px]"
+          className="mx-auto w-full max-w-[var(--app-max-w)]"
           style={{
             paddingInline: "var(--page-padding)",
-            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 20px)",
+            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 16px)",
           }}
         >
           <CategoryHeroSearch value={query} onChange={setQuery} />
@@ -326,15 +326,16 @@ export default function CategoriesList() {
               ) : (
                 <ul className="py-1.5">
                   {catalogHits.slice(0, 8).map((h) => {
-                    const icon = premiumStageImage(h.id) ?? premiumStageImage("planning");
+                    const icon = premiumCategoryImage(h.id, h.name);
                     return (
                       <li key={h.id}>
                         <Link
                           to={`/resident/categories/${h.id}`}
                           className="flex items-center gap-3 px-3.5 py-3 active:scale-[0.99] transition-transform"
+                          style={{ transitionDuration: "120ms" }}
                         >
                           {icon ? (
-                            <img src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} />
+                            <img src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} loading="lazy" decoding="async" />
                           ) : null}
                           <span className="min-w-0 flex-1 text-right">
                             <span className="gb-card-title block truncate !text-[15px]">{h.name}</span>
@@ -418,7 +419,7 @@ export default function CategoriesList() {
                   />
                 ) : (
                   <div className="categories-grid">
-                    {filtered.map((s) => {
+                    {filtered.map((s, i) => {
                       const wide = s.key === "turnkey";
                       return (
                         <div key={s.key} style={wide ? { gridColumn: "span 2" } : undefined}>
@@ -429,6 +430,7 @@ export default function CategoriesList() {
                             countUnit="קטגוריות"
                             onClick={() => openStage(s.key)}
                             wide={wide}
+                            eager={i < 6}
                           />
                         </div>
                       );

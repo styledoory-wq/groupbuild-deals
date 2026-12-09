@@ -20,26 +20,27 @@
   --text-selected: #08785D;
 
   /* Glass */
-  --search-glass: rgba(255, 255, 255, 0.76);
-  --dock-glass: rgba(248, 250, 250, 0.9);
+  --search-glass: rgba(255, 255, 255, 0.78);
+  --dock-glass: rgba(248, 250, 250, 0.94);
   --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-blur: 18px;
+  --glass-blur: 14px;
 
   /* Gradients */
   --card-gradient: linear-gradient(145deg, #F8FAFA 0%, #EEF1F1 48%, #E2E7E7 100%);
   --active-gradient: linear-gradient(155deg, #39B883 0%, #08785D 42%, #00432C 100%);
 
-  /* Layout: 390px viewport */
-  --page-padding: 16px;
+  /* Layout: 390px viewport — tighter margins, fuller width */
+  --page-padding: 12px;
   --grid-gap: 8px;
   --card-height: 82px;
   --card-radius: 18px;
-  --project-size: 100px;
+  --project-size: 104px;
   --project-border: 3px;
-  --hero-height: 144px;
+  --hero-height: 152px;
   --search-height: 40px;
   --dock-height: 64px;
   --dock-radius: 26px;
+  --app-max-w: 390px;
 
   /* Typography */
   --font-family: "Heebo", sans-serif;
@@ -49,9 +50,9 @@
   --font-caption: 11px;
   --font-dock: 11px;
 
-  /* Motion */
+  /* Motion — press ≤120ms, transitions ≤180ms; transform/opacity only */
   --press-scale: 0.97;
-  --press-duration: 140ms;
-  --transition-duration: 220ms;
+  --press-duration: 120ms;
+  --transition-duration: 180ms;
   --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
