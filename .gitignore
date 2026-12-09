@@ -32,3 +32,5 @@ resources/*/.splash-source.png
 
 # Generated deterministic catalog icons
 /public/assets/icons-emerald-v1/
+
+/public/assets/icons-emerald-v2/
