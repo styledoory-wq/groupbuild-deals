@@ -2,10 +2,10 @@ import { Reveal } from "./Reveal";
 
 export function WhatIsSection() {
   return (
-    <section className="relative z-20 px-5 -mt-[72px] sm:-mt-[88px]">
+    <section className="relative z-20 px-4 -mt-[52px] sm:-mt-[64px]">
       {/* eager: card overlaps the hero and must be sharp on first paint */}
       <Reveal eager>
-        <div className="rounded-[28px] bg-white border border-[#E8EEEB] shadow-[0_18px_40px_-18px_rgba(15,23,42,0.22)] p-5">
+        <div className="gb-premium-surface rounded-[24px] p-5">
           <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#E8F5F1] text-[#0E6B5A] text-[11px] font-extrabold mb-2.5">
             למה זה משתלם
           </div>

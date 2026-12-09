@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
 import { UserCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
 import { useRef } from "react";
 import { GlobalSearchBar } from "@/components/public/GlobalSearchBar";
 import { HeroBrandLockup } from "@/components/marketing/HeroBrandLockup";
 import { HeroBackground } from "@/components/marketing/HeroBackground";
 import { MotionHover } from "@/components/motion/MotionHover";
-import { useHeroScrollMotion } from "@/lib/motion/useHeroScrollMotion";
 import { RESIDENT_HERO_BG, RESIDENT_HERO_LQIP } from "@/lib/heroBackgrounds";
 
 const QUICK_CHIPS = [
@@ -32,8 +30,6 @@ function setResidentIntent() {
  */
 export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
-  const { enabled: motionOn, bgScale, bgY, titleY, titleOpacity } = useHeroScrollMotion(heroRef, isMobile);
 
   const titleBlock = (
     <>
@@ -109,9 +105,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         src={RESIDENT_HERO_BG}
         lqip={RESIDENT_HERO_LQIP}
         objectPosition="center 30%"
-        enabled={motionOn}
-        motionScale={bgScale}
-        motionY={bgY}
+        enabled={false}
       />
 
       <div
@@ -130,7 +124,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         className="absolute inset-x-0 bottom-0 -z-10 h-[320px] pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(247,245,240,0) 0%, rgba(247,245,240,0.08) 28%, rgba(247,245,240,0.35) 55%, rgba(247,245,240,0.72) 78%, #F7F5F0 100%)",
+            "linear-gradient(180deg, rgba(230,236,236,0) 0%, rgba(247,245,240,0.08) 28%, rgba(247,245,240,0.35) 55%, rgba(247,245,240,0.72) 78%, var(--page-bg) 100%)",
         }}
       />
 
@@ -141,46 +135,26 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         preserveAspectRatio="none"
       >
         <path
-          fill="#F7F5F0"
+          fill="var(--page-bg)"
           d="M0,72 C180,108 360,28 540,52 C780,84 960,128 1200,76 C1320,48 1380,40 1440,56 L1440,120 L0,120 Z"
         />
       </svg>
 
       <div
-        className="relative z-[2] px-5 pb-28 pt-2 min-h-[560px] flex flex-col"
+        className="relative z-[2] px-5 pb-24 pt-2 min-h-[440px] sm:min-h-[500px] flex flex-col"
         style={{ paddingTop: "max(env(safe-area-inset-top), 14px)" }}
       >
-        <header className="flex items-center justify-between gap-3 mb-8">
+        <header className="flex items-center justify-between gap-3 mb-5">
           <HeroBrandLockup />
           {loginLink}
         </header>
 
         <div className="max-w-[17.5rem] mt-2">
-          {motionOn ? (
-            <motion.div
-              initial={{ opacity: 0.92, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <motion.div style={{ y: titleY, opacity: titleOpacity }}>{titleBlock}</motion.div>
-            </motion.div>
-          ) : (
-            titleBlock
-          )}
+          {titleBlock}
         </div>
 
-        <div className="mt-auto pt-10 w-full max-w-md pb-2">
-          {motionOn ? (
-            <motion.div
-              initial={{ opacity: 0.92, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {ctaBlock}
-            </motion.div>
-          ) : (
-            ctaBlock
-          )}
+        <div className="mt-auto pt-6 w-full max-w-md pb-2">
+          {ctaBlock}
         </div>
       </div>
     </section>

@@ -26,7 +26,7 @@ const BENEFITS = [
 
 export function BenefitsSection() {
   return (
-    <section className="px-6 mt-9">
+    <section className="px-4 mt-6">
       <Reveal>
         <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#E8F5F1] text-[#0E6B5A] text-[11px] font-extrabold mb-2.5">
           יתרונות
@@ -44,7 +44,7 @@ export function BenefitsSection() {
           const Icon = b.icon;
           return (
             <Reveal key={b.title} delayMs={80 * (i + 1)}>
-              <article className="h-full min-h-[148px] p-4 rounded-[20px] bg-white border border-[#E4DFD4] shadow-[0_10px_30px_-16px_rgba(11,18,32,0.14)]">
+              <article className="h-full min-h-[148px] p-4 rounded-[20px] gb-premium-surface">
                 <div className="h-9 w-9 rounded-[14px] bg-[#E8F5F1] text-[#0E6B5A] flex items-center justify-center mb-3">
                   <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </div>

@@ -177,7 +177,7 @@ export default function ResidentProfile() {
         {/* Info card */}
         {(user?.phone || user?.email || user?.apartment) && (
           <div className="px-5">
-            <div className="bg-white rounded-[24px] border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.06)] divide-y divide-[#F7F5F0]">
+            <div className="gb-premium-surface rounded-[24px] divide-y divide-[#F7F5F0]">
               {user?.phone && (
                 <InfoRow icon={Phone} label="טלפון" value={user.phone} />
               )}
@@ -197,10 +197,10 @@ export default function ResidentProfile() {
             <button
               key={label}
               onClick={onClick}
-              className="tap-target w-full h-[60px] rounded-[20px] px-4 flex items-center justify-between bg-white border border-[#ECEEF2] shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)] active:scale-[0.99] transition-transform"
+              className="tap-target w-full h-[60px] rounded-[20px] px-4 flex items-center justify-between gb-premium-surface active:scale-[0.99] transition-transform"
             >
               <span className="flex items-center gap-3">
-                <span className="h-10 w-10 rounded-xl bg-[#0E6B5A]/12 flex items-center justify-center">
+                <span className="h-10 w-10 rounded-xl gb-premium-icon-well flex items-center justify-center">
                   <Icon className="h-[18px] w-[18px] text-[#0E6B5A]" strokeWidth={2} />
                 </span>
                 <span className="text-[15px] font-bold text-[#1F2937] tracking-tight">{label}</span>
@@ -234,7 +234,7 @@ export default function ResidentProfile() {
 function InfoRow({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
-      <span className="h-9 w-9 rounded-xl bg-[#0E6B5A]/12 flex items-center justify-center shrink-0">
+      <span className="h-9 w-9 rounded-xl gb-premium-icon-well flex items-center justify-center shrink-0">
         <Icon className="h-4 w-4 text-[#0E6B5A]" strokeWidth={2.2} />
       </span>
       <div className="flex-1 min-w-0 text-right">

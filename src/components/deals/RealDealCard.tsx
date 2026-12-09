@@ -111,7 +111,7 @@ function RealDealCardImpl({
   return (
     <Link to={to ?? `/resident/deals/${deal.id}`} className="block group">
       <article
-        className="overflow-hidden rounded-[18px] transition-all duration-200 flex flex-col h-full hover:-translate-y-[1px] active:scale-[0.98]"
+        className="overflow-hidden rounded-[18px] transition-transform duration-150 flex flex-col h-full hover:-translate-y-[1px] active:scale-[0.98]"
         style={{
           background: "var(--card-gradient)",
           border: "1.5px solid rgba(255,255,255,.85)",
@@ -126,7 +126,7 @@ function RealDealCardImpl({
               src={cover}
               size="card"
               alt={deal.title}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="absolute inset-0 h-full w-full object-cover "
             />
           ) : (() => {
             const fb = getCategoryCover({ categoryId: deal.category_id, seed: deal.id });

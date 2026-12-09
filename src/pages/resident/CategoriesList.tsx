@@ -124,7 +124,7 @@ function CategoryHeroSearch({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="gb-hero mb-4">
+    <div className="gb-hero mb-1">
       <div
         className="gb-hero__bg"
         style={{ backgroundImage: `url(${heroAtmosphereImg})` }}
@@ -338,7 +338,7 @@ export default function CategoriesList() {
                             <img src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} loading="lazy" decoding="async" />
                           ) : null}
                           <span className="min-w-0 flex-1 text-right">
-                            <span className="gb-card-title block truncate !text-[15px]">{h.name}</span>
+                            <span className="gb-card-title block truncate !text-[15px] !text-right">{h.name}</span>
                             {h.path && <span className="gb-card-subtitle block truncate">{h.path}</span>}
                           </span>
                           <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: "var(--text-secondary)" }} strokeWidth={2.2} />
