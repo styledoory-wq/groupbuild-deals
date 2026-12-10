@@ -125,7 +125,7 @@ function CategoryHeroSearch({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="gb-hero gb-catalog-search">
+    <div className="gb-catalog-search">
 
       <PremiumSearchField value={value} onChange={onChange} />
     </div>
@@ -172,7 +172,14 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 }
 
 export default function CategoriesList() {
-  useEffect(() => { document.documentElement.classList.add("gb-catalog-immersive"); return () => document.documentElement.classList.remove("gb-catalog-immersive"); }, []);
+  useEffect(() => {
+    const root = document.documentElement;
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const previous = theme?.content;
+    root.classList.add("gb-catalog-immersive");
+    if (theme) theme.content = "#18372b";
+    return () => { root.classList.remove("gb-catalog-immersive"); if (theme && previous != null) theme.content = previous; };
+  }, []);
   const navigate = useNavigate();
   const { categories: appCategories } = useApp();
 
