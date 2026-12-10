@@ -1,0 +1,34 @@
+/* Route-scoped reference design. Existing catalog functionality is untouched. */
+.gb-catalog-page { --project-size:clamp(72px,26vw,112px); --card-height:92px; --card-radius:17px; --grid-gap:7px; --page-padding:16px; }
+.gb-catalog-page::before { display:none; }
+.gb-catalog-content { position:relative; isolation:isolate; }
+.gb-catalog-photo { position:absolute; z-index:-1; inset:0 0 auto; height:calc(env(safe-area-inset-top) + 312px); background-size:cover; background-position:center 36%; background-repeat:no-repeat; pointer-events:none; }
+.gb-catalog-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(13,30,23,.38),rgba(13,30,23,.08) 25%,rgba(14,52,39,.12) 44%,#103d2e 86%,#103d2e 100%); }
+.gb-catalog-page .gb-catalog-search { width:100%; max-width:none; margin:0; height:calc(env(safe-area-inset-top) + 113px); overflow:visible; isolation:auto; display:flow-root; }
+.gb-catalog-page .gb-search { margin-top:calc(env(safe-area-inset-top) + 13px); height:44px; width:94%; max-width:540px; background:linear-gradient(130deg,#e4d7b9eb,#fff8e8f5); border:1.5px solid #c5a054; box-shadow:0 4px 10px #10271c55,inset 0 1px 2px #fff8e7; }
+.gb-catalog-page .gb-search input { font-weight:650; color:#13291f; }
+.gb-catalog-page .gb-search input::placeholder,.gb-catalog-page .gb-search svg { color:#13291f; }
+.gb-catalog-projects { margin:0 auto 0; padding-bottom:8px; }
+.gb-catalog-projects button > span:last-child > span:first-child { color:#fffaf0 !important; }
+.gb-catalog-projects button[aria-pressed="true"] > span:last-child > span:first-child { color:#f2cb73 !important; }
+.gb-catalog-projects button > span:last-child > span:last-child { color:#f3eee3 !important; }
+.gb-catalog-projects .gb-project-circle { border-color:#f3e2bd; box-shadow:0 4px 9px #0a231b66; }
+.gb-catalog-projects .is-selected .gb-project-circle { border-color:#e8bf65; box-shadow:0 2px 8px #e6bd5e77,0 5px 10px #0a231b55; }
+.gb-catalog-projects .gb-project-check { border-color:#d4b168; background:linear-gradient(135deg,#426d53,#103d2e); }
+.gb-catalog-projects .gb-project-badge { border-color:#e7c882; }
+.gb-catalog-wave { height:25px; margin-inline:calc(-1 * var(--page-padding)); position:relative; }
+.gb-catalog-wave svg { width:100%;height:100%;display:block; filter:drop-shadow(0 1px 2px #d9b56555); }
+.gb-catalog-section { position:relative; isolation:isolate; padding-top:4px; }
+.gb-catalog-section::before { content:""; position:absolute; z-index:-1; inset: -30px calc(-1 * var(--page-padding)) 0; background:linear-gradient(180deg,#103d2e 0px,#123e2f 45px,#315545 110px,#d6d0bd 205px,#e8e3db 285px); pointer-events:none; }
+.gb-catalog-heading { margin-bottom:9px; }
+.gb-catalog-heading h2,.gb-catalog-heading button { color:#fffaf0 !important; }
+.gb-catalog-heading h2 { border-inline-start-color:#e9c26b; font-size:19px !important; }
+.gb-catalog-page .gb-category-card { background:linear-gradient(150deg,#fffbf3,#ece4d6); border:1px solid #fff9ed; box-shadow:0 5px 8px -3px #55483155,inset 0 1px 2px #fff; }
+.gb-catalog-page .gb-category-card.is-disabled:not(.gb-card--wide) .gb-card-subtitle { background:linear-gradient(180deg,#f2d78b,#cba250); color:#34270e; border-radius:20px; padding:0 10px; font-size:10px; font-weight:700; }
+.gb-catalog-page .gb-catalog-turnkey { margin-top:10px; }
+.gb-catalog-page .gb-catalog-turnkey .gb-category-card { min-height:70px; text-align:right; color:#fff8e8; background:radial-gradient(ellipse at 10% 15%,#597c61,transparent 58%),linear-gradient(130deg,#295b43,#073526 80%); border:1.5px solid #d4aa52; border-radius:18px; box-shadow:0 7px 12px -4px #4e402c60,inset 0 1px 2px #f0d28a99; }
+.gb-catalog-page .gb-catalog-turnkey .gb-card-title { color:#fffaf0; font-size:18px; line-height:23px; }
+.gb-catalog-page .gb-catalog-turnkey .gb-card-subtitle { color:#e9e2d2; }
+.gb-catalog-page .gb-catalog-turnkey .gb-card-icon { width:48px;height:48px; filter:drop-shadow(0 2px 2px #0005); }
+@media(max-width:1023px){html.gb-catalog-immersive,html.gb-catalog-immersive body { background-color:#103d2e; }}
+@media(min-width:1024px){.gb-catalog-photo{height:350px}.gb-catalog-page .gb-catalog-search{height:130px}.gb-catalog-projects{max-width:600px}.gb-catalog-section::before{background:linear-gradient(180deg,#103d2e,#315545 110px,#e8e3db 300px)}}
