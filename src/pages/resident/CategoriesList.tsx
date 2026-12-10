@@ -1,3 +1,4 @@
+import "./catalog-reference.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -124,13 +125,8 @@ function CategoryHeroSearch({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="gb-hero mb-1">
-      <div
-        className="gb-hero__bg"
-        style={{ backgroundImage: `url(${heroAtmosphereImg})` }}
-        aria-hidden
-      />
-      <div className="gb-hero__wash" aria-hidden />
+    <div className="gb-hero gb-catalog-search">
+
       <PremiumSearchField value={value} onChange={onChange} />
     </div>
   );
@@ -176,6 +172,7 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 }
 
 export default function CategoriesList() {
+  useEffect(() => { document.documentElement.classList.add("gb-catalog-immersive"); return () => document.documentElement.classList.remove("gb-catalog-immersive"); }, []);
   const navigate = useNavigate();
   const { categories: appCategories } = useApp();
 
@@ -296,12 +293,13 @@ export default function CategoriesList() {
         }}
       >
         <div
-          className="mx-auto w-full max-w-[var(--app-max-w)]"
+          className="gb-catalog-content mx-auto w-full max-w-[var(--app-max-w)]"
           style={{
             paddingInline: "var(--page-padding)",
             paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 16px)",
           }}
         >
+          <div className="gb-catalog-photo" style={{backgroundImage: `url(${heroAtmosphereImg})`}} aria-hidden />
           <CategoryHeroSearch value={query} onChange={setQuery} />
 
           {query.trim() ? (
@@ -351,7 +349,7 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="relative z-[1] -mt-4 mb-5 flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
+              <div className="gb-catalog-projects relative z-[1] flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
                 {PROJECT_TYPES.map((def) => (
                   <ProjectTypeCircle
                     key={def.id}
@@ -362,8 +360,9 @@ export default function CategoriesList() {
                 ))}
               </div>
 
-              <section>
-                <div className="mb-3 flex items-center justify-between">
+              <div className="gb-catalog-wave" aria-hidden><svg viewBox="0 0 400 32" preserveAspectRatio="none"><defs><linearGradient id="catalog-gold"><stop stopColor="#b18a40"/><stop offset=".45" stopColor="#fff0b7"/><stop offset="1" stopColor="#bd9348"/></linearGradient></defs><path d="M-5 3 Q80 38 210 25 T405 3" fill="none" stroke="url(#catalog-gold)" strokeWidth="4"/></svg></div>
+              <section className="gb-catalog-section">
+                <div className="gb-catalog-heading mb-3 flex items-center justify-between">
                   <h2
                     className="gb-section-heading m-0 font-black"
                     style={{ fontSize: "var(--font-heading)", lineHeight: "25px", color: "var(--text-primary)" }}
@@ -422,11 +421,12 @@ export default function CategoriesList() {
                     {filtered.map((s, i) => {
                       const wide = s.key === "turnkey";
                       return (
-                        <div key={s.key} style={wide ? { gridColumn: "span 2" } : undefined}>
+                        <div key={s.key} className={wide ? "gb-catalog-turnkey" : undefined} style={wide ? { gridColumn: "1 / -1" } : undefined}>
                           <PremiumCategoryTile
                             title={s.title}
                             iconSrc={premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
+                            subtitle={wide ? (countsReady && s.serviceCount === 0 ? "בקרוב · מענה כולל לפרויקט שלך" : "מענה כולל לפרויקט שלך") : undefined}
                             countUnit="קטגוריות"
                             onClick={() => openStage(s.key)}
                             wide={wide}
