@@ -1,5 +1,5 @@
 import "./catalog-reference.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
@@ -172,13 +172,24 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 }
 
 export default function CategoriesList() {
-  useEffect(() => {
-    const root = document.documentElement;
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const elements = [html, document.body, document.getElementById("root")].filter((el): el is HTMLElement => el !== null);
+    const saved = elements.map(el => ({el, background: el.style.backgroundColor}));
     const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const previous = theme?.content;
-    root.classList.add("gb-catalog-immersive");
-    if (theme) theme.content = "#18372b";
-    return () => { root.classList.remove("gb-catalog-immersive"); if (theme && previous != null) theme.content = previous; };
+    const status = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-status-bar-style"]');
+    const previousTheme = theme?.content;
+    const previousStatus = status?.content;
+    html.classList.add("gb-catalog-immersive");
+    elements.forEach(el => { el.style.backgroundColor = "#263f34"; });
+    if (theme) theme.content = "#263f34";
+    if (status) status.content = "black-translucent";
+    return () => {
+      html.classList.remove("gb-catalog-immersive");
+      saved.forEach(({el, background}) => { el.style.backgroundColor = background; });
+      if (theme && previousTheme != null) theme.content = previousTheme;
+      if (status && previousStatus != null) status.content = previousStatus;
+    };
   }, []);
   const navigate = useNavigate();
   const { categories: appCategories } = useApp();
@@ -367,7 +378,7 @@ export default function CategoriesList() {
                 ))}
               </div>
 
-              <div className="gb-catalog-wave" aria-hidden><svg viewBox="0 0 400 32" preserveAspectRatio="none"><defs><linearGradient id="catalog-gold"><stop stopColor="#b18a40"/><stop offset=".45" stopColor="#fff0b7"/><stop offset="1" stopColor="#bd9348"/></linearGradient></defs><path d="M-5 3 Q80 38 210 25 T405 3" fill="none" stroke="url(#catalog-gold)" strokeWidth="4"/></svg></div>
+              <div className="gb-catalog-wave" aria-hidden><svg viewBox="0 0 400 32" preserveAspectRatio="none"><defs><linearGradient id="catalog-gold"><stop stopColor="#bd9650"/><stop offset=".24" stopColor="#f2d58b"/><stop offset=".48" stopColor="#fff4ce"/><stop offset=".66" stopColor="#d5af62"/><stop offset="1" stopColor="#e8ca83"/></linearGradient></defs><path d="M-5 3 Q80 38 210 25 T405 3" fill="none" stroke="url(#catalog-gold)" strokeWidth="4"/><path d="M-5 2 Q80 37 210 24 T405 2" fill="none" stroke="#fff3c9" strokeOpacity=".62" strokeWidth=".8"/></svg></div>
               <section className="gb-catalog-section">
                 <div className="gb-catalog-heading mb-3 flex items-center justify-between">
                   <h2
