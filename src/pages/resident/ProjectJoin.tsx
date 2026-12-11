@@ -15,7 +15,7 @@ export default function ProjectJoin() {
     if (!authReady) return;
     if (!user) {
       // preserve intended target through the auth flow
-      try { sessionStorage.setItem("gb:pm:pendingInvite", token || ""); } catch {}
+      try { sessionStorage.setItem("gb:pm:pendingInvite", token || ""); } catch { /* The next URL also preserves the invite if storage is unavailable. */ }
       navigate(`/auth?next=${encodeURIComponent(`/project/join/${token || ""}`)}`, { replace: true });
       return;
     }
