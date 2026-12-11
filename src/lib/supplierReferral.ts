@@ -229,8 +229,8 @@ export async function getCreditSummary(): Promise<CreditSummary> {
     total_earned: Number(data?.total_earned ?? 0),
     allow_negative: !!data?.allow_negative,
     updated_at: data?.updated_at ?? null,
-    program_enabled: data?.program_enabled !== false,
-    reward_amount: Number(data?.reward_amount ?? 100),
+    program_enabled: data?.program_enabled === true,
+    reward_amount: Number(data?.reward_amount ?? 0),
   };
 }
 
