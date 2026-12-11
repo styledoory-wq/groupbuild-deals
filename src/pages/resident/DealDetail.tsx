@@ -33,7 +33,8 @@ import { EditableField } from "@/components/admin/EditableField";
 import { getCategoryCover } from "@/lib/categoryCover";
 import { isShowcase, showcaseDealById, SHOWCASE_SUPPLIER, SHOWCASE_DEAL_COUNTS } from "@/lib/showcase";
 import {
-  describeOffer,
+  describeCurrentOffer,
+  getAchievedTier,
   describeTier,
   getActiveTier,
   getNextTier,
@@ -926,7 +927,7 @@ export default function DealDetail() {
   const isRegularListing = (deal.listing_type ?? "group_buy") === "regular";
   const tiers = isRegularListing ? [] : (Array.isArray(deal.tiers) ? deal.tiers : []);
 
-  const display = describeOffer(
+  const display = describeCurrentOffer(
     {
       offer_type: offerType,
       original_price: deal.original_price,
@@ -937,7 +938,7 @@ export default function DealDetail() {
     },
     participantCount,
   );
-  const activeTier = tiers.length > 0 ? getActiveTier(tiers, participantCount) : null;
+  const activeTier = getAchievedTier(tiers, participantCount);
   // Use the shared helper — preserves the supplier's tier data exactly as configured.
   const nextTier = tiers.length > 0 ? getNextTier(tiers, participantCount) : null;
   const peopleNeeded = nextTier ? Math.max(0, nextTier.minParticipants - participantCount) : 0;
