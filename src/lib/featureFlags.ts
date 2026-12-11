@@ -35,7 +35,7 @@ export function setFlag(key: FeatureFlagKey, value: boolean) {
   const next = { ...readAll(), [key]: value };
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {}
+  } catch { /* Storage may be unavailable; keep the existing event notification. */ }
   window.dispatchEvent(new Event(EVT));
 }
 
