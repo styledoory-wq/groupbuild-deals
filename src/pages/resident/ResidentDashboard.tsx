@@ -90,8 +90,8 @@ export default function ResidentDashboard() {
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [suppliers, setSuppliers] = useState<{ id: string; business_name: string; categories?: string[] | null }[]>([]);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [showInviteCard, setShowInviteCard] = useState(true);
-  const [inviteRewardAmount, setInviteRewardAmount] = useState(100);
+  const [showInviteCard, setShowInviteCard] = useState(false);
+  const [inviteRewardAmount, setInviteRewardAmount] = useState(0);
 
   useEffect(() => {
     if (!authReady || !user?.id) return;
@@ -303,7 +303,7 @@ export default function ResidentDashboard() {
     return () => { cancelled = true; };
   }, [authReady, user?.id]);
 
-  // Referral program: fail-open (show card) if fetch fails
+  // Referral program: only advertise a verified enabled, positive reward.
   useEffect(() => {
     if (!authReady || !user?.id) return;
     let cancelled = false;
@@ -311,10 +311,11 @@ export default function ResidentDashboard() {
       try {
         const summary = await getCreditSummary();
         if (cancelled) return;
-        setShowInviteCard(summary.program_enabled !== false);
-        setInviteRewardAmount(Number(summary.reward_amount) || 100);
+        const amount = Number(summary.reward_amount);
+        setInviteRewardAmount(Number.isFinite(amount) && amount > 0 ? amount : 0);
+        setShowInviteCard(summary.program_enabled === true && Number.isFinite(amount) && amount > 0);
       } catch {
-        if (!cancelled) setShowInviteCard(true);
+        if (!cancelled) setShowInviteCard(false);
       }
     })();
     return () => { cancelled = true; };
