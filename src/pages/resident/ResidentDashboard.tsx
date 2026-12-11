@@ -632,7 +632,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
   const currentIdx = Math.min(Math.max(0, p.stageIdx), Math.max(0, stages.length - 1));
 
   const goToStage = (i: number) => {
-    try { localStorage.setItem(CURRENT_IDX_KEY, String(i)); } catch {}
+    try { localStorage.setItem(CURRENT_IDX_KEY, String(i)); } catch { /* Continue navigation even if local storage is unavailable. */ }
     navigate("/resident/project-management");
   };
 
