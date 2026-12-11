@@ -110,7 +110,7 @@ export async function disableWebPush(userId: string): Promise<void> {
     const sub = reg ? await reg.pushManager.getSubscription() : null;
     if (sub) {
       const endpoint = sub.endpoint;
-      try { await sub.unsubscribe(); } catch {}
+      try { await sub.unsubscribe(); } catch { /* Continue server-side token cleanup even if browser unsubscribe fails. */ }
       await supabase
         .from("device_tokens")
         .delete()
