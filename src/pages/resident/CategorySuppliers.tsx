@@ -1,3 +1,4 @@
+import "./nested-catalog.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSmartBack } from "@/lib/backNavigation";
@@ -246,7 +247,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
             </div>
 
             {childCategories.length > 0 && (
-              <div className="categories-grid mb-4">
+              <div className="categories-grid gb-nested-grid mb-4">
                 {childCategories.map((c, i) => {
                   const childIds = (() => {
                     const ids = new Set<string>([c.id]);
