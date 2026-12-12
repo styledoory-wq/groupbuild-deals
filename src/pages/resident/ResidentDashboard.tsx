@@ -80,6 +80,9 @@ export default function ResidentDashboard() {
   const [currentStage, setCurrentStage] = useState<StageId>("planning");
   const [journey, setJourney] = useState<JourneyId>("new_build");
   const [areaDeals, setAreaDeals] = useState<MiniDeal[]>(() => seedAreaDeals());
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [dataReady, setDataReady] = useState(false);
   const [feedLoading, setFeedLoading] = useState(() => seedAreaDeals().length === 0);
   const [areaSuppliersCount, setAreaSuppliersCount] = useState(0);
   const [joinedCount, setJoinedCount] = useState(0);
@@ -98,13 +101,16 @@ export default function ResidentDashboard() {
     let cancelled = false;
     (async () => {
       try {
+        setLoadError(false);
+        setDataReady(false);
         if (areaDeals.length === 0) setFeedLoading(true);
         const uid = user.id;
-        const { data: prof } = await supabase
+        const { data: prof, error: profileError } = await supabase
           .from("profiles")
           .select("full_name,city,project_id,city_id,region_id,current_stage,journey")
           .eq("id", uid).maybeSingle();
 
+        if (profileError) throw profileError;
         const jrRaw = (prof as { journey?: string | null } | null)?.journey ?? "new_build";
         const jr = (VALID_JOURNEY_IDS.includes(jrRaw as JourneyId) ? jrRaw : "new_build") as JourneyId;
 
@@ -167,6 +173,9 @@ export default function ResidentDashboard() {
         ]);
 
 
+        for (const result of [cityResult, projectResult, matchesResult, directCityDealsResult, citySupResult, councilSupResult, regionSupResult, nationwideResult, paidDepositsResult, freeInterestsResult]) {
+          if ("error" in result && result.error) throw result.error;
+        }
         const directCityDealIds = ((directCityDealsResult.data ?? []) as { id: string }[]).map((d) => d.id);
         const rpcDealIds = ((matchesResult.data ?? []) as { deal_id: string }[]).map((m) => m.deal_id);
         // Exact deal-area matches come first, followed by broader supplier/location matches.
@@ -186,7 +195,7 @@ export default function ResidentDashboard() {
             .eq("is_deleted", false)
             .order("created_at", { ascending: false })
             .limit(8);
-          if (fbErr) console.warn("[Dashboard/ForYou] fallback error", fbErr);
+          if (fbErr) throw fbErr;
           effectiveDealIds = ((fbDeals ?? []) as { id: string }[]).map((d) => d.id);
           usedFallback = effectiveDealIds.length > 0;
           console.log("[Dashboard/ForYou] fallback active deals:", effectiveDealIds.length);
@@ -200,11 +209,12 @@ export default function ResidentDashboard() {
         const candidateFreeDealIds = Array.from(new Set(((freeInterestsResult.data ?? []) as { deal_id: string }[]).map((i) => i.deal_id)));
         let freeDealIds: string[] = [];
         if (candidateFreeDealIds.length) {
-          const { data: freeDeals } = await supabase
+          const { data: freeDeals, error: freeDealsError } = await supabase
             .from("deals")
             .select("id,deposit_required,deposit_amount")
             .in("id", candidateFreeDealIds)
             .eq("is_deleted", false);
+          if (freeDealsError) throw freeDealsError;
           freeDealIds = ((freeDeals ?? []) as { id: string; deposit_required: boolean | null; deposit_amount: number | null }[])
             .filter((d) => !d.deposit_required || Number(d.deposit_amount ?? 0) <= 0)
             .map((d) => d.id);
@@ -224,14 +234,18 @@ export default function ResidentDashboard() {
           ),
         ]);
 
+        for (const result of [supCountRes, dealsRes, vouchersRes]) {
+          if ("error" in result && result.error) throw result.error;
+        }
         // Savings count only deals that actually closed (voucher was issued to the resident).
         const voucherDealIds = Array.from(new Set(((vouchersRes.data ?? []) as { deal_id: string }[]).map((v) => v.deal_id)));
         let savings = 0;
         if (voucherDealIds.length) {
-          const { data: completedDeals } = await supabase
+          const { data: completedDeals, error: completedDealsError } = await supabase
             .from("deals")
             .select("original_price,discounted_price")
             .in("id", voucherDealIds);
+          if (completedDealsError) throw completedDealsError;
           savings = ((completedDeals ?? []) as { discounted_price: number | null; original_price: number | null }[])
             .reduce((sum, d) => {
               const before = Number(d.original_price ?? 0);
@@ -249,6 +263,7 @@ export default function ResidentDashboard() {
             supabase.from("suppliers").select("id,business_name").in("id", supIds),
             fetchDealJoinerCounts(deals.map((d) => d.id)),
           ]);
+          if (sups.error) throw sups.error;
           const sMap = new Map(((sups.data ?? []) as { id: string; business_name: string }[]).map((s) => [s.id, s.business_name]));
           nextDeals = deals.map((d) => ({
             id: d.id,
@@ -275,16 +290,17 @@ export default function ResidentDashboard() {
         setJourney(jr);
         setAreaDeals(nextDeals); setAreaSuppliersCount(supCountRes.count ?? 0); setJoinedCount(joined);
         setEstimatedSavings(savings);
+        setDataReady(true);
         setFeedLoading(false);
       } catch (e) {
         console.error("[ResidentDashboard] load error", e);
-        if (!cancelled) setFeedLoading(false);
+        if (!cancelled) { setFeedLoading(false); setLoadError(true); }
       }
     })();
     return () => { cancelled = true; };
     // areaDeals seed is only for first paint — omit from deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authReady, user?.id, user?.name]);
+  }, [authReady, user?.id, user?.name, retryCount]);
 
   // Detect committee role + load building stats
   useEffect(() => {
@@ -392,6 +408,12 @@ export default function ResidentDashboard() {
           </div>
         </header>
 
+        {loadError && (
+          <div role="alert" className="mx-4 mt-3 rounded-xl border border-amber-300 p-3 text-sm">
+            לא ניתן לעדכן את נתוני לוח הבקרה כרגע.
+            <button type="button" className="mr-2 font-bold underline" onClick={() => setRetryCount(n => n + 1)}>נסה שוב</button>
+          </div>
+        )}
         {/* === HERO: Savings (brand green tile) === */}
         <section className="px-4 mt-5">
           <button
@@ -410,7 +432,7 @@ export default function ResidentDashboard() {
               </div>
               <div className="text-white/70 text-[12px] font-medium mb-1">סך הכל חסכת</div>
               <div className="text-white text-[36px] font-bold leading-none tabular-nums tracking-[-0.03em]">
-                {formatILS(estimatedSavings)}
+                {dataReady ? formatILS(estimatedSavings) : "—"}
               </div>
             </div>
           </button>
@@ -418,9 +440,9 @@ export default function ResidentDashboard() {
 
         {/* KPI tiles */}
         <section className="px-5 mt-3 grid grid-cols-3 gap-3">
-          <Kpi label="הצעות שלי" value={joinedCount.toString()} />
-          <Kpi label="פעילות" value={areaDeals.length.toString()} accent />
-          <Kpi label="ספקים" value={areaSuppliersCount.toString()} />
+          <Kpi label="הצעות שלי" value={dataReady ? joinedCount.toString() : "—"} />
+          <Kpi label="פעילות" value={dataReady ? areaDeals.length.toString() : "—"} accent />
+          <Kpi label="ספקים" value={dataReady ? areaSuppliersCount.toString() : "—"} />
         </section>
 
         {showInviteCard && (
