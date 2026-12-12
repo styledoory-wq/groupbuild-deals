@@ -175,7 +175,7 @@ export default function SupplierLeads() {
     const next = !i.supplier_starred;
     setInterests((prev) => prev.map((x) => (x.id === i.id ? { ...x, supplier_starred: next } : x)));
     try {
-      const { error } = await (supabase.rpc as any)("supplier_update_interest_meta", {
+      const { error } = await supabase.rpc("supplier_update_interest_meta", {
         _interest_id: i.id, _starred: next, _notes: null,
       });
       if (error) throw error;
@@ -189,7 +189,7 @@ export default function SupplierLeads() {
     if (!noteEdit) return;
     setStatusBusy(noteEdit.id);
     try {
-      const { error } = await (supabase.rpc as any)("supplier_update_interest_meta", {
+      const { error } = await supabase.rpc("supplier_update_interest_meta", {
         _interest_id: noteEdit.id, _notes: noteEdit.value, _starred: null,
       });
       if (error) throw error;
@@ -342,8 +342,8 @@ export default function SupplierLeads() {
         let trashedList: InterestRow[] = [];
         if (allDeals.length) {
           const dealIds = allDeals.map((d) => d.id);
-          const { data: ints, error: iErr } = await (supabase
-            .from("deal_interests") as any)
+          const { data: ints, error: iErr } = await supabase
+            .from("deal_interests")
             .select("id,user_id,deal_id,status,deposit_required,deposit_amount,deposit_status,created_at,is_demo,full_name,phone,city,project_name,estimated_quantity,lead_status,notes,supplier_notes,supplier_starred,is_deleted,deleted_at,direct_deposit_status,direct_deposit_amount,resident_marked_paid_at,supplier_confirmed_at")
             .in("deal_id", dealIds)
             .eq("is_demo", false)
