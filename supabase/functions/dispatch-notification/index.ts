@@ -48,6 +48,7 @@ async function invokeFn(name: string, payload: unknown) {
 }
 
 import { requireAdmin } from "../_shared/auth.ts";
+import { hasConfirmedPushSend } from "../_shared/pushDispatchResult.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -179,7 +180,7 @@ Deno.serve(async (req) => {
           url,
           data: { notification_id: n.id, kind: "demand_invitation", ...(n.metadata ?? {}) },
         });
-        if (r.ok) {
+        if (r.ok && hasConfirmedPushSend(r.body)) {
           push_status = "sent";
           push_sent_at = new Date().toISOString();
         } else {
