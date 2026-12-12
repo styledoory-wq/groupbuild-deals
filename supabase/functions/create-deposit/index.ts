@@ -1,3 +1,4 @@
+import { reservationMatches } from "../_shared/paymentReservation.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   CARDCOM_API_BASE,
@@ -275,7 +276,7 @@ Deno.serve(async (req) => {
     // Deposit (payment intent). Reuse an open one for this user + deal,
     // but only within the SAME payment environment.
     // ---------------------------------------------------------------
-    const { data: existingDeposit } = await admin
+    const { data: existingDeposit, error: existingDepositError } = await admin
       .from("deposits")
       .select("id,status,amount,credit_amount,card_amount,provider_payment_url,payment_provider,payment_environment")
       .eq("user_id", userId)
@@ -286,6 +287,9 @@ Deno.serve(async (req) => {
       .limit(1)
       .maybeSingle();
 
+    if (existingDepositError) {
+      return json({ error: "deposit_lookup_failed", message: BLOCKED_MESSAGE }, 503);
+    }
     if (existingDeposit?.status === "paid") {
       return json(
         { error: "already_paid", message: "כבר הצטרפת לעסקה זו", deposit_id: existingDeposit.id },
@@ -394,7 +398,12 @@ Deno.serve(async (req) => {
           message: "לא הצלחנו לשמור את הקרדיט. בדקו את היתרה ונסו שוב.",
         }, 409);
       }
-      creditAmount = Number(reserveResult.credit_amount ?? creditAmount);
+      // Provider and card amount were selected before reserving. Do not proceed
+      // if the authoritative reservation differs, is absent, or is malformed.
+      if (!reservationMatches(creditAmount, reserveResult.credit_amount, amount)) {
+        console.error("[create-deposit] credit reservation mismatch", { deposit_id: depositId });
+        return json({ error: "credit_reservation_mismatch", message: BLOCKED_MESSAGE }, 409);
+      }
     }
 
     // Full credit → settle immediately, no Cardcom.
