@@ -1,0 +1,22 @@
+/* Nested catalog: matching ivory cards and emerald stage header, without changing other routes. */
+.gb-nested-catalog .gb-nested-hero {
+  background:var(--active-gradient); border:1px solid var(--champagne);
+  border-radius:20px; min-height:112px; overflow:hidden; padding:0; gap:12px;
+  box-shadow:var(--surface-shadow);
+}
+.gb-nested-hero .gb-nested-art {width:32%; max-width:144px; height:112px; object-fit:cover; flex-shrink:0;}
+.gb-nested-hero .gb-nested-art--icon {object-fit:contain; padding:16px; background:var(--card-top);}
+.gb-nested-hero .gb-card-title {color:#fffaf3; text-align:right; overflow-wrap:anywhere;}
+.gb-nested-hero .gb-card-subtitle {color:var(--champagne-light); padding-inline-end:10px;}
+.gb-nested-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+.gb-nested-grid > a {display:grid; min-width:0; border-radius:16px;}
+.gb-nested-grid .gb-category-card {
+  min-height:122px; background:var(--card-gradient); border:1px solid #e4dace;
+  box-shadow:var(--surface-shadow); border-radius:16px; padding:9px 5px; gap:4px;
+}
+.gb-nested-grid .gb-card-icon {width:clamp(48px,17vw,76px); height:clamp(48px,17vw,76px); object-fit:contain;}
+.gb-nested-grid .gb-card-title {font-size:13px; line-height:18px; min-height:18px; overflow-wrap:anywhere;}
+.gb-nested-grid .gb-card-subtitle {font-size:11px; line-height:16px;}
+.gb-nested-grid a:focus-visible {outline:2px solid var(--brand-primary); outline-offset:2px;}
+@media(min-width:1024px){.gb-nested-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}}
+@media(max-width:359px){.gb-nested-grid{gap:7px}.gb-nested-grid .gb-card-title{font-size:12px}.gb-nested-grid .gb-category-card{min-height:112px}}
