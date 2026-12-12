@@ -1,3 +1,4 @@
+import { verifiedAmountMatches, parsePaymentAmount } from "../_shared/verifiedPaymentAmount.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   CARDCOM_API_BASE,
@@ -109,30 +110,17 @@ Deno.serve(async (req) => {
       return json({ ok: true, deposit_id: deposit.id, status: "failed", environment });
     }
 
-    // Amount integrity: compare against the CARD portion when credit was applied.
-    // Legacy deposits without card_amount fall back to full amount.
+    // Missing or malformed amounts must never approve a payment.
     const creditAmt = Number(deposit.credit_amount ?? 0);
-    const expectedAmount = creditAmt > 0 && deposit.card_amount != null
-      ? Number(deposit.card_amount)
-      : Number(deposit.amount ?? 0);
-    if (
-      verified.amount !== null && expectedAmount > 0 &&
-      Math.abs(verified.amount - expectedAmount) > 0.01
-    ) {
-      console.error("[cardcom-webhook] amount mismatch", {
-        expected: expectedAmount,
-        charged: verified.amount,
-        credit_amount: creditAmt,
-      });
+    const expectedAmount = creditAmt > 0
+      ? deposit.card_amount
+      : deposit.amount;
+    if (!verifiedAmountMatches(expectedAmount, verified.amount)) {
+      console.error("[cardcom-webhook] amount mismatch or missing amount");
       await admin.from("deposit_audit_log").insert({
         deposit_id: deposit.id,
         action: "amount_mismatch",
-        metadata: {
-          expected: expectedAmount,
-          charged: verified.amount,
-          credit_amount: creditAmt,
-          environment,
-        },
+        metadata: { expected: expectedAmount, charged: verified.amount, environment },
       });
       return json({ error: "amount_mismatch" }, 409);
     }
@@ -225,7 +213,7 @@ async function verifyWithCardcom(
       approved: responseCode === 0 && tranCode === 0,
       responseCode,
       description: typeof data.Description === "string" ? data.Description : null,
-      amount: typeof tran.Amount === "number" ? tran.Amount : null,
+      amount: parsePaymentAmount(tran.Amount),
       transactionId: tran.TranzactionId != null ? String(tran.TranzactionId) : null,
       returnValue: typeof data.ReturnValue === "string" ? data.ReturnValue : null,
     };
