@@ -5,6 +5,7 @@
 // FCM (Android) remains a skeleton until credentials are configured.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import webpush from "npm:web-push@3.6.7";
+import { requireAdmin } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -213,13 +214,16 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(SUPABASE_URL, SERVICE);
 
     const body = (await req.json()) as Payload;
-    if (!body?.user_id || !body?.event || !body?.title || !body?.body) {
+    if (!body?.user_id || !Object.prototype.hasOwnProperty.call(EVENT_TO_PUSH_PREF, body?.event) || !body?.title || !body?.body) {
       return json({ success: false, error: "missing_fields" });
     }
 
