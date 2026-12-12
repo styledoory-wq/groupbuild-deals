@@ -49,6 +49,8 @@ jobs:
       - name: Auth email hook
         working-directory: supabase/functions/auth-email-hook
         run: deno check --config deno.json index.ts
+      - name: Transactional email authorization tests
+        run: deno test supabase/functions/_shared/transactionalEmailAccess_test.ts
       - name: Transactional email
         if: success() || failure()
         working-directory: supabase/functions/send-transactional-email
