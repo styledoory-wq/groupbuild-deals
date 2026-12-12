@@ -147,11 +147,14 @@ export async function settleDepositUnpaid(
   },
 ): Promise<void> {
   if (dep.status === "paid") return;
-  await admin
+  const { data: changed, error: transitionError } = await admin
     .from("deposits")
     .update({ status: opts.status, provider_payment_url: null })
     .eq("id", dep.id)
-    .in("status", ["pending", "awaiting_confirmation"]);
+    .in("status", ["pending", "awaiting_confirmation"])
+    .select("id");
+  if (transitionError) throw transitionError;
+  if (!Array.isArray(changed) || changed.length === 0) return;
 
   // Release any reserved credit so the resident can use it again.
   if (Number(dep.credit_amount ?? 0) > 0) {
