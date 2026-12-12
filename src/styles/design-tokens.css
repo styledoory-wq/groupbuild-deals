@@ -8,9 +8,9 @@
   --brand-glow: #D9BC7F;
 
   /* Surfaces */
-  --page-bg: #E8E3DB;
-  --card-top: #F8F5EF;
-  --card-bottom: #E0D9CF;
+  --page-bg: #F5F2EC;
+  --card-top: #FFFAF3;
+  --card-bottom: #F0E9DF;
   --card-border: rgba(255, 255, 255, 0.85);
 
   /* Typography */
@@ -26,14 +26,14 @@
   --glass-blur: 14px;
 
   /* Gradients */
-  --card-gradient: linear-gradient(145deg, #F8F5EF 0%, #EEE9E1 48%, #E0D9CF 100%);
-  --active-gradient: linear-gradient(155deg, #879B8C 0%, #31594B 37%, #192F28 78%, #263F34 100%);
+  --card-gradient: linear-gradient(145deg, var(--card-top), var(--card-bottom));
+  --active-gradient: linear-gradient(145deg, var(--brand-primary), #193E32 70%, var(--brand-deep));
 
   --champagne: #C5A36A;
   --champagne-light: #F3E6CA;
-  --surface-shadow: 0 6px 9px -3px rgba(63,52,36,.22), 0 2px 3px rgba(63,52,36,.08), inset 0 1.5px 2px rgba(255,255,255,.95);
-  --page-rgb: 232, 227, 219;
-  --page-gradient: linear-gradient(160deg,#F0ECE5 0%,#E8E3DB 56%,#DED8CE 100%);
+  --surface-shadow: 0 3px 5px rgba(63,52,36,.08), 0 8px 16px -10px rgba(63,52,36,.22), inset 0 1px 0 rgba(255,255,255,.9);
+  --page-rgb: 245, 242, 236;
+  --page-gradient: linear-gradient(160deg,#FFFAF3 0%,var(--page-bg) 65%,#EDE6DC 100%);
 
   /* Layout: 390px viewport — tighter margins, fuller width */
   --page-padding: 18px;

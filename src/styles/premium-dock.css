@@ -32,7 +32,8 @@
   align-items: center;
   justify-content: center;
   justify-self: center;
-  width: min(100%, 76px);
+  width: 100%;
+  min-width: 0;
   height: 52px;
   gap: 3px;
   border-radius: 16px;
@@ -57,10 +58,11 @@
 .gb-dock-item.is-active {
   background: var(--active-gradient);
   color: #ffffff;
-  border: 1px solid #a8b7a4;
+  border: 1px solid var(--champagne);
   box-shadow:
     0 4px 8px rgba(0, 67, 44, 0.22),
     0 1px 3px rgba(63,52,36,.10),
+    inset 0 0 0 1px rgba(243,230,202,.18),
     inset 0 1px 2px rgba(241,245,229,.55),
     inset 0 -3px 5px rgba(20,36,27,.20);
   font-weight: 700;
@@ -68,6 +70,11 @@
 
 .gb-dock-item.is-active svg {
   filter: none;
+}
+
+.gb-dock-item:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 
 .gb-dock-item:active {
