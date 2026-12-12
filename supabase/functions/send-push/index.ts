@@ -103,7 +103,7 @@ function b64urlEncode(bytes: Uint8Array | string): string {
   return s.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
-function pemToPkcs8Bytes(pem: string): Uint8Array {
+function pemToPkcs8Bytes(pem: string): Uint8Array<ArrayBuffer> {
   const clean = pem
     .replace(/-----BEGIN [^-]+-----/g, "")
     .replace(/-----END [^-]+-----/g, "")
@@ -228,12 +228,13 @@ Deno.serve(async (req) => {
     }
 
     // Check user push preferences
-    const { data: settings } = await admin
+    const { data: settings, error: settingsError } = await admin
       .from("notification_settings")
-      .select(`push_notifications_enabled, ${EVENT_TO_PUSH_PREF[body.event]}`)
+      .select("push_notifications_enabled,deposit_push_enabled,new_lead_push_enabled,new_offer_push_enabled,voucher_push_enabled,deal_status_push_enabled,approval_push_enabled,system_push_enabled")
       .eq("user_id", body.user_id)
       .maybeSingle();
 
+    if (settingsError) return json({ success: false, error: "preferences_unavailable" }, 503);
     if (settings) {
       if (!settings.push_notifications_enabled)
         return json({ success: true, skipped: "user_master_off" });
