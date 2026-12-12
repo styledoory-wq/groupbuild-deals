@@ -208,7 +208,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
           {/* Sticky header — solid wash, no heavy backdrop-filter while scrolling */}
           <header
             className="sticky z-20 pb-3 pt-2 -mx-[var(--page-padding)] px-[var(--page-padding)]"
-            style={{ top: "env(safe-area-inset-top)", background: "rgba(232,227,219,0.96)" }}
+            style={{ top: "env(safe-area-inset-top)", background: "rgba(var(--page-rgb),0.96)" }}
           >
             <button
               type="button"
@@ -225,7 +225,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 className="h-12 w-12 rounded-full grid place-items-center shrink-0 overflow-hidden"
                 style={{
                   background: "var(--card-gradient)",
-                  border: "1.5px solid rgba(255,255,255,0.85)",
+                  border: "1px solid #E4DACE",
                   boxShadow: "0 4px 8px rgba(38,75,66,0.14), inset 0 1px 2px rgba(255,255,255,0.95)",
                 }}
               >
@@ -311,8 +311,8 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 style={{
                   borderRadius: "var(--card-radius)",
                   background: "var(--card-gradient)",
-                  border: "1.5px solid rgba(255,255,255,0.85)",
-                  boxShadow: "0 5px 8px -3px rgba(38,75,66,0.16)",
+                  border: "1px solid #E4DACE",
+                  boxShadow: "var(--surface-shadow)",
                 }}
               >
                 <select
@@ -321,7 +321,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                     setRegionId(e.target.value);
                     setCityId("all");
                   }}
-                  className="h-10 rounded-xl px-3 text-[13px] focus:outline-none"
+                  className="min-w-0 h-11 rounded-xl px-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-primary)]"
                   style={{ background: "var(--page-bg)", color: "var(--text-primary)", border: "1px solid rgba(101,114,120,0.2)" }}
                 >
                   <option value="all">כל האזורים</option>
@@ -332,7 +332,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 <select
                   value={cityId}
                   onChange={(e) => setCityId(e.target.value)}
-                  className="h-10 rounded-xl px-3 text-[13px] focus:outline-none disabled:opacity-50"
+                  className="min-w-0 h-11 rounded-xl px-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-primary)] disabled:opacity-50"
                   style={{ background: "var(--page-bg)", color: "var(--text-primary)", border: "1px solid rgba(101,114,120,0.2)" }}
                   disabled={regionId === "all" && filteredCities.length === 0}
                 >
@@ -401,8 +401,8 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                     style={{
                       borderRadius: "var(--card-radius)",
                       background: "var(--card-gradient)",
-                      border: "1.5px solid rgba(255,255,255,0.85)",
-                      boxShadow: "0 5px 8px -3px rgba(38,75,66,0.16), inset 0 1px 2px rgba(255,255,255,0.95)",
+                      border: "1px solid #E4DACE",
+                      boxShadow: "var(--surface-shadow)",
                     }}
                   >
                     <Link

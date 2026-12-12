@@ -156,20 +156,20 @@ export default function ResidentProfile() {
         {/* Hero — avatar + name */}
         <section className="px-5 pt-6 pb-6 text-center">
           <div className="relative inline-block">
-            <div className="h-28 w-28 rounded-full bg-white border border-[#ECEEF2] shadow-[0_8px_24px_-8px_rgba(10,31,61,0.15)] flex items-center justify-center overflow-hidden">
+            <div className="h-28 w-28 rounded-full gb-premium-surface border border-[var(--champagne)] flex items-center justify-center overflow-hidden">
               {avatarUrl ? (
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
               ) : (
-                <span className="text-[34px] font-extrabold text-[#1F2937] tracking-tight">{initials || "?"}</span>
+                <span className="text-[34px] font-extrabold text-[var(--text-primary)] tracking-tight">{initials || "?"}</span>
               )}
             </div>
-            <label className="absolute bottom-0 left-0 h-9 w-9 rounded-full bg-[#31594B] flex items-center justify-center shadow-[0_4px_12px_-4px_rgba(14,107,90,0.5)] cursor-pointer active:scale-95 transition-transform">
+            <label className="absolute bottom-0 left-0 h-11 w-11 rounded-full bg-[var(--brand-primary)] flex items-center justify-center shadow-[0_4px_12px_-4px_rgba(14,107,90,0.5)] cursor-pointer active:scale-95 transition-transform">
               <Camera className="h-4 w-4 text-white" strokeWidth={2.4} />
-              <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
+              <input type="file" aria-label="העלאת תמונת פרופיל" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
             </label>
           </div>
-          <h1 className="mt-4 text-[24px] font-extrabold text-[#1F2937] tracking-tight">{user?.name}</h1>
-          <p className="text-[13px] text-[#6B7280] mt-1 font-medium">
+          <h1 className="mt-4 text-[24px] font-extrabold text-[var(--text-primary)] tracking-tight">{user?.name}</h1>
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1 font-medium">
             דייר{project ? ` · ${project.name}` : ""}
           </p>
         </section>
@@ -197,13 +197,13 @@ export default function ResidentProfile() {
             <button
               key={label}
               onClick={onClick}
-              className="tap-target w-full h-[60px] rounded-[20px] px-4 flex items-center justify-between gb-premium-surface active:scale-[0.99] transition-transform"
+              className="tap-target w-full min-h-[60px] rounded-[20px] px-4 flex items-center justify-between gb-premium-surface active:scale-[0.99] transition-transform"
             >
               <span className="flex items-center gap-3">
                 <span className="h-10 w-10 rounded-xl gb-premium-icon-well flex items-center justify-center">
                   <Icon className="h-[18px] w-[18px] text-[#31594B]" strokeWidth={2} />
                 </span>
-                <span className="text-[15px] font-bold text-[#1F2937] tracking-tight">{label}</span>
+                <span className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight break-words">{label}</span>
               </span>
               <ChevronLeft className="h-5 w-5 text-[#9CA3AF]" strokeWidth={2.2} />
             </button>
@@ -219,7 +219,7 @@ export default function ResidentProfile() {
 
           <button
             onClick={() => navigate("/resident/delete-account")}
-            className="mt-2 w-full h-[48px] rounded-[16px] px-4 flex items-center justify-center gap-2 text-[#6B7280] active:scale-[0.99] transition-transform"
+            className="mt-2 w-full h-[48px] rounded-[16px] px-4 flex items-center justify-center gap-2 text-[var(--text-secondary)] active:scale-[0.99] transition-transform"
           >
             <Trash2 className="h-4 w-4" strokeWidth={2} />
             <span className="text-[13px] font-semibold tracking-tight">מחיקת חשבון</span>
@@ -238,8 +238,8 @@ function InfoRow({ icon: Icon, label, value }: { icon: typeof Phone; label: stri
         <Icon className="h-4 w-4 text-[#31594B]" strokeWidth={2.2} />
       </span>
       <div className="flex-1 min-w-0 text-right">
-        <div className="text-[11px] text-[#6B7280] font-semibold">{label}</div>
-        <div className="text-[14px] font-bold text-[#1F2937] truncate">{value}</div>
+        <div className="text-[11px] text-[var(--text-secondary)] font-semibold">{label}</div>
+        <div className="text-[14px] font-bold text-[var(--text-primary)] truncate">{value}</div>
       </div>
     </div>
   );
