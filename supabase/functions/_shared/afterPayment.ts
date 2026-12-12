@@ -40,9 +40,7 @@ export type FullDepositRow = {
 };
 
 export const FULL_DEPOSIT_SELECT =
-  "id,user_id,deal_id,status,amount,platform_fee_amount,payment_kind,payment_provider," +
-  "payment_environment,provider_transaction_id,paid_at,refund_status,join_email_sent_at,refund_email_sent_at," +
-  "credit_amount,card_amount";
+  "id,user_id,deal_id,status,amount,platform_fee_amount,payment_kind,payment_provider,payment_environment,provider_transaction_id,paid_at,refund_status,join_email_sent_at,refund_email_sent_at,credit_amount,card_amount";
 
 type DealInfo = { id: string; title: string; supplierName: string | null };
 
@@ -76,7 +74,7 @@ async function loadUserEmail(
     .select("full_name,email")
     .eq("id", userId)
     .maybeSingle();
-  let email = (profile?.email as string) ?? null;
+  let email: string | null = (profile?.email as string | null | undefined) ?? null;
   if (!email) {
     const { data: authUser } = await admin.auth.admin.getUserById(userId);
     email = authUser?.user?.email ?? null;
@@ -339,7 +337,7 @@ export async function refundParticipationDeposit(
           _type: "system",
           _link: "/admin/deposits",
           _metadata: { deposit_id: dep.id, severity: "critical" },
-        }).catch(() => {});
+        });
       }
     } catch (e) {
       console.error("[afterPayment] credit refund exception", e);
