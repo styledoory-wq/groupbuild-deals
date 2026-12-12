@@ -109,18 +109,17 @@ function RealDealCardImpl({
 
 
   return (
-    <Link to={to ?? `/resident/deals/${deal.id}`} className="block group">
+    <Link to={to ?? `/resident/deals/${deal.id}`} className="block group rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)]">
       <article
         className="overflow-hidden rounded-[18px] transition-transform duration-150 flex flex-col h-full hover:-translate-y-[1px] active:scale-[0.98]"
         style={{
           background: "var(--card-gradient)",
-          border: "1.5px solid rgba(255,255,255,.85)",
-          boxShadow:
-            "0 7px 10px -4px rgba(63,52,36,.22), 0 3px 5px rgba(63,52,36,.08), inset 0 2px 3px rgba(255,255,255,.98)",
+          border: "1px solid #E4DACE",
+          boxShadow: "var(--surface-shadow)",
         }}
       >
         {/* Square image top half */}
-        <div className="relative aspect-square w-full overflow-hidden bg-[#F4F6FA]">
+        <div className="relative aspect-square w-full overflow-hidden bg-[var(--card-bottom)]">
           {cover ? (
             <SmartImg
               src={cover}
@@ -149,7 +148,7 @@ function RealDealCardImpl({
           <div className="absolute top-2 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-58px)]" style={{ right: 8, left: "auto" }}>
             <span
               className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-[0_2px_6px_-2px_rgba(10,31,61,0.35)] ${
-                isRegular ? "bg-white text-[#1F2937] border border-[#ECEEF2]" : "bg-[#FFF8E1] text-[#8A6A1E] border border-[#F5C547]/50"
+                isRegular ? "bg-white text-[var(--text-primary)] border border-[#ECEEF2]" : "bg-[var(--champagne-light)] text-[#725221] border border-[var(--champagne)]"
               }`}
             >
               {isRegular ? "הצעה רגילה" : "קבוצת רכישה"}
@@ -160,7 +159,7 @@ function RealDealCardImpl({
               </span>
             )}
             {discountBadge && (
-              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#31594B] text-white shadow-[0_2px_6px_-2px_rgba(14,107,90,0.5)]">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--brand-primary)] text-white shadow-[0_2px_6px_-2px_rgba(14,107,90,0.5)]">
                 {discountBadge} הנחה
               </span>
             )}
@@ -188,7 +187,7 @@ function RealDealCardImpl({
         {/* Bottom info */}
         <div className="p-3 flex-1 flex flex-col gap-1.5">
           {deal.supplier_name && (
-            <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+            <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
               {deal.supplier_logo_url ? (
                 <SmartImg src={deal.supplier_logo_url} size="thumb" alt="" className="h-5 w-5 rounded-full object-cover border border-[#ECEEF2]" />
               ) : (
@@ -197,13 +196,13 @@ function RealDealCardImpl({
               <span className="truncate font-medium">{deal.supplier_name}</span>
             </div>
           )}
-          <h3 className="font-semibold text-[13px] text-[#1F2937] leading-snug line-clamp-2 min-h-[2.4em]">
+          <h3 className="font-semibold text-[13px] text-[var(--text-primary)] leading-snug line-clamp-2 min-h-[2.4em]">
             {deal.title}
           </h3>
 
-          <div className="mt-auto pt-1.5 flex items-end justify-between gap-2 border-t border-[#F4F6F9]">
+          <div className="mt-auto pt-1.5 flex items-end justify-between gap-2 border-t border-[#E4DACE]">
             <div className="min-w-0">
-              <div className="text-[14px] font-extrabold text-[#1F2937] leading-tight truncate">{display.headline}</div>
+              <div className="text-[14px] font-extrabold text-[var(--text-primary)] leading-tight break-words">{display.headline}</div>
               {bestSavings && bestSavings > 0 ? (
                 <div className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-0.5 mt-0.5">
                   <TrendingDown className="h-2.5 w-2.5" /> חוסכים עד {ils(bestSavings)}
@@ -216,12 +215,12 @@ function RealDealCardImpl({
             </div>
             <div className="flex flex-col items-end gap-0.5 text-[10px]">
               {realJoiners > 0 && (
-                <span className="inline-flex items-center gap-0.5 text-[#6B7280] font-bold">
+                <span className="inline-flex items-center gap-0.5 text-[var(--text-secondary)] font-bold">
                   <Users className="h-2.5 w-2.5" /> {realJoiners}
                 </span>
               )}
               {!isClosed && left && (
-                <span className="inline-flex items-center gap-0.5 text-[#6B7280]">
+                <span className="inline-flex items-center gap-0.5 text-[var(--text-secondary)]">
                   <Clock className="h-2.5 w-2.5" /> {left}
                 </span>
               )}

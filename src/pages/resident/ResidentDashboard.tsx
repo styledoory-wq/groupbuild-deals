@@ -379,8 +379,8 @@ export default function ResidentDashboard() {
         {/* Top bar */}
         <header className="px-5 pt-5 pb-1 flex items-start justify-between">
           <div className="text-right flex-1 min-w-0">
-            <div className="text-[13px] text-[#8E8E93] font-medium mb-0.5">שלום,</div>
-            <h1 className="text-[28px] font-bold text-[#1C1C1E] leading-[1.1] tracking-[-0.03em] break-words">
+            <div className="text-[13px] text-[var(--text-secondary)] font-medium mb-0.5">שלום,</div>
+            <h1 className="text-[28px] font-bold text-[var(--text-primary)] leading-[1.1] tracking-[-0.03em] break-words">
               {fullName || "דייר"}
             </h1>
             {city && (
@@ -418,8 +418,8 @@ export default function ResidentDashboard() {
         <section className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/my-offers")}
-            className="gb-premium-cta w-full text-right rounded-3xl p-5 border border-[#31594B] shadow-[0_10px_30px_-12px_rgba(14,107,90,0.45)] active:scale-[0.99] transition-transform relative overflow-hidden"
-            style={{ background: "linear-gradient(135deg,#31594B 0%,#263F34 60%,#192F28 100%)" }}
+            className="gb-premium-cta w-full text-right rounded-3xl p-5 border border-[var(--champagne)] shadow-[var(--surface-shadow)] active:scale-[0.99] transition-transform relative overflow-hidden"
+            style={{ background: "var(--active-gradient)" }}
           >
             <div className="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-white/10 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-12 -right-6 w-48 h-48 rounded-full bg-[#789386]/25 blur-3xl pointer-events-none" />
@@ -460,7 +460,7 @@ export default function ResidentDashboard() {
           <section className="px-5 mt-5">
             <div
               className="rounded-3xl p-5 border border-[#31594B]/20 shadow-sm relative overflow-hidden"
-              style={{ background: "linear-gradient(135deg,#FFFFFF 0%,#EAE5DC 100%)" }}
+              style={{ background: "var(--card-gradient)" }}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -468,7 +468,7 @@ export default function ResidentDashboard() {
                     <Building2 className="h-4 w-4 text-white" strokeWidth={2.4} />
                   </div>
                   <div className="text-right">
-                    <div className="text-[15px] font-bold text-[#1C1C1E] tracking-tight leading-tight">ועד הבית שלי</div>
+                    <div className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">ועד הבית שלי</div>
                     <div className="text-[11px] text-[#31594B] font-semibold mt-0.5">נציג מאושר</div>
                   </div>
                 </div>
@@ -516,10 +516,10 @@ export default function ResidentDashboard() {
               className="w-full text-right gb-premium-surface rounded-3xl shadow-sm p-5 active:scale-[0.99] transition-transform"
             >
               <div className="text-[12px] text-[#31594B] font-semibold mb-1">חיפוש לפי קטגוריה</div>
-              <div className="text-[17px] font-bold text-[#1C1C1E] tracking-tight leading-tight">
+              <div className="text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
                 מה אתה צריך עכשיו?
               </div>
-              <div className="text-[12px] text-[#8E8E93] mt-1">דפדוף בכל הקטגוריות והעסקאות הזמינות</div>
+              <div className="text-[12px] text-[var(--text-secondary)] mt-1">דפדוף בכל הקטגוריות והעסקאות הזמינות</div>
             </button>
           </div>
         )}
@@ -531,7 +531,7 @@ export default function ResidentDashboard() {
         <div className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/demand/new")}
-            className="w-full text-right bg-gradient-to-l from-[#31594B] to-[#537463] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
+            className="w-full text-right gb-premium-cta border border-[var(--champagne)] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -575,10 +575,10 @@ export default function ResidentDashboard() {
                   className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] bg-white overflow-hidden animate-pulse"
                   style={{ minHeight: 200 }}
                 >
-                  <div className="h-28 bg-[#E0D9CF]" />
+                  <div className="h-28 bg-[var(--card-bottom)]" />
                   <div className="p-3 space-y-2">
-                    <div className="h-3 w-3/4 rounded bg-[#E0D9CF]" />
-                    <div className="h-3 w-1/2 rounded bg-[#E0D9CF]" />
+                    <div className="h-3 w-3/4 rounded bg-[var(--card-bottom)]" />
+                    <div className="h-3 w-1/2 rounded bg-[var(--card-bottom)]" />
                   </div>
                 </div>
               ))}
@@ -586,9 +586,9 @@ export default function ResidentDashboard() {
           ) : feedItems.length === 0 ? (
             <div className="mx-5 gb-premium-surface rounded-3xl shadow-sm p-7 text-center">
               <div className="h-12 w-12 mx-auto rounded-2xl gb-premium-icon-well flex items-center justify-center mb-3">
-                <Sparkles className="h-5 w-5 text-[#8E8E93]" />
+                <Sparkles className="h-5 w-5 text-[var(--text-secondary)]" />
               </div>
-              <p className="text-[13px] text-[#8E8E93] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
+              <p className="text-[13px] text-[var(--text-secondary)] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
             </div>
           ) : (
             <div
@@ -670,8 +670,8 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
         <button onClick={onOpen} className="w-full text-right active:scale-[0.99] transition-transform">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[16px] font-bold text-[#1C1C1E] tracking-tight leading-tight truncate">{title}</div>
-              <div className="text-[12px] text-[#8E8E93] mt-1 truncate">שלב נוכחי: {stageLabel}</div>
+              <div className="text-[16px] font-bold text-[var(--text-primary)] tracking-tight leading-tight truncate">{title}</div>
+              <div className="text-[12px] text-[var(--text-secondary)] mt-1 truncate">שלב נוכחי: {stageLabel}</div>
             </div>
             <span className="shrink-0 text-[10px] font-bold text-[#31594B] bg-[#31594B]/10 px-2 py-1 rounded-full">
               {stages.length > 0 ? `שלב ${currentIdx + 1}/${stages.length}` : "פעיל"}
@@ -705,7 +705,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
             />
           </div>
           {p.tasksTotal > 0 && (
-            <div className="mt-2 text-[11px] text-[#8E8E93] text-right">
+            <div className="mt-2 text-[11px] text-[var(--text-secondary)] text-right">
               משימות: {p.tasksDone}/{p.tasksTotal}
             </div>
           )}
@@ -719,9 +719,9 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
 function MiniInfo({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="bg-[#F6F2EA] rounded-xl p-2.5 text-center border border-[#F1EFEA]">
-      <div className="text-[10px] text-[#8E8E93] mb-0.5 font-medium">{label}</div>
-      <div className="text-[13px] font-bold text-[#1C1C1E] tabular-nums truncate">{value}</div>
-      {hint && <div className="text-[9.5px] text-[#8E8E93] mt-0.5 tabular-nums truncate">{hint}</div>}
+      <div className="text-[10px] text-[var(--text-secondary)] mb-0.5 font-medium">{label}</div>
+      <div className="text-[13px] font-bold text-[var(--text-primary)] tabular-nums truncate">{value}</div>
+      {hint && <div className="text-[9.5px] text-[var(--text-secondary)] mt-0.5 tabular-nums truncate">{hint}</div>}
     </div>
   );
 }
@@ -730,8 +730,8 @@ function MiniInfo({ label, value, hint }: { label: string; value: string; hint?:
 function Kpi({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="gb-premium-surface rounded-2xl p-3">
-      <div className="text-[11px] font-medium text-[#8E8E93] mb-1">{label}</div>
-      <div className={`text-[20px] font-bold tracking-tight leading-none tabular-nums truncate ${accent ? "text-[#31594B]" : "text-[#1C1C1E]"}`}>{value}</div>
+      <div className="text-[11px] font-medium text-[var(--text-secondary)] mb-1">{label}</div>
+      <div className={`text-[20px] font-bold tracking-tight leading-none tabular-nums truncate ${accent ? "text-[#31594B]" : "text-[var(--text-primary)]"}`}>{value}</div>
     </div>
   );
 }
@@ -739,7 +739,7 @@ function Kpi({ label, value, accent }: { label: string; value: string; accent?: 
 function MiniStat({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
     <div className="gb-premium-surface rounded-xl p-2.5 text-center">
-      <div className={`font-bold text-[#1C1C1E] tabular-nums leading-none truncate ${small ? "text-[12px]" : "text-[16px]"}`}>{value}</div>
+      <div className={`font-bold text-[var(--text-primary)] tabular-nums leading-none truncate ${small ? "text-[12px]" : "text-[16px]"}`}>{value}</div>
       <div className="text-[10px] text-[#6B6B6B] mt-1 font-medium">{label}</div>
     </div>
   );
@@ -749,8 +749,8 @@ function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: 
   return (
     <div className="px-5 mt-8 flex items-end justify-between gap-3">
       <div className="text-right">
-        <h2 className="text-[22px] font-bold text-[#1C1C1E] tracking-[-0.02em] leading-tight">{title}</h2>
-        {subtitle && <div className="text-[13px] text-[#8E8E93] mt-0.5">{subtitle}</div>}
+        <h2 className="text-[22px] font-bold text-[var(--text-primary)] tracking-[-0.02em] leading-tight">{title}</h2>
+        {subtitle && <div className="text-[13px] text-[var(--text-secondary)] mt-0.5">{subtitle}</div>}
       </div>
       {action}
     </div>
@@ -763,10 +763,10 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
       onClick={onClick}
       className="tap-target gb-premium-surface rounded-3xl p-3 flex flex-col items-center gap-2 active:scale-95 transition"
     >
-      <div className="h-10 w-10 rounded-2xl bg-[var(--page-bg)] flex items-center justify-center">
-        <Icon className="h-[18px] w-[18px] text-[#1C1C1E]" strokeWidth={2} />
+      <div className="h-11 w-11 rounded-2xl gb-premium-icon-well flex items-center justify-center">
+        <Icon className="h-[20px] w-[20px] text-[var(--brand-primary)]" strokeWidth={2} />
       </div>
-      <span className="text-[12px] font-semibold text-[#1C1C1E] tracking-tight">{label}</span>
+      <span className="text-[12px] font-semibold text-[var(--text-primary)] tracking-tight">{label}</span>
     </button>
   );
 }
@@ -779,7 +779,7 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
       className="snap-start shrink-0 basis-[78%] max-w-[300px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
       style={{ minHeight: 200,  }}
     >
-      <div className="relative h-[92px] bg-[var(--page-bg)] overflow-hidden shrink-0">
+      <div className="relative aspect-[16/10] w-full bg-[var(--page-bg)] overflow-hidden shrink-0">
         {deal.cover_image_url ? (
           <SmartImg src={deal.cover_image_url} size="card" alt={deal.title} className="w-full h-full object-cover" />
         ) : (
@@ -788,16 +788,16 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
           </div>
         )}
         {discount > 0 && (
-          <div className="absolute top-2 right-2 bg-[#1C1C1E] text-white text-[10px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
+          <div className="absolute top-2 right-2 bg-[var(--brand-deep)] text-white text-[10px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
             {discount}%-
           </div>
         )}
       </div>
       <div className="p-3 flex-1 flex flex-col">
         {deal.supplier_name && (
-          <div className="text-[10px] text-[#8E8E93] font-medium mb-0.5 truncate">{deal.supplier_name}</div>
+          <div className="text-[10px] text-[var(--text-secondary)] font-medium mb-0.5 truncate">{deal.supplier_name}</div>
         )}
-        <div className="text-[13px] font-semibold text-[#1C1C1E] tracking-tight leading-tight line-clamp-2">
+        <div className="text-[13px] font-semibold text-[var(--text-primary)] tracking-tight leading-tight line-clamp-2">
           {deal.title}
         </div>
         <div className="mt-auto pt-2 flex items-center justify-between">
@@ -843,7 +843,7 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
           <Users className="h-3 w-3" strokeWidth={2.4} />
           {joiners} שכנים הצטרפו
         </div>
-        <div className="text-[13px] font-semibold text-[#1C1C1E] tracking-tight leading-tight line-clamp-1">
+        <div className="text-[13px] font-semibold text-[var(--text-primary)] tracking-tight leading-tight line-clamp-1">
           {title}
         </div>
       </div>
