@@ -225,7 +225,7 @@ async function handleWebhook(req: Request): Promise<Response> {
   const data = payload.data
   if (!data || !data.action_type || !data.email ||
       (data.action_type === 'reauthentication' ? !data.token : !data.url) ||
-      (data.action_type === 'email_change' && (!data.old_email || !data.new_email))) {
+      (data.action_type === 'email_change' && (typeof data.old_email !== 'string' || !data.old_email.trim() || typeof data.new_email !== 'string' || !data.new_email.trim()))) {
     return new Response(JSON.stringify({ error: 'Invalid webhook payload' }), {
       status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
@@ -250,8 +250,8 @@ async function handleWebhook(req: Request): Promise<Response> {
     confirmationUrl: data.url ?? '',
     token: data.token ?? '',
     email: data.email,
-    oldEmail: data.old_email ?? '',
-    newEmail: data.new_email ?? '',
+    oldEmail: typeof data.old_email === 'string' ? data.old_email : '',
+    newEmail: typeof data.new_email === 'string' ? data.new_email : '',
   }
 
   // Render React Email to HTML and plain text
