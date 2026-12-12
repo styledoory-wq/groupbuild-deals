@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
           });
         if (insErr) {
           // unique_violation => already sent
-          if ((insErr as any).code === "23505") { skipped++; continue; }
+          if (insErr.code === "23505") { skipped++; continue; }
           console.error("reminder log insert error", insErr);
           failed++;
           continue;
