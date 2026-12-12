@@ -38,3 +38,22 @@ jobs:
       - name: Supplier app web bundle
         if: success() || failure()
         run: VITE_APP_MODE=suppliers npx --no-install vite build
+  email-functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Auth email hook
+        working-directory: supabase/functions/auth-email-hook
+        run: deno check --config deno.json index.ts
+      - name: Transactional email
+        if: success() || failure()
+        working-directory: supabase/functions/send-transactional-email
+        run: deno check --config deno.json index.ts
+      - name: Deal reminder email
+        if: success() || failure()
+        working-directory: supabase/functions/send-deal-reminders
+        run: deno check index.ts
