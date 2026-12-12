@@ -13,5 +13,5 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno test supabase/functions/_shared/verifiedPaymentAmount_test.ts
-      - run: deno check supabase/functions/cardcom-webhook/index.ts
+      - run: deno test --node-modules-dir=auto supabase/functions/_shared/verifiedPaymentAmount_test.ts
+      - run: deno check --node-modules-dir=auto supabase/functions/cardcom-webhook/index.ts
