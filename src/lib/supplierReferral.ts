@@ -119,10 +119,18 @@ export function computeCreditSplit(
   feeAmount: number,
   availableBalance: number,
 ): { creditApplied: number; cardAmount: number; fullyCovered: boolean } {
-  const fee = Math.max(0, Number(feeAmount) || 0);
-  const available = Math.max(0, Number(availableBalance) || 0);
-  const creditApplied = Math.round(Math.min(fee, available) * 100) / 100;
-  const cardAmount = Math.round((fee - creditApplied) * 100) / 100;
+  // Work in integer agorot to avoid rounding the two portions independently.
+  const fee = Number(feeAmount);
+  if (!Number.isFinite(fee) || fee < 0 || !Number.isSafeInteger(Math.round(fee * 100))) {
+    return { creditApplied: 0, cardAmount: 0, fullyCovered: false };
+  }
+  const balance = Number(availableBalance);
+  const feeMinor = Math.round(fee * 100);
+  const availableMinor = Number.isFinite(balance) && balance > 0
+    ? Math.min(feeMinor, Math.floor(balance * 100 + 1e-7))
+    : 0;
+  const creditApplied = availableMinor / 100;
+  const cardAmount = (feeMinor - availableMinor) / 100;
   return {
     creditApplied,
     cardAmount,
