@@ -5,6 +5,7 @@
 // FCM (Android) remains a skeleton until credentials are configured.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import webpush from "npm:web-push@3.6.7";
+import { requireAdmin } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -102,7 +103,7 @@ function b64urlEncode(bytes: Uint8Array | string): string {
   return s.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
-function pemToPkcs8Bytes(pem: string): Uint8Array {
+function pemToPkcs8Bytes(pem: string): Uint8Array<ArrayBuffer> {
   const clean = pem
     .replace(/-----BEGIN [^-]+-----/g, "")
     .replace(/-----END [^-]+-----/g, "")
@@ -213,23 +214,27 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(SUPABASE_URL, SERVICE);
 
     const body = (await req.json()) as Payload;
-    if (!body?.user_id || !body?.event || !body?.title || !body?.body) {
+    if (!body?.user_id || !Object.prototype.hasOwnProperty.call(EVENT_TO_PUSH_PREF, body?.event) || !body?.title || !body?.body) {
       return json({ success: false, error: "missing_fields" });
     }
 
     // Check user push preferences
-    const { data: settings } = await admin
+    const { data: settings, error: settingsError } = await admin
       .from("notification_settings")
-      .select(`push_notifications_enabled, ${EVENT_TO_PUSH_PREF[body.event]}`)
+      .select("push_notifications_enabled,deposit_push_enabled,new_lead_push_enabled,new_offer_push_enabled,voucher_push_enabled,deal_status_push_enabled,approval_push_enabled,system_push_enabled")
       .eq("user_id", body.user_id)
       .maybeSingle();
 
+    if (settingsError) return json({ success: false, error: "preferences_unavailable" }, 503);
     if (settings) {
       if (!settings.push_notifications_enabled)
         return json({ success: true, skipped: "user_master_off" });
