@@ -122,7 +122,7 @@ export function computeCreditSplit(
   // Work in integer agorot to avoid rounding the two portions independently.
   const fee = Number(feeAmount);
   if (!Number.isFinite(fee) || fee < 0 || !Number.isSafeInteger(Math.round(fee * 100))) {
-    throw new RangeError("Invalid participation fee");
+    return { creditApplied: 0, cardAmount: 0, fullyCovered: false };
   }
   const balance = Number(availableBalance);
   const feeMinor = Math.round(fee * 100);
