@@ -2,7 +2,7 @@
 .gb-deal-detail { --deal-gold:#b89a64; --deal-ink:#182f27; --deal-pearl:#f7f2e9; color:var(--text-primary); }
 .gb-deal-detail .gb-deal-hero { height:clamp(155px,45vw,250px); border:1px solid var(--deal-gold); border-radius:22px; box-shadow:var(--surface-shadow); }
 .gb-deal-detail .gb-deal-hero > .pointer-events-none { background:linear-gradient(0deg,rgba(22,37,29,.12),transparent 50%); }
-.gb-deal-headline { background:linear-gradient(145deg,#fffaf1,#e9e0d1); border:1px solid #fff9ec; border-radius:20px; box-shadow:var(--surface-shadow); }
+.gb-deal-headline { background:var(--card-gradient); border:1px solid #fff9ec; border-radius:20px; box-shadow:var(--surface-shadow); }
 .gb-deal-headline h1 { color:#161816; font-size:clamp(18px,4.8vw,24px); }
 .gb-deal-location { display:flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:13px; margin-top:8px; }
 .gb-deal-location svg { color:#856638; flex-shrink:0; }
@@ -39,7 +39,7 @@
 .gb-deal-accordion[open] summary svg:last-child { transform:rotate(180deg); }
 .gb-deal-accordion[open] summary { border-bottom:1px solid #d9cbb8; }
 .gb-deal-accordion > div,.gb-deal-accordion > ol { margin:8px; }
-.gb-deal-action { background:linear-gradient(180deg,#e8e3db00,#e8e3db 25%); }
+.gb-deal-action { background:linear-gradient(180deg,transparent,var(--page-bg) 25%); }
 .gb-deal-action button.gb-premium-cta,.gb-deal-action a[href*="/edit"] { background:var(--active-gradient); border:1px solid #c5a36a; box-shadow:0 4px 12px #192f2830,inset 0 1px 2px #f3e6ca70; }
 .gb-deal-join-label { display:flex; flex-direction:column; align-items:center; line-height:1.25; white-space:normal; font-weight:800; }
 .gb-deal-join-label small { color:#f1dfb9; font-size:10px; font-weight:500; margin-top:3px; }
@@ -48,12 +48,12 @@
 @media (prefers-reduced-motion:reduce) { .gb-deal-accordion summary svg { transition:none; } }
 
 /* Compact deal layout: all four price levels in one row on mobile. */
-.gb-deal-pricing { margin:10px 12px; padding:12px 10px 10px; border-radius:20px; background:radial-gradient(ellipse at 15% 0%,#59786a66,transparent 60%),linear-gradient(155deg,#31594b,#18382e 70%,#142c24); box-shadow:0 5px 10px -5px #192f2860,inset 0 1px 1px #e8cf9880; }
+.gb-deal-pricing { margin:10px 12px; padding:12px 10px 10px; border-radius:20px; background:var(--active-gradient); box-shadow:0 5px 10px -5px #192f2860,inset 0 1px 1px #e8cf9880; }
 .gb-deal-kicker { font-size:11px; }
 .gb-deal-pricing h2 { font-size:clamp(19px,5vw,26px); margin:4px 0 10px; }
 .gb-deal-tiers { gap:5px; align-items:stretch; }
 .gb-deal-tier { min-height:74px; padding:7px 3px; gap:3px; border-radius:11px; }
-.gb-deal-tier strong { font-size:clamp(11px,3.2vw,16px); overflow-wrap:normal; line-height:1.2; }
+.gb-deal-tier strong { font-size:clamp(11px,3.2vw,16px); overflow-wrap:anywhere; line-height:1.2; }
 .gb-deal-tier small { font-size:10px; }
 .gb-deal-tier.is-current { border-width:1.5px; }
 .gb-deal-progress-label { margin:9px 0 4px; }
@@ -72,8 +72,10 @@
 .gb-deal-outer { margin:7px 12px 0; }
 .gb-deal-accordion summary { padding:9px 11px; min-height:44px; }
 .gb-deal-detail { display:flex; flex-direction:column; padding-bottom:0 !important; overflow-x:clip; }
-.gb-deal-dock { position:sticky; bottom:0; z-index:50; margin-top:auto; padding-top:8px; background:#e8e3db; padding-bottom:env(safe-area-inset-bottom); display:flex; justify-content:center; border-top:1px solid #d9d0c1; }
+.gb-deal-dock { position:sticky; bottom:0; z-index:50; margin-top:auto; padding-top:8px; background:var(--page-bg); padding-bottom:env(safe-area-inset-bottom); display:flex; justify-content:center; border-top:1px solid #d9d0c1; }
 .gb-deal-dock .gb-deal-action { background:none; padding:0 12px 8px; max-width:100%; }
 .gb-deal-dock .gb-deal-join-label { font-size:15px; }
 @media(max-width:350px){.gb-deal-tier small{font-size:9px}.gb-deal-tier strong{font-size:11px}.gb-deal-tiers{gap:3px}}
 @media(min-width:1024px){.gb-deal-dock .gb-deal-action{max-width:640px}}
+
+@media(max-width:359px){.gb-deal-detail .gb-deal-tiers{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.gb-deal-tier strong{font-size:13px}.gb-deal-tier small{font-size:10px}}
