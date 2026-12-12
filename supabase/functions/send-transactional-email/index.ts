@@ -133,6 +133,12 @@ Deno.serve(async (req) => {
     if (templateName === 'user-welcome') {
       templateData = { name: user.user_metadata?.full_name, role: user.user_metadata?.user_type === 'supplier' ? 'supplier' : 'resident', appUrl: 'https://groupbuild.co.il' }
       idempotencyKey = `welcome-${user.id}`
+      // Stable message identity across devices and retries; queue worker checks
+      // sent message IDs and forwards the same provider idempotency key.
+      messageId = idempotencyKey
+      const { data: prior, error: priorError } = await authClient.from('email_send_log').select('id').eq('message_id', messageId).eq('status', 'sent').limit(1).maybeSingle()
+      if (priorError) return new Response(JSON.stringify({ error: 'welcome_status_unavailable' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      if (prior) return new Response(JSON.stringify({ success: true, alreadySent: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
   }
 
