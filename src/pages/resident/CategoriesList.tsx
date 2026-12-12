@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { EmptyState } from "@/components/ds";
+import { Button } from "@/components/ui/button";
 import {
   PremiumCategoryTile,
   PremiumSearchField,
@@ -30,10 +31,33 @@ import {
   peekCategoryProjectStages,
   type StageRow,
 } from "@/lib/supplierCatalog";
-import heroAtmosphereImg from "@/assets/categories-hero-living.jpg";
+import prePlanArtwork from "@/assets/catalog-3d/pre-plan.webp.asset.json";
+import planningArtwork from "@/assets/catalog-3d/planning.webp.asset.json";
+import sitePrepArtwork from "@/assets/catalog-3d/site-prep.webp.asset.json";
+import foundationArtwork from "@/assets/catalog-3d/foundation.webp.asset.json";
+import envelopeArtwork from "@/assets/catalog-3d/envelope.webp.asset.json";
+import systemsArtwork from "@/assets/catalog-3d/systems.webp.asset.json";
+import finishesArtwork from "@/assets/catalog-3d/finishes.webp.asset.json";
+import outdoorArtwork from "@/assets/catalog-3d/outdoor.webp.asset.json";
+import handoverArtwork from "@/assets/catalog-3d/handover.webp.asset.json";
+import turnkeyArtwork from "@/assets/catalog-3d/turnkey.webp.asset.json";
 import projectNewBuildImg from "@/assets/project-new-build.jpg";
 import projectRenoImg from "@/assets/project-renovation.jpg";
 import projectBuildingImg from "@/assets/project-building.jpg";
+
+// Route-local artwork only; all other project types retain their original art.
+const NEW_BUILD_ARTWORK: Readonly<Record<string, string>> = {
+  "pre-plan": prePlanArtwork.url,
+  planning: planningArtwork.url,
+  "site-prep": sitePrepArtwork.url,
+  foundation: foundationArtwork.url,
+  envelope: envelopeArtwork.url,
+  systems: systemsArtwork.url,
+  finishes: finishesArtwork.url,
+  outdoor: outdoorArtwork.url,
+  handover: handoverArtwork.url,
+  turnkey: turnkeyArtwork.url,
+};
 
 const STORAGE_KEY = "gb:projectType";
 
@@ -82,11 +106,12 @@ function ProjectTypeCircle({
 }) {
   const BadgeIcon = def.Icon;
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="tap-target flex min-w-0 flex-1 flex-col items-center gap-1"
+      className="gb-catalog-project-button tap-target flex min-w-0 flex-1 flex-col items-center gap-1"
     >
       <span className={`gb-project-wrap mx-auto mb-3 block ${selected ? "is-selected" : ""}`}>
         <span className="gb-project-circle block">
@@ -98,22 +123,22 @@ function ProjectTypeCircle({
         </span>
 
         <span className="gb-project-badge" aria-hidden>
-          <BadgeIcon size={14} strokeWidth={2} color="var(--brand-primary)" />
+          <BadgeIcon size={14} strokeWidth={2}  />
         </span>
       </span>
 
       <span className="px-0.5 text-center">
         <span
           className="block text-[14px] font-extrabold leading-[19px]"
-          style={{ color: selected ? "var(--text-selected)" : "var(--text-primary)" }}
+
         >
           {def.title}
         </span>
-        <span className="mt-0.5 block text-[11px] font-normal leading-[15px]" style={{ color: "var(--text-secondary)" }}>
+        <span className="mt-0.5 block text-[11px] font-normal leading-[15px]">
           {def.subtitle}
         </span>
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -181,8 +206,9 @@ export default function CategoriesList() {
     const previousTheme = theme?.content;
     const previousStatus = status?.content;
     html.classList.add("gb-catalog-immersive");
-    elements.forEach(el => { el.style.backgroundColor = "#263f34"; });
-    if (theme) theme.content = "#263f34";
+    const emerald = getComputedStyle(html).getPropertyValue("--catalog-emerald").trim();
+    elements.forEach(el => { el.style.backgroundColor = emerald; });
+    if (theme) theme.content = emerald;
     if (status) status.content = "black-translucent";
     return () => {
       html.classList.remove("gb-catalog-immersive");
@@ -304,39 +330,23 @@ export default function CategoriesList() {
       <div
         dir="rtl"
         className="gb-catalog-page min-h-screen min-h-[100dvh] w-full"
-        style={{
-          fontFamily: "var(--font-family)",
-          color: "var(--text-primary)",
-          background: "var(--page-gradient)",
-        }}
+
       >
         <div
           className="gb-catalog-content mx-auto w-full max-w-[var(--app-max-w)]"
-          style={{
-            paddingInline: "var(--page-padding)",
-            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 16px)",
-          }}
+
         >
-          <div className="gb-catalog-photo" style={{backgroundImage: `url(${heroAtmosphereImg})`}} aria-hidden />
+          <div className="gb-catalog-photo" aria-hidden />
           <CategoryHeroSearch value={query} onChange={setQuery} />
 
           {query.trim() ? (
-            <div
-              className="overflow-hidden"
-              style={{
-                borderRadius: "var(--card-radius)",
-                background: "var(--card-gradient)",
-                boxShadow:
-                  "0 7px 10px -4px rgba(38,75,66,.24), 0 3px 5px rgba(31,56,49,.10), inset 0 2px 3px rgba(255,255,255,.98)",
-                border: "1.5px solid rgba(255,255,255,.85)",
-              }}
-            >
+            <div className="gb-catalog-results overflow-hidden">
               {searching ? (
-                <div className="p-6 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                <div className="p-6 text-center text-[13px]">
                   מחפש…
                 </div>
               ) : catalogHits.length === 0 ? (
-                <div className="p-6 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                <div className="p-6 text-center text-[13px]">
                   לא נמצאו תוצאות
                 </div>
               ) : (
@@ -378,55 +388,49 @@ export default function CategoriesList() {
                 ))}
               </div>
 
-              <div className="gb-catalog-wave" aria-hidden><svg viewBox="0 0 400 32" preserveAspectRatio="none"><defs><linearGradient id="catalog-gold"><stop stopColor="#bd9650"/><stop offset=".24" stopColor="#f2d58b"/><stop offset=".48" stopColor="#fff4ce"/><stop offset=".66" stopColor="#d5af62"/><stop offset="1" stopColor="#e8ca83"/></linearGradient></defs><path d="M-5 3 Q80 38 210 25 T405 3" fill="none" stroke="url(#catalog-gold)" strokeWidth="4"/><path d="M-5 2 Q80 37 210 24 T405 2" fill="none" stroke="#fff3c9" strokeOpacity=".62" strokeWidth=".8"/></svg></div>
+              <div className="gb-catalog-wave" aria-hidden />
               <section className="gb-catalog-section">
                 <div className="gb-catalog-heading mb-3 flex items-center justify-between">
                   <h2
                     className="gb-section-heading m-0 font-black"
-                    style={{ fontSize: "var(--font-heading)", lineHeight: "25px", color: "var(--text-primary)" }}
+
                   >
                     קטגוריות מובילות
                   </h2>
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() => {
                       const first = filtered[0];
                       if (first) openStage(first.key);
                     }}
-                    className="inline-flex items-center gap-0.5 bg-transparent p-0 text-[13px] font-bold leading-[18px] active:opacity-70"
-                    style={{ color: "var(--brand-primary)" }}
+                    className="gb-catalog-view-all inline-flex items-center gap-0.5 p-0 text-[13px] font-bold leading-[18px] active:opacity-70"
                   >
                     הצג הכל
                     <ChevronLeft size={14} strokeWidth={2.5} />
-                  </button>
+                  </Button>
                 </div>
 
                 {errorMsg && (
-                  <div
-                    className="mb-3 flex items-center justify-between gap-3 px-3 py-2.5 text-[11px]"
-                    style={{
-                      borderRadius: 12,
-                      background: "linear-gradient(180deg,#FFF9E8,#FFF3D1)",
-                      color: "#7A5A12",
-                    }}
-                  >
+                  <div className="gb-catalog-count-warning mb-3 flex items-center justify-between gap-3 px-3 py-2.5 text-[11px]">
                     <span>הספירות לא התעדכנו. הקטגוריות עדיין זמינות.</span>
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={() => {
                         setErrorMsg(null);
                         setRefreshTick((n) => n + 1);
                       }}
-                      className="shrink-0 font-extrabold underline"
+                      className="gb-catalog-retry shrink-0 font-extrabold underline"
                     >
                       נסה שוב
-                    </button>
+                    </Button>
                   </div>
                 )}
 
                 {filtered.length === 0 ? (
                   <EmptyState
-                    icon={<Search size={26} className="text-[#9CA3AF]" />}
+                    icon={<Search size={26} className="text-muted-foreground" />}
                     title={query.trim() ? "לא נמצאו קטגוריות" : "אין עדיין קטגוריות במסלול זה"}
                     description={
                       query.trim()
@@ -439,10 +443,10 @@ export default function CategoriesList() {
                     {filtered.map((s, i) => {
                       const wide = s.key === "turnkey";
                       return (
-                        <div key={s.key} className={wide ? "gb-catalog-turnkey" : undefined} style={wide ? { gridColumn: "1 / -1" } : undefined}>
+                        <div key={s.key} className={`gb-catalog-stage${wide ? " gb-catalog-turnkey" : ""}${selectedProject === "new" ? " gb-catalog-stage--realistic" : ""}`}>
                           <PremiumCategoryTile
                             title={s.title}
-                            iconSrc={premiumStageImage(s.key)}
+                            iconSrc={(selectedProject === "new" ? NEW_BUILD_ARTWORK[s.key] : undefined) ?? premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
                             subtitle={wide ? (countsReady && s.serviceCount === 0 ? "בקרוב · מענה כולל לפרויקט שלך" : "מענה כולל לפרויקט שלך") : undefined}
                             countUnit="קטגוריות"
