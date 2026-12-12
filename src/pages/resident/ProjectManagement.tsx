@@ -1186,7 +1186,7 @@ export default function ProjectManagement() {
 function InfoChip({
   icon, label, value, onClick,
 }: { icon: React.ReactNode; label: string; value: string; onClick?: () => void }) {
-  const Comp: any = onClick ? "button" : "div";
+  const Comp = onClick ? "button" : "div";
   return (
     <Comp
       onClick={onClick}
