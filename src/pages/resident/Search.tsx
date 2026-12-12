@@ -144,13 +144,13 @@ export default function SearchPage() {
         <div className="px-5 mt-5">
           {!term ? (
             <>
-              <h2 className="text-[12px] font-bold text-[#6B7280] uppercase tracking-wider mb-3">חיפושים פופולריים</h2>
+              <h2 className="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">חיפושים פופולריים</h2>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
                     onClick={() => setQ(s)}
-                    className="h-9 px-4 rounded-full bg-white border border-[#DED7CC] shadow-[0_2px_8px_-3px_rgba(10,31,61,0.10)] hover:shadow-[0_6px_14px_-6px_rgba(10,31,61,0.18)] text-[13px] font-semibold text-[#1F2937] active:scale-95 transition-[transform,box-shadow]"
+                    className="min-h-11 px-4 rounded-full gb-premium-surface hover:shadow-[0_6px_14px_-6px_rgba(10,31,61,0.18)] text-[13px] font-semibold text-[var(--text-primary)] active:scale-95 transition-[transform,box-shadow]"
                   >
                     {s}
                   </button>
@@ -169,7 +169,7 @@ export default function SearchPage() {
             <div className="space-y-6">
               {catalog.length > 0 && (
                 <section>
-                  <h2 className="text-[12px] font-bold text-[#6B7280] uppercase tracking-wider mb-3">
+                  <h2 className="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">
                     בעץ הקטגוריות ({catalog.length})
                   </h2>
                   <div className="space-y-2.5">
@@ -183,8 +183,8 @@ export default function SearchPage() {
                           style={{
                             borderRadius: "var(--card-radius)",
                             background: "var(--card-gradient)",
-                            border: "1.5px solid rgba(255,255,255,0.85)",
-                            boxShadow: "0 5px 8px -3px rgba(38,75,66,0.16), inset 0 1px 2px rgba(255,255,255,0.95)",
+                            border: "1px solid #E4DACE",
+                            boxShadow: "var(--surface-shadow)",
                             transitionDuration: "120ms",
                           }}
                         >
@@ -212,7 +212,7 @@ export default function SearchPage() {
 
               {suppliers.length > 0 && (
                 <section>
-                  <h2 className="text-[12px] font-bold text-[#6B7280] uppercase tracking-wider mb-3">
+                  <h2 className="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">
                     ספקים ({suppliers.length})
                   </h2>
                   <div className="space-y-2.5">
@@ -224,9 +224,9 @@ export default function SearchPage() {
                       >
                         <SupplierLogo logoUrl={s.logo_url} name={s.business_name} size="md" />
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-[15px] text-[#1F2937] truncate tracking-tight">{s.business_name}</p>
+                          <p className="font-bold text-[15px] text-[var(--text-primary)] truncate tracking-tight">{s.business_name}</p>
                           {s.short_description && (
-                            <p className="text-[12px] text-[#6B7280] truncate mt-0.5">{s.short_description}</p>
+                            <p className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">{s.short_description}</p>
                           )}
                         </div>
                         <span className="h-9 w-9 rounded-xl bg-[#31594B]/12 flex items-center justify-center">
