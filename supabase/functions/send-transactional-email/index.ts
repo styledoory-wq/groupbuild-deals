@@ -103,9 +103,9 @@ Deno.serve(async (req) => {
   // Resolve effective recipient: template-level `to` takes precedence over
   // the caller-provided recipientEmail. This allows notification templates
   // to always send to a fixed address (e.g., site owner from env var).
-  const effectiveRecipient = template.to || recipientEmail
+  const effectiveRecipient = (typeof template.to === 'function' ? template.to(templateData) : template.to) || recipientEmail
 
-  if (!effectiveRecipient) {
+  if (typeof effectiveRecipient !== 'string' || !effectiveRecipient.trim()) {
     return new Response(
       JSON.stringify({
         error: 'recipientEmail is required (unless the template defines a fixed recipient)',
