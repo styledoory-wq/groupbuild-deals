@@ -15,11 +15,11 @@ import { template as refundNotice } from './refund-notice.tsx'
 import { template as referralReward } from './referral-reward.tsx'
 
 export interface TemplateEntry {
-  component: ComponentType<any>
-  subject: string | ((data: any) => string)
+  component: ComponentType<Record<string, unknown>>
+  subject: string | ((data: Record<string, unknown>) => string)
   displayName?: string
   previewData?: Record<string, unknown>
-  to?: string | ((data: any) => string)
+  to?: string | ((data: Record<string, unknown>) => string)
 }
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
