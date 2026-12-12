@@ -4,6 +4,7 @@ import { Loader2, Save, Send, UserPlus, Package, XCircle, Mail } from "lucide-re
 import { MobileShell } from "@/components/layout/MobileShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,22 +17,31 @@ import { DEMAND_STATUSES, PROJECT_TYPES, statusMeta, projectTypeLabel } from "@/
 import { DemandPipelineStepper } from "@/components/admin/DemandPipelineStepper";
 import { useApp } from "@/store/AppStore";
 
-type Demand = any;
+type Demand = Tables<"demand_requests">;
 
 export default function AdminDemandDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { categories, regions, cities } = useApp() as any;
+  const { categories } = useApp();
+  const [regions, setRegions] = useState<Pick<Tables<"regions">, "id" | "name_he">[]>([]);
+  const [cities, setCities] = useState<Pick<Tables<"cities">, "id" | "name_he">[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([supabase.from("regions").select("id,name_he"), supabase.from("cities").select("id,name_he")]).then(([r, c]) => {
+      if (!cancelled) { setRegions(r.data ?? []); setCities(c.data ?? []); }
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [d, setD] = useState<Demand | null>(null);
-  const [owner, setOwner] = useState<any>(null);
-  const [participants, setParticipants] = useState<any[]>([]);
-  const [invites, setInvites] = useState<any[]>([]);
-  const [log, setLog] = useState<any[]>([]);
-  const [messages, setMessages] = useState<any[]>([]);
-  const [suppliers, setSuppliers] = useState<any[]>([]);
+  const [owner, setOwner] = useState<Pick<Tables<"profiles">, "full_name" | "email" | "phone" | "project_id"> | null>(null);
+  const [participants, setParticipants] = useState<(Tables<"demand_participants">)[]>([]);
+  const [invites, setInvites] = useState<(Tables<"demand_invitations"> & { suppliers: { business_name: string } | null })[]>([]);
+  const [log, setLog] = useState<(Tables<"demand_activity_log">)[]>([]);
+  const [messages, setMessages] = useState<(Tables<"demand_messages">)[]>([]);
+  const [suppliers, setSuppliers] = useState<(Pick<Tables<"suppliers">, "id" | "business_name" | "categories" | "is_active">)[]>([]);
 
   // dialogs
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -49,19 +59,19 @@ export default function AdminDemandDetail() {
     if (!id) return;
     setLoading(true);
     const [{ data: dr }, invRes, logRes, mRes, pRes, sRes] = await Promise.all([
-      (supabase as any).from("demand_requests").select("*").eq("id", id).maybeSingle(),
-      (supabase as any).from("demand_invitations").select("*, suppliers(business_name)").eq("demand_id", id),
-      (supabase as any).from("demand_activity_log").select("*").eq("demand_id", id).order("created_at", { ascending: false }),
-      (supabase as any).from("demand_messages").select("*").eq("demand_id", id).order("sent_at", { ascending: false }),
-      (supabase as any).from("demand_participants").select("*").eq("demand_id", id).order("joined_at"),
-      (supabase as any).from("suppliers").select("id, business_name, categories, is_active").eq("is_active", true).order("business_name"),
+      supabase.from("demand_requests").select("*").eq("id", id).maybeSingle(),
+      supabase.from("demand_invitations").select("*, suppliers(business_name)").eq("demand_id", id),
+      supabase.from("demand_activity_log").select("*").eq("demand_id", id).order("created_at", { ascending: false }),
+      supabase.from("demand_messages").select("*").eq("demand_id", id).order("sent_at", { ascending: false }),
+      supabase.from("demand_participants").select("*").eq("demand_id", id).order("joined_at"),
+      supabase.from("suppliers").select("id, business_name, categories, is_active").eq("is_active", true).order("business_name"),
     ]);
     setD(dr);
-    setInvites((invRes.data as any[]) || []);
-    setLog((logRes.data as any[]) || []);
-    setMessages((mRes.data as any[]) || []);
-    setParticipants((pRes.data as any[]) || []);
-    setSuppliers((sRes.data as any[]) || []);
+    setInvites((invRes.data) || []);
+    setLog((logRes.data) || []);
+    setMessages((mRes.data) || []);
+    setParticipants((pRes.data) || []);
+    setSuppliers((sRes.data) || []);
     if (dr?.resident_user_id) {
       const { data: p } = await supabase.from("profiles").select("full_name, email, phone, project_id").eq("id", dr.resident_user_id).maybeSingle();
       setOwner(p);
@@ -74,7 +84,7 @@ export default function AdminDemandDetail() {
   const saveFields = async () => {
     if (!d) return;
     setSaving(true);
-    const { error } = await (supabase as any).from("demand_requests")
+    const { error } = await supabase.from("demand_requests")
       .update({ project_type: d.project_type, admin_notes: d.admin_notes, participants_count: d.participants_count, project_id: d.project_id })
       .eq("id", d.id);
     setSaving(false);
@@ -82,19 +92,19 @@ export default function AdminDemandDetail() {
   };
 
   const changeStatus = async (newStatus: string) => {
-    const { error } = await supabase.rpc("admin_change_demand_status" as any, { _demand_id: id, _new_status: newStatus, _note: null });
+    const { error } = await supabase.rpc("admin_change_demand_status", { _demand_id: id, _new_status: newStatus, _note: null });
     if (error) toast.error(error.message); else { toast.success("סטטוס עודכן"); load(); }
   };
 
   const doInvite = async () => {
     if (inviteSel.length === 0) return;
-    const { error } = await supabase.rpc("admin_invite_suppliers_to_demand" as any, { _demand_id: id, _supplier_ids: inviteSel });
+    const { error } = await supabase.rpc("admin_invite_suppliers_to_demand", { _demand_id: id, _supplier_ids: inviteSel });
     if (error) toast.error(error.message); else { toast.success(`הוזמנו ${inviteSel.length} ספקים`); setInviteOpen(false); setInviteSel([]); load(); }
   };
 
   const doConvert = async () => {
     if (!convertSupplier || !convertTitle) { toast.error("בחר ספק והזן כותרת"); return; }
-    const { data, error } = await supabase.rpc("admin_convert_demand_to_deal" as any, { _demand_id: id, _supplier_id: convertSupplier, _title: convertTitle });
+    const { data, error } = await supabase.rpc("admin_convert_demand_to_deal", { _demand_id: id, _supplier_id: convertSupplier, _title: convertTitle });
     if (error) { toast.error(error.message); return; }
     toast.success("ההצעה נוצרה");
     setConvertOpen(false);
@@ -103,18 +113,18 @@ export default function AdminDemandDetail() {
 
   const doMessage = async () => {
     if (!msgSubject || !msgBody) return;
-    const { error } = await supabase.rpc("admin_message_demand_participants" as any, { _demand_id: id, _subject: msgSubject, _body: msgBody });
+    const { error } = await supabase.rpc("admin_message_demand_participants", { _demand_id: id, _subject: msgSubject, _body: msgBody });
     if (error) toast.error(error.message); else { toast.success("ההודעה נשלחה"); setMsgOpen(false); setMsgSubject(""); setMsgBody(""); load(); }
   };
 
   const doClose = async () => {
-    const { error } = await supabase.rpc("admin_close_demand" as any, { _demand_id: id, _reason: closeReason });
+    const { error } = await supabase.rpc("admin_close_demand", { _demand_id: id, _reason: closeReason });
     if (error) toast.error(error.message); else { toast.success("הביקוש נסגר"); setCloseOpen(false); load(); }
   };
 
-  const catName = (cid: string | null) => categories?.find((c: any) => c.id === cid)?.name_he ?? "—";
-  const regionName = (rid: string | null) => regions?.find((r: any) => r.id === rid)?.name_he ?? "—";
-  const cityName = (cid: string | null) => cities?.find((c: any) => c.id === cid)?.name_he ?? "—";
+  const catName = (cid: string | null) => categories?.find((c) => c.id === cid)?.name ?? "—";
+  const regionName = (rid: string | null) => regions?.find((r) => r.id === rid)?.name_he ?? "—";
+  const cityName = (cid: string | null) => cities?.find((c) => c.id === cid)?.name_he ?? "—";
 
   // suppliers filtered by demand category for invitation dialog
   const relevantSuppliers = d
