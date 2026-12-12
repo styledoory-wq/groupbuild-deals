@@ -1,0 +1,42 @@
+name: Deposit uniqueness SQL gate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  isolated-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: index_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d index_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local-test-only
+      PGDATABASE: index_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create isolated schema fixture
+        run: |
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TYPE public.deposit_status AS ENUM ('pending','paid','failed','cancelled','refunded','awaiting_confirmation','expired');
+          CREATE TABLE public.deposits (user_id uuid NOT NULL, deal_id uuid NOT NULL, status public.deposit_status NOT NULL, is_deleted boolean);
+          CREATE UNIQUE INDEX uniq_active_deposit_per_user_deal ON public.deposits(user_id,deal_id) WHERE status IN ('pending','paid') AND COALESCE(is_deleted,false)=false;
+          SQL
+      - name: Apply reviewed SQL in disposable database
+        run: psql -X -v ON_ERROR_STOP=1 -f scripts/sql/extend_active_deposit_uniqueness.sql
+      - name: Run seven SQL regression tests
+        run: python3 scripts/test_active_deposit_uniqueness.py
