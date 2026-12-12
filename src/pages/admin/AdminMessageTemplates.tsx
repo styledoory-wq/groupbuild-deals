@@ -226,7 +226,7 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
             .from("suppliers")
             .select("id,business_name,email,phone")
             .eq("approval_status", "approved");
-          (data || []).forEach((s: any) =>
+          (data || []).forEach((s) =>
             collected.push({ id: `s:${s.id}`, name: s.business_name, email: s.email, phone: s.phone })
           );
         }
@@ -235,7 +235,7 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
             .from("profiles")
             .select("id,full_name,email,phone,user_type")
             .eq("user_type", "resident");
-          (data || []).forEach((p: any) =>
+          (data || []).forEach((p) =>
             collected.push({ id: `r:${p.id}`, name: p.full_name || p.email || "דייר", email: p.email, phone: p.phone })
           );
         }
@@ -244,13 +244,13 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
             .from("committee_requests")
             .select("user_id,status")
             .eq("status", "approved");
-          const ids = (data || []).map((r: any) => r.user_id);
+          const ids = (data || []).map((r) => r.user_id);
           if (ids.length) {
             const { data: profs } = await supabase
               .from("profiles")
               .select("id,full_name,email,phone")
               .in("id", ids);
-            (profs || []).forEach((p: any) =>
+            (profs || []).forEach((p) =>
               collected.push({ id: `c:${p.id}`, name: p.full_name || p.email || "ועד בית", email: p.email, phone: p.phone })
             );
           }

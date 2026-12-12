@@ -1,7 +1,7 @@
 /**
  * Showcase (Demo) Mode — App Store screenshots only.
  *
- * Activated with `?showcase=1` (persisted for the browser session).
+ * Development builds only; activated with `?showcase=1` (persisted for the browser session).
  * When active, screens render static, high-quality demo data INSTEAD of
  * querying the backend. Nothing is written to production data, and the
  * mode is never reachable for regular users unless the flag is in the URL.
@@ -24,7 +24,7 @@ let cached: boolean | null = null;
 
 /** Is showcase (demo) mode active for this session? */
 export function isShowcase(): boolean {
-  if (typeof window === "undefined") return false;
+  if (!import.meta.env.DEV || typeof window === "undefined") return false;
   if (cached !== null) return cached;
   let on = false;
   try {

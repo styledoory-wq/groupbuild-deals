@@ -8,7 +8,7 @@ describe("unified catalog icons", () => {
     for (const src of [...Object.values(STAGE_3D_ICON), ...Object.values(CATEGORY_3D_ICON)]) {
       expect(src).toMatch(/^\/assets\/icons-champagne-v3\/[a-z-]+\.webp$/);
       const name = src.split("/").pop()!.replace(".webp", "");
-      expect(Object.hasOwn(iconShapes,name)).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(iconShapes,name)).toBe(true);
     }
   });
   it("has a distinct icon for every stage in each project type", () => {
@@ -35,12 +35,12 @@ describe("unified catalog icons", () => {
     const names = ["soil", "safety-shield", "accessibility", "acoustic", "thermal", "gas", "green-building", "fire"];
     const icons = labels.map((label) => premiumCategoryImage(null,label));
     expect(new Set(icons).size).toBe(labels.length);
-    names.forEach((name,i) => { expect(icons[i]).toContain(name + ".webp"); expect(Object.hasOwn(iconShapes,name)).toBe(true); });
+    names.forEach((name,i) => { expect(icons[i]).toContain(name + ".webp"); expect(Object.prototype.hasOwnProperty.call(iconShapes,name)).toBe(true); });
   });
   it("returns a generated fallback for unknown or absent values", () => {
     expect(premiumCategoryImage()).toBe(DEFAULT_CATALOG_ICON);
     expect(premiumCategoryImage("unknown-id", "חדש")).toBe(DEFAULT_CATALOG_ICON);
     expect(premiumStageImage("unknown-stage")).toBe(DEFAULT_CATALOG_ICON);
-    expect(Object.hasOwn(iconShapes,"service-default")).toBe(true);
+    expect(Object.prototype.hasOwnProperty.call(iconShapes,"service-default")).toBe(true);
   });
 });

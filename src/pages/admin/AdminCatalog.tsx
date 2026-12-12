@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
 import { iconForCategory } from "@/lib/categoryIcons";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -37,8 +38,8 @@ type HistoryRow = {
   id: string;
   category_id: string;
   action: string;
-  before_data: any;
-  after_data: any;
+  before_data: Json;
+  after_data: Json;
   created_at: string;
   note: string | null;
 };
@@ -62,14 +63,14 @@ function slug(): string {
   return `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
-async function logHistory(category_id: string, action: string, before: any, after: any, note?: string) {
+async function logHistory(category_id: string, action: string, before: Json, after: Json, note?: string) {
   try {
     const { data: userData } = await supabase.auth.getUser();
     await supabase.from("category_history").insert({
       category_id, action, before_data: before, after_data: after,
       changed_by: userData?.user?.id ?? null, note: note ?? null,
     });
-  } catch {}
+  } catch { /* History logging is best-effort after the catalog operation. */ }
 }
 
 export default function AdminCatalog() {

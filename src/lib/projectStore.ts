@@ -28,7 +28,7 @@ export function writeProjectProgress(p: ProjectProgress) {
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
     window.dispatchEvent(new Event(PROJECT_CHANGED_EVT));
-  } catch {}
+  } catch { /* Local storage may be unavailable. */ }
 }
 
 export const PROJECT_CHANGED_EVT = "gb:pm:change";

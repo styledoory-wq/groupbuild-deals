@@ -65,6 +65,27 @@ export function getActiveTier(tiers: OfferTier[], participants: number): OfferTi
   return active;
 }
 
+/** Display-only achieved tier. The legacy helper remains unchanged for conditional joins. */
+export function getAchievedTier(tiers: OfferTier[], participants: number): OfferTier | null {
+  if (!Number.isFinite(participants) || participants < 0) return null;
+  return sortTiers(tiers).filter(t => Number.isFinite(t.minParticipants) && t.minParticipants <= participants).pop() ?? null;
+}
+
+/** Actual current pricing, never advertise an unachieved tier as current. */
+export function describeCurrentOffer(p: Partial<OfferPricing>, participants = 0): OfferDisplay {
+  if (!p.tiers?.length) return describeOffer(p, participants);
+  const active = getAchievedTier(p.tiers, participants);
+  if (active) return describeTier(p.offer_type ?? "percentage", active);
+  const raw = p.base_price ?? p.original_price;
+  const price = raw != null && Number.isFinite(Number(raw)) && Number(raw) > 0 ? Number(raw) : null;
+  return {
+    headline: price != null ? ils(price) : "טרם הושגה מדרגת מחיר",
+    effectivePrice: price,
+    referencePrice: price,
+    discountPercent: null,
+  };
+}
+
 /** Returns the next tier (one with higher minParticipants than the active one), or null. */
 export function getNextTier(tiers: OfferTier[], participants: number): OfferTier | null {
   if (!tiers?.length) return null;

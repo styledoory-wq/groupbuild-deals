@@ -5,6 +5,7 @@ import { MobileShell } from "@/components/layout/MobileShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,7 +29,16 @@ type Row = {
 
 export default function AdminDemandList() {
   const navigate = useNavigate();
-  const { categories, regions, cities } = useApp() as any;
+  const { categories } = useApp();
+  const [regions, setRegions] = useState<Pick<Tables<"regions">, "id" | "name_he">[]>([]);
+  const [cities, setCities] = useState<Pick<Tables<"cities">, "id" | "name_he">[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([supabase.from("regions").select("id,name_he"), supabase.from("cities").select("id,name_he")]).then(([r, c]) => {
+      if (!cancelled) { setRegions(r.data ?? []); setCities(c.data ?? []); }
+    });
+    return () => { cancelled = true; };
+  }, []);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -38,7 +48,7 @@ export default function AdminDemandList() {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("demand_requests")
       .select("id, description, category_id, city_id, region_id, project_type, admin_status, participants_count, created_at, deal_id, resident_user_id")
       .order("created_at", { ascending: false });
@@ -47,9 +57,9 @@ export default function AdminDemandList() {
   };
   useEffect(() => { load(); }, []);
 
-  const catName = (id: string | null) => categories?.find((c: any) => c.id === id)?.name_he ?? "—";
-  const regionName = (id: string | null) => regions?.find((r: any) => r.id === id)?.name_he ?? "—";
-  const cityName = (id: string | null) => cities?.find((c: any) => c.id === id)?.name_he ?? "—";
+  const catName = (id: string | null) => categories?.find((c) => c.id === id)?.name ?? "—";
+  const regionName = (id: string | null) => regions?.find((r) => r.id === id)?.name_he ?? "—";
+  const cityName = (id: string | null) => cities?.find((c) => c.id === id)?.name_he ?? "—";
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

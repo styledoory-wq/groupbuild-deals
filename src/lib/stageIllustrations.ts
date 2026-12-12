@@ -296,7 +296,7 @@ const ID_EXACT: Record<string, string> = {
 
 /** Tight keyword rules — doors/parquet before broader matches. */
 const KEYWORD_ILLUSTRATIONS: Array<{ match: RegExp; img: string }> = [
-  { match: /דלת כניסה|דלת פלדה|רב[־\-]בריח|דלת ביטחון/i, img: entranceDoorImg },
+  { match: /דלת כניסה|דלת פלדה|רב[־-]בריח|דלת ביטחון/i, img: entranceDoorImg },
   { match: /דלת|דלתות/i, img: doorsImg },
   { match: /חלון|חלונות|אלומינ|תריס|זכוכ|יתוש/i, img: windowsImg },
   { match: /פרקט|למינצ/i, img: parquetImg },
@@ -353,7 +353,7 @@ export function illustrationForCategory(
 
   // Label-first for doors/parquet — catches cases even if id grouping is coarse
   if (text) {
-    if (/דלת כניסה|דלת פלדה|רב[־\-]בריח|דלת ביטחון/i.test(text)) return entranceDoorImg;
+    if (/דלת כניסה|דלת פלדה|רב[־-]בריח|דלת ביטחון/i.test(text)) return entranceDoorImg;
     if (/דלת/i.test(text)) return doorsImg;
     if (/פרקט|למינצ/i.test(text)) return parquetImg;
     if (/חלון|אלומינ|תריס/i.test(text)) return windowsImg;

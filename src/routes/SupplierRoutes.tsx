@@ -44,7 +44,7 @@ export const supplierRoutes = (
     <Route path="/supplier/revenue" element={s(<SupplierRevenue />)} />
     <Route path="/supplier/analytics" element={s(<SupplierAnalytics />)} />
     <Route path="/supplier/account" element={s(<SupplierAccount />)} />
-    <Route path="/supplier/deposits" element={<SupplierDeposits />} />
+    <Route path="/supplier/deposits" element={s(<SupplierDeposits />)} />
     <Route path="/supplier/delete-account" element={s(<DeleteAccount />)} />
   </>
 );

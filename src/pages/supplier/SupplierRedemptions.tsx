@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Search, Users, Ticket, Wallet, TrendingUp, MoreVertical, Calendar, Tag, User as UserIcon, Plus, CheckCircle2, Clock, XCircle, Truck, Send } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
@@ -110,20 +111,20 @@ export default function SupplierRedemptions() {
     const [dealsRes, profilesRes] = await Promise.all([
       dealIds.length
         ? supabase.from("deals").select("id, title, discounted_price, original_price, cover_image_url, is_deleted").in("id", dealIds)
-        : Promise.resolve({ data: [] as any[] } as any),
+        : Promise.resolve({ data: [] }),
       userIds.length
         ? supabase.rpc("get_voucher_resident_profiles", { _user_ids: userIds })
-        : Promise.resolve({ data: [] as any[] } as any),
+        : Promise.resolve({ data: [] }),
     ]);
-    const dealsById = new Map(((dealsRes.data ?? []) as any[]).map((d) => [String(d.id), d]));
-    const profilesById = new Map(((profilesRes.data ?? []) as any[]).map((p) => [String(p.id), p]));
+    const dealsById = new Map((dealsRes.data ?? []).map((d) => [String(d.id), d]));
+    const profilesById = new Map((profilesRes.data ?? []).map((p) => [String(p.id), p]));
     const filtered = rawRows
       .map((r) => ({
         ...r,
         deals: dealsById.get(r.deal_id) ?? null,
         profiles: profilesById.get(r.user_id) ?? null,
       }))
-      .filter((r) => r.deals && !(r.deals as any).is_deleted);
+      .filter((r) => r.deals && !r.deals.is_deleted);
     setRows(filtered);
   };
 
@@ -346,7 +347,7 @@ export default function SupplierRedemptions() {
   );
 }
 
-function KpiCard({ icon: Icon, value, label, tint, iconColor }: { icon: any; value: string; label: string; tint: string; iconColor: string }) {
+function KpiCard({ icon: Icon, value, label, tint, iconColor }: { icon: LucideIcon; value: string; label: string; tint: string; iconColor: string }) {
   return (
     <div className="rounded-[18px] bg-white border border-[#F1F2F4] p-3 shadow-[0_2px_8px_-4px_rgba(10,31,61,0.05)]">
       <div className="flex items-center gap-2.5">

@@ -81,17 +81,17 @@ function applyRemoteToLocal(data: {
     if (data.budget_total != null) localStorage.setItem(BUDGET_TOTAL_KEY, String(data.budget_total));
     if (data.current_idx != null) localStorage.setItem(CURRENT_IDX_KEY, String(data.current_idx));
     if (data.progress) localStorage.setItem(PROGRESS_KEY, JSON.stringify(data.progress));
-  } catch {}
+  } catch { /* Local cache is optional; continue if storage is unavailable. */ }
 }
 
 export function getActiveProjectId(): string | null {
   try { return localStorage.getItem(ACTIVE_PROJECT_KEY); } catch { return null; }
 }
 function setActiveProjectId(id: string) {
-  try { localStorage.setItem(ACTIVE_PROJECT_KEY, id); } catch {}
+  try { localStorage.setItem(ACTIVE_PROJECT_KEY, id); } catch { /* Local cache is optional; continue if storage is unavailable. */ }
 }
 function clearActiveProjectId() {
-  try { localStorage.removeItem(ACTIVE_PROJECT_KEY); } catch {}
+  try { localStorage.removeItem(ACTIVE_PROJECT_KEY); } catch { /* Local cache is optional; continue if storage is unavailable. */ }
 }
 
 async function isCachedProjectValid(projectId: string, userId: string): Promise<boolean> {

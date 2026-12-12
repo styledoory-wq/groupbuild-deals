@@ -525,11 +525,11 @@ export default function ProjectManagement() {
     try {
       const raw = localStorage.getItem(PROJECT_INFO_KEY);
       if (raw) return { ...DEFAULT_INFO, ...JSON.parse(raw) };
-    } catch {}
+    } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     return DEFAULT_INFO;
   });
   useEffect(() => {
-    try { localStorage.setItem(PROJECT_INFO_KEY, JSON.stringify(info)); } catch {}
+    try { localStorage.setItem(PROJECT_INFO_KEY, JSON.stringify(info)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     notifyProjectChanged();
   }, [info]);
 
@@ -541,7 +541,7 @@ export default function ProjectManagement() {
     try { return JSON.parse(localStorage.getItem(TASKS_KEY) || "{}"); } catch { return {}; }
   });
   useEffect(() => {
-    try { localStorage.setItem(TASKS_KEY, JSON.stringify(completed)); } catch {}
+    try { localStorage.setItem(TASKS_KEY, JSON.stringify(completed)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     notifyProjectChanged();
   }, [completed]);
 
@@ -582,14 +582,14 @@ export default function ProjectManagement() {
   useEffect(() => {
     if (manualIdx === autoIdx) {
       setManualIdx(null);
-      try { localStorage.removeItem(CURRENT_IDX_KEY); } catch {}
+      try { localStorage.removeItem(CURRENT_IDX_KEY); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     }
   }, [manualIdx, autoIdx]);
   // Clamp manual index if project type changed and it's now out of range
   useEffect(() => {
     if (manualIdx !== null && manualIdx >= stages.length) {
       setManualIdx(null);
-      try { localStorage.removeItem(CURRENT_IDX_KEY); } catch {}
+      try { localStorage.removeItem(CURRENT_IDX_KEY); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     }
   }, [stages.length, manualIdx]);
 
@@ -599,7 +599,7 @@ export default function ProjectManagement() {
 
   const setStage = (i: number) => {
     setManualIdx(i);
-    try { localStorage.setItem(CURRENT_IDX_KEY, String(i)); } catch {}
+    try { localStorage.setItem(CURRENT_IDX_KEY, String(i)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
   };
 
   // Suppliers
@@ -679,11 +679,11 @@ export default function ProjectManagement() {
     try {
       const raw = localStorage.getItem(SCHEDULE_KEY);
       if (raw) return JSON.parse(raw);
-    } catch {}
+    } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     return {};
   });
   useEffect(() => {
-    try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch {}
+    try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
   }, [schedule]);
 
   // Budget items
@@ -691,11 +691,11 @@ export default function ProjectManagement() {
     try {
       const raw = localStorage.getItem(BUDGET_KEY);
       if (raw) return JSON.parse(raw);
-    } catch {}
+    } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     return [];
   });
   useEffect(() => {
-    try { localStorage.setItem(BUDGET_KEY, JSON.stringify(budget)); } catch {}
+    try { localStorage.setItem(BUDGET_KEY, JSON.stringify(budget)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     notifyProjectChanged();
   }, [budget]);
 
@@ -704,7 +704,7 @@ export default function ProjectManagement() {
     try { return Number(localStorage.getItem(BUDGET_TOTAL_KEY) || 0); } catch { return 0; }
   });
   useEffect(() => {
-    try { localStorage.setItem(BUDGET_TOTAL_KEY, String(budgetTotal || 0)); } catch {}
+    try { localStorage.setItem(BUDGET_TOTAL_KEY, String(budgetTotal || 0)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
     notifyProjectChanged();
   }, [budgetTotal]);
 
@@ -1143,7 +1143,7 @@ export default function ProjectManagement() {
               localStorage.removeItem(CURRENT_IDX_KEY);
               localStorage.removeItem(TASKS_KEY);
               localStorage.removeItem("gb:pm:progress");
-            } catch {}
+            } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
             setInfo(DEFAULT_INFO);
             setSchedule({});
             setBudget([]);
@@ -1186,7 +1186,7 @@ export default function ProjectManagement() {
 function InfoChip({
   icon, label, value, onClick,
 }: { icon: React.ReactNode; label: string; value: string; onClick?: () => void }) {
-  const Comp: any = onClick ? "button" : "div";
+  const Comp = onClick ? "button" : "div";
   return (
     <Comp
       onClick={onClick}

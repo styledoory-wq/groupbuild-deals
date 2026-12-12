@@ -1,0 +1,59 @@
+name: GroupBuild quality gate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: TypeScript
+        run: npx --no-install tsc --noEmit -p tsconfig.app.json
+      - name: Lint
+        if: success() || failure()
+        run: npm run lint
+      - name: Unit tests
+        if: success() || failure()
+        run: npm test
+      - name: Web build
+        if: success() || failure()
+        run: npm run build
+      - name: Resident app web bundle
+        if: success() || failure()
+        run: VITE_APP_MODE=residents npx --no-install vite build
+      - name: Supplier app web bundle
+        if: success() || failure()
+        run: VITE_APP_MODE=suppliers npx --no-install vite build
+  email-functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Auth email hook
+        working-directory: supabase/functions/auth-email-hook
+        run: deno check --config deno.json index.ts
+      - name: Transactional email
+        if: success() || failure()
+        working-directory: supabase/functions/send-transactional-email
+        run: deno check --config deno.json index.ts
+      - name: Deal reminder email
+        if: success() || failure()
+        working-directory: supabase/functions/send-deal-reminders
+        run: deno check index.ts

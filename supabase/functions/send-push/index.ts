@@ -98,7 +98,7 @@ function hasApns(): boolean {
 
 function b64urlEncode(bytes: Uint8Array | string): string {
   const b = typeof bytes === "string" ? new TextEncoder().encode(bytes) : bytes;
-  let s = btoa(String.fromCharCode(...b));
+  const s = btoa(String.fromCharCode(...b));
   return s.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 

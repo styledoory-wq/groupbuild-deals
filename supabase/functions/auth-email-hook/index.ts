@@ -26,7 +26,18 @@ const EMAIL_SUBJECTS: Record<string, string> = {
 }
 
 // Template mapping
-const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
+type AuthTemplateProps = {
+  siteName: string
+  siteUrl: string
+  recipient: string
+  confirmationUrl: string
+  token: string
+  email: string
+  oldEmail: string
+  newEmail: string
+}
+
+const EMAIL_TEMPLATES: Record<string, React.ComponentType<AuthTemplateProps>> = {
   signup: SignupEmail,
   invite: InviteEmail,
   magiclink: MagicLinkEmail,
@@ -48,7 +59,7 @@ const FROM_DOMAIN = "notify.groupbuild.co.il" // Domain shown in From address (m
 // even if the project's domain has changed since the template was scaffolded.
 const SAMPLE_PROJECT_URL = "https://groupbuild.lovable.app"
 const SAMPLE_EMAIL = "user@example.test"
-const SAMPLE_DATA: Record<string, object> = {
+const SAMPLE_DATA: Record<string, Partial<AuthTemplateProps>> = {
   signup: {
     siteName: SITE_NAME,
     siteUrl: SAMPLE_PROJECT_URL,
@@ -121,7 +132,12 @@ async function handlePreview(req: Request): Promise<Response> {
     })
   }
 
-  const sampleData = SAMPLE_DATA[type] || {}
+  const sampleData: AuthTemplateProps = {
+    siteName: SITE_NAME, siteUrl: SAMPLE_PROJECT_URL, recipient: SAMPLE_EMAIL,
+    confirmationUrl: SAMPLE_PROJECT_URL, token: '123456', email: SAMPLE_EMAIL,
+    oldEmail: SAMPLE_EMAIL, newEmail: SAMPLE_EMAIL,
+    ...SAMPLE_DATA[type],
+  }
   const html = await renderAsync(React.createElement(EmailTemplate, sampleData))
 
   return new Response(html, {
@@ -143,7 +159,7 @@ async function handleWebhook(req: Request): Promise<Response> {
   }
 
   // Verify signature + timestamp, then parse payload.
-  let payload: any
+  let payload: ReturnType<typeof parseEmailWebhookPayload>
   let run_id = ''
   try {
     const verified = await verifyWebhookRequest({
@@ -152,7 +168,7 @@ async function handleWebhook(req: Request): Promise<Response> {
       parser: parseEmailWebhookPayload,
     })
     payload = verified.payload
-    run_id = payload.run_id
+    run_id = payload.run_id ?? ''
   } catch (error) {
     if (error instanceof WebhookError) {
       switch (error.code) {
@@ -206,8 +222,16 @@ async function handleWebhook(req: Request): Promise<Response> {
 
   // The email action type is in payload.data.action_type (e.g., "signup", "recovery")
   // payload.type is the hook event type ("auth")
-  const emailType = payload.data.action_type
-  console.log('Received auth event', { emailType, email: payload.data.email, run_id })
+  const data = payload.data
+  if (!data || !data.action_type || !data.email ||
+      (data.action_type === 'reauthentication' ? !data.token : !data.url) ||
+      (data.action_type === 'email_change' && (typeof data.old_email !== 'string' || !data.old_email.trim() || typeof data.new_email !== 'string' || !data.new_email.trim()))) {
+    return new Response(JSON.stringify({ error: 'Invalid webhook payload' }), {
+      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  const emailType = data.action_type
+  console.log('Received auth event', { emailType, email: data.email, run_id })
 
   const EmailTemplate = EMAIL_TEMPLATES[emailType]
   if (!EmailTemplate) {
@@ -219,15 +243,15 @@ async function handleWebhook(req: Request): Promise<Response> {
   }
 
   // Build template props from payload.data (HookData structure)
-  const templateProps = {
+  const templateProps: AuthTemplateProps = {
     siteName: SITE_NAME,
     siteUrl: `https://${ROOT_DOMAIN}`,
-    recipient: payload.data.email,
-    confirmationUrl: payload.data.url,
-    token: payload.data.token,
-    email: payload.data.email,
-    oldEmail: payload.data.old_email,
-    newEmail: payload.data.new_email,
+    recipient: data.email,
+    confirmationUrl: data.url ?? '',
+    token: data.token ?? '',
+    email: data.email,
+    oldEmail: typeof data.old_email === 'string' ? data.old_email : '',
+    newEmail: typeof data.new_email === 'string' ? data.new_email : '',
   }
 
   // Render React Email to HTML and plain text
@@ -248,7 +272,7 @@ async function handleWebhook(req: Request): Promise<Response> {
   await supabase.from('email_send_log').insert({
     message_id: messageId,
     template_name: emailType,
-    recipient_email: payload.data.email,
+    recipient_email: data.email,
     status: 'pending',
   })
 
@@ -257,7 +281,7 @@ async function handleWebhook(req: Request): Promise<Response> {
     payload: {
       run_id,
       message_id: messageId,
-      to: payload.data.email,
+      to: data.email,
       from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
       sender_domain: SENDER_DOMAIN,
       subject: EMAIL_SUBJECTS[emailType] || 'Notification',
@@ -274,7 +298,7 @@ async function handleWebhook(req: Request): Promise<Response> {
     await supabase.from('email_send_log').insert({
       message_id: messageId,
       template_name: emailType,
-      recipient_email: payload.data.email,
+      recipient_email: data.email,
       status: 'failed',
       error_message: 'Failed to enqueue email',
     })
@@ -284,7 +308,7 @@ async function handleWebhook(req: Request): Promise<Response> {
     })
   }
 
-  console.log('Auth email enqueued', { emailType, email: payload.data.email, run_id })
+  console.log('Auth email enqueued', { emailType, email: data.email, run_id })
 
   return new Response(
     JSON.stringify({ success: true, queued: true }),

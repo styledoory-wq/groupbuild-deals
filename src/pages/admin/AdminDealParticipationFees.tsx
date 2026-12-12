@@ -42,12 +42,12 @@ export default function AdminDealParticipationFees() {
   const load = async () => {
     setLoading(true);
     try {
-      const { data, error } = await (supabase.from("deals") as any)
+      const { data, error } = await supabase.from("deals")
         .select("id,title,status,participation_fee_override_mode,participation_fee_override_amount,participation_fee_amount")
         .eq("is_deleted", false)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      const rows = (data ?? []) as DealRow[];
+      const rows = (data ?? []) as unknown as DealRow[];
       setDeals(rows);
       const next: Record<string, { mode: Mode; amount: string }> = {};
       rows.forEach((d) => {
@@ -123,11 +123,11 @@ export default function AdminDealParticipationFees() {
     }
     setSavingId(deal.id);
     try {
-      const { error } = await (supabase.rpc as any)("admin_set_deal_participation_fee", {
+      const { error } = await supabase.rpc("admin_set_deal_participation_fee" as never, {
         _deal_id: deal.id,
         _mode: draft.mode,
         _amount: amount,
-      });
+      } as never);
       if (error) throw error;
       toast.success(
         draft.mode === "disabled"
