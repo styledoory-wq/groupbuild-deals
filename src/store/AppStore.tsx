@@ -237,6 +237,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setAuthReady(true);
         }
         void hydrate(session.user.id, email);
+        void import("@/lib/welcomeMail").then(m => m.requestPendingWelcome(session.user.id, email));
       } catch (err) {
         console.error("[AppStore] session check failed", err);
         if (!cancelled) { setUser(null); setAuthReady(true); }
@@ -262,6 +263,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       setAuthReady(true);
       void hydrate(session.user.id, email);
+      setTimeout(() => { void import("@/lib/welcomeMail").then(m => m.requestPendingWelcome(session.user.id, email)); }, 0);
       // Apple/Google only expose the display name on first authorization — persist it once.
       void import("@/lib/appleIdentity").then((m) =>
         m.backfillOAuthProfileName(session.user.id)
