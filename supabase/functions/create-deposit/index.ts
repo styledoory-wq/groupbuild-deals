@@ -114,8 +114,7 @@ Deno.serve(async (req) => {
     const { data: deal, error: dealErr } = await admin
       .from("deals")
       .select(
-        "id,title,status,is_deleted,supplier_id,category_id,listing_type,offer_type,original_price,discounted_price,discount_percentage,base_price,tiers," +
-          "participation_fee_base_price,participation_fee_rule_id,participation_fee_amount,participation_fee_locked_at",
+        "id,title,status,is_deleted,supplier_id,category_id,listing_type,offer_type,original_price,discounted_price,discount_percentage,base_price,tiers,participation_fee_base_price,participation_fee_rule_id,participation_fee_amount,participation_fee_locked_at",
       )
       .eq("id", body.deal_id)
       .eq("is_deleted", false)
