@@ -1,3 +1,4 @@
+import "./nested-catalog.css";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Home as HomeIcon } from "lucide-react";
@@ -7,6 +8,7 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { PROJECT_TYPE_META, stageMeta, type ProjectType } from "@/lib/stageCatalog";
+import { NEW_BUILD_ARTWORK } from "@/lib/catalogArtwork";
 import { premiumCategoryImage, premiumStageImage } from "@/lib/premiumStageIcons";
 import {
   loadCategoryProjectStages,
@@ -113,7 +115,8 @@ export default function CategoryStages() {
   }, [suppliers]);
 
   const stageInfo = stageMeta(type, resolvedStageKey);
-  const stageIcon = premiumStageImage(resolvedStageKey);
+  const stageArtwork = type === "new" ? NEW_BUILD_ARTWORK[resolvedStageKey] : undefined;
+  const stageIcon = stageArtwork ?? premiumStageImage(resolvedStageKey);
 
   const services = useMemo(() => {
     return catIds.flatMap((id) => {
@@ -130,7 +133,7 @@ export default function CategoryStages() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen min-h-[100dvh] w-full"
+      className="gb-nested-catalog min-h-screen min-h-[100dvh] w-full"
       style={{ fontFamily: "var(--font-family)", color: "var(--text-primary)", background: "var(--page-bg)" }}
     >
       <div
@@ -177,9 +180,9 @@ export default function CategoryStages() {
           <span className="font-extrabold" style={{ color: "var(--text-primary)" }}>{stageInfo.title}</span>
         </div>
 
-        <div className="gb-category-card gb-card--wide mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
+        <div className="gb-category-card gb-card--wide gb-nested-hero mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
           {stageIcon ? (
-            <img src={stageIcon} alt="" className="gb-card-icon gb-card-icon--lg !mb-0" width={40} height={40} decoding="async" />
+            <img src={stageIcon} alt="" className={`gb-nested-art ${stageArtwork ? "" : "gb-nested-art--icon"}`} width={144} height={112} decoding="async" />
           ) : null}
           <span className="min-w-0 flex-1 text-right">
             <span className="gb-card-title !text-[16px] !leading-tight block">{stageInfo.title}</span>
@@ -197,7 +200,7 @@ export default function CategoryStages() {
             <span className="gb-card-subtitle">שירותים יתווספו בקרוב בשלב זה</span>
           </div>
         ) : (
-          <div className="categories-grid">
+          <div className="categories-grid gb-nested-grid">
             {services.map((c, i) => (
               <PremiumCategoryTile
                 key={c.id}
