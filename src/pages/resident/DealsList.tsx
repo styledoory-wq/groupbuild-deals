@@ -139,11 +139,13 @@ export default function DealsList() {
               return (
                 <button
                   key={t.key}
+                  type="button"
+                  aria-pressed={isActive}
                   onClick={() => setTab(t.key)}
-                  className={`flex-1 h-10 rounded-full text-[13px] font-bold transition-transform inline-flex items-center justify-center gap-1.5 ${
+                  className={`min-w-0 flex-1 min-h-11 rounded-full px-1 text-[13px] font-bold transition-transform inline-flex items-center justify-center gap-1.5 ${
                     isActive
                       ? "gb-premium-cta text-white"
-                      : "text-[#6B7280] hover:text-[#1F2937]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {t.icon && <Heart className={`h-3.5 w-3.5 ${isActive ? "fill-white" : ""}`} strokeWidth={2.2} />}
@@ -161,6 +163,8 @@ export default function DealsList() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              type="search"
+              aria-label="חיפוש הצעה לפי שם"
               placeholder="חפש הצעה לפי שם..."
               className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#31594B] focus:ring-[3px] focus:ring-[#31594B]/15 transition"
               dir="rtl"
@@ -169,17 +173,17 @@ export default function DealsList() {
         </div>
 
         <div className="px-5 md:px-8 lg:px-10 mt-5">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
             {loading && <DealCardSkeletonList count={4} />}
 
             {!loading && error && (
-              <div className="col-span-2 md:col-span-3">
+              <div className="col-span-full">
                 <ErrorState title="שגיאה בטעינה" description={error} />
               </div>
             )}
 
             {!loading && !error && filtered.length === 0 && (
-              <div className="col-span-2 md:col-span-3">
+              <div className="col-span-full">
                 <EmptyState
                   icon={tab === "favorites" ? <Heart className="h-7 w-7 text-[#31594B]" strokeWidth={2} /> : <Tag className="h-7 w-7 text-[#9CA3AF]" />}
                   title={tab === "active" ? "אין עדיין הצעות פעילות" : tab === "favorites" ? "עדיין אין הצעות במועדפים" : "אין הצעות בארכיון"}
