@@ -280,29 +280,22 @@ export async function notifyReferralRewardIfNeeded(referralId: string): Promise<
   );
   if (error || !claimed) return;
 
-  const { data: ref } = await supabase
+  const { data: ref, error: refError } = await supabase
     .from("supplier_referrals" as never)
     .select("referrer_user_id,reward_amount")
     .eq("id", referralId)
     .maybeSingle();
 
   const row = ref as { referrer_user_id?: string; reward_amount?: number } | null;
-  if (!row?.referrer_user_id) return;
+  if (refError || !row?.referrer_user_id) return;
 
-  const amount = Number(row.reward_amount ?? 100);
+  const amount = Number(row.reward_amount);
+  if (!Number.isFinite(amount) || amount <= 0) return;
   const title = "קיבלת קרדיט!";
   const body =
     `הספק שהזמנת אושר ל־GroupBuild.\nקיבלת ${amount} ₪ קרדיט להצטרפות לעסקאות קבוצתיות.`;
 
-  await supabase.rpc("notify_user" as never, {
-    _user_id: row.referrer_user_id,
-    _title: title,
-    _body: body,
-    _type: "system",
-    _link: "/resident/credits",
-    _metadata: { kind: "referral_reward", referral_id: referralId, amount },
-  } as never);
-
+  // The server claim RPC already creates the in-app notification atomically.
   supabase.functions
     .invoke("send-push", {
       body: {
