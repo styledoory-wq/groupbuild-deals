@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { isAdminEmail, setAdminSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { requestPendingWelcome } from "@/lib/welcomeMail";
 
 import { toast } from "sonner";
 import type { Role } from "@/types";
@@ -103,6 +104,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
   }, []);
 
   const routeForUser = async (userId: string, userEmail: string) => {
+    void requestPendingWelcome(userId, userEmail);
     // Load profile + roles + supplier record in parallel.
     // user_roles is the source of truth for role; profile.user_type is fallback only.
     setAuthError(null);
@@ -412,19 +414,12 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
         },
       }).catch((e) => console.warn("[signup] notify-admin failed", e));
 
-      // Auto welcome email (with short intro + WhatsApp CTA)
-      supabase.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "user-welcome",
-          recipientEmail: email.trim(),
-          idempotencyKey: `welcome-${newUserId ?? email.trim()}`,
-          templateData: {
-            name: fullName.trim() || undefined,
-            role,
-            appUrl: getSiteOrigin(),
-          },
-        },
-      }).catch((e) => console.warn("[signup] welcome email failed", e));
+      // Only request a welcome email after obtaining an authenticated session.
+      // Confirmation mail is handled by the signed auth hook.
+      if (newUserId) {
+        try { localStorage.setItem("gb_welcome_pending:" + newUserId, "1"); } catch { /* ignore */ }
+      }
+      if (data.session && newUserId) void requestPendingWelcome(newUserId, email.trim());
 
       // Attach supplier referral code (fire-and-forget; never block signup)
       if (role === "supplier") {
