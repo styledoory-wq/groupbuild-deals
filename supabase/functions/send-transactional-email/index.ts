@@ -2,6 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { canSendTransactionalEmail } from '../_shared/transactionalEmailAccess.ts'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
@@ -25,9 +26,8 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Gateway JWT validation alone does not authorize a recipient or template.
+// Verify authenticated callers and enforce recipient/template scope below.
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
   }
 
   // 1. Look up template from registry (early — needed to resolve recipient)
-  const template = TEMPLATES[templateName]
+  const template = Object.prototype.hasOwnProperty.call(TEMPLATES, templateName) ? TEMPLATES[templateName] : undefined
 
   if (!template) {
     console.error('Template not found in registry', { templateName })
@@ -115,6 +115,25 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     )
+  }
+
+  const bearer = req.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
+  const isServiceRole = !!bearer && bearer === supabaseServiceKey
+  if (!isServiceRole) {
+    const authClient = createClient(supabaseUrl, supabaseServiceKey, { auth: { persistSession: false } })
+    if (!bearer) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    const { data: { user }, error: authError } = await authClient.auth.getUser(bearer)
+    if (authError || !user) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    const { data: role, error: roleError } = await authClient.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle()
+    if (roleError) return new Response(JSON.stringify({ error: 'authorization_unavailable' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    if (!canSendTransactionalEmail({ isServiceRole: false, isAdmin: !!role, email: user.email }, templateName, effectiveRecipient)) {
+      return new Response(JSON.stringify({ error: 'forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+    // User-controlled welcome links must always point to the official site.
+    if (templateName === 'user-welcome') {
+      templateData = { name: user.user_metadata?.full_name, role: user.user_metadata?.user_type === 'supplier' ? 'supplier' : 'resident', appUrl: 'https://groupbuild.co.il' }
+      idempotencyKey = `welcome-${user.id}`
+    }
   }
 
   // Create Supabase client with service role (bypasses RLS)
