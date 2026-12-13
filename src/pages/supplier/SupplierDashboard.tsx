@@ -407,7 +407,7 @@ export default function SupplierDashboard() {
       <div className="min-h-screen w-full overflow-x-hidden pb-8" style={{ background: BG }}>
         <TopBar />
 
-        <WorkspaceHero eyebrow="מרכז הספקים" title="העסק שלך, צעד קדימה" subtitle="ההצעות, הפניות והביצועים שלך — במקום אחד." image="/assets/catalog-realistic/business.webp">
+        <WorkspaceHero className="gb-supplier-dashboard-hero" eyebrow="מרכז הספקים" title="העסק שלך, צעד קדימה" subtitle="ההצעות, הפניות והביצועים שלך — במקום אחד." image="/assets/catalog-realistic/business.webp">
           <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-gold-surface inline-flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-[14px]">
             <Plus className="h-4 w-4" /> יצירת הצעה חדשה
           </button>
@@ -431,7 +431,7 @@ export default function SupplierDashboard() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#F5F1EA] border border-[#D9D0C1] divide-y divide-[#D9D0C1]/80 overflow-hidden">
+            <div className="gb-supplier-action-list rounded-2xl bg-[#F5F1EA] border border-[#D9D0C1] divide-y divide-[#D9D0C1]/80 overflow-hidden">
               <ActionRow label="לידים חדשים" count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />
               <ActionRow label="לקוחות ללא מענה" count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />
               <ActionRow label="הצעות לקראת סיום" count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />
