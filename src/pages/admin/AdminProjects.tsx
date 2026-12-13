@@ -253,40 +253,40 @@ export default function AdminProjects() {
 
   return (
     <MobileShell>
-      <div dir="rtl" className="min-h-screen bg-[#F7F8FA] pb-32">
+      <div dir="rtl" className="min-h-screen bg-background pb-32">
         {/* Header */}
         <header className="px-5 pt-6 pb-4">
           <div className="flex items-center gap-2 mb-4">
             <button
               onClick={() => navigate(-1)}
               aria-label="חזרה"
-              className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-[#0F172A]/70 hover:bg-white transition"
+              className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-foreground/70 hover:gb-premium-surface transition"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
             <div className="flex-1" />
             <button
               onClick={openCreate}
-              className="h-9 px-3.5 rounded-full bg-[#0F172A] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+              className="h-9 px-3.5 rounded-full gb-premium-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <Plus className="h-4 w-4" />
               פרויקט חדש
             </button>
           </div>
-          <h1 className="text-[26px] font-bold text-[#0F172A] tracking-tight leading-tight">
+          <h1 className="text-[26px] font-bold text-foreground tracking-tight leading-tight">
             פרויקטים
-            <span className="ms-2 text-[15px] font-semibold text-[#8B94A3] tabular-nums">
+            <span className="ms-2 text-[15px] font-semibold text-muted-foreground tabular-nums">
               {tabCounts.all}
             </span>
           </h1>
 
           <div className="relative mt-4">
-            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-[#8B94A3] pointer-events-none" />
+            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="חיפוש לפי שם, עיר או סטטוס…"
-              className="h-10 pr-9 text-[14px] rounded-xl bg-white border-[#EEF0F4] focus-visible:ring-1 focus-visible:ring-[#0F172A]/10"
+              className="h-10 pr-9 text-[14px] rounded-xl gb-premium-surface border-border focus-visible:ring-1 focus-visible:ring-[#0F172A]/10"
             />
           </div>
         </header>
@@ -301,14 +301,14 @@ export default function AdminProjects() {
           {loadingMetrics && projects.length === 0 ? (
             <LoadingState fullHeight={false} />
           ) : filteredProjects.length === 0 ? (
-            <div className="mt-8 rounded-2xl bg-white border border-[#EEF0F4] p-10 text-center flex flex-col items-center gap-2">
-              <div className="h-11 w-11 rounded-full bg-[#F4F6FA] flex items-center justify-center">
-                <Inbox className="h-5 w-5 text-[#8B94A3]" />
+            <div className="mt-8 rounded-2xl gb-premium-surface border border-border p-10 text-center flex flex-col items-center gap-2">
+              <div className="h-11 w-11 rounded-full bg-muted flex items-center justify-center">
+                <Inbox className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="text-[14px] font-semibold text-[#0F172A]">
+              <p className="text-[14px] font-semibold text-foreground">
                 {query ? "לא נמצאו פרויקטים תואמים" : emptyLabel[activeTab]}
               </p>
-              {query && <p className="text-[12px] text-[#8B94A3]">נסה חיפוש אחר או בחר טאב אחר</p>}
+              {query && <p className="text-[12px] text-muted-foreground">נסה חיפוש אחר או בחר טאב אחר</p>}
             </div>
           ) : (
             <ul className="grid grid-cols-2 gap-3">
@@ -321,14 +321,14 @@ export default function AdminProjects() {
 
                 return (
                   <li key={p.id}>
-                    <div className="group relative h-full bg-white rounded-2xl border border-[#EEF0F4] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:border-[#E1E5EC] hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_10px_28px_-14px_rgba(15,23,42,0.15)] overflow-hidden">
+                    <div className="group relative h-full gb-premium-surface rounded-2xl border border-border shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:border-[#E1E5EC] hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_10px_28px_-14px_rgba(15,23,42,0.15)] overflow-hidden">
                       {/* Cover */}
                       <div
                         role="button"
                         tabIndex={0}
                         onClick={() => navigate(`/committee?project=${p.id}`)}
                         onKeyDown={(e) => { if (e.key === "Enter") navigate(`/committee?project=${p.id}`); }}
-                        className="relative w-full aspect-[4/3] bg-[#F4F6FA] block overflow-hidden cursor-pointer"
+                        className="relative w-full aspect-[4/3] bg-muted block overflow-hidden cursor-pointer"
                         aria-label={`פתח ${p.name}`}
                       >
                         {m.imageUrl ? (
@@ -358,17 +358,17 @@ export default function AdminProjects() {
                           onClick={() => navigate(`/committee?project=${p.id}`)}
                           className="text-right w-full"
                         >
-                          <h3 className="font-bold text-[13.5px] text-[#0F172A] leading-tight line-clamp-1">
+                          <h3 className="font-bold text-[13.5px] text-foreground leading-tight line-clamp-1">
                             {p.name}
                           </h3>
-                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#8B94A3]">
+                          <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                             <MapPin className="h-3 w-3" />
                             <span className="truncate">{p.city}</span>
                           </div>
                         </button>
 
                         {/* Micro stats */}
-                        <div className="mt-2 flex items-center justify-between text-[10.5px] text-[#6B7280]">
+                        <div className="mt-2 flex items-center justify-between text-[10.5px] text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
                             <Users className="h-3 w-3" />
                             <span className="tabular-nums font-semibold text-[#374151]">{m.users}/{p.apartmentCount || "—"}</span>
@@ -409,11 +409,11 @@ export default function AdminProjects() {
               <div>
                 <Label className="text-xs">תמונת שער</Label>
                 <div className="mt-1 flex items-center gap-3">
-                  <label className="relative h-20 w-28 rounded-xl bg-[#F4F6FA] border border-dashed border-[#D5DAE3] overflow-hidden flex items-center justify-center cursor-pointer hover:border-[#0E6B5A] transition">
+                  <label className="relative h-20 w-28 rounded-xl bg-muted border border-dashed border-[#D5DAE3] overflow-hidden flex items-center justify-center cursor-pointer hover:border-[#0E6B5A] transition">
                     {form.imageUrl ? (
                       <img src={form.imageUrl} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <Building2 className="h-6 w-6 text-[#8B94A3]" />
+                      <Building2 className="h-6 w-6 text-muted-foreground" />
                     )}
                     <input
                       type="file"
@@ -423,7 +423,7 @@ export default function AdminProjects() {
                     />
                   </label>
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11px] text-[#8B94A3]">{uploadingImage ? "מעלה…" : "PNG / JPG"}</span>
+                    <span className="text-[11px] text-muted-foreground">{uploadingImage ? "מעלה…" : "PNG / JPG"}</span>
                     {form.imageUrl && (
                       <button type="button" onClick={() => setForm({ ...form, imageUrl: "" })}
                         className="text-[11px] text-red-600 font-semibold self-start">הסר תמונה</button>
@@ -455,7 +455,7 @@ export default function AdminProjects() {
                   {(Object.keys(statusMeta) as ProjectStatus[]).map((st) => (
                     <button key={st} type="button" onClick={() => setForm({ ...form, status: st })}
                       className={"h-9 rounded-[12px] text-[12px] font-bold border transition " +
-                        (form.status === st ? "bg-[#0E6B5A] text-white border-[#0E6B5A]" : "bg-white text-[#1F2937] border-[#ECEEF2]")}>
+                        (form.status === st ? "bg-[#0E6B5A] text-white border-[#0E6B5A]" : "bg-white text-foreground border-border")}>
                       {statusMeta[st].label}
                     </button>
                   ))}
@@ -463,7 +463,7 @@ export default function AdminProjects() {
               </div>
             </div>
             <DialogFooter className="mt-4 gap-2 sm:gap-2">
-              <button onClick={() => setOpen(false)} disabled={saving} className="h-10 px-4 rounded-[12px] bg-[#F4F6FA] text-[#1F2937] text-sm font-bold flex-1 disabled:opacity-50">ביטול</button>
+              <button onClick={() => setOpen(false)} disabled={saving} className="h-10 px-4 rounded-[12px] bg-muted text-foreground text-sm font-bold flex-1 disabled:opacity-50">ביטול</button>
               <button onClick={save} disabled={saving} className="tap-target h-10 px-4 rounded-[12px] bg-[#0E6B5A] text-white text-sm font-bold flex-1 disabled:opacity-50">
                 {saving ? "שומר…" : form.id ? "שמירה" : "הוספה"}
               </button>
@@ -497,7 +497,7 @@ function ProjectMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="tap-target h-8 w-8 rounded-lg bg-white/85 backdrop-blur border border-white/60 text-[#0F172A] hover:bg-white transition inline-flex items-center justify-center shadow-sm"
+          className="tap-target h-8 w-8 rounded-lg bg-white/85 backdrop-blur border border-white/60 text-foreground hover:bg-white transition inline-flex items-center justify-center shadow-sm"
           aria-label="פעולות"
         >
           <MoreHorizontal className="h-4 w-4" />
@@ -535,13 +535,13 @@ function CityCombobox({ value, cities, onChange }: { value: string; cities: stri
         placeholder="התחל להקליד שם עיר…"
       />
       {open && filteredCities.length > 0 && (
-        <div className="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-[10px] border border-[#ECEEF2] bg-white shadow-lg">
+        <div className="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-[10px] border border-border gb-premium-surface shadow-lg">
           {filteredCities.map((city) => (
             <button
               key={city}
               type="button"
               onMouseDown={(e) => { e.preventDefault(); onChange(city); setOpen(false); }}
-              className="w-full text-right px-3 py-2 text-[13px] hover:bg-[#F4F6FA]"
+              className="w-full text-right px-3 py-2 text-[13px] hover:bg-muted"
             >
               {city}
             </button>

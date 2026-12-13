@@ -12,7 +12,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex min-h-11 items-center justify-center gap-1 rounded-[16px] bg-white p-1 text-[#6B7280] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]",
+      "gb-tabs-list inline-flex min-h-11 items-center justify-center gap-1 rounded-[16px] p-1 text-muted-foreground",
       className,
     )}
     {...props}
@@ -27,7 +27,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-[12px] px-3 py-2 text-[13px] font-bold ring-offset-background transition-[transform,background-color,color,box-shadow] duration-200 data-[state=active]:bg-[#0E6B5A] data-[state=active]:text-white data-[state=active]:shadow-[0_6px_16px_-8px_rgba(10,31,61,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6B5A]/40 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
+      "gb-tabs-trigger inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-[12px] px-3 py-2 text-[14px] font-bold ring-offset-background transition-[transform,background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
       className,
     )}
     {...props}

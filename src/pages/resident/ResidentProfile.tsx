@@ -154,7 +154,7 @@ export default function ResidentProfile() {
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         {/* Hero — avatar + name */}
-        <section className="px-5 pt-6 pb-6 text-center">
+        <section className="gb-profile-hero px-5 pt-6 pb-6 text-center">
           <div className="relative inline-block">
             <div className="h-28 w-28 rounded-full gb-premium-surface border border-[var(--champagne)] flex items-center justify-center overflow-hidden">
               {avatarUrl ? (
@@ -211,7 +211,7 @@ export default function ResidentProfile() {
 
           <button
             onClick={handleLogout}
-            className="mt-4 w-full h-[56px] rounded-[20px] px-4 flex items-center justify-center gap-2 bg-white border border-[#FECACA] text-[#DC2626] active:scale-[0.99] transition-transform"
+            className="mt-4 w-full h-[56px] rounded-[20px] px-4 flex items-center justify-center gap-2 gb-premium-surface border border-[#FECACA] text-[#DC2626] active:scale-[0.99] transition-transform"
           >
             <LogOut className="h-[18px] w-[18px]" strokeWidth={2.2} />
             <span className="text-[15px] font-bold tracking-tight">התנתקות</span>

@@ -88,7 +88,7 @@ export default function MyDemands() {
             {rows.map((r) => {
               const meta = statusMeta(r.admin_status);
               return (
-                <div key={r.id} className="bg-white rounded-2xl border border-[#E5E5EA] p-4">
+                <div key={r.id} className="gb-premium-surface rounded-2xl border border-[#E5E5EA] p-4">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="text-[14px] font-semibold text-[#1C1C1E] flex-1">
                       {r.category_id ? (categoryNames[r.category_id] ?? "בקשה") : "בקשה"}

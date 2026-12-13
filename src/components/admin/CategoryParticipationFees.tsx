@@ -98,8 +98,8 @@ export function CategoryParticipationFees() {
   };
 
   return (
-    <div className="bg-white border border-[#ECEEF2] rounded-[14px] p-4 space-y-3">
-      <div className="flex items-center gap-2 font-extrabold text-[15px] text-[#0F172A]">
+    <div className="gb-premium-surface border border-border rounded-[14px] p-4 space-y-3">
+      <div className="flex items-center gap-2 font-extrabold text-[15px] text-foreground">
         <Layers className="h-4 w-4 text-[#0E6B5A]" />
         דמי השתתפות לפי קטגוריה
       </div>
@@ -129,8 +129,8 @@ export function CategoryParticipationFees() {
             <div className="text-sm text-muted-foreground text-center py-6">לא נמצאו קטגוריות</div>
           )}
           {filtered.map((c) => (
-            <div key={c.id} className="rounded-xl border border-[#ECEEF2] p-3 space-y-2">
-              <div className="font-bold text-[14px] text-[#0F172A]">{c.name}</div>
+            <div key={c.id} className="rounded-xl border border-border p-3 space-y-2">
+              <div className="font-bold text-[14px] text-foreground">{c.name}</div>
               <div className="grid grid-cols-2 gap-2">
                 {([
                   ["price_based", "לפי מחיר העסקה"],
@@ -145,7 +145,7 @@ export function CategoryParticipationFees() {
                       "h-10 rounded-xl border text-[12px] font-bold transition-smooth",
                       c.participation_fee_mode === value
                         ? "border-[#0E6B5A] bg-[#E8F3F0] text-[#0E6B5A]"
-                        : "border-[#ECEEF2] bg-white text-muted-foreground",
+                        : "border-border bg-white text-muted-foreground",
                     )}
                   >
                     {label}

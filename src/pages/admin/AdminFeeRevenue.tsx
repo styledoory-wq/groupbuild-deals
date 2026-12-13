@@ -216,7 +216,7 @@ export default function AdminFeeRevenue() {
               <div className="text-sm text-muted-foreground text-center py-10">אין עדיין דמי השתתפות</div>
             )}
             {rows.map((r) => (
-              <div key={r.id} className="bg-white border border-[#ECEEF2] rounded-[14px] p-4">
+              <div key={r.id} className="gb-premium-surface border border-border rounded-[14px] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-extrabold text-[14px] truncate">
@@ -295,7 +295,7 @@ function ReportList({
       {items.map((item) => (
         <div
           key={item.key}
-          className="bg-white border border-[#ECEEF2] rounded-[14px] px-4 py-3 flex items-center justify-between gap-3"
+          className="gb-premium-surface border border-border rounded-[14px] px-4 py-3 flex items-center justify-between gap-3"
         >
           <div className="font-bold text-[13px] truncate">{item.title}</div>
           <div className="font-extrabold text-[#0E6B5A] shrink-0">{formatILS(item.total)}</div>

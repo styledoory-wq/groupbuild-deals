@@ -13,8 +13,8 @@ interface ScreenHeaderProps {
  */
 export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
   return (
-    <header className="px-5 pt-4 pb-3 flex items-start justify-between gap-3 animate-fade-in">
-      <div className="min-w-0">
+    <header className="gb-page-header px-5 pt-4 pb-3 flex items-start justify-between gap-3 animate-fade-in">
+      <div className="gb-page-header__title min-w-0">
         <h1 className="text-[24px] font-extrabold text-foreground tracking-tight leading-tight">
           {title}
         </h1>

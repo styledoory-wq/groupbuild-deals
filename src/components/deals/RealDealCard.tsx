@@ -4,7 +4,7 @@ import { ShieldCheck, Tag as TagIcon, TrendingDown, Flame, Users, Clock, Image a
 import { describeOffer, ils, type OfferTier, type OfferType } from "@/lib/offerPricing";
 import { FavoriteButton } from "@/components/deals/FavoriteButton";
 import { SmartImg } from "@/components/ui/SmartImg";
-import { getCategoryCover } from "@/lib/categoryCover";
+import { premiumCategoryImage } from "@/lib/premiumStageIcons";
 
 export interface RealDealCardData {
   id: string;
@@ -127,20 +127,12 @@ function RealDealCardImpl({
               alt={deal.title}
               className="absolute inset-0 h-full w-full object-cover "
             />
-          ) : (() => {
-            const fb = getCategoryCover({ categoryId: deal.category_id, seed: deal.id });
-            return (
-              <div
-                className="absolute inset-0 flex flex-col items-center justify-center text-center px-3"
-                style={{ background: fb.gradient, color: fb.ink }}
-              >
-                <div className="text-[42px] leading-none mb-1.5 drop-shadow-sm">{fb.icon}</div>
-                <div className="text-[11px] font-extrabold tracking-wide opacity-90 line-clamp-2">
-                  {deal.title}
-                </div>
-              </div>
-            );
-          })()}
+          ) : (
+            <>
+              <img src={premiumCategoryImage(deal.category_id, deal.title)} alt="" className="absolute inset-0 h-full w-full object-cover" width={320} height={320} loading="lazy" decoding="async" />
+              <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[11px] text-foreground">תמונת תחום להמחשה</span>
+            </>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
 

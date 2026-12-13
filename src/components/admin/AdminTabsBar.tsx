@@ -19,7 +19,7 @@ export function AdminTabsBar({
   onChange: (key: string) => void;
 }) {
   return (
-    <div dir="rtl" className="inline-flex items-center gap-1 bg-[#F4F6FA] rounded-[12px] p-1">
+    <div dir="rtl" className="inline-flex items-center gap-1 bg-muted rounded-[12px] p-1">
       {tabs.map((t) => {
         const isActive = t.key === active;
         return (
@@ -29,15 +29,15 @@ export function AdminTabsBar({
             className={cn(
               "h-9 px-3.5 rounded-[9px] text-[13px] font-semibold flex items-center gap-2 transition-all duration-200 ease-out",
               isActive
-                ? "bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
-                : "text-[#6B7280] hover:text-[#0F172A]",
+                ? "bg-white text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
             {typeof t.count === "number" && (
               <span className={cn(
                 "min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums inline-flex items-center justify-center",
-                isActive ? "bg-[#F1F3F7] text-[#0F172A]" : "bg-white text-[#8B94A3]",
+                isActive ? "bg-[#F1F3F7] text-foreground" : "bg-white text-muted-foreground",
               )}>
                 {t.count}
               </span>

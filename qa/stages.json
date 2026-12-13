@@ -1,0 +1,584 @@
+[
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-arch",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-interior",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-engineers",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-consultants",
+    "display_order": 40
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-surveyors",
+    "display_order": 50
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-permits",
+    "display_order": 60
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-supervision",
+    "display_order": 70
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-inspection",
+    "display_order": 80
+  },
+  {
+    "project_type": "new",
+    "stage_key": "planning",
+    "category_id": "sc-appraisers",
+    "display_order": 90
+  },
+  {
+    "project_type": "new",
+    "stage_key": "site-prep",
+    "category_id": "sc-earthworks",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "site-prep",
+    "category_id": "sc-drilling",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "site-prep",
+    "category_id": "sc-heavy",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "site-prep",
+    "category_id": "sc-site-fence",
+    "display_order": 40
+  },
+  {
+    "project_type": "new",
+    "stage_key": "foundation",
+    "category_id": "sc-skeleton",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "foundation",
+    "category_id": "sc-contractors",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "envelope",
+    "category_id": "sc-waterproof",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "envelope",
+    "category_id": "sc-cladding",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "envelope",
+    "category_id": "sc-roofing",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "envelope",
+    "category_id": "sc-aluminum",
+    "display_order": 40
+  },
+  {
+    "project_type": "new",
+    "stage_key": "envelope",
+    "category_id": "sc-windows",
+    "display_order": 50
+  },
+  {
+    "project_type": "new",
+    "stage_key": "envelope",
+    "category_id": "sc-doors",
+    "display_order": 60
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-plumb",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-elec",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-networks",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-climate",
+    "display_order": 40
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-gas",
+    "display_order": 50
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-smart",
+    "display_order": 60
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-security",
+    "display_order": 70
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-fire",
+    "display_order": 80
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-solar",
+    "display_order": 90
+  },
+  {
+    "project_type": "new",
+    "stage_key": "systems",
+    "category_id": "sc-ev-charging",
+    "display_order": 100
+  },
+  {
+    "project_type": "new",
+    "stage_key": "interior-prep",
+    "category_id": "sc-paint",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "interior-prep",
+    "category_id": "sc-gypsum",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-floor",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-parquet",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-cladding",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-kitchen",
+    "display_order": 40
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-closets",
+    "display_order": 50
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-bath",
+    "display_order": 60
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-carpentry",
+    "display_order": 70
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-doors",
+    "display_order": 80
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-lighting",
+    "display_order": 90
+  },
+  {
+    "project_type": "new",
+    "stage_key": "finishes",
+    "category_id": "sc-wallpaper",
+    "display_order": 100
+  },
+  {
+    "project_type": "new",
+    "stage_key": "outdoor",
+    "category_id": "sc-hardscape",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "outdoor",
+    "category_id": "sc-fences",
+    "display_order": 20
+  },
+  {
+    "project_type": "new",
+    "stage_key": "outdoor",
+    "category_id": "sc-garden",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "outdoor",
+    "category_id": "sc-irrigation",
+    "display_order": 40
+  },
+  {
+    "project_type": "new",
+    "stage_key": "outdoor",
+    "category_id": "sc-pools",
+    "display_order": 50
+  },
+  {
+    "project_type": "new",
+    "stage_key": "outdoor",
+    "category_id": "sc-outdoor-kitchen",
+    "display_order": 60
+  },
+  {
+    "project_type": "new",
+    "stage_key": "handover",
+    "category_id": "sc-inspection",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "handover",
+    "category_id": "sc-post-cleaning",
+    "display_order": 20
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "kitchen-bath",
+    "category_id": "sc-kitchen",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "kitchen-bath",
+    "category_id": "sc-bath",
+    "display_order": 20
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "kitchen-bath",
+    "category_id": "s-bath-sanitary",
+    "display_order": 30
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "kitchen-bath",
+    "category_id": "s-bath-showers",
+    "display_order": 40
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "paint-gypsum",
+    "category_id": "sc-paint",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "paint-gypsum",
+    "category_id": "sc-gypsum",
+    "display_order": 20
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "electric",
+    "category_id": "sc-elec",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "electric",
+    "category_id": "sc-lighting",
+    "display_order": 20
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "electric",
+    "category_id": "sc-smart",
+    "display_order": 30
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "plumbing",
+    "category_id": "sc-plumb",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "ac",
+    "category_id": "sc-climate",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "flooring",
+    "category_id": "sc-floor",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "flooring",
+    "category_id": "sc-cladding",
+    "display_order": 20
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "doors-windows",
+    "category_id": "s-door-interior",
+    "display_order": 10
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "doors-windows",
+    "category_id": "sc-windows",
+    "display_order": 20
+  },
+  {
+    "project_type": "reno",
+    "stage_key": "doors-windows",
+    "category_id": "s-door-security",
+    "display_order": 30
+  },
+  {
+    "project_type": "building",
+    "stage_key": "elevators",
+    "category_id": "s-mnt-elevator",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "cleaning",
+    "category_id": "sc-cleaning",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "garden",
+    "category_id": "sc-garden",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "cctv",
+    "category_id": "sc-security",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "entrance",
+    "category_id": "s-door-security",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "entrance",
+    "category_id": "s-door-interior",
+    "display_order": 20
+  },
+  {
+    "project_type": "building",
+    "stage_key": "shared-electric",
+    "category_id": "sc-elec",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "shared-electric",
+    "category_id": "sc-lighting",
+    "display_order": 20
+  },
+  {
+    "project_type": "building",
+    "stage_key": "facade",
+    "category_id": "sc-cladding",
+    "display_order": 10
+  },
+  {
+    "project_type": "building",
+    "stage_key": "facade",
+    "category_id": "sc-paint",
+    "display_order": 20
+  },
+  {
+    "project_type": "building",
+    "stage_key": "solar",
+    "category_id": "sc-solar",
+    "display_order": 10
+  },
+  {
+    "project_type": "new",
+    "stage_key": "handover",
+    "category_id": "sc-form-4",
+    "display_order": 30
+  },
+  {
+    "project_type": "new",
+    "stage_key": "handover",
+    "category_id": "sc-warranty",
+    "display_order": 40
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "routine",
+    "category_id": "sc-cleaning",
+    "display_order": 10
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "routine",
+    "category_id": "sc-garden",
+    "display_order": 20
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "systems-fix",
+    "category_id": "sc-plumb",
+    "display_order": 10
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "systems-fix",
+    "category_id": "sc-elec",
+    "display_order": 20
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "systems-fix",
+    "category_id": "sc-climate",
+    "display_order": 30
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "systems-fix",
+    "category_id": "sc-mnt-systems",
+    "display_order": 40
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "building-work",
+    "category_id": "sc-paint",
+    "display_order": 10
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "building-work",
+    "category_id": "sc-waterproof",
+    "display_order": 20
+  },
+  {
+    "project_type": "maintenance",
+    "stage_key": "building-work",
+    "category_id": "sc-cladding",
+    "display_order": 30
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "design",
+    "category_id": "sc-arch",
+    "display_order": 10
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "design",
+    "category_id": "sc-interior",
+    "display_order": 20
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "build",
+    "category_id": "sc-hardscape",
+    "display_order": 10
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "build",
+    "category_id": "sc-fences",
+    "display_order": 20
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "build",
+    "category_id": "sc-outdoor-kitchen",
+    "display_order": 30
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "plants",
+    "category_id": "sc-garden",
+    "display_order": 10
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "plants",
+    "category_id": "sc-irrigation",
+    "display_order": 20
+  },
+  {
+    "project_type": "outdoor",
+    "stage_key": "water",
+    "category_id": "sc-pools",
+    "display_order": 10
+  }
+]

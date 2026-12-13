@@ -26,24 +26,24 @@ export function AdminTable<T extends { id?: string | number }>({
 }) {
   if (!rows.length) {
     return (
-      <div className="bg-white border border-[#ECEEF2] rounded-[14px] px-6 py-12 text-center text-[13px] text-[#6B7280] font-medium">
+      <div className="gb-data-table border rounded-[18px] px-6 py-12 text-center text-[14px] text-muted-foreground font-medium">
         {empty}
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-[#ECEEF2] rounded-[14px] overflow-hidden">
+    <div className="gb-data-table border rounded-[18px] overflow-hidden">
       <div className="overflow-x-auto">
-        <table dir="rtl" className="w-full text-right text-[13px]">
+        <table dir="rtl" className="w-full text-right text-[14px]">
           <thead>
-            <tr className="bg-[#FAFBFC] border-b border-[#ECEEF2]">
+            <tr className="bg-card border-b border-border">
               {columns.map((c) => (
                 <th
                   key={c.key}
                   style={c.width ? { width: c.width } : undefined}
                   className={cn(
-                    "px-4 py-3 font-bold text-[11px] uppercase tracking-wider text-[#6B7280] whitespace-nowrap",
+                    "px-4 py-3 font-bold text-[11px] uppercase tracking-wider text-muted-foreground whitespace-nowrap",
                     c.className,
                   )}
                 >
@@ -58,12 +58,12 @@ export function AdminTable<T extends { id?: string | number }>({
                 key={row.id ?? idx}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  "border-b border-[#F1F3F7] last:border-b-0 transition-colors",
-                  onRowClick && "cursor-pointer hover:bg-[#FAFBFC]",
+                  "border-b border-border last:border-b-0 transition-colors",
+                  onRowClick && "cursor-pointer hover:bg-card",
                 )}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={cn("px-4 py-3 text-[#1F2937]", c.className)}>
+                  <td key={c.key} className={cn("px-4 py-3 text-foreground", c.className)}>
                     {c.cell(row)}
                   </td>
                 ))}
@@ -88,7 +88,7 @@ export function StatusPill({
     positive: "bg-[#E7F5F0] text-[#0E6B5A]",
     warning: "bg-[#FEF3C7] text-[#B45309]",
     danger: "bg-[#FEE2E2] text-[#B91C1C]",
-    neutral: "bg-[#F1F3F7] text-[#6B7280]",
+    neutral: "bg-[#F1F3F7] text-muted-foreground",
   } as const;
   return (
     <span className={cn("inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap", map[tone])}>

@@ -111,7 +111,7 @@ export default function AdminProjectStages() {
                 key={t}
                 onClick={() => setType(t)}
                 className={`flex flex-col items-center gap-1 p-2 rounded-2xl border text-[11px] font-bold transition ${
-                  active ? "border-[#0E6B5A] bg-[#0E6B5A]/5 text-[#0E6B5A]" : "border-gray-200 bg-white text-gray-700"
+                  active ? "border-[#0E6B5A] bg-[#0E6B5A]/5 text-[#0E6B5A]" : "border-border bg-white text-gray-700"
                 }`}
               >
                 <span className="text-xl">{m.emoji}</span>
@@ -124,7 +124,7 @@ export default function AdminProjectStages() {
         {loading ? <LoadingState /> : (
           <div className="space-y-3">
             {stageKeys.length === 0 && (
-              <div className="text-center py-8 text-gray-500 text-[13px]">אין שלבים משויכים למסלול זה</div>
+              <div className="text-center py-8 text-muted-foreground text-[13px]">אין שלבים משויכים למסלול זה</div>
             )}
             {stageKeys.map((sk, sIdx) => {
               const m = stageMeta(type, sk);
@@ -132,15 +132,15 @@ export default function AdminProjectStages() {
               const usedIds = new Set(list.map((r) => r.category_id));
               const available = categories.filter((c) => !usedIds.has(c.id));
               return (
-                <div key={sk} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                  <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 bg-gray-50/60">
+                <div key={sk} className="gb-premium-surface rounded-2xl border border-border shadow-sm overflow-hidden">
+                  <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-background/60">
                     <span className="flex items-center justify-center w-7 h-7 rounded-lg text-[11px] font-extrabold text-white bg-[#0E6B5A] shrink-0">
                       {String(sIdx + 1).padStart(2, "0")}
                     </span>
                     <span className="text-xl">{m.emoji}</span>
                     <div className="flex-1">
-                      <div className="font-bold text-[14.5px] text-slate-900">{m.title}</div>
-                      <div className="text-[11.5px] text-gray-500">{list.length} קטגוריות</div>
+                      <div className="font-bold text-[14.5px] text-foreground">{m.title}</div>
+                      <div className="text-[11.5px] text-muted-foreground">{list.length} קטגוריות</div>
                     </div>
                     <Button
                       size="sm" variant="ghost"
@@ -153,9 +153,9 @@ export default function AdminProjectStages() {
                   </div>
 
                   {addingFor === sk && (
-                    <div className="p-3 border-b border-gray-100 bg-amber-50/40 max-h-72 overflow-y-auto">
+                    <div className="p-3 border-b border-border bg-amber-50/40 max-h-72 overflow-y-auto">
                       {available.length === 0 ? (
-                        <div className="text-[12.5px] text-gray-500 text-center py-2">כל הקטגוריות כבר משויכות</div>
+                        <div className="text-[12.5px] text-muted-foreground text-center py-2">כל הקטגוריות כבר משויכות</div>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {available.map((c) => {
@@ -165,7 +165,7 @@ export default function AdminProjectStages() {
                                 key={c.id}
                                 disabled={busyKey === k}
                                 onClick={() => add(sk, c.id)}
-                                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-gray-200 rounded-full text-[12px] hover:border-[#0E6B5A] hover:bg-[#0E6B5A]/5 disabled:opacity-50"
+                                className="flex items-center gap-1.5 px-2.5 py-1.5 gb-premium-surface border border-border rounded-full text-[12px] hover:border-[#0E6B5A] hover:bg-[#0E6B5A]/5 disabled:opacity-50"
                               >
                                 {busyKey === k ? <Loader2 className="h-3 w-3 animate-spin" /> : <span>{c.icon}</span>}
                                 {c.name}
@@ -184,7 +184,7 @@ export default function AdminProjectStages() {
                       const rk = `${sk}:${r.category_id}`;
                       const mvBusy = busyKey === `mv:${sk}:${r.category_id}`;
                       return (
-                        <div key={r.category_id} className="flex items-center gap-2 bg-gray-50 rounded-xl p-2">
+                        <div key={r.category_id} className="flex items-center gap-2 bg-background rounded-xl p-2">
                           <div className="flex flex-col">
                             <button onClick={() => moveWithinStage(sk, r.category_id, "up")}
                               disabled={mvBusy || i === 0}
@@ -198,12 +198,12 @@ export default function AdminProjectStages() {
                             </button>
                           </div>
                           <span className="text-lg">{catIcon(r.category_id)}</span>
-                          <span className="flex-1 text-[13px] font-medium text-slate-800">{catName(r.category_id)}</span>
+                          <span className="flex-1 text-[13px] font-medium text-foreground">{catName(r.category_id)}</span>
                           <span className="text-[10.5px] text-gray-400 font-mono">{r.display_order}</span>
                           <button
                             disabled={busyKey === rk}
                             onClick={() => remove(sk, r.category_id)}
-                            className="h-7 w-7 rounded-lg bg-white hover:bg-red-50 hover:text-red-600 flex items-center justify-center disabled:opacity-50"
+                            className="h-7 w-7 rounded-lg gb-premium-surface hover:bg-red-50 hover:text-red-600 flex items-center justify-center disabled:opacity-50"
                             aria-label="הסר"
                           >
                             {busyKey === rk ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}

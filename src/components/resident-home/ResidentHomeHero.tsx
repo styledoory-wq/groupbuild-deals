@@ -1,161 +1,52 @@
 import { Link } from "react-router-dom";
 import { UserCircle2 } from "lucide-react";
-import { useRef } from "react";
 import { GlobalSearchBar } from "@/components/public/GlobalSearchBar";
 import { HeroBrandLockup } from "@/components/marketing/HeroBrandLockup";
-import { HeroBackground } from "@/components/marketing/HeroBackground";
-import { MotionHover } from "@/components/motion/MotionHover";
-import { RESIDENT_HERO_BG, RESIDENT_HERO_LQIP } from "@/lib/heroBackgrounds";
+import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 
 const QUICK_CHIPS = [
-  { label: "דלתות", q: "דלתות" },
-  { label: "מזגן", q: "מזגן" },
-  { label: "חשמלאי", q: "חשמלאי" },
-  { label: "ריצוף", q: "ריצוף" },
+  { label: "דלתות", q: "דלתות" }, { label: "מזגן", q: "מזגן" },
+  { label: "חשמלאי", q: "חשמלאי" }, { label: "ריצוף", q: "ריצוף" },
 ];
-
 function setResidentIntent() {
-  try {
-    sessionStorage.setItem("gb_intent", "resident");
-  } catch {
-    /* ignore */
-  }
+  try { sessionStorage.setItem("gb_intent", "resident"); } catch { /* unavailable storage */ }
 }
+const projects = [
+  { id: "new", title: "בנייה חדשה", subtitle: "מהרעיון ועד המפתח" },
+  { id: "reno", title: "שיפוץ", subtitle: "משדרגים את הבית" },
+  { id: "building", title: "בניין משותף", subtitle: "מטפלים בבניין יחד" },
+] as const;
 
-/**
- * Premium Apple-style hero:
- * - Full-bleed sharp photo (majority visible)
- * - Soft dark scrim only behind copy
- * - Long bottom dissolve + organic wave into the page
- */
 export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
-  const heroRef = useRef<HTMLElement | null>(null);
-
-  const titleBlock = (
-    <>
-      <h1
-        className="text-[28px] font-extrabold text-white leading-[1.18] tracking-tight"
-        style={{ textShadow: "0 3px 18px rgba(0,0,0,0.55)" }}
-      >
-        כוח הקנייה של כולם
-      </h1>
-      <p
-        className="mt-1 text-[28px] font-extrabold text-[#E9D6AE] leading-[1.18] tracking-tight"
-        style={{ textShadow: "0 3px 18px rgba(0,0,0,0.55)" }}
-      >
-        לחיסכון בבית ובבניין
-      </p>
-      <p
-        className="mt-3 text-[14.5px] text-white/90 font-medium leading-relaxed"
-        style={{ textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}
-      >
-        רכישה קבוצתית עם השכנים — ספקים מאומתים ומחירים חכמים.
-      </p>
-    </>
-  );
-
-  const loginLink = signedIn ? (
-    <MotionHover>
-      <Link
-        to="/resident"
-        className="flex items-center gap-1.5 text-[#31594B] font-semibold text-[12.5px] bg-white border border-white/90 shadow-md px-3.5 py-1.5 rounded-full shrink-0"
-      >
-        <UserCircle2 className="h-3.5 w-3.5" />
-        האזור האישי
-      </Link>
-    </MotionHover>
-  ) : (
-    <MotionHover>
-      <Link
-        to="/auth/resident?mode=signin"
-        onClick={setResidentIntent}
-        className="text-[#31594B] font-semibold text-[12.5px] bg-white border border-white/90 shadow-md px-3.5 py-1.5 rounded-full shrink-0"
-      >
-        התחברות
-      </Link>
-    </MotionHover>
-  );
-
-  const ctaBlock = (
-    <>
-      <GlobalSearchBar variant="hero" placeholder="איזה ספק או שירות אתם מחפשים היום?" />
-      <div className="mt-3 flex flex-wrap gap-2">
-        {QUICK_CHIPS.map((c) => (
-          <MotionHover key={c.label}>
-            <Link
-              to={`/search?q=${encodeURIComponent(c.q)}`}
-              className="inline-flex h-8 items-center justify-center px-3 rounded-full bg-white/95 border border-white text-[12px] font-bold leading-none text-[#334155] shadow-md"
-            >
-              {c.label}
-            </Link>
-          </MotionHover>
-        ))}
-      </div>
-    </>
-  );
-
   return (
-    <section
-      ref={heroRef}
-      className="relative isolate overflow-hidden"
-      style={{ background: "#1a2420" }}
-      dir="rtl"
-    >
-      <HeroBackground
-        src={RESIDENT_HERO_BG}
-        lqip={RESIDENT_HERO_LQIP}
-        objectPosition="center 30%"
-        enabled={false}
-      />
-
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-20 pointer-events-none"
-        style={{
-          background: [
-            "linear-gradient(270deg, rgba(10,20,18,0.62) 0%, rgba(10,20,18,0.44) 26%, rgba(10,20,18,0.18) 46%, transparent 64%)",
-            "radial-gradient(ellipse 55% 50% at 88% 32%, rgba(10,20,18,0.48) 0%, transparent 100%)",
-          ].join(", "),
-        }}
-      />
-
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 -z-10 h-[320px] pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(232,227,219,0) 0%, rgba(232,227,219,0.08) 28%, rgba(232,227,219,0.35) 55%, rgba(232,227,219,0.72) 78%, var(--page-bg) 100%)",
-        }}
-      />
-
-      <svg
-        aria-hidden
-        className="absolute bottom-0 inset-x-0 z-[1] w-full h-[72px] sm:h-[88px]"
-        viewBox="0 0 1440 120"
-        preserveAspectRatio="none"
-      >
-        <path
-          fill="var(--page-bg)"
-          d="M0,72 C180,108 360,28 540,52 C780,84 960,128 1200,76 C1320,48 1380,40 1440,56 L1440,120 L0,120 Z"
-        />
-      </svg>
-
-      <div
-        className="relative z-[2] px-5 pb-24 pt-2 min-h-[440px] sm:min-h-[500px] flex flex-col"
-        style={{ paddingTop: "max(env(safe-area-inset-top), 14px)" }}
-      >
-        <header className="flex items-center justify-between gap-3 mb-5">
+    <section className="gb-entry-hero" dir="rtl">
+      <img className="gb-entry-hero__image" src={PROJECT_ARTWORK.new} alt="" width={640} height={640} {...{fetchpriority: "high"}} decoding="async" />
+      <div className="gb-entry-hero__main">
+        <header className="flex items-center justify-between gap-3 mb-8">
           <HeroBrandLockup />
-          {loginLink}
+          <Link to={signedIn ? "/resident" : "/auth/resident?mode=signin"} onClick={signedIn ? undefined : setResidentIntent} className="gb-premium-surface inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-secondary text-[13px] font-bold min-h-11 shrink-0">
+            {signedIn && <UserCircle2 className="h-4 w-4" />}{signedIn ? "האזור האישי" : "התחברות"}
+          </Link>
         </header>
-
-        <div className="max-w-[17.5rem] mt-2">
-          {titleBlock}
+        <div className="gb-entry-hero__headline">
+          <span className="gb-entry-hero__eyebrow">בונים. משפצים. חוסכים יחד.</span>
+          <h1>כוח הקנייה של כולם<br /><span>לחיסכון בבית ובבניין</span></h1>
+          <p>רכישה קבוצתית עם השכנים — ספקים, הצעות ופרויקטים במקום אחד.</p>
         </div>
-
-        <div className="mt-auto pt-6 w-full max-w-md pb-2">
-          {ctaBlock}
+        <div className="gb-entry-hero__search">
+          <GlobalSearchBar variant="hero" placeholder="איזה ספק או שירות אתם מחפשים היום?" />
+          <div className="mt-3 flex flex-wrap gap-2">
+            {QUICK_CHIPS.map(c => <Link key={c.label} to={`/search?q=${encodeURIComponent(c.q)}`} className="inline-flex min-h-11 items-center px-4 rounded-full border border-white/30 text-[13px] font-semibold text-white bg-white/10">{c.label}</Link>)}
+          </div>
         </div>
+      </div>
+      <div className="gb-entry-projects">
+        {projects.map(p => (
+          <Link key={p.id} to="/resident/categories" onClick={() => { try { localStorage.setItem("gb:projectType", p.id); } catch { /* unavailable storage */ } }} className="gb-entry-project">
+            <img src={PROJECT_ARTWORK[p.id]} alt="" width={130} height={130} decoding="async" />
+            <strong>{p.title}</strong><span>{p.subtitle}</span>
+          </Link>
+        ))}
       </div>
     </section>
   );

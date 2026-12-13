@@ -103,13 +103,13 @@ export default function AdminLeads() {
       <PageHeader size="large" title="ניהול לידים" subtitle="לידים, פניות ורשימת המתנה" />
 
       <div className="px-5 mt-1 mb-3">
-        <div className="bg-white rounded-[14px] border border-[#ECEEF2] p-1 flex gap-1">
+        <div className="gb-premium-surface rounded-[14px] border border-border p-1 flex gap-1">
           {(["interests","inquiries","waitlist"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`flex-1 h-10 rounded-[10px] text-[12px] font-extrabold transition-all ${
-                tab === t ? "bg-[#0E6B5A] text-white shadow-sm" : "text-[#6B7280]"
+                tab === t ? "bg-[#0E6B5A] text-white shadow-sm" : "text-muted-foreground"
               }`}
             >
               {t === "interests" ? `עניין בהצעות (${counts.interests})` : t === "inquiries" ? `פניות לספקים (${counts.inquiries})` : `רשימת המתנה (${counts.waitlist})`}
@@ -176,9 +176,9 @@ export default function AdminLeads() {
 
 function Empty() {
   return (
-    <div className="text-center py-12 bg-white rounded-[16px] border border-[#ECEEF2]">
+    <div className="text-center py-12 gb-premium-surface rounded-[16px] border border-border">
       <Inbox className="h-10 w-10 text-[#9CA3AF] mx-auto mb-2" />
-      <div className="text-[13px] font-bold text-[#6B7280]">אין לידים</div>
+      <div className="text-[13px] font-bold text-muted-foreground">אין לידים</div>
     </div>
   );
 }
@@ -188,19 +188,19 @@ function LeadCard({ title, subtitle, badge, meta, date, busy, onDelete }: {
   busy: boolean; onDelete: () => void;
 }) {
   return (
-    <div className="bg-white rounded-[16px] p-3.5 border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
+    <div className="gb-premium-surface rounded-[16px] p-3.5 border border-border shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
       <div className="flex items-start gap-2.5">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <div className="font-extrabold text-[14px] text-[#1F2937] truncate">{title}</div>
+            <div className="font-extrabold text-[14px] text-foreground truncate">{title}</div>
             {badge && (
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF8E1] text-[#0E6B5A] shrink-0">
                 {badge}
               </span>
             )}
           </div>
-          {subtitle && <div className="text-[12px] text-[#6B7280] mb-1.5 line-clamp-2">{subtitle}</div>}
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-[#6B7280]">
+          {subtitle && <div className="text-[12px] text-muted-foreground mb-1.5 line-clamp-2">{subtitle}</div>}
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground">
             {meta.map((m, i) => <span key={i} className="font-medium">{m}</span>)}
             <span className="font-medium">{new Date(date).toLocaleDateString("he-IL")}</span>
           </div>

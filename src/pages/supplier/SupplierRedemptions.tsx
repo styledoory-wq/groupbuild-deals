@@ -54,9 +54,9 @@ function statusPill(status: string) {
     case "cancelled":
       return { label: "בוטל", bg: "bg-[#FEF2F2]", text: "text-[#B91C1C]", border: "border-[#FECACA]", Icon: XCircle };
     case "expired":
-      return { label: "פג תוקף", bg: "bg-[#F3F4F6]", text: "text-[#4B5563]", border: "border-[#E5E7EB]", Icon: Clock };
+      return { label: "פג תוקף", bg: "bg-[#F3F4F6]", text: "text-muted-foreground", border: "border-[#E5E7EB]", Icon: Clock };
     default:
-      return { label: STATUS_LABEL[status] ?? status, bg: "bg-[#F3F4F6]", text: "text-[#4B5563]", border: "border-[#E5E7EB]", Icon: Clock };
+      return { label: STATUS_LABEL[status] ?? status, bg: "bg-[#F3F4F6]", text: "text-muted-foreground", border: "border-[#E5E7EB]", Icon: Clock };
   }
 }
 
@@ -204,17 +204,17 @@ export default function SupplierRedemptions() {
 
       <div className="px-5 pb-28 space-y-4">
         {/* Stripe-style income card */}
-        <div className="rounded-[22px] bg-white p-5 shadow-[0_4px_18px_-8px_rgba(10,31,61,0.10)] border border-[#F1F2F4]">
+        <div className="rounded-[22px] gb-premium-surface p-5 shadow-[0_4px_18px_-8px_rgba(10,31,61,0.10)] border border-[#F1F2F4]">
           <div className="flex items-start justify-between gap-3">
             <div className="text-right">
-              <div className="text-fs-xs font-semibold text-[#6B7280] tracking-wide">סה״כ הכנסות</div>
+              <div className="text-fs-xs font-semibold text-muted-foreground tracking-wide">סה״כ הכנסות</div>
               <div className="mt-1 flex items-baseline gap-1 justify-end">
-                <span className="text-3xl font-extrabold text-[#0F172A] tabular-nums">₪{fmt(stats.totalIncome)}</span>
+                <span className="text-3xl font-extrabold text-foreground tabular-nums">₪{fmt(stats.totalIncome)}</span>
               </div>
               <div className="mt-1 text-fs-xs text-[#047857] font-semibold tabular-nums">₪{fmt(stats.monthIncome)} החודש</div>
             </div>
             <Select defaultValue="month">
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-[#E5E7EB] bg-[#FAFBFC] text-fs-xs font-medium text-[#374151] px-3 shadow-none focus:ring-0">
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-[#E5E7EB] bg-card text-fs-xs font-medium text-[#374151] px-3 shadow-none focus:ring-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
@@ -246,7 +246,7 @@ export default function SupplierRedemptions() {
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`px-4 py-1.5 rounded-full text-fs-sm font-semibold whitespace-nowrap transition-all ${
-                  tab === t.id ? "bg-[#0E6B5A] text-white shadow-sm" : "text-[#6B7280] hover:text-[#0F172A]"
+                  tab === t.id ? "bg-[#0E6B5A] text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t.label}
@@ -258,7 +258,7 @@ export default function SupplierRedemptions() {
         {/* Search */}
         <div className="relative">
           <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי לקוח, הצעה או מספר" className="pr-9 rounded-2xl border border-[#F1F2F4] bg-white shadow-none focus-visible:ring-[#0E6B5A]/40" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי לקוח, הצעה או מספר" className="pr-9 rounded-2xl border border-[#F1F2F4] gb-premium-surface shadow-none focus-visible:ring-[#0E6B5A]/40" />
         </div>
 
         {/* Transactions */}
@@ -276,7 +276,7 @@ export default function SupplierRedemptions() {
               return (
                 <div
                   key={r.id}
-                  className="rounded-[18px] bg-white border border-[#F1F2F4] p-3 shadow-[0_2px_8px_-4px_rgba(10,31,61,0.06)] transition-all hover:shadow-[0_8px_22px_-12px_rgba(10,31,61,0.14)]"
+                  className="rounded-[18px] gb-premium-surface border border-[#F1F2F4] p-3 shadow-[0_2px_8px_-4px_rgba(10,31,61,0.06)] transition-all hover:shadow-[0_8px_22px_-12px_rgba(10,31,61,0.14)]"
                 >
                   <div className="flex items-stretch gap-3">
                     {/* Cover */}
@@ -299,12 +299,12 @@ export default function SupplierRedemptions() {
                     {/* Body */}
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
-                        <div className="font-bold text-[15px] text-[#0F172A] truncate text-right">{r.deals?.title ?? "הצעה"}</div>
-                        <div className="mt-0.5 flex items-center gap-1 justify-end text-fs-xs text-[#6B7280] truncate">
+                        <div className="font-bold text-[15px] text-foreground truncate text-right">{r.deals?.title ?? "הצעה"}</div>
+                        <div className="mt-0.5 flex items-center gap-1 justify-end text-fs-xs text-muted-foreground truncate">
                           <span className="truncate">{r.profiles?.full_name ?? "דייר"}</span>
                           <UserIcon className="h-3 w-3 shrink-0" />
                         </div>
-                        <div className="mt-0.5 flex items-center gap-1 justify-end text-fs-xs text-[#6B7280]">
+                        <div className="mt-0.5 flex items-center gap-1 justify-end text-fs-xs text-muted-foreground">
                           <span>הצעה #{r.reference_number || r.code}</span>
                           <Tag className="h-3 w-3 shrink-0" />
                         </div>
@@ -314,7 +314,7 @@ export default function SupplierRedemptions() {
                     {/* Amount + menu */}
                     <div className="flex flex-col items-start justify-between shrink-0">
                       <div className="text-right">
-                        <div className="text-[17px] font-extrabold text-[#0F172A] tabular-nums whitespace-nowrap">₪{fmt(priceOf(r))}</div>
+                        <div className="text-[17px] font-extrabold text-foreground tabular-nums whitespace-nowrap">₪{fmt(priceOf(r))}</div>
                         <div className="mt-1 flex items-center gap-1 justify-end text-[11px] text-[#9CA3AF]">
                           <span className="tabular-nums">{dateStr}</span>
                           <Calendar className="h-3 w-3" />
@@ -322,7 +322,7 @@ export default function SupplierRedemptions() {
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <button className="tap-target mt-2 h-7 w-7 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#0F172A] transition">
+                          <button className="tap-target mt-2 h-7 w-7 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-foreground transition">
                             <MoreVertical className="h-4 w-4" />
                           </button>
                         </DropdownMenuTrigger>
@@ -349,14 +349,14 @@ export default function SupplierRedemptions() {
 
 function KpiCard({ icon: Icon, value, label, tint, iconColor }: { icon: LucideIcon; value: string; label: string; tint: string; iconColor: string }) {
   return (
-    <div className="rounded-[18px] bg-white border border-[#F1F2F4] p-3 shadow-[0_2px_8px_-4px_rgba(10,31,61,0.05)]">
+    <div className="rounded-[18px] gb-premium-surface border border-[#F1F2F4] p-3 shadow-[0_2px_8px_-4px_rgba(10,31,61,0.05)]">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: tint }}>
           <Icon className="h-4 w-4" style={{ color: iconColor }} />
         </div>
         <div className="min-w-0 text-right flex-1">
-          <div className="text-[15px] font-extrabold text-[#0F172A] truncate tabular-nums">{value}</div>
-          <div className="text-[11px] text-[#6B7280] font-medium truncate">{label}</div>
+          <div className="text-[15px] font-extrabold text-foreground truncate tabular-nums">{value}</div>
+          <div className="text-[11px] text-muted-foreground font-medium truncate">{label}</div>
         </div>
       </div>
     </div>
@@ -365,7 +365,7 @@ function KpiCard({ icon: Icon, value, label, tint, iconColor }: { icon: LucideIc
 
 function EmptyIncome({ onCreate }: { onCreate: () => void }) {
   return (
-    <div className="rounded-[22px] bg-white border border-[#F1F2F4] p-6 shadow-[0_4px_18px_-8px_rgba(10,31,61,0.08)]">
+    <div className="rounded-[22px] gb-premium-surface border border-[#F1F2F4] p-6 shadow-[0_4px_18px_-8px_rgba(10,31,61,0.08)]">
       <div className="flex items-center gap-4">
         {/* Illustration */}
         <div className="relative shrink-0 w-[110px] h-[110px]">
@@ -381,8 +381,8 @@ function EmptyIncome({ onCreate }: { onCreate: () => void }) {
           <Send className="absolute top-2 right-1 h-4 w-4 text-[#0E6B5A]" />
         </div>
         <div className="flex-1 min-w-0 text-right">
-          <div className="text-[17px] font-extrabold text-[#0F172A]">אין עדיין הכנסות</div>
-          <div className="mt-1 text-fs-sm text-[#6B7280] leading-relaxed">כשתתחיל לקבל הזמנות,<br/>הן יופיעו כאן</div>
+          <div className="text-[17px] font-extrabold text-foreground">אין עדיין הכנסות</div>
+          <div className="mt-1 text-fs-sm text-muted-foreground leading-relaxed">כשתתחיל לקבל הזמנות,<br/>הן יופיעו כאן</div>
         </div>
       </div>
       <Button

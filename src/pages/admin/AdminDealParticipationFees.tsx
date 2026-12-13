@@ -151,11 +151,11 @@ export default function AdminDealParticipationFees() {
         description="שינוי סכום או ביטול תשלום לעסקה מסוימת בלבד. שאר העסקאות נשארות לפי התמחור הרגיל."
       />
       <div className="px-5 lg:px-8 py-4 space-y-4 max-w-3xl" dir="rtl">
-        <section className="bg-white border border-[#ECEEF2] rounded-2xl p-4 space-y-3">
+        <section className="gb-premium-surface border border-border rounded-2xl p-4 space-y-3">
           <div className="flex items-start gap-2">
             <Users className="h-5 w-5 mt-0.5 text-[#B08D3C]" />
             <div>
-              <div className="font-extrabold text-[15px] text-[#0F172A]">שליטה ראשית על כל התשלומים</div>
+              <div className="font-extrabold text-[15px] text-foreground">שליטה ראשית על כל התשלומים</div>
               <div className="text-[12px] text-muted-foreground mt-0.5">הגדרה זו גוברת על כל סכום שנקבע להצעה ספציפית.</div>
             </div>
           </div>
@@ -168,7 +168,7 @@ export default function AdminDealParticipationFees() {
           <div className="grid grid-cols-3 gap-2">
             {(["enabled", "disabled", "maintenance"] as ParticipationFeeMode[]).map((mode) => (
               <button key={mode} type="button" onClick={() => { if (mode === globalMode) return; setPendingGlobalMode(mode); setGlobalReason(""); }}
-                className={`min-h-12 rounded-xl border px-2 py-2 text-[11px] font-bold transition ${globalMode === mode ? (mode === "disabled" ? "bg-emerald-700 text-white border-emerald-700" : "bg-[#0F172A] text-white border-[#0F172A]") : "bg-white text-[#475569] border-[#E2E8F0]"}`}>
+                className={`min-h-12 rounded-xl border px-2 py-2 text-[11px] font-bold transition ${globalMode === mode ? (mode === "disabled" ? "bg-emerald-700 text-white border-emerald-700" : "gb-premium-cta text-white border-[var(--champagne)]") : "gb-premium-surface text-[#475569] border-[#E2E8F0]"}`}>
                 {mode === "enabled" ? "תשלומים פעילים" : mode === "disabled" ? "ללא תשלום לכולם" : "עצירת הצטרפות"}
               </button>
             ))}
@@ -180,7 +180,7 @@ export default function AdminDealParticipationFees() {
           )}
           {pendingGlobalMode && (
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-3">
-              <div className="text-[12px] font-bold text-[#0F172A]">שינוי ל־{PARTICIPATION_MODE_LABEL[pendingGlobalMode]}</div>
+              <div className="text-[12px] font-bold text-foreground">שינוי ל־{PARTICIPATION_MODE_LABEL[pendingGlobalMode]}</div>
               <div className="text-[11px] text-muted-foreground">{PARTICIPATION_MODE_DESCRIPTION[pendingGlobalMode]}</div>
               <Input value={globalReason} onChange={(e) => setGlobalReason(e.target.value)} placeholder="סיבת השינוי, לדוגמה: תקופת השקה" />
               <div className="grid grid-cols-2 gap-2">
@@ -208,9 +208,9 @@ export default function AdminDealParticipationFees() {
               const draft = drafts[deal.id] ?? { mode: "inherit" as Mode, amount: "" };
               const busy = savingId === deal.id;
               return (
-                <div key={deal.id} className="bg-white border border-[#ECEEF2] rounded-2xl p-4 space-y-3">
+                <div key={deal.id} className="gb-premium-surface border border-border rounded-2xl p-4 space-y-3">
                   <div>
-                    <div className="font-extrabold text-[15px] text-[#0F172A]">{deal.title}</div>
+                    <div className="font-extrabold text-[15px] text-foreground">{deal.title}</div>
                     <div className="text-[12px] text-muted-foreground mt-0.5">סטטוס: {deal.status}</div>
                   </div>
 
@@ -235,7 +235,7 @@ export default function AdminDealParticipationFees() {
                           if (mode !== "enabled") void save(deal, next);
                         }}
                         disabled={busy}
-                        className={`h-10 rounded-xl border text-[12px] font-bold transition disabled:opacity-60 ${draft.mode === mode ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-white text-[#475569] border-[#E2E8F0]"}`}
+                        className={`h-10 rounded-xl border text-[12px] font-bold transition disabled:opacity-60 ${draft.mode === mode ? "gb-premium-cta text-white border-[var(--champagne)]" : "gb-premium-surface text-[#475569] border-[#E2E8F0]"}`}
                       >
                         {label}
                       </button>
@@ -262,7 +262,7 @@ export default function AdminDealParticipationFees() {
                     </div>
                   )}
                   {draft.mode === "inherit" && (
-                    <div className="rounded-xl bg-slate-50 text-slate-700 px-3 py-2 text-[12px] font-semibold">
+                    <div className="rounded-xl bg-background text-slate-700 px-3 py-2 text-[12px] font-semibold">
                       תמחור אוטומטי נשמר מיד בלחיצה.
                     </div>
                   )}

@@ -240,7 +240,7 @@ export default function SupplierMarketingTools() {
       <MobileShell>
         <BackHeader title={tplMeta.label} subtitle={dealTitle} />
         <div className="px-5 -mt-4 relative z-10 space-y-4 pb-32">
-          <button onClick={() => setSelected(null)} className="text-xs text-[#6B7280] flex items-center gap-1">
+          <button onClick={() => setSelected(null)} className="text-xs text-muted-foreground flex items-center gap-1">
             <ChevronRight className="h-3 w-3" /> חזרה לגלריה
           </button>
 
@@ -250,7 +250,7 @@ export default function SupplierMarketingTools() {
               <button
                 key={f}
                 onClick={async () => { setFormat(f); await ensureFormat(selected, f); }}
-                className={`flex-1 h-10 rounded-xl text-xs font-bold border transition ${format === f ? "bg-[#0E6B5A] text-white border-[#0E6B5A]" : "bg-white text-[#1F2937] border-[#ECEEF2]"}`}
+                className={`flex-1 h-10 rounded-xl text-xs font-bold border transition ${format === f ? "bg-[#0E6B5A] text-white border-[#0E6B5A]" : "gb-premium-surface text-foreground border-border"}`}
               >
                 {FORMAT_LABELS[f]}
               </button>
@@ -259,11 +259,11 @@ export default function SupplierMarketingTools() {
 
           {/* Preview */}
           <div className="gb-card p-3">
-            <div className={`w-full ${FORMAT_RATIO[format]} rounded-xl overflow-hidden bg-[#F4F6FA] flex items-center justify-center`}>
+            <div className={`w-full ${FORMAT_RATIO[format]} rounded-xl overflow-hidden bg-muted flex items-center justify-center`}>
               {url ? (
                 <img src={url} alt={tplMeta.label} className="w-full h-full object-contain" />
               ) : (
-                <div className="text-[#6B7280] text-sm flex flex-col items-center gap-2">
+                <div className="text-muted-foreground text-sm flex flex-col items-center gap-2">
                   <RefreshCw className="h-6 w-6 animate-spin" />
                   <span>מייצר {FORMAT_LABELS[format]}…</span>
                 </div>
@@ -320,7 +320,7 @@ export default function SupplierMarketingTools() {
                 onClick={() => { setSelected(t.key); setFormat("square"); }}
                 className="text-right group relative"
               >
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F4F6FA] border border-[#ECEEF2] shadow-sm group-hover:shadow-md transition">
+                <div className="relative aspect-square rounded-2xl overflow-hidden bg-muted border border-border shadow-sm group-hover:shadow-md transition">
                   {url ? (
                     <img src={url} alt={t.label} className="w-full h-full object-cover" />
                   ) : (
@@ -336,15 +336,15 @@ export default function SupplierMarketingTools() {
                   )}
                 </div>
                 <div className="mt-2">
-                  <div className="text-sm font-extrabold text-[#1F2937]">{t.label}</div>
-                  <div className="text-[11px] text-[#6B7280]">{t.description}</div>
+                  <div className="text-sm font-extrabold text-foreground">{t.label}</div>
+                  <div className="text-[11px] text-muted-foreground">{t.description}</div>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <Button onClick={regenerate} disabled={regenerating} variant="ghost" className="w-full h-11 rounded-[12px] text-[#6B7280]">
+        <Button onClick={regenerate} disabled={regenerating} variant="ghost" className="w-full h-11 rounded-[12px] text-muted-foreground">
           <RefreshCw className={`h-4 w-4 ml-2 ${regenerating ? "animate-spin" : ""}`} /> צור מחדש עם AI
         </Button>
 

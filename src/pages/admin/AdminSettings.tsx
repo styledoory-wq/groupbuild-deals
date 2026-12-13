@@ -46,28 +46,28 @@ export default function AdminSettings() {
 
   return (
     <MobileShell>
-      <div className="bg-[#F7F8FA] min-h-screen">
+      <div className="bg-background min-h-screen">
         <AdminPageHeader title="הגדרות" description="ניהול תצורה, משתמשים ותוכן המערכת" />
 
         <div dir="rtl" className="px-5 lg:px-8 pt-2 pb-24 max-w-6xl space-y-8">
           {SECTIONS.map((sec) => (
             <section key={sec.title}>
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8B94A3] mb-3 px-1">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-3 px-1">
                 {sec.title}
               </h2>
-              <div className="bg-white border border-[#EEF0F4] rounded-[16px] divide-y divide-[#F3F5F8] overflow-hidden">
+              <div className="gb-premium-surface border border-border rounded-[16px] divide-y divide-[#F3F5F8] overflow-hidden">
                 {sec.items.map((item) => (
                   <button
                     key={item.to}
                     onClick={() => navigate(item.to)}
-                    className="w-full flex items-center gap-3.5 px-5 py-4 text-right hover:bg-[#FAFBFC] transition-all duration-200 ease-out group"
+                    className="w-full flex items-center gap-3.5 px-5 py-4 text-right hover:bg-card transition-all duration-200 ease-out group"
                   >
-                    <span className="h-9 w-9 rounded-[10px] bg-[#F4F6FA] flex items-center justify-center shrink-0">
-                      <item.icon className="h-4 w-4 text-[#4B5563] group-hover:text-[#0E6B5A] transition-colors" strokeWidth={1.75} />
+                    <span className="h-9 w-9 rounded-[10px] bg-muted flex items-center justify-center shrink-0">
+                      <item.icon className="h-4 w-4 text-muted-foreground group-hover:text-[#0E6B5A] transition-colors" strokeWidth={1.75} />
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-[14px] text-[#0F172A] truncate">{item.title}</div>
-                      <div className="text-[12px] text-[#8B94A3] mt-0.5 truncate">{item.desc}</div>
+                      <div className="font-semibold text-[14px] text-foreground truncate">{item.title}</div>
+                      <div className="text-[12px] text-muted-foreground mt-0.5 truncate">{item.desc}</div>
                     </div>
                     <ArrowLeft className="h-4 w-4 text-[#C4CAD3] group-hover:text-[#0E6B5A] group-hover:-translate-x-0.5 transition-all duration-200 shrink-0" strokeWidth={1.75} />
                   </button>
@@ -77,16 +77,16 @@ export default function AdminSettings() {
           ))}
 
           <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8B94A3] mb-3 px-1 flex items-center gap-1.5">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-3 px-1 flex items-center gap-1.5">
               <FlaskConical className="h-3 w-3" strokeWidth={1.75} />
               פיצ׳רים בטא
             </h2>
-            <div className="bg-white border border-[#EEF0F4] rounded-[16px] divide-y divide-[#F3F5F8] overflow-hidden">
+            <div className="gb-premium-surface border border-border rounded-[16px] divide-y divide-[#F3F5F8] overflow-hidden">
               {FEATURE_FLAG_META.map((f) => (
                 <FeatureFlagRow key={f.key} flagKey={f.key} label={f.label} description={f.description} />
               ))}
             </div>
-            <p className="text-[11px] text-[#8B94A3] mt-2 px-1">
+            <p className="text-[11px] text-muted-foreground mt-2 px-1">
               הגדרות אלה נשמרות בדפדפן הנוכחי.
             </p>
           </section>
@@ -102,12 +102,12 @@ function FeatureFlagRow({ flagKey, label, description }: { flagKey: Parameters<t
   const enabled = useFeatureFlag(flagKey);
   return (
     <div className="w-full flex items-center gap-3.5 px-5 py-4 text-right">
-      <span className="h-9 w-9 rounded-[10px] bg-[#F4F6FA] flex items-center justify-center shrink-0">
-        <FlaskConical className="h-4 w-4 text-[#4B5563]" strokeWidth={1.75} />
+      <span className="h-9 w-9 rounded-[10px] bg-muted flex items-center justify-center shrink-0">
+        <FlaskConical className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
       </span>
       <div className="flex-1 min-w-0">
-        <div className="font-semibold text-[14px] text-[#0F172A] truncate">{label}</div>
-        <div className="text-[12px] text-[#8B94A3] mt-0.5">{description}</div>
+        <div className="font-semibold text-[14px] text-foreground truncate">{label}</div>
+        <div className="text-[12px] text-muted-foreground mt-0.5">{description}</div>
       </div>
       <Switch checked={enabled} onCheckedChange={(v) => setFlag(flagKey, v)} />
     </div>

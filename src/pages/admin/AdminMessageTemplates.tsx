@@ -92,7 +92,7 @@ export default function AdminMessageTemplates() {
               className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${
                 filter === k
                   ? "bg-[#0E6B5A] text-white border-[#0E6B5A]"
-                  : "bg-white text-[#0F172A] border-[#ECEEF2]"
+                  : "bg-white text-foreground border-border"
               }`}
             >
               {k === "any" ? "הכל" : AUDIENCE_LABEL[k]}
@@ -102,30 +102,30 @@ export default function AdminMessageTemplates() {
             onClick={() =>
               setEditor({ audience: filter === "any" ? "supplier" : (filter as Audience), title: "", subject: "", body: "" })
             }
-            className="mr-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#0F172A] text-white"
+            className="mr-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-bold gb-premium-cta text-white"
           >
             <Plus className="h-3.5 w-3.5" /> תבנית חדשה
           </button>
         </div>
 
         {loading ? (
-          <div className="text-center text-sm text-[#6B7280] py-8">טוען…</div>
+          <div className="text-center text-sm text-muted-foreground py-8">טוען…</div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-dashed border-[#ECEEF2] rounded-[14px] p-8 text-center text-sm text-[#6B7280]">
+          <div className="gb-premium-surface border border-dashed border-border rounded-[14px] p-8 text-center text-sm text-muted-foreground">
             אין תבניות עדיין. לחץ "תבנית חדשה" כדי להתחיל.
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {filtered.map((t) => (
-              <div key={t.id} className="bg-white border border-[#ECEEF2] rounded-[14px] p-4">
+              <div key={t.id} className="gb-premium-surface border border-border rounded-[14px] p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-[11px] font-extrabold text-[#0E6B5A]">{AUDIENCE_LABEL[t.audience]}</div>
-                    <div className="font-extrabold text-[14px] text-[#0F172A] truncate mt-0.5">{t.title}</div>
-                    {t.subject && <div className="text-[12px] text-[#6B7280] truncate mt-0.5">נושא: {t.subject}</div>}
+                    <div className="font-extrabold text-[14px] text-foreground truncate mt-0.5">{t.title}</div>
+                    {t.subject && <div className="text-[12px] text-muted-foreground truncate mt-0.5">נושא: {t.subject}</div>}
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    <button onClick={() => setEditor(t)} className="h-8 w-8 rounded-lg bg-[#F4F6FA] flex items-center justify-center" title="עריכה">
+                    <button onClick={() => setEditor(t)} className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center" title="עריכה">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button onClick={() => remove(t.id)} className="h-8 w-8 rounded-lg bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center" title="מחיקה">
@@ -163,7 +163,7 @@ function EditorSheet({
 }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl p-5 space-y-3 max-h-[90dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="gb-premium-surface w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl p-5 space-y-3 max-h-[90dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="font-extrabold text-[16px]">{value.id ? "עריכת תבנית" : "תבנית חדשה"}</h2>
           <button className="tap-target" onClick={onClose}><X className="h-5 w-5" /></button>
@@ -172,7 +172,7 @@ function EditorSheet({
         <select
           value={value.audience || "supplier"}
           onChange={(e) => onChange({ ...value, audience: e.target.value as Audience })}
-          className="w-full h-11 px-3 rounded-xl border border-[#ECEEF2] bg-white text-[14px]"
+          className="w-full h-11 px-3 rounded-xl border border-border gb-premium-surface text-[14px]"
         >
           <option value="supplier">ספקים</option>
           <option value="resident">דיירים</option>
@@ -183,24 +183,24 @@ function EditorSheet({
         <input
           value={value.title || ""}
           onChange={(e) => onChange({ ...value, title: e.target.value })}
-          className="w-full h-11 px-3 rounded-xl border border-[#ECEEF2] bg-white text-[14px]"
+          className="w-full h-11 px-3 rounded-xl border border-border gb-premium-surface text-[14px]"
           placeholder="לדוגמה: תזכורת השלמת פרופיל"
         />
         <label className="block text-[12px] font-bold">נושא מייל</label>
         <input
           value={value.subject || ""}
           onChange={(e) => onChange({ ...value, subject: e.target.value })}
-          className="w-full h-11 px-3 rounded-xl border border-[#ECEEF2] bg-white text-[14px]"
+          className="w-full h-11 px-3 rounded-xl border border-border gb-premium-surface text-[14px]"
           placeholder="שורת הנושא במייל"
         />
         <label className="block text-[12px] font-bold">תוכן ההודעה</label>
         <textarea
           value={value.body || ""}
           onChange={(e) => onChange({ ...value, body: e.target.value })}
-          className="w-full min-h-[160px] p-3 rounded-xl border border-[#ECEEF2] bg-white text-[14px] leading-relaxed"
+          className="w-full min-h-[160px] p-3 rounded-xl border border-border gb-premium-surface text-[14px] leading-relaxed"
           placeholder="ניתן להשתמש במשתנה {{name}} — יוחלף בשם הנמען."
         />
-        <p className="text-[11px] text-[#6B7280]">משתנה זמין: <code>{"{{name}}"}</code></p>
+        <p className="text-[11px] text-muted-foreground">משתנה זמין: <code>{"{{name}}"}</code></p>
         <button onClick={onSave} className="w-full h-11 rounded-xl bg-[#0E6B5A] text-white font-bold">שמור</button>
       </div>
     </div>
@@ -316,7 +316,7 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div className="bg-white w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl p-5 max-h-[92dvh] overflow-y-auto space-y-3" onClick={(e) => e.stopPropagation()}>
+      <div className="gb-premium-surface w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl p-5 max-h-[92dvh] overflow-y-auto space-y-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[11px] font-extrabold text-[#0E6B5A]">{AUDIENCE_LABEL[template.audience]}</div>
@@ -325,7 +325,7 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
           <button className="tap-target" onClick={onClose}><X className="h-5 w-5" /></button>
         </div>
 
-        <div className="bg-[#F8FAFC] border border-[#ECEEF2] rounded-xl p-3 text-[13px] text-[#334155] whitespace-pre-wrap">
+        <div className="bg-[#F8FAFC] border border-border rounded-xl p-3 text-[13px] text-[#334155] whitespace-pre-wrap">
           {template.body}
         </div>
 
@@ -335,7 +335,7 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="חיפוש נמען לפי שם / מייל / טלפון"
-            className="w-full h-11 pr-9 pl-3 rounded-xl border border-[#ECEEF2] bg-white text-[14px]"
+            className="w-full h-11 pr-9 pl-3 rounded-xl border border-border gb-premium-surface text-[14px]"
           />
         </div>
 
@@ -343,21 +343,21 @@ function SendSheet({ template, onClose }: { template: Template; onClose: () => v
           <button onClick={toggleAll} className="tap-target text-[#0E6B5A] font-bold">
             {selectedList.length === filtered.length && filtered.length ? "בטל הכל" : "בחר הכל"}
           </button>
-          <span className="text-[#6B7280]">נבחרו {selectedList.length} מתוך {filtered.length}</span>
+          <span className="text-muted-foreground">נבחרו {selectedList.length} מתוך {filtered.length}</span>
         </div>
 
-        <div className="border border-[#ECEEF2] rounded-xl max-h-64 overflow-y-auto divide-y divide-[#F1F3F7]">
+        <div className="border border-border rounded-xl max-h-64 overflow-y-auto divide-y divide-[#F1F3F7]">
           {loading ? (
-            <div className="p-4 text-center text-sm text-[#6B7280]">טוען נמענים…</div>
+            <div className="p-4 text-center text-sm text-muted-foreground">טוען נמענים…</div>
           ) : filtered.length === 0 ? (
-            <div className="p-4 text-center text-sm text-[#6B7280]">אין נמענים</div>
+            <div className="p-4 text-center text-sm text-muted-foreground">אין נמענים</div>
           ) : (
             filtered.map((r) => (
               <label key={r.id} className="flex items-center gap-3 px-3 py-2.5 cursor-pointer">
                 <input type="checkbox" checked={!!selected[r.id]} onChange={() => toggle(r.id)} className="h-4 w-4" />
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-bold truncate">{r.name}</div>
-                  <div className="text-[11px] text-[#6B7280] truncate">
+                  <div className="text-[11px] text-muted-foreground truncate">
                     {r.email || "— אין מייל"} · {r.phone || "— אין טלפון"}
                   </div>
                 </div>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search, ChevronDown, X, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { premiumCategoryImage } from "@/lib/premiumStageIcons";
 
 interface Category {
   id: string;
@@ -205,7 +206,7 @@ export function CategoryMultiPicker({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9E5E1] bg-[#F6FAF9] px-2.5 py-1.5 text-[12px] font-medium text-[#0B5F50] transition-colors hover:border-[#0E6B5A]/40 hover:bg-[#EEF7F4]"
                 aria-label={`הסר ${c.name}`}
               >
-                <span className="text-[13px] leading-none opacity-70" aria-hidden>{c.icon}</span>
+                <img src={premiumCategoryImage(c.id, c.name)} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-cover" loading="lazy" decoding="async" />
                 <span>{c.name}</span>
                 <X className="h-3 w-3 text-[#64748B]" />
               </button>
@@ -251,9 +252,7 @@ export function CategoryMultiPicker({
                   <ChevronDown
                     className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`}
                   />
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E6EAF0] bg-[#F8FAFC] text-[15px] leading-none opacity-75" aria-hidden>
-                    {d.icon}
-                  </span>
+                  <img src={premiumCategoryImage(d.id, d.name)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl border border-border object-cover" loading="lazy" decoding="async" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] font-semibold text-[#0F172A]">{d.name}</span>
                     <span className="block text-[11px] font-medium text-[#64748B]">
@@ -291,9 +290,7 @@ export function CategoryMultiPicker({
                     groupEntries.map(([gid, g]) => (
                       <div key={gid}>
                         <div className="mb-2 flex items-center gap-2 px-1 text-[11px] font-semibold text-[#64748B]">
-                          <span className="grid h-5 w-5 place-items-center rounded-md bg-[#F1F5F9] text-[12px] leading-none opacity-70" aria-hidden>
-                            {g.icon}
-                          </span>
+                          <img src={premiumCategoryImage(gid, g.name)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg object-cover" loading="lazy" decoding="async" />
                           <span>{g.name}</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -326,14 +323,7 @@ function LeafChip({ c, active, onClick }: { c: Category; active: boolean; onClic
           : "bg-white border-[#E2E8F0] text-[#1F2937] hover:border-[#0E6B5A]/35 hover:bg-[#F8FCFB]"
       }`}
     >
-      <span
-        className={`grid h-5 w-5 shrink-0 place-items-center rounded-md text-[13px] leading-none ${
-          active ? "bg-white/70 opacity-80" : "bg-[#F1F5F9] opacity-65"
-        }`}
-        aria-hidden
-      >
-        {c.icon}
-      </span>
+      <img src={premiumCategoryImage(c.id, c.name)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async" />
       <span>{c.name}</span>
       {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#0E6B5A]" />}
     </button>

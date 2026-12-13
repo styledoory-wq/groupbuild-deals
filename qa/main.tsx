@@ -1,0 +1,20 @@
+import { createRoot } from "react-dom/client";
+import App from "../src/App";
+import { AppErrorBoundary } from "../src/components/AppErrorBoundary";
+import { seedShowcaseProject } from "../src/lib/showcase";
+import "../src/index.css";
+import "../src/styles/design-tokens.css";
+import "../src/styles/premium-cards.css";
+import "../src/styles/premium-projects.css";
+import "../src/styles/premium-search.css";
+import "../src/styles/premium-dock.css";
+import "../src/styles/reference-design.css";
+import "@fontsource/heebo/400.css";
+import "@fontsource/heebo/600.css";
+import "@fontsource/heebo/700.css";
+import "@fontsource/heebo/800.css";
+import "@fontsource/heebo/900.css";
+
+document.documentElement.dataset.qaPath = location.pathname;
+seedShowcaseProject();
+createRoot(document.getElementById("root")!).render(<AppErrorBoundary><App /></AppErrorBoundary>);

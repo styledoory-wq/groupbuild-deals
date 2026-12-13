@@ -89,7 +89,7 @@ export default function MyCredits() {
                 <button
                   type="button"
                   onClick={() => setInviteOpen(true)}
-                  className="mt-4 w-full h-12 rounded-2xl bg-white border border-[#0E6B5A]/25 text-[#0E6B5A] text-[13px] font-semibold inline-flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
+                  className="mt-4 w-full h-12 rounded-2xl gb-premium-surface border border-[#0E6B5A]/25 text-[#0E6B5A] text-[13px] font-semibold inline-flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
                 >
                   <Gift className="h-4 w-4" strokeWidth={2.2} />
                   הזמן בעל מקצוע
@@ -104,7 +104,7 @@ export default function MyCredits() {
                   {txs.map((tx) => (
                     <div
                       key={tx.id}
-                      className="bg-white rounded-2xl border border-[#E5E5EA] shadow-sm px-4 py-3 flex items-center justify-between gap-3"
+                      className="gb-premium-surface rounded-2xl border border-[#E5E5EA] shadow-sm px-4 py-3 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 text-right">
                         <div className="text-[13px] font-semibold text-[#1C1C1E] truncate">
@@ -136,7 +136,7 @@ export default function MyCredits() {
                   {referrals.map((ref) => (
                     <div
                       key={ref.id}
-                      className="bg-white rounded-2xl border border-[#E5E5EA] shadow-sm px-4 py-3 text-right"
+                      className="gb-premium-surface rounded-2xl border border-[#E5E5EA] shadow-sm px-4 py-3 text-right"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -195,7 +195,7 @@ function SectionTitle({
 
 function EmptyBlock({ text }: { text: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E5E5EA] px-4 py-8 text-center">
+    <div className="gb-premium-surface rounded-2xl border border-[#E5E5EA] px-4 py-8 text-center">
       <p className="text-[13px] text-[#8E8E93] font-medium">{text}</p>
     </div>
   );

@@ -249,12 +249,12 @@ export default function ResidentProfileEdit() {
                   className={`text-right rounded-[14px] p-3 border transition-all active:scale-[0.98] ${
                     active
                       ? "border-[#0E6B5A] bg-[#E8F1EE] text-[#0E6B5A] shadow-sm"
-                      : "bg-white border-[#ECEEF2] text-[#1F2937]"
+                      : "bg-white border-border text-foreground"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 mb-1.5 ${active ? "text-[#0E6B5A]" : "text-[#6B7280]"}`} />
+                  <Icon className={`h-4 w-4 mb-1.5 ${active ? "text-[#0E6B5A]" : "text-muted-foreground"}`} />
                   <div className="text-[13px] font-extrabold leading-tight">{j.title}</div>
-                  <div className={`text-[10.5px] mt-1 leading-tight ${active ? "text-[#0E6B5A]/80" : "text-[#6B7280]"}`}>
+                  <div className={`text-[10.5px] mt-1 leading-tight ${active ? "text-[#0E6B5A]/80" : "text-muted-foreground"}`}>
                     {j.description}
                   </div>
                 </button>
@@ -281,11 +281,11 @@ export default function ResidentProfileEdit() {
                   className={`text-right rounded-[14px] p-3 border transition-all active:scale-[0.98] ${
                     active
                       ? "border-transparent text-white shadow-[0_6px_16px_-8px_rgba(10,31,61,0.35)]"
-                      : "bg-white border-[#ECEEF2] text-[#1F2937]"
+                      : "bg-white border-border text-foreground"
                   }`}
                   style={active ? { background: s.accent } : undefined}
                 >
-                  <div className={`text-[10px] font-bold tracking-wide ${active ? "text-white/80" : "text-[#6B7280]"}`}>שלב {s.index}</div>
+                  <div className={`text-[10px] font-bold tracking-wide ${active ? "text-white/80" : "text-muted-foreground"}`}>שלב {s.index}</div>
                   <div className="text-[13px] font-extrabold leading-tight mt-0.5">{s.title}</div>
                 </button>
               );

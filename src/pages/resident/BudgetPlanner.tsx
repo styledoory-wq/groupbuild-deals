@@ -38,9 +38,9 @@ const TRACKS: { key: Track; label: string; desc: string; icon: typeof Home; tint
 const finishOptions: FinishLevel[] = ["basic", "standard", "premium", "luxury"];
 const regionOptions: Region[] = ["north", "haifa", "sharon", "center", "jerusalem", "south"];
 
-const FIELD_LABEL = "block text-[11.5px] font-extrabold text-[#6B7280] mb-1.5 tracking-wide";
-const FIELD_INPUT = "h-12 bg-white border border-[#ECEEF2] rounded-[18px] text-[14px] font-medium text-[#1F2937] text-right focus-visible:outline-none focus-visible:border-[#0E6B5A] focus-visible:ring-[3px] focus-visible:ring-[#0E6B5A]/15 transition";
-const FIELD_TRIGGER = "h-12 bg-white border border-[#ECEEF2] rounded-[18px] text-[14px] font-medium text-[#1F2937] focus:outline-none focus:border-[#0E6B5A] focus:ring-[3px] focus:ring-[#0E6B5A]/15";
+const FIELD_LABEL = "block text-[11.5px] font-extrabold text-muted-foreground mb-1.5 tracking-wide";
+const FIELD_INPUT = "h-12 gb-premium-surface border border-border rounded-[18px] text-[14px] font-medium text-foreground text-right focus-visible:outline-none focus-visible:border-[#0E6B5A] focus-visible:ring-[3px] focus-visible:ring-[#0E6B5A]/15 transition";
+const FIELD_TRIGGER = "h-12 gb-premium-surface border border-border rounded-[18px] text-[14px] font-medium text-foreground focus:outline-none focus:border-[#0E6B5A] focus:ring-[3px] focus:ring-[#0E6B5A]/15";
 
 function FieldGrid({ children }: { children: React.ReactNode }) {
   return <div className="grid grid-cols-2 gap-3">{children}</div>;
@@ -154,7 +154,7 @@ export default function BudgetPlanner() {
 
         {!track && (
           <div className="space-y-3">
-            <div className="text-[13px] font-bold text-[#1F2937]" style={{ fontFamily: "'Urbanist'" }}>בחר מסלול</div>
+            <div className="text-[13px] font-bold text-foreground" style={{ fontFamily: "'Urbanist'" }}>בחר מסלול</div>
             <div className="grid grid-cols-2 gap-3">
               {TRACKS.map((t) => {
                 const Icon = t.icon;
@@ -168,8 +168,8 @@ export default function BudgetPlanner() {
                     <div className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#FFFFFF", boxShadow: `0 4px 10px -4px ${t.ring}` }}>
                       <Icon className="h-5 w-5" strokeWidth={2.2} style={{ color: t.accent }} />
                     </div>
-                    <div className="font-extrabold text-[14px] text-[#1F2937] leading-tight" style={{ fontFamily: "'Urbanist'" }}>{t.label}</div>
-                    <div className="text-[11px] text-[#6B7280] leading-snug">{t.desc}</div>
+                    <div className="font-extrabold text-[14px] text-foreground leading-tight" style={{ fontFamily: "'Urbanist'" }}>{t.label}</div>
+                    <div className="text-[11px] text-muted-foreground leading-snug">{t.desc}</div>
                   </button>
                 );
               })}
@@ -186,13 +186,13 @@ export default function BudgetPlanner() {
                 <span className="h-2 w-2 rounded-full" style={{ background: theme.accent }} />
                 {theme.label}
               </div>
-              <button onClick={reset} className="text-[12px] text-[#6B7280] flex items-center gap-1 hover:text-[#1F2937] bg-white border border-[#ECEEF2] rounded-full px-3 py-1.5 shadow-sm">
+              <button onClick={reset} className="text-[12px] text-muted-foreground flex items-center gap-1 hover:text-foreground gb-premium-surface border border-border rounded-full px-3 py-1.5 shadow-sm">
                 <RefreshCw className="h-3.5 w-3.5" /> החלף מסלול
               </button>
             </div>
 
             {/* Mode toggle */}
-            <div className="bg-white rounded-full p-1 border border-[#ECEEF2] flex gap-1 shadow-[0_2px_10px_-4px_rgba(10,31,61,0.06)]">
+            <div className="gb-premium-surface rounded-full p-1 border border-border flex gap-1 shadow-[0_2px_10px_-4px_rgba(10,31,61,0.06)]">
               {([
                 { key: "quick", label: "מהיר", desc: "טופס קצר · דיוק ±28%", icon: Zap },
                 { key: "wizard", label: "אשף מדויק", desc: "5-7 שלבים · דיוק ±10%", icon: Sparkles },
@@ -229,15 +229,15 @@ export default function BudgetPlanner() {
                 onCancel={() => setWizardOpen(false)}
               />
             ) : (
-            <div className="bg-white rounded-[24px] p-5 border border-[#ECEEF2] shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)] space-y-4">
+            <div className="gb-premium-surface rounded-[24px] p-5 border border-border shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)] space-y-4">
               {(() => {
                 const SwitchRow = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
                   <button
                     type="button"
                     onClick={() => onChange(!checked)}
-                    className="w-full flex items-center justify-between bg-[var(--page-bg)] border border-[#ECEEF2] rounded-xl p-3.5 hover:border-[#D1D5DB] transition text-right"
+                    className="w-full flex items-center justify-between bg-[var(--page-bg)] border border-border rounded-xl p-3.5 hover:border-[#D1D5DB] transition text-right"
                   >
-                    <span className="text-[13.5px] font-bold text-[#1F2937]">{label}</span>
+                    <span className="text-[13.5px] font-bold text-foreground">{label}</span>
                     <Switch
                       checked={checked}
                       onCheckedChange={onChange}

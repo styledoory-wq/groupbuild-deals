@@ -54,15 +54,15 @@ export default function DeleteAccount() {
         </div>
 
         <div className="px-5 pt-6">
-          <div className="bg-white rounded-[24px] border border-[#FECACA] shadow-[0_8px_24px_-12px_rgba(220,38,38,0.18)] p-6">
+          <div className="gb-premium-surface rounded-[24px] border border-[#FECACA] shadow-[0_8px_24px_-12px_rgba(220,38,38,0.18)] p-6">
             <div className="flex flex-col items-center text-center">
               <div className="h-14 w-14 rounded-full bg-[#FEE2E2] flex items-center justify-center">
                 <AlertTriangle className="h-7 w-7 text-[#DC2626]" strokeWidth={2.2} />
               </div>
-              <h1 className="mt-4 text-[22px] font-extrabold text-[#1F2937] tracking-tight">
+              <h1 className="mt-4 text-[22px] font-extrabold text-foreground tracking-tight">
                 מחיקת חשבון
               </h1>
-              <p className="mt-2 text-[14px] text-[#6B7280] leading-relaxed">
+              <p className="mt-2 text-[14px] text-muted-foreground leading-relaxed">
                 פעולה זו תמחק את החשבון שלך לצמיתות, יחד עם כל הנתונים האישיים,
                 ההתראות, המועדפים, התמונה והגישה לאפליקציה. לא ניתן לבטל את הפעולה.
               </p>
@@ -76,14 +76,14 @@ export default function DeleteAccount() {
             </ul>
 
             <div className="mt-6">
-              <label className="block text-[13px] font-semibold text-[#1F2937] mb-2">
+              <label className="block text-[13px] font-semibold text-foreground mb-2">
                 כדי לאשר, הקלד <span className="text-[#DC2626] font-extrabold">{CONFIRM_PHRASE}</span> בשדה הבא:
               </label>
               <input
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder={CONFIRM_PHRASE}
-                className="w-full h-12 rounded-2xl border border-[#ECEEF2] px-4 text-right text-[15px] font-semibold text-[#1F2937] focus:outline-none focus:border-[#DC2626]"
+                className="w-full h-12 rounded-2xl border border-border px-4 text-right text-[15px] font-semibold text-foreground focus:outline-none focus:border-[#DC2626]"
                 autoComplete="off"
               />
             </div>
@@ -103,7 +103,7 @@ export default function DeleteAccount() {
 
             <button
               onClick={() => navigate(-1)}
-              className="mt-3 w-full h-[48px] rounded-2xl flex items-center justify-center bg-[var(--page-bg)] text-[#1F2937] font-bold text-[14px]"
+              className="mt-3 w-full h-[48px] rounded-2xl flex items-center justify-center bg-[var(--page-bg)] text-foreground font-bold text-[14px]"
             >
               ביטול
             </button>

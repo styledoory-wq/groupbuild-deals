@@ -27,9 +27,9 @@ const BRAND = "#0E6B5A";
 
 const sectionLabel = "text-[12px] font-extrabold text-slate-700 tracking-wide mb-3";
 const floatCard =
-  "rounded-2xl border border-slate-200/90 bg-white shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22),0_2px_8px_-4px_rgba(15,23,42,0.08)]";
+  "rounded-2xl border border-border gb-premium-surface shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22),0_2px_8px_-4px_rgba(15,23,42,0.08)]";
 const softBtn =
-  "flex rounded-2xl bg-white border border-slate-200 shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)] text-slate-900 text-xs font-extrabold items-center justify-center gap-1.5 active:scale-[0.97] transition-transform";
+  "flex rounded-2xl gb-premium-surface border border-border shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)] text-foreground text-xs font-extrabold items-center justify-center gap-1.5 active:scale-[0.97] transition-transform";
 
 interface DbSupplier {
   id: string;
@@ -348,15 +348,15 @@ export default function SupplierProfile() {
           <button
             type="button"
             onClick={() => smartBack()}
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-500 mb-4"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted-foreground mb-4"
           >
             <ArrowRight className="h-4 w-4" />
             חזרה
           </button>
-          <h1 className="text-[22px] font-extrabold text-slate-900 mb-2">
+          <h1 className="text-[22px] font-extrabold text-foreground mb-2">
             {loadError ? "אירעה שגיאה בטעינת הספק" : "העסק לא נמצא (404)"}
           </h1>
-          <p className="text-sm text-slate-500 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             {loadError
               ? loadError
               : "ייתכן שהעסק הוסר, בהמתנה לאישור, או שהכתובת שגויה. גלו עסקים מומלצים בקטגוריות שלנו."}
@@ -409,19 +409,19 @@ export default function SupplierProfile() {
         })}</script>
       </Helmet>
 
-      <div className="bg-[#EEF1F4] min-h-screen" dir="rtl">
+      <div className="bg-background min-h-screen" dir="rtl">
         {/* Hero — logo first, centered */}
         <div className="px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
           <button
             type="button"
             onClick={() => smartBack()}
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-500 mb-3 active:opacity-70"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted-foreground mb-3 active:opacity-70"
           >
             <ArrowRight className="h-4 w-4" />
             חזרה
           </button>
 
-          <div className={`${floatCard} px-4 pt-7 pb-5 text-center`}>
+          <div className={`gb-supplier-profile-identity ${floatCard} px-4 pt-7 pb-5 text-center`}>
             <div className="flex justify-center mb-4">
               <div
                 className="rounded-full p-1.5"
@@ -440,7 +440,7 @@ export default function SupplierProfile() {
               field="business_name"
               value={supplier.business_name}
               as="h1"
-              className="block text-[24px] font-extrabold text-slate-900 tracking-tight leading-tight mb-2"
+              className="block text-[24px] font-extrabold text-foreground tracking-tight leading-tight mb-2"
             />
             <div className="flex justify-center">
               <SupplierRatingBadge supplierId={supplier.id} variant="stars" />
@@ -478,7 +478,7 @@ export default function SupplierProfile() {
                 התקשר
               </a>
             ) : (
-              <div className="h-14 w-full rounded-2xl bg-white text-[11px] text-slate-500 flex items-center justify-center border border-slate-200">
+              <div className="h-14 w-full rounded-2xl gb-premium-surface text-[11px] text-muted-foreground flex items-center justify-center border border-border">
                 אין טלפון
               </div>
             )}
@@ -530,7 +530,7 @@ export default function SupplierProfile() {
             <section className={`${floatCard} p-3`}>
               <div className="flex items-center justify-between px-1 mb-2.5">
                 <h2 className={`${sectionLabel} mb-0`}>גלריית עבודות</h2>
-                <span className="text-[11px] font-bold text-slate-500">{gallery.length} תמונות</span>
+                <span className="text-[11px] font-bold text-muted-foreground">{gallery.length} תמונות</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {gallery.slice(0, 6).map((g) => (
@@ -538,7 +538,7 @@ export default function SupplierProfile() {
                     key={g.id}
                     type="button"
                     onClick={() => setLightbox(g.image_url)}
-                    className="aspect-square w-full overflow-hidden rounded-xl border border-slate-200 transition-transform active:scale-[0.98]"
+                    className="aspect-square w-full overflow-hidden rounded-xl border border-border transition-transform active:scale-[0.98]"
                   >
                     <SmartImg src={g.image_url} size="card" alt={g.caption ?? "עבודה"} className="h-full w-full object-cover" />
                   </button>
@@ -552,7 +552,7 @@ export default function SupplierProfile() {
             <section ref={dealsRef} className={`${floatCard} p-4 scroll-mt-20`}>
               <h2 className={`${sectionLabel} flex items-center gap-1.5`}>
                 <Tag className="h-3.5 w-3.5" style={{ color: BRAND }} /> ההצעות הפעילות
-                <span className="text-slate-500 font-medium">· {deals.length}</span>
+                <span className="text-muted-foreground font-medium">· {deals.length}</span>
               </h2>
               <div className="grid grid-cols-2 gap-2.5">
                 {deals.map((d) => {
@@ -576,10 +576,10 @@ export default function SupplierProfile() {
                   return (
                     <div
                       key={c.id}
-                      className="w-[30%] min-w-[88px] max-w-[110px] rounded-2xl border border-slate-200 bg-[#F4F7F6] px-1.5 py-3 flex flex-col items-center gap-1.5 text-center shadow-[0_4px_12px_-6px_rgba(15,23,42,0.16)]"
+                      className="w-[30%] min-w-[88px] max-w-[110px] rounded-2xl border border-border bg-muted px-1.5 py-3 flex flex-col items-center gap-1.5 text-center shadow-[0_4px_12px_-6px_rgba(15,23,42,0.16)]"
                     >
                       <Icon size={22} strokeWidth={1.8} className="text-[#0E6B5A]" aria-hidden />
-                      <span className="text-[10px] font-extrabold text-slate-900 leading-snug line-clamp-2">{c.name}</span>
+                      <span className="text-[10px] font-extrabold text-foreground leading-snug line-clamp-2">{c.name}</span>
                     </div>
                   );
                 })}
@@ -607,7 +607,7 @@ export default function SupplierProfile() {
                   {serviceAreas.map((name) => (
                     <span
                       key={name}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-extrabold bg-[#F4F7F6] text-slate-800 border border-slate-200"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-extrabold bg-muted text-foreground border border-border"
                     >
                       {name}
                     </span>
@@ -652,19 +652,19 @@ export default function SupplierProfile() {
             <h2 className={`${sectionLabel} flex items-center justify-center gap-1.5`}>
               <Star className="h-3.5 w-3.5" style={{ color: BRAND }} /> המלצות
               {reviews.length > 0 && (
-                <span className="text-slate-500 font-medium">· {reviews.length}</span>
+                <span className="text-muted-foreground font-medium">· {reviews.length}</span>
               )}
             </h2>
             {reviews.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F4F7F6] px-4 py-6 text-center">
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-muted px-4 py-6 text-center">
                 <div
                   className="mx-auto mb-2.5 h-11 w-11 rounded-full grid place-items-center"
                   style={{ background: "rgba(14,107,90,0.12)", color: BRAND }}
                 >
                   <Star className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-extrabold text-slate-800">עדיין אין המלצות</p>
-                <p className="mt-1 text-[12px] text-slate-500 leading-relaxed">
+                <p className="text-sm font-extrabold text-foreground">עדיין אין המלצות</p>
+                <p className="mt-1 text-[12px] text-muted-foreground leading-relaxed">
                   לקוחות שעבדו עם {supplier.business_name} יוכלו לשתף כאן חוות דעת.
                 </p>
               </div>
@@ -672,9 +672,9 @@ export default function SupplierProfile() {
               <>
                 <div className="space-y-3">
                   {(showAllReviews ? reviews : reviews.slice(0, 3)).map((r) => (
-                    <div key={r.id} className="rounded-2xl bg-[#F4F7F6] border border-slate-200 p-3 text-start">
+                    <div key={r.id} className="rounded-2xl bg-muted border border-border p-3 text-start">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-sm font-bold text-slate-900">{r.reviewer_name || "דייר"}</span>
+                        <span className="text-sm font-bold text-foreground">{r.reviewer_name || "דייר"}</span>
                         <div className="flex items-center gap-0.5">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star
@@ -687,7 +687,7 @@ export default function SupplierProfile() {
                       {r.comment && (
                         <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{r.comment}</p>
                       )}
-                      <div className="text-fs-xs text-slate-500 mt-1.5">
+                      <div className="text-fs-xs text-muted-foreground mt-1.5">
                         {new Date(r.created_at).toLocaleDateString("he-IL")}
                       </div>
                     </div>
@@ -697,7 +697,7 @@ export default function SupplierProfile() {
                   <button
                     type="button"
                     onClick={() => setShowAllReviews((v) => !v)}
-                    className="mt-3 w-full h-10 rounded-2xl text-sm font-extrabold bg-white border border-slate-200 shadow-sm active:scale-[0.98] transition-transform"
+                    className="mt-3 w-full h-10 rounded-2xl text-sm font-extrabold gb-premium-surface border border-border shadow-sm active:scale-[0.98] transition-transform"
                     style={{ color: BRAND }}
                   >
                     {showAllReviews ? "הצג פחות" : `הצג עוד (${reviews.length - 3})`}
@@ -736,7 +736,7 @@ export default function SupplierProfile() {
                 התקשר
               </a>
             ) : (
-              <div className="flex-1 h-12 rounded-2xl bg-slate-200 text-slate-500 text-sm inline-flex items-center justify-center">
+              <div className="flex-1 h-12 rounded-2xl bg-slate-200 text-muted-foreground text-sm inline-flex items-center justify-center">
                 אין ערוץ קשר
               </div>
             )}
@@ -744,7 +744,7 @@ export default function SupplierProfile() {
               onClick={handleInterest}
               disabled={submitting || interested}
               variant="outline"
-              className="flex-1 h-12 rounded-2xl border-2 font-extrabold bg-white shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)]"
+              className="flex-1 h-12 rounded-2xl border-2 font-extrabold gb-premium-surface shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)]"
               style={{ borderColor: BRAND, color: BRAND }}
             >
               {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : interested ? "✓ נרשם" : "קבל כמה הצעות"}
@@ -790,7 +790,7 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
   if (rows.length === 0 && !legacyUrl) return null;
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 bg-white shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22),0_2px_8px_-4px_rgba(15,23,42,0.08)] p-4 space-y-2">
+    <section className="rounded-2xl border border-border gb-premium-surface shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22),0_2px_8px_-4px_rgba(15,23,42,0.08)] p-4 space-y-2">
       <h2 className="text-[12px] font-extrabold text-slate-700 tracking-wide mb-3 flex items-center gap-1.5">
         <FileText className="h-3.5 w-3.5" style={{ color: BRAND }} /> קטלוגים
       </h2>
@@ -803,7 +803,7 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
               href={r.file_url}
               target="_blank"
               rel="noreferrer noopener"
-              className="flex items-center gap-3 p-3 rounded-2xl bg-[#F4F7F6] border border-slate-200 transition-transform active:scale-[0.98]"
+              className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border transition-transform active:scale-[0.98]"
             >
               <div
                 className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 text-white"
@@ -812,9 +812,9 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
                 <FileText className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-extrabold truncate flex items-center gap-1.5 text-slate-900">
+                <div className="text-sm font-extrabold truncate flex items-center gap-1.5 text-foreground">
                   <span className="truncate">{r.name}</span>
-                  <span className="text-fs-xs font-bold px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 shrink-0">
+                  <span className="text-fs-xs font-bold px-1.5 py-0.5 rounded-md gb-premium-surface border border-border text-slate-600 shrink-0">
                     {isLink ? "קישור" : "PDF"}
                   </span>
                 </div>
@@ -825,7 +825,7 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
                   {isLink ? "צפייה בקטלוג ↗" : "צפייה בקטלוג"}
                 </div>
               </div>
-              <ExternalLink className="h-4 w-4 text-slate-500 shrink-0" />
+              <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
             </a>
           );
         })}
@@ -834,7 +834,7 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
             href={legacyUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center gap-3 p-3 rounded-2xl bg-[#F4F7F6] border border-slate-200 transition-transform active:scale-[0.98]"
+            className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border transition-transform active:scale-[0.98]"
           >
             <div
               className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 text-white"
@@ -843,10 +843,10 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
               <FileText className="h-4 w-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-extrabold truncate text-slate-900">צפייה בקטלוג</div>
+              <div className="text-sm font-extrabold truncate text-foreground">צפייה בקטלוג</div>
               <div className="text-fs-xs text-slate-600">PDF · ייפתח בכרטיסיה חדשה</div>
             </div>
-            <ExternalLink className="h-4 w-4 text-slate-500 shrink-0" />
+            <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
           </a>
         )}
       </div>
@@ -885,9 +885,9 @@ function CompactDealCard({
   return (
     <Link
       to={`/resident/deals/${deal.id}`}
-      className="group block bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.2)] hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.28)] transition-all active:scale-[0.98]"
+      className="group block gb-premium-surface rounded-2xl overflow-hidden border border-border shadow-[0_8px_20px_-12px_rgba(15,23,42,0.2)] hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.28)] transition-all active:scale-[0.98]"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F7F6]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
         {cover ? (
           <SmartImg
             src={cover}
@@ -913,7 +913,7 @@ function CompactDealCard({
         )}
       </div>
       <div className="p-2.5">
-        <h3 className="text-[12px] font-semibold text-slate-900 leading-snug line-clamp-2 min-h-[2.4em] mb-1">
+        <h3 className="text-[12px] font-semibold text-foreground leading-snug line-clamp-2 min-h-[2.4em] mb-1">
           {deal.title}
         </h3>
         <div className="text-[13px] font-extrabold leading-tight truncate" style={{ color: BRAND }}>

@@ -37,10 +37,10 @@ const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error && error.message ? error.message : fallback;
 
-const CARD = "bg-white rounded-[20px] border border-[#ECEEF2] shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)]";
+const CARD = "gb-premium-surface rounded-[20px] border border-border shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_3px_rgba(0,0,0,0.06)]";
 const CHIP_BASE = "text-[12px] px-3 py-1.5 rounded-full border font-bold transition-colors";
 const CHIP_ACTIVE = "bg-[#0E6B5A] text-white border-[#0E6B5A]";
-const CHIP_IDLE = "bg-white border-[#ECEEF2] text-[#6B7280]";
+const CHIP_IDLE = "bg-white border-border text-muted-foreground";
 
 export default function MyDocuments() {
   const askConfirm = useConfirm();
@@ -162,7 +162,7 @@ export default function MyDocuments() {
       <div className="px-5 mt-2 space-y-4" dir="rtl">
         {/* Upload section */}
         <div className={`${CARD} p-4 space-y-3`}>
-          <h3 className="font-extrabold text-[14px] text-[#1F2937]">העלאת קובץ חדש</h3>
+          <h3 className="font-extrabold text-[14px] text-foreground">העלאת קובץ חדש</h3>
           <div className="flex gap-2 flex-wrap">
             {CATEGORIES.map((cat) => (
               <button
@@ -233,8 +233,8 @@ export default function MyDocuments() {
                     {catInfo.icon}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-[13.5px] text-[#1F2937] truncate">{doc.file_name}</div>
-                    <div className="text-[12px] text-[#6B7280]">
+                    <div className="font-bold text-[13.5px] text-foreground truncate">{doc.file_name}</div>
+                    <div className="text-[12px] text-muted-foreground">
                       {catInfo.label} · {formatSize(doc.file_size)} ·{" "}
                       {new Date(doc.created_at).toLocaleDateString("he-IL")}
                     </div>

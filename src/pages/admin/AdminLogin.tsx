@@ -63,11 +63,11 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--page-bg)] text-[#1F2937] flex justify-center">
+    <div className="min-h-screen bg-[var(--page-bg)] text-foreground flex justify-center">
       <div className="w-full max-w-screen-sm flex flex-col px-6 pt-16 pb-8">
         <button
           onClick={() => navigate("/")}
-          className="self-start text-xs text-[#6B7280] hover:text-[#0E6B5A] transition-smooth flex items-center gap-1 mb-8"
+          className="self-start text-xs text-muted-foreground hover:text-[#0E6B5A] transition-smooth flex items-center gap-1 mb-8"
         >
           <ArrowRight className="h-3.5 w-3.5" />
           חזרה
@@ -81,7 +81,7 @@ export default function AdminLogin() {
             </div>
             <h1 className="text-3xl font-extrabold mb-2">כניסת ניהול</h1>
             <div className="gb-divider-gold mb-4" />
-            <p className="text-[#6B7280] text-sm leading-relaxed">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               אזור זה מוגבל. רק חשבון המנהל המורשה יכול להיכנס.
             </p>
           </div>
@@ -128,7 +128,7 @@ export default function AdminLogin() {
           </form>
         </div>
 
-        <p className="text-center text-fs-xs text-[#1F2937]/50 mt-6">
+        <p className="text-center text-fs-xs text-foreground/50 mt-6">
           הגישה מתועדת ומאובטחת
         </p>
       </div>

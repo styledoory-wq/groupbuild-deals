@@ -209,9 +209,9 @@ export default function PrivacyPolicy() {
           {SECTIONS.map((s, i) => (
             <section
               key={i}
-              className="gb-card-enter bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-[0_4px_14px_-8px_rgba(15,30,60,0.10)]"
+              className="gb-card-enter gb-premium-surface rounded-2xl p-5 border border-[#E2E8F0] shadow-[0_4px_14px_-8px_rgba(15,30,60,0.10)]"
             >
-              <h2 className="text-fs-base font-extrabold text-[#1F2937] leading-snug">
+              <h2 className="text-fs-base font-extrabold text-foreground leading-snug">
                 {s.title}
               </h2>
               <div className="mt-1 h-[2px] w-8 rounded-full bg-[#1A8870]" />

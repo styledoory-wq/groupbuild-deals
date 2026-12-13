@@ -792,7 +792,7 @@ export default function OfferEditor() {
       <header className="sticky top-0 z-20 bg-[#F8F6F1]/95 backdrop-blur-md">
         <div className="flex items-center gap-3 px-5 pt-3 pb-2">
           <button type="button" onClick={() => navigate(-1)}
-            className="h-8 w-8 -mr-1 flex items-center justify-center rounded-full text-[#1F2937] hover:bg-black/5 transition-colors"
+            className="h-8 w-8 -mr-1 flex items-center justify-center rounded-full text-foreground hover:bg-black/5 transition-colors"
             aria-label="חזרה">
             <ChevronRight className="h-5 w-5" strokeWidth={2.2} />
           </button>
@@ -800,7 +800,7 @@ export default function OfferEditor() {
             <div className="text-[15px] font-semibold text-[#111827] leading-tight truncate">
               {isEditing ? "עריכת הצעה" : "הצעה חדשה"}
             </div>
-            <div className="text-[11.5px] text-[#6B7280] leading-tight mt-0.5">
+            <div className="text-[11.5px] text-muted-foreground leading-tight mt-0.5">
               שלב {step}/3 · {stepTitles[step]}
             </div>
           </div>
@@ -819,7 +819,7 @@ export default function OfferEditor() {
           <h1 className="text-[22px] font-extrabold text-[#111827] leading-tight tracking-tight">
             {stepTitles[step]}
           </h1>
-          <p className="text-[13px] text-[#6B7280] mt-1 leading-relaxed">{stepSubtitles[step]}</p>
+          <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">{stepSubtitles[step]}</p>
         </div>
 
         {/* ─── STEP 1 — Basics ─── */}
@@ -890,7 +890,7 @@ export default function OfferEditor() {
                     className={`h-11 rounded-xl shadow-none ring-1 ${shouldShowError("unitPrice") ? "ring-destructive/50" : "ring-black/[0.06]"}`}
                     placeholder="הזן מחיר" />
                 </Field>
-                <p className="text-[11.5px] text-[#6B7280] leading-relaxed mt-2">
+                <p className="text-[11.5px] text-muted-foreground leading-relaxed mt-2">
                   דיירים יוכלו לבקש לפתוח קבוצת רכישה עבור ההצעה.
                 </p>
               </Section>
@@ -976,7 +976,7 @@ export default function OfferEditor() {
                     error={shouldShowError("project") ? "בחר פרויקט" : undefined}>
                     <select value={visibilityProjectId}
                       onChange={(e) => { setVisibilityProjectId(e.target.value); markTouched("project"); }}
-                      className={`h-11 w-full rounded-xl bg-white ring-1 px-3 text-[13.5px] ${shouldShowError("project") ? "ring-destructive/50" : "ring-black/[0.06]"}`}>
+                      className={`h-11 w-full rounded-xl gb-premium-surface ring-1 px-3 text-[13.5px] ${shouldShowError("project") ? "ring-destructive/50" : "ring-black/[0.06]"}`}>
                       <option value="">— בחר פרויקט —</option>
                       {projects.map((p) => (<option key={p.id} value={p.id}>{p.name} · {p.city}</option>))}
                     </select>
@@ -1025,17 +1025,17 @@ export default function OfferEditor() {
             />
 
             {/* Advanced options — collapsed by default */}
-            <div className="rounded-xl bg-white ring-1 ring-black/[0.06] overflow-hidden">
+            <div className="rounded-xl gb-premium-surface ring-1 ring-black/[0.06] overflow-hidden">
               <button type="button" onClick={() => setShowAdvanced((v) => !v)}
                 className="w-full flex items-center justify-between px-3.5 py-3 text-right">
                 <div className="flex items-center gap-2">
-                  <Settings2 className="h-3.5 w-3.5 text-[#6B7280]" />
-                  <span className="text-[13px] font-semibold text-[#1F2937]">אפשרויות מתקדמות</span>
+                  <Settings2 className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="text-[13px] font-semibold text-foreground">אפשרויות מתקדמות</span>
                 </div>
                 <ChevronLeft className={`h-4 w-4 text-[#9CA3AF] transition-transform ${showAdvanced ? "-rotate-90" : ""}`} />
               </button>
               {showAdvanced && (
-                <div className="border-t border-black/[0.05] px-3.5 py-4 space-y-4 bg-[#FAFBFC]">
+                <div className="border-t border-black/[0.05] px-3.5 py-4 space-y-4 bg-card">
                   <Field label="מה כלול">
                     <Textarea value={offerTerms} onChange={(e) => setOfferTerms(e.target.value)}
                       placeholder="תנאים, אחריות, מפרט…"
@@ -1076,7 +1076,7 @@ export default function OfferEditor() {
                     <input type="checkbox" checked={appointmentRequired}
                       onChange={(e) => setAppointmentRequired(e.target.checked)}
                       className="h-4 w-4 accent-[#0E6B5A]" />
-                    <span className="text-[13px] text-[#1F2937]">נדרשת קביעת פגישה לפני מימוש</span>
+                    <span className="text-[13px] text-foreground">נדרשת קביעת פגישה לפני מימוש</span>
                   </label>
 
                   {listingType === "group_buy" && (
@@ -1085,7 +1085,7 @@ export default function OfferEditor() {
                         <input type="checkbox" checked={depositRequired}
                           onChange={(e) => setDepositRequired(e.target.checked)}
                           className="h-4 w-4 accent-[#0E6B5A]" />
-                        <span className="text-[13px] font-medium text-[#1F2937]">דורש תשלום להצטרפות (דמי השתתפות מנוהלים בפלטפורמה)</span>
+                        <span className="text-[13px] font-medium text-foreground">דורש תשלום להצטרפות (דמי השתתפות מנוהלים בפלטפורמה)</span>
                       </label>
                       {depositRequired && (
                         <div className="space-y-3 mt-3">
@@ -1095,10 +1095,10 @@ export default function OfferEditor() {
                               value={depositAmount}
                               onChange={(e) => setDepositAmount(e.target.value)}
                               onBlur={() => markTouched("depositAmount")}
-                              className={`h-11 rounded-xl shadow-none ring-1 bg-white ${shouldShowError("depositAmount") ? "ring-destructive/50" : "ring-black/[0.06]"}`}
+                              className={`h-11 rounded-xl shadow-none ring-1 gb-premium-surface ${shouldShowError("depositAmount") ? "ring-destructive/50" : "ring-black/[0.06]"}`}
                               placeholder="הזן סכום" />
                           </Field>
-                          <p className="text-[11.5px] leading-relaxed text-[#6B7280] bg-[#F4F6FA] rounded-xl px-3 py-2">
+                          <p className="text-[11.5px] leading-relaxed text-muted-foreground bg-muted rounded-xl px-3 py-2">
                             דמי ההשתתפות נגבים ישירות דרך GroupBuild ומועברים אליכם לאחר סגירת העסקה — אין צורך בקישור תשלום פרטי.
                           </p>
                           <Field label="הוראות נוספות (אופציונלי)">
@@ -1117,14 +1117,14 @@ export default function OfferEditor() {
             </div>
 
             {/* Commitment — sits right above the publish button */}
-            <label className={`flex items-start gap-2.5 cursor-pointer py-3 px-3 rounded-xl transition-colors ${shouldShowError("commitment") ? "bg-destructive/[0.04] ring-1 ring-destructive/30" : "bg-white ring-1 ring-black/[0.06]"}`}>
+            <label className={`flex items-start gap-2.5 cursor-pointer py-3 px-3 rounded-xl transition-colors ${shouldShowError("commitment") ? "bg-destructive/[0.04] ring-1 ring-destructive/30" : "gb-premium-surface ring-1 ring-black/[0.06]"}`}>
               <input type="checkbox" checked={commitmentAccepted}
                 onChange={(e) => { setCommitmentAccepted(e.target.checked); markTouched("commitment"); }}
                 className="h-4 w-4 mt-0.5 accent-[#0E6B5A] shrink-0" />
               <div className="text-[12.5px] leading-relaxed">
-                <span className="font-semibold text-[#1F2937]">התחייבות הספק</span>
+                <span className="font-semibold text-foreground">התחייבות הספק</span>
                 <span className="text-destructive"> *</span>
-                <p className="text-[11.5px] text-[#6B7280] mt-0.5">
+                <p className="text-[11.5px] text-muted-foreground mt-0.5">
                   אני מתחייב לכבד את ההצעה, לעמוד בלוחות הזמנים ולמסור שירות איכותי.
                 </p>
               </div>
@@ -1155,7 +1155,7 @@ export default function OfferEditor() {
             <div className="flex gap-2">
               {step > 1 && (
                 <button type="button" onClick={goBack}
-                  className="h-12 px-4 rounded-xl bg-white ring-1 ring-black/[0.1] text-[13.5px] font-semibold text-[#1F2937] inline-flex items-center gap-1 hover:bg-black/[0.02] transition-colors">
+                  className="h-12 px-4 rounded-xl gb-premium-surface ring-1 ring-black/[0.1] text-[13.5px] font-semibold text-foreground inline-flex items-center gap-1 hover:bg-black/[0.02] transition-colors">
                   <ChevronRight className="h-4 w-4" /> חזור
                 </button>
               )}
@@ -1171,12 +1171,12 @@ export default function OfferEditor() {
           ) : (
             <div className="flex gap-2">
               <button type="button" onClick={goBack}
-                className="h-12 w-12 rounded-xl bg-white ring-1 ring-black/[0.1] text-[#1F2937] inline-flex items-center justify-center hover:bg-black/[0.02] transition-colors"
+                className="h-12 w-12 rounded-xl gb-premium-surface ring-1 ring-black/[0.1] text-foreground inline-flex items-center justify-center hover:bg-black/[0.02] transition-colors"
                 aria-label="חזור">
                 <ChevronRight className="h-4 w-4" />
               </button>
               <button type="button" onClick={() => persist("draft")} disabled={savingDraft || saving}
-                className="h-12 px-3 rounded-xl bg-white ring-1 ring-black/[0.1] text-[12.5px] font-semibold text-[#1F2937] inline-flex items-center gap-1.5 hover:bg-black/[0.02] transition-colors disabled:opacity-50">
+                className="h-12 px-3 rounded-xl gb-premium-surface ring-1 ring-black/[0.1] text-[12.5px] font-semibold text-foreground inline-flex items-center gap-1.5 hover:bg-black/[0.02] transition-colors disabled:opacity-50">
                 {savingDraft ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><FileText className="h-3.5 w-3.5" /> שמור טיוטה</>}
               </button>
               <button type="button" onClick={() => persist("active")} disabled={saving || savingDraft || !commitmentAccepted}
@@ -1210,7 +1210,7 @@ function Section({
     <section>
       <div className="flex items-end justify-between mb-2.5">
         <div>
-          <h3 className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#6B7280]">{title}</h3>
+          <h3 className="text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground">{title}</h3>
           {hint && <p className="text-[11.5px] text-[#9CA3AF] mt-0.5">{hint}</p>}
         </div>
         {action}
@@ -1249,7 +1249,7 @@ function PillBtn({ active, onClick, children }: { active: boolean; onClick: () =
       className={`tap-target h-10 rounded-xl text-[12.5px] font-semibold transition-colors ${
         active
           ? "bg-[#1F2937] text-white"
-          : "bg-white text-[#6B7280] ring-1 ring-black/[0.06] hover:text-[#1F2937]"
+          : "bg-white text-muted-foreground ring-1 ring-black/[0.06] hover:text-foreground"
       }`}>
       {children}
     </button>
@@ -1278,16 +1278,16 @@ function TierCard({
   const isBest = idx === 0 && hasValue; // first tier surfaced as headline
 
   return (
-    <div className={`rounded-xl bg-white transition-colors overflow-hidden ring-1 ${
+    <div className={`rounded-xl gb-premium-surface transition-colors overflow-hidden ring-1 ${
       editing ? "ring-[#0E6B5A]/40" : highlight ? "ring-destructive/40" : "ring-black/[0.06]"
     }`}>
       <button type="button" onClick={onEdit}
         className="w-full flex items-center gap-3 px-3.5 py-3 text-right">
-        <span className="h-6 w-6 shrink-0 rounded-full bg-[#F4F6FA] text-[11px] font-bold text-[#6B7280] inline-flex items-center justify-center">
+        <span className="h-6 w-6 shrink-0 rounded-full bg-muted text-[11px] font-bold text-muted-foreground inline-flex items-center justify-center">
           {idx + 1}
         </span>
         <div className="flex-1 min-w-0">
-          <div className="text-[13px] font-semibold text-[#1F2937]">{min}–{max} משתתפים</div>
+          <div className="text-[13px] font-semibold text-foreground">{min}–{max} משתתפים</div>
           {isBest && (
             <div className="text-[10.5px] text-[#9CA3AF] mt-0.5">מדרגת בסיס</div>
           )}
@@ -1299,16 +1299,16 @@ function TierCard({
       </button>
 
       {editing && (
-        <div className="border-t border-black/[0.05] px-3.5 py-3 space-y-2.5 bg-[#FAFBFC]">
+        <div className="border-t border-black/[0.05] px-3.5 py-3 space-y-2.5 bg-card">
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-[10.5px] font-semibold text-[#6B7280] mb-1 block">מ- משתתפים</span>
+              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">מ- משתתפים</span>
               <Input type="number" inputMode="numeric" min={1} value={tier.minParticipants}
                 onChange={(e) => onChange({ minParticipants: e.target.value })}
                 className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="1" />
             </label>
             <label className="block">
-              <span className="text-[10.5px] font-semibold text-[#6B7280] mb-1 block">עד (ריק = ∞)</span>
+              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">עד (ריק = ∞)</span>
               <Input type="number" inputMode="numeric" value={tier.maxParticipants}
                 onChange={(e) => onChange({ maxParticipants: e.target.value })}
                 className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="∞" />
@@ -1316,21 +1316,21 @@ function TierCard({
           </div>
           {offerType === "percentage" ? (
             <label className="block">
-              <span className="text-[10.5px] font-semibold text-[#6B7280] mb-1 block">אחוז הנחה</span>
+              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">אחוז הנחה</span>
               <Input type="number" inputMode="numeric" min={1} max={100} value={tier.discount_percentage}
                 onChange={(e) => onChange({ discount_percentage: e.target.value })}
                 className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="10" />
             </label>
           ) : (
             <label className="block">
-              <span className="text-[10.5px] font-semibold text-[#6B7280] mb-1 block">מחיר אחרי הנחה (₪)</span>
+              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">מחיר אחרי הנחה (₪)</span>
               <Input type="number" inputMode="decimal" value={tier.discounted_price}
                 onChange={(e) => onChange({ discounted_price: e.target.value })}
                 className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="הזן מחיר" />
             </label>
           )}
           {Number(tier.minParticipants) === 1 && (
-            <p className="text-[10.5px] text-[#6B7280] leading-snug">
+            <p className="text-[10.5px] text-muted-foreground leading-snug">
               מדרגה מ-1 תינתן גם לרוכש בודד. התחל מ-2 לקבוצה אמיתית.
             </p>
           )}
@@ -1373,9 +1373,9 @@ function LivePreview({
       : (bestTier?.discounted_price ? `החל מ-₪${Number(bestTier.discounted_price).toLocaleString()}` : "מחיר קבוצתי");
 
   return (
-    <div className="rounded-2xl overflow-hidden bg-white ring-1 ring-black/[0.06]">
+    <div className="rounded-2xl overflow-hidden gb-premium-surface ring-1 ring-black/[0.06]">
       {coverImage ? (
-        <div className="relative h-44 bg-[#F4F6FA]">
+        <div className="relative h-44 bg-muted">
           <img src={coverImage} alt={title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent" />
           <div className="absolute bottom-2 right-3 text-white">
@@ -1384,18 +1384,18 @@ function LivePreview({
           </div>
         </div>
       ) : (
-        <div className="h-32 bg-[#F4F6FA] flex items-center justify-center">
+        <div className="h-32 bg-muted flex items-center justify-center">
           <span className="text-[11.5px] text-[#9CA3AF]">אין תמונה</span>
         </div>
       )}
       <div className="p-4 space-y-3">
         {!coverImage && (
           <div>
-            <div className="text-[11px] font-bold text-[#6B7280]">{category}</div>
-            <div className="text-[15px] font-extrabold text-[#1F2937]">{title || "שם ההצעה"}</div>
+            <div className="text-[11px] font-bold text-muted-foreground">{category}</div>
+            <div className="text-[15px] font-extrabold text-foreground">{title || "שם ההצעה"}</div>
           </div>
         )}
-        <div className="text-[11.5px] text-[#6B7280]">{supplierName}</div>
+        <div className="text-[11.5px] text-muted-foreground">{supplierName}</div>
 
         <div className="rounded-xl bg-[#0E6B5A]/[0.06] p-3">
           <div className="text-[10.5px] font-bold text-[#0E6B5A] uppercase tracking-wide">
@@ -1403,7 +1403,7 @@ function LivePreview({
           </div>
           <div className="text-[18px] font-extrabold text-[#0E6B5A] mt-0.5">{headline}</div>
           {listingType === "group_buy" && targetParticipants && (
-            <div className="text-[11.5px] text-[#6B7280] mt-1">יעד: {targetParticipants} מצטרפים</div>
+            <div className="text-[11.5px] text-muted-foreground mt-1">יעד: {targetParticipants} מצטרפים</div>
           )}
         </div>
 
@@ -1413,10 +1413,10 @@ function LivePreview({
 
         {listingType === "group_buy" && tiers.length > 0 && (
           <div className="space-y-0.5">
-            <div className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wide mb-1">מדרגות</div>
+            <div className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wide mb-1">מדרגות</div>
             {tiers.slice(0, 4).map((t, i) => (
               <div key={i} className="flex justify-between items-center text-[12.5px] py-1.5 border-b border-black/[0.05] last:border-b-0">
-                <span className="text-[#6B7280]">{t.minParticipants || "?"}–{t.maxParticipants || "∞"} משתתפים</span>
+                <span className="text-muted-foreground">{t.minParticipants || "?"}–{t.maxParticipants || "∞"} משתתפים</span>
                 <span className="font-bold text-[#0E6B5A] tabular-nums">
                   {offerType === "percentage" ? `${t.discount_percentage || 0}%` : t.discounted_price ? `₪${t.discounted_price}` : "—"}
                 </span>
@@ -1428,13 +1428,13 @@ function LivePreview({
         {serviceAreas.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {serviceAreas.slice(0, 5).map((a, i) => (
-              <span key={i} className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#F4F6FA] text-[#6B7280]">{a}</span>
+              <span key={i} className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{a}</span>
             ))}
           </div>
         )}
 
         {depositRequired && (
-        <div className="text-[11.5px] bg-[#F4F6FA] text-[#374151] rounded-lg px-2.5 py-1.5 font-medium">
+        <div className="text-[11.5px] bg-muted text-[#374151] rounded-lg px-2.5 py-1.5 font-medium">
           דמי השתתפות: לפי מדרגות הפלטפורמה (מחיר עסקה)
         </div>
         )}

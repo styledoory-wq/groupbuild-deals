@@ -296,40 +296,40 @@ export default function AdminDbSuppliers() {
 
   return (
     <MobileShell>
-      <div dir="rtl" className="min-h-screen bg-[#F7F8FA] pb-32">
+      <div dir="rtl" className="min-h-screen bg-background pb-32">
         {/* Header — clean, not sticky */}
         <header className="px-5 pt-6 pb-4">
           <div className="flex items-center gap-2 mb-4">
             <button
               onClick={() => navigate(-1)}
               aria-label="חזרה"
-              className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-[#0F172A]/70 hover:bg-white transition"
+              className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-foreground/70 hover:gb-premium-surface transition"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
             <div className="flex-1" />
             <button
               onClick={() => { setForm(emptyForm); setAreas({ servesAllCountry: false, regionIds: [], cityIds: [] }); setOpen(true); }}
-              className="h-9 px-3.5 rounded-full bg-[#0F172A] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+              className="h-9 px-3.5 rounded-full gb-premium-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <Plus className="h-4 w-4" />
               הוסף ספק
             </button>
           </div>
-          <h1 className="text-[26px] font-bold text-[#0F172A] tracking-tight leading-tight">
+          <h1 className="text-[26px] font-bold text-foreground tracking-tight leading-tight">
             ספקים
-            <span className="ms-2 text-[15px] font-semibold text-[#8B94A3] tabular-nums">
+            <span className="ms-2 text-[15px] font-semibold text-muted-foreground tabular-nums">
               {counts.all}
             </span>
           </h1>
 
           <div className="relative mt-4">
-            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-[#8B94A3] pointer-events-none" />
+            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <Input
               value={supplierSearch}
               onChange={(e) => setSupplierSearch(e.target.value)}
               placeholder="חיפוש לפי שם, תחום, טלפון…"
-              className="h-10 pr-9 text-[14px] rounded-xl bg-white border-[#EEF0F4] focus-visible:ring-1 focus-visible:ring-[#0F172A]/10"
+              className="h-10 pr-9 text-[14px] rounded-xl gb-premium-surface border-border focus-visible:ring-1 focus-visible:ring-[#0F172A]/10"
             />
           </div>
         </header>
@@ -343,7 +343,7 @@ export default function AdminDbSuppliers() {
         <main className="px-4 pt-1">
           {loading ? (
             <div className="min-h-[40vh] flex items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-[#8B94A3]" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : filteredRows.length === 0 ? (
             <EmptyState
@@ -504,8 +504,8 @@ function SupplierTile({
   return (
     <li className="relative">
       <div
-        className={`group relative h-full bg-white rounded-2xl border ${
-          isPending ? "border-amber-100" : "border-[#EEF0F4]"
+        className={`group relative h-full gb-premium-surface rounded-2xl border ${
+          isPending ? "border-amber-100" : "border-border"
         } shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:border-[#E1E5EC] hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_10px_28px_-14px_rgba(15,23,42,0.15)] overflow-hidden`}
       >
         {isPending && row.completeness && (
@@ -530,7 +530,7 @@ function SupplierTile({
 
         <button onClick={onOpen} className="tap-target w-full text-center p-4 pt-5 flex flex-col items-center gap-2">
           <SupplierLogo name={row.business_name} logoUrl={row.logo_url} size="lg" />
-          <h3 className="mt-1 font-bold text-[13.5px] text-[#0F172A] leading-tight line-clamp-2 min-h-[2.2em] px-1">
+          <h3 className="mt-1 font-bold text-[13.5px] text-foreground leading-tight line-clamp-2 min-h-[2.2em] px-1">
             {row.business_name}
           </h3>
           <span className={`inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-md ${statusPill.cls}`}>
@@ -540,10 +540,10 @@ function SupplierTile({
               <span className="tabular-nums opacity-80 ms-0.5">· {row.completeness.percent}%</span>
             )}
           </span>
-          <div className="mt-1 text-[11px] text-[#8B94A3] leading-snug line-clamp-1 w-full">
+          <div className="mt-1 text-[11px] text-muted-foreground leading-snug line-clamp-1 w-full">
             {primaryCategory ?? <span className="text-amber-700">ללא תחום</span>}
           </div>
-          <div className="text-[11px] text-[#8B94A3] leading-snug inline-flex items-center gap-1 justify-center max-w-full">
+          <div className="text-[11px] text-muted-foreground leading-snug inline-flex items-center gap-1 justify-center max-w-full">
             <MapPin className="h-3 w-3 shrink-0" />
             <span className="truncate">{areaLabel}</span>
           </div>
@@ -560,7 +560,7 @@ function SupplierTile({
             </button>
             <button
               onClick={onReject}
-              className="h-8 rounded-lg bg-white border border-[#EEF0F4] text-[#6B7280] text-[12px] font-semibold inline-flex items-center justify-center gap-1 hover:text-red-600 hover:border-red-200 transition"
+              className="h-8 rounded-lg gb-premium-surface border border-border text-muted-foreground text-[12px] font-semibold inline-flex items-center justify-center gap-1 hover:text-red-600 hover:border-red-200 transition"
             >
               <X className="h-3.5 w-3.5" />
               דחייה
@@ -614,8 +614,8 @@ function SupplierRow({
   return (
     <li>
       <div
-        className={`group relative overflow-hidden bg-white rounded-2xl border ${
-          isPending ? "border-amber-100" : "border-[#EEF0F4]"
+        className={`group relative overflow-hidden gb-premium-surface rounded-2xl border ${
+          isPending ? "border-amber-100" : "border-border"
         } shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:border-[#E1E5EC] hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)]`}
       >
         {isPending && row.completeness && (
@@ -634,7 +634,7 @@ function SupplierRow({
 
           <button onClick={onOpen} className="flex-1 min-w-0 text-right">
             <div className="flex items-center gap-2 min-w-0">
-              <h3 className="font-bold text-[14.5px] text-[#0F172A] leading-tight truncate">
+              <h3 className="font-bold text-[14.5px] text-foreground leading-tight truncate">
                 {row.business_name}
               </h3>
               <span className={`shrink-0 inline-flex items-center gap-1 text-[10.5px] font-semibold px-1.5 py-0.5 rounded-md ${statusPill.cls}`}>
@@ -642,7 +642,7 @@ function SupplierRow({
                 {statusPill.label}
               </span>
             </div>
-            <div className="mt-1 flex items-center gap-2.5 text-[11.5px] text-[#8B94A3] min-w-0">
+            <div className="mt-1 flex items-center gap-2.5 text-[11.5px] text-muted-foreground min-w-0">
               <span className="truncate">
                 {primaryCategory ?? <span className="text-amber-700">ללא תחום</span>}
               </span>
@@ -678,7 +678,7 @@ function SupplierRow({
               <button
                 onClick={onReject}
                 aria-label="דחייה"
-                className="tap-target h-9 w-9 rounded-xl bg-white border border-[#EEF0F4] text-[#6B7280] inline-flex items-center justify-center hover:text-red-600 hover:border-red-200 transition"
+                className="tap-target h-9 w-9 rounded-xl gb-premium-surface border border-border text-muted-foreground inline-flex items-center justify-center hover:text-red-600 hover:border-red-200 transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -723,7 +723,7 @@ function RowMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="tap-target h-8 w-8 shrink-0 rounded-lg text-[#8B94A3] hover:bg-[#F4F6FA] hover:text-[#0F172A] transition inline-flex items-center justify-center"
+          className="tap-target h-8 w-8 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition inline-flex items-center justify-center"
           aria-label="פעולות"
         >
           <MoreHorizontal className="h-4 w-4" />
@@ -767,12 +767,12 @@ function RowMenu({
 
 function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="mt-8 rounded-2xl bg-white border border-[#EEF0F4] p-10 text-center flex flex-col items-center gap-2">
-      <div className="h-11 w-11 rounded-full bg-[#F4F6FA] flex items-center justify-center">
-        <Inbox className="h-5 w-5 text-[#8B94A3]" />
+    <div className="mt-8 rounded-2xl gb-premium-surface border border-border p-10 text-center flex flex-col items-center gap-2">
+      <div className="h-11 w-11 rounded-full bg-muted flex items-center justify-center">
+        <Inbox className="h-5 w-5 text-muted-foreground" />
       </div>
-      <p className="text-[14px] font-semibold text-[#0F172A]">{title}</p>
-      {hint && <p className="text-[12px] text-[#8B94A3]">{hint}</p>}
+      <p className="text-[14px] font-semibold text-foreground">{title}</p>
+      {hint && <p className="text-[12px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }

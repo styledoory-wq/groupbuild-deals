@@ -16,6 +16,7 @@ import { TermsAcceptanceGate } from "./components/terms/TermsAcceptanceGate";
 import { PreviewModeBanner } from "./components/PreviewModeBanner";
 import { GuestGateProvider } from "./hooks/useGuestGate";
 import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
+import { ReferenceFrame } from "@/components/layout/ReferenceFrame";
 
 import { publicRoutes } from "@/routes/PublicRoutes";
 import { residentRoutes } from "@/routes/ResidentRoutes";
@@ -113,6 +114,7 @@ const App = () => (
         <Sonner position="top-center" dir="rtl" />
         <HelmetProvider>
           <BrowserRouter>
+            <ReferenceFrame>
             <ConfirmDialogProvider>
               <AppSplash />
               <PreviewModeBanner />
@@ -133,6 +135,7 @@ const App = () => (
                 </GuestGateProvider>
               </TermsAcceptanceGate>
             </ConfirmDialogProvider>
+            </ReferenceFrame>
           </BrowserRouter>
 
         </HelmetProvider>

@@ -8,7 +8,6 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { PROJECT_TYPE_META, stageMeta, type ProjectType } from "@/lib/stageCatalog";
-import { NEW_BUILD_ARTWORK } from "@/lib/catalogArtwork";
 import { premiumCategoryImage, premiumStageImage } from "@/lib/premiumStageIcons";
 import {
   loadCategoryProjectStages,
@@ -115,8 +114,7 @@ export default function CategoryStages() {
   }, [suppliers]);
 
   const stageInfo = stageMeta(type, resolvedStageKey);
-  const stageArtwork = type === "new" ? NEW_BUILD_ARTWORK[resolvedStageKey] : undefined;
-  const stageIcon = stageArtwork ?? premiumStageImage(resolvedStageKey);
+  const stageIcon = premiumStageImage(resolvedStageKey);
 
   const services = useMemo(() => {
     return catIds.flatMap((id) => {
@@ -182,7 +180,7 @@ export default function CategoryStages() {
 
         <div className="gb-category-card gb-card--wide gb-nested-hero mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
           {stageIcon ? (
-            <img src={stageIcon} alt="" className={`gb-nested-art ${stageArtwork ? "" : "gb-nested-art--icon"}`} width={144} height={112} decoding="async" />
+            <img src={stageIcon} alt="" className="gb-nested-art" width={240} height={174} decoding="async" />
           ) : null}
           <span className="min-w-0 flex-1 text-right">
             <span className="gb-card-title !text-[16px] !leading-tight block">{stageInfo.title}</span>

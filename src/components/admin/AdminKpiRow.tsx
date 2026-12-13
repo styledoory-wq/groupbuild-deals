@@ -9,7 +9,7 @@ export type Kpi = {
 };
 
 const toneText: Record<NonNullable<Kpi["tone"]>, string> = {
-  neutral: "text-[#0F172A]",
+  neutral: "text-foreground",
   positive: "text-[#0E6B5A]",
   warning: "text-[#B45309]",
   danger: "text-[#B91C1C]",
@@ -23,11 +23,11 @@ export function AdminKpiRow({ items }: { items: Kpi[] }) {
   return (
     <div
       dir="rtl"
-      className="flex overflow-x-auto lg:grid lg:grid-cols-7 lg:overflow-visible divide-x divide-x-reverse divide-[#ECEEF2] border-b border-[#ECEEF2] bg-white scrollbar-none"
+      className="gb-admin-kpis"
     >
       {items.map((k, i) => (
         <div key={i} className="px-3 lg:px-4 py-2 min-w-[110px] lg:min-w-0 shrink-0 lg:shrink">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] truncate">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
             {k.label}
           </div>
           <div

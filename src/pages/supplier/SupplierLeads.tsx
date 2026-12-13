@@ -554,14 +554,14 @@ export default function SupplierLeads() {
               )}
               {wa ? (
                 <a href={wa} target="_blank" rel="noreferrer" aria-label="וואטסאפ"
-                  className="flex-1 h-11 rounded-2xl bg-white text-[#31594B] border border-[#31594B]/30 text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
+                  className="flex-1 h-11 rounded-2xl gb-premium-surface text-[#31594B] border border-[#31594B]/30 text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
                   <MessageCircle className="h-4 w-4" /> וואטסאפ
                 </a>
               ) : null}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button aria-label="עוד"
-                    className="h-11 w-11 rounded-2xl bg-[#F5F1EA] text-[#64748B] border border-[#D9D0C1] inline-flex items-center justify-center shrink-0">
+                    className="h-11 w-11 rounded-2xl bg-[#F5F1EA] text-muted-foreground border border-[#D9D0C1] inline-flex items-center justify-center shrink-0">
                     ⋯
                   </button>
                 </DropdownMenuTrigger>
@@ -638,7 +638,7 @@ export default function SupplierLeads() {
                         : "text-[#475569]")
                     }
                   >
-                    <div className={"text-[16px] font-bold tabular-nums leading-none " + (active ? "text-white" : "text-[#0F172A]")}>
+                    <div className={"text-[16px] font-bold tabular-nums leading-none " + (active ? "text-white" : "text-foreground")}>
                       {t.count}
                     </div>
                     <div className={"text-[11px] font-semibold mt-1 " + (active ? "text-white/85" : "text-[#8E95A2]")}>
@@ -668,7 +668,7 @@ export default function SupplierLeads() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-11 px-3.5 rounded-2xl bg-white border border-[#D9D0C1] shadow-sm inline-flex items-center gap-1.5 text-[12px] font-bold text-[#0F172A] shrink-0">
+                  <button className="h-11 px-3.5 rounded-2xl gb-premium-surface border border-[#D9D0C1] shadow-sm inline-flex items-center gap-1.5 text-[12px] font-bold text-foreground shrink-0">
                     <ArrowUpDown className="h-3.5 w-3.5" /> מיון
                   </button>
                 </DropdownMenuTrigger>
@@ -716,7 +716,7 @@ export default function SupplierLeads() {
                 <div className="mx-auto h-14 w-14 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
                   <Inbox className="h-6 w-6 text-[#31594B]" />
                 </div>
-                <h3 className="text-[15px] font-bold text-[#0F172A]">
+                <h3 className="text-[15px] font-bold text-foreground">
                   {query
                     ? "לא נמצאו לידים תואמים"
                     : isSupplierLocked(approvalStatus)

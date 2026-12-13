@@ -185,8 +185,8 @@ export default function SupplierRevenue() {
     <MobileShell className="bg-[#E8E3DB]">
       <div className="min-h-screen pb-8" style={{ background: SUPPLIER.pageBg }} dir="rtl">
         <header className="px-5 pt-6 pb-4">
-          <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">הכנסות</h1>
-          <p className="text-[13px] text-[#64748B] mt-1">מימושים, פיקדונות ומעקב חודשי</p>
+          <h1 className="text-[22px] font-bold text-foreground tracking-tight">הכנסות</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">מימושים, פיקדונות ומעקב חודשי</p>
         </header>
 
         <div className="px-5 mb-4">
@@ -225,14 +225,14 @@ export default function SupplierRevenue() {
               <div className="h-12 w-12 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
                 <Wallet className="h-5 w-5 text-[#31594B]" />
               </div>
-              <h2 className="text-[16px] font-bold text-[#0F172A] text-right">
+              <h2 className="text-[16px] font-bold text-foreground text-right">
                 {isSupplierLocked(approvalStatus)
                   ? "הכנסות יופיעו אחרי האישור והמימושים"
                   : hasDeals
                     ? "עוד אין מימושים על ההצעות"
                     : "התחילו מהצעה — ההכנסות יגיעו אחריה"}
               </h2>
-              <p className="text-[13px] text-[#64748B] mt-1.5 leading-relaxed text-right">
+              <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed text-right">
                 {isSupplierLocked(approvalStatus)
                   ? "אחרי האישור תוכלו לפרסם הצעות ולקבל פיקדונות. המסך הזה יציג סיכום חודשי ועסקאות."
                   : "כשלקוח מממש קופון או משלם דמי השתתפות — העסקה תופיע כאן עם סכום ותאריך."}
@@ -269,8 +269,8 @@ export default function SupplierRevenue() {
             <section className="px-5 mt-6">
               <div className={SUPPLIER.cardPad}>
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-[15px] font-bold text-[#0F172A]">הכנסות חודשיות</h2>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B]">
+                  <h2 className="text-[15px] font-bold text-foreground">הכנסות חודשיות</h2>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
                     <TrendingUp className="h-3 w-3" /> 6 חודשים אחרונים
                   </span>
                 </div>
@@ -279,12 +279,12 @@ export default function SupplierRevenue() {
                     const h = Math.max(4, (v / maxBar) * 120);
                     return (
                       <div key={i} className="flex-1 flex flex-col items-center gap-2 min-w-0">
-                        <div className="text-[10px] font-bold text-[#0F172A] leading-none">{v > 0 ? shortILS(v) : ""}</div>
+                        <div className="text-[10px] font-bold text-foreground leading-none">{v > 0 ? shortILS(v) : ""}</div>
                         <div
                           className="w-full rounded-t-xl"
                           style={{ height: h, background: `linear-gradient(180deg, ${GREEN} 0%, rgba(14,107,90,0.4) 100%)` }}
                         />
-                        <div className="text-[10px] text-[#64748B] font-medium">{monthLabels[i]}</div>
+                        <div className="text-[10px] text-muted-foreground font-medium">{monthLabels[i]}</div>
                       </div>
                     );
                   })}
@@ -301,7 +301,7 @@ export default function SupplierRevenue() {
                 >
                   לכל המימושים <ChevronLeft className="h-3 w-3" />
                 </button>
-                <h2 className="text-[15px] font-bold text-[#0F172A]">עסקאות אחרונות</h2>
+                <h2 className="text-[15px] font-bold text-foreground">עסקאות אחרונות</h2>
               </div>
               <div className={SUPPLIER.card + " overflow-hidden"}>
                 {transactions.map((t, i) => (
@@ -310,11 +310,11 @@ export default function SupplierRevenue() {
                       <div className="font-bold text-[14px]" style={{ color: t.status === "paid" ? GREEN : "#B45309" }}>
                         {formatILS(t.amount)}
                       </div>
-                      <div className="text-[10px] text-[#64748B] mt-0.5">{timeAgo(t.at)}</div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">{timeAgo(t.at)}</div>
                     </div>
                     <div className="flex-1 min-w-0 text-right">
-                      <div className="font-semibold text-[14px] text-[#0F172A] truncate">{t.title}</div>
-                      <div className="text-[12px] text-[#64748B] truncate mt-0.5">{t.customer}</div>
+                      <div className="font-semibold text-[14px] text-foreground truncate">{t.title}</div>
+                      <div className="text-[12px] text-muted-foreground truncate mt-0.5">{t.customer}</div>
                     </div>
                   </div>
                 ))}

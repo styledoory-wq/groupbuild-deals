@@ -31,6 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { consumePendingReturnUrl } from "@/lib/returnUrl";
+import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
 
 type StepKey = SupplierOnboardingStep;
 
@@ -482,8 +483,9 @@ export default function SupplierOnboarding() {
       <div
         dir="rtl"
         className="relative min-h-[70vh]"
-        style={{ background: "linear-gradient(180deg, #F3F7F5 0%, #F7F5F0 42%, #F7F5F0 100%)" }}
+        style={{ background: "var(--page-gradient)" }}
       >
+        <WorkspaceHero eyebrow="GroupBuild לספקים" title="העסק שלך מתחיל כאן" subtitle="פרופיל מקצועי שמחבר אותך לפרויקטים וללקוחות." image="/assets/catalog-realistic/business.webp" />
         {/* Sticky wizard header */}
         <div className="sticky top-0 z-20 border-b border-[#0E6B5A]/10 bg-[var(--page-bg)]/92 backdrop-blur-md px-4 pt-4 pb-3">
           <div className="flex items-start justify-between gap-3 mb-3">
@@ -495,7 +497,7 @@ export default function SupplierOnboarding() {
                 {step === "review" ? "סיכום ובדיקה" : meta?.title}
               </h1>
             </div>
-            <div className="shrink-0 rounded-2xl bg-white border border-[#E5E9EC] px-3 py-2 text-center shadow-[0_2px_10px_-6px_rgba(11,18,32,0.12)]">
+            <div className="shrink-0 rounded-2xl gb-premium-surface border border-[#E5E9EC] px-3 py-2 text-center shadow-[0_2px_10px_-6px_rgba(11,18,32,0.12)]">
               <div className="text-[15px] font-extrabold text-[#0E6B5A] leading-none">{completeness.percent}%</div>
               <div className="text-[10px] font-semibold text-muted-foreground mt-0.5">הושלם</div>
             </div>
@@ -534,7 +536,7 @@ export default function SupplierOnboarding() {
                     "shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all",
                     active && "bg-[#0E6B5A] text-white shadow-[0_6px_14px_-8px_rgba(14,107,90,0.55)]",
                     !active && done && "bg-[#0E6B5A]/12 text-[#0E6B5A]",
-                    !active && !done && "bg-white text-[#6B7280] border border-[#E5E9EC]",
+                    !active && !done && "bg-white text-muted-foreground border border-[#E5E9EC]",
                   )}
                 >
                   {done && !active ? <Check className="h-3 w-3" /> : <span>{i + 1}</span>}
@@ -548,7 +550,7 @@ export default function SupplierOnboarding() {
         <div className="px-4 py-5 pb-44">
           <div
             key={step}
-            className="rounded-[22px] bg-white border border-[#E8ECEF] shadow-[0_8px_28px_-18px_rgba(11,18,32,0.18)] overflow-hidden animate-fade-up"
+            className="rounded-[22px] gb-premium-surface border border-[#E8ECEF] shadow-[0_8px_28px_-18px_rgba(11,18,32,0.18)] overflow-hidden animate-fade-up"
           >
             <div className="px-4 pt-4 pb-3 border-b border-[#F0F2F4] flex items-start gap-3">
               <span className="h-11 w-11 rounded-2xl bg-[#0E6B5A]/10 text-[#0E6B5A] flex items-center justify-center shrink-0">
@@ -668,7 +670,7 @@ export default function SupplierOnboarding() {
 
               {step === "area" && (
                 <>
-                  <div className="rounded-2xl bg-[#F4F6FA] border border-[#E5E9EC] px-3.5 py-3 flex gap-2.5">
+                  <div className="rounded-2xl bg-muted border border-[#E5E9EC] px-3.5 py-3 flex gap-2.5">
                     <MapPin className="h-4 w-4 text-[#0E6B5A] shrink-0 mt-0.5" />
                     <p className="text-[13px] text-[#5B6472] leading-relaxed">
                       בחרו ערים או אזורים שבהם אתם באמת מגיעים. אפשר גם לסמן ״כל הארץ״ אם אתם עובדים בכל הארץ.
@@ -1040,7 +1042,7 @@ function ReviewRow({
       <span
         className={cn(
           "h-9 w-9 rounded-xl flex items-center justify-center shrink-0",
-          ok ? "bg-emerald-500 text-white" : optional ? "bg-[#E8ECEF] text-[#6B7280]" : "bg-amber-100 text-amber-700",
+          ok ? "bg-emerald-500 text-white" : optional ? "bg-[#E8ECEF] text-muted-foreground" : "bg-amber-100 text-amber-700",
         )}
       >
         {ok ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}

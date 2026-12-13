@@ -70,10 +70,10 @@ function heroPreloadPlugin(appMode: string) {
       const mode = appMode.toLowerCase();
       const images =
         mode === "suppliers"
-          ? ["/marketing/supplier-hero-bg.jpg"]
+          ? ["/assets/catalog-realistic/business.webp"]
           : mode === "residents"
-            ? ["/marketing/resident-hero-bg.jpg"]
-            : ["/marketing/resident-hero-bg.jpg", "/marketing/supplier-hero-bg.jpg"];
+            ? ["/assets/catalog-realistic/house.webp"]
+            : ["/assets/catalog-realistic/house.webp", "/assets/catalog-realistic/business.webp"];
 
       const tags = images
         .map(

@@ -183,9 +183,9 @@ export default function AdminPlatformFees() {
       <div className="px-5 lg:px-8 py-4 space-y-4 max-w-3xl" dir="rtl">
         <CategoryParticipationFees />
 
-        <div className="bg-white border border-[#ECEEF2] rounded-[14px] p-4 space-y-3">
+        <div className="gb-premium-surface border border-border rounded-[14px] p-4 space-y-3">
 
-          <div className="flex items-center gap-2 font-extrabold text-[15px] text-[#0F172A]">
+          <div className="flex items-center gap-2 font-extrabold text-[15px] text-foreground">
             <Plus className="h-4 w-4 text-[#0E6B5A]" />
             מדרגה חדשה
           </div>
@@ -294,10 +294,10 @@ function FeeRuleCard({
   }, [rule]);
 
   return (
-    <div className={"bg-white border rounded-[14px] p-4 space-y-3 " + (rule.is_active ? "border-[#ECEEF2]" : "border-dashed border-[#D1D5DB] opacity-80")}>
+    <div className={"gb-premium-surface border rounded-[14px] p-4 space-y-3 " + (rule.is_active ? "border-border" : "border-dashed border-[#D1D5DB] opacity-80")}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="font-extrabold text-[14px] text-[#0F172A]">{formatFeeBandLabel(rule)}</div>
+          <div className="font-extrabold text-[14px] text-foreground">{formatFeeBandLabel(rule)}</div>
           <div className="text-[12px] text-muted-foreground mt-0.5">
             דמי השתתפות: <span className="font-bold text-[#0E6B5A]">{formatILS(rule.fee_amount)}</span>
           </div>

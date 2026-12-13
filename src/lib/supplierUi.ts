@@ -1,7 +1,7 @@
 /** Shared visual tokens for supplier workspace screens — Premium 3D. */
 export const SUPPLIER = {
   /** Aligns with --page-bg premium token */
-  pageBg: "#E8E3DB",
+  pageBg: "var(--page-bg)",
   green: "#31594B",
   greenDark: "#192F28",
   greenSoft: "#EAE5DC",
@@ -15,11 +15,11 @@ export const SUPPLIER = {
   btnPrimary:
     "h-12 rounded-2xl gb-premium-cta text-white font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
   btnInk:
-    "h-12 rounded-2xl bg-[#161816] hover:bg-black text-white font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
+    "h-12 rounded-2xl gb-premium-cta text-white font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
   btnSecondary:
-    "h-11 rounded-2xl bg-white border border-[#31594B]/35 text-[#31594B] font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
+    "min-h-11 rounded-2xl gb-premium-surface text-secondary font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
   btnGhost:
-    "h-11 rounded-2xl bg-white border border-[#D9D0C1] text-[#161816] font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
+    "min-h-11 rounded-2xl gb-premium-surface text-foreground font-bold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition",
   input:
     "h-12 rounded-2xl bg-white border border-[#D9D0C1] focus-visible:border-[#31594B]",
 } as const;

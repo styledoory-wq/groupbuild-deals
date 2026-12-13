@@ -115,15 +115,15 @@ export default function AdminPayments() {
           <button
             key={c.to}
             onClick={() => navigate(c.to)}
-            className="text-right bg-white border border-[#ECEEF2] rounded-[14px] p-5 hover:border-[#0E6B5A]/40 transition-colors group"
+            className="text-right gb-premium-surface border border-border rounded-[14px] p-5 hover:border-[#0E6B5A]/40 transition-colors group"
           >
             <div className="flex items-start gap-3">
               <span className="h-11 w-11 rounded-[10px] bg-[#E7F5F0] flex items-center justify-center shrink-0">
                 <c.icon className="h-5 w-5 text-[#0E6B5A]" strokeWidth={2.2} />
               </span>
               <div className="flex-1 min-w-0">
-                <div className="font-extrabold text-[15px] text-[#0F172A]">{c.title}</div>
-                <div className="text-[12.5px] text-[#6B7280] mt-1 leading-snug">{c.desc}</div>
+                <div className="font-extrabold text-[15px] text-foreground">{c.title}</div>
+                <div className="text-[12.5px] text-muted-foreground mt-1 leading-snug">{c.desc}</div>
               </div>
               <ArrowLeft className="h-4 w-4 text-[#9CA3AF] group-hover:text-[#0E6B5A] mt-1 shrink-0" strokeWidth={2} />
             </div>

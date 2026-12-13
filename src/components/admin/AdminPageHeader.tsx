@@ -15,20 +15,20 @@ export function AdminPageHeader({
   return (
     <header
       dir="rtl"
-      className="px-5 lg:px-8 pt-7 pb-5 bg-[#F7F8FA] sticky top-0 z-30 backdrop-blur-xl bg-[#F7F8FA]/85"
+      className="gb-admin-header px-5 lg:px-8 pt-7 pb-5 sticky top-0 z-30 backdrop-blur-xl"
     >
       <div className="flex items-start gap-3 justify-between max-w-6xl">
-        <div className="min-w-0">
-          <h1 className="text-[22px] lg:text-[26px] font-bold text-[#0F172A] tracking-tight leading-tight truncate">
+        <div className="gb-admin-header__title min-w-0">
+          <h1 className="text-[22px] lg:text-[26px] font-bold text-foreground tracking-tight leading-tight break-words">
             {title}
           </h1>
           {description && (
-            <p className="text-[13px] text-[#8B94A3] mt-1 leading-snug">
+            <p className="text-[13px] text-muted-foreground mt-1 leading-snug">
               {description}
             </p>
           )}
         </div>
-        {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+        {actions && <div className="gb-admin-header__actions flex items-center gap-2 shrink-0 max-w-[55%]">{actions}</div>}
       </div>
     </header>
   );

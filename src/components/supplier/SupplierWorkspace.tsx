@@ -6,7 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { SupplierCompleteness } from "@/lib/supplierCompleteness";
 
-export const SUPPLIER_PAGE_BG = "#E8E3DB";
+export const SUPPLIER_PAGE_BG = "var(--page-bg)";
 export const SUPPLIER_BG = SUPPLIER_PAGE_BG; // backwards-compatible alias
 export const SUPPLIER_GREEN = "#31594B";
 
@@ -49,7 +49,7 @@ export function SupplierPendingBanner({
         {rejected ? <LifeBuoy className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
       </div>
       <div className="flex-1 min-w-0 text-right">
-        <div className={`text-[13px] font-bold ${rejected ? "text-[#991B1B]" : "text-[#0F172A]"}`}>
+        <div className={`text-[13px] font-bold ${rejected ? "text-[#991B1B]" : "text-foreground"}`}>
           {rejected ? "ההרשמה נדחתה" : "החשבון בבדיקה — עוד רגע מתחילים"}
         </div>
         <p className={`text-[12px] mt-0.5 leading-snug ${rejected ? "text-[#B91C1C]/80" : "text-[#31594B]/90"}`}>
@@ -130,10 +130,10 @@ export function SupplierPendingWorkspace({
                 <span className={`h-1.5 w-1.5 rounded-full ${rejected ? "bg-[#DC2626]" : "bg-[#31594B] animate-pulse"}`} />
                 {rejected ? "נדחה" : "ממתין לאישור"}
               </span>
-              <h2 className="text-[18px] font-bold text-[#0F172A] tracking-tight leading-snug">
+              <h2 className="text-[18px] font-bold text-foreground tracking-tight leading-snug">
                 {rejected ? "ההרשמה לא אושרה" : `שלום ${firstName}, הפרופיל בבדיקה`}
               </h2>
-              <p className="text-[13px] text-[#64748B] mt-1.5 leading-relaxed">
+              <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
                 {rejected
                   ? "אפשר לעדכן את הפרטים ולפנות לתמיכה — נשמח לעזור."
                   : "בדרך כלל האישור לוקח עד יום־יומיים. בינתיים כדאי לוודא שהפרופיל מלא ומדויק — כך תתחילו לקבל פניות מיד אחרי האישור."}
@@ -166,11 +166,11 @@ export function SupplierPendingWorkspace({
 
       {/* Profile readiness */}
       {completeness && (
-        <section className="rounded-[24px] border border-[#D9D0C1] bg-white p-5 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)]">
+        <section className="rounded-[24px] border border-[#D9D0C1] gb-premium-surface p-5 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)]">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-[13px] font-bold text-[#31594B] tabular-nums">{percent}%</span>
             <div className="text-right">
-              <h3 className="text-[15px] font-bold text-[#0F172A]">מוכנות הפרופיל</h3>
+              <h3 className="text-[15px] font-bold text-foreground">מוכנות הפרופיל</h3>
               <p className="text-[12px] text-[#8E95A2] mt-0.5">
                 {percent >= 100 ? "הכל מלא — מחכים רק לאישור" : `${missing.length} פריטים להשלמה`}
               </p>
@@ -197,7 +197,7 @@ export function SupplierPendingWorkspace({
                   >
                     {step.done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : <Icon className="h-3.5 w-3.5" />}
                   </div>
-                  <span className={`flex-1 text-[13px] font-semibold text-right ${step.done ? "text-[#0F172A]" : "text-[#64748B]"}`}>
+                  <span className={`flex-1 text-[13px] font-semibold text-right ${step.done ? "text-foreground" : "text-muted-foreground"}`}>
                     {step.label}
                   </span>
                   {!step.done && (
@@ -220,7 +220,7 @@ export function SupplierPendingWorkspace({
       <section>
         <div className="flex items-center gap-2 mb-3 px-1">
           <Sparkles className="h-4 w-4 text-[#31594B]" />
-          <h3 className="text-[15px] font-bold text-[#0F172A]">מה מחכה לך אחרי האישור</h3>
+          <h3 className="text-[15px] font-bold text-foreground">מה מחכה לך אחרי האישור</h3>
         </div>
         <div className="space-y-2.5">
           <ToolPreview
@@ -272,13 +272,13 @@ function ToolPreview({
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="w-full text-right rounded-2xl border border-[#D9D0C1] bg-white p-4 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)] active:scale-[0.99] transition flex items-start gap-3"
+      className="w-full text-right rounded-2xl border border-[#D9D0C1] gb-premium-surface p-4 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.10)] active:scale-[0.99] transition flex items-start gap-3"
     >
       <div className="h-10 w-10 rounded-2xl bg-[#31594B]/10 text-[#31594B] flex items-center justify-center shrink-0">
         <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[14px] font-bold text-[#0F172A]">{title}</div>
+        <div className="text-[14px] font-bold text-foreground">{title}</div>
         <p className="text-[12px] text-[#8E95A2] mt-0.5 leading-snug">{body}</p>
         <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#31594B] mt-2">
           {cta} <ArrowLeft className="h-3.5 w-3.5" />
@@ -293,15 +293,15 @@ export function SupplierGettingStarted({ businessName }: { businessName: string 
   const navigate = useNavigate();
   return (
     <section className="px-5 mt-5">
-      <div className="rounded-3xl border border-[#31594B]/15 bg-white overflow-hidden shadow-sm">
+      <div className="rounded-3xl border border-[#31594B]/15 gb-premium-surface overflow-hidden shadow-sm">
         <div className="bg-gradient-to-l from-[#EAE5DC] to-white px-5 pt-5 pb-4">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-[#31594B] border border-[#31594B]/20 mb-2">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full gb-premium-surface text-[#31594B] border border-[#31594B]/20 mb-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#31594B]" /> מוכן להתחיל
           </div>
-          <h2 className="text-[17px] font-bold text-[#0F172A] tracking-tight">
+          <h2 className="text-[17px] font-bold text-foreground tracking-tight">
             {businessName} — צרו את ההצעה הראשונה
           </h2>
-          <p className="text-[13px] text-[#64748B] mt-1.5 leading-relaxed">
+          <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
             הצעה פעילה היא הדרך לקבל לידים מדיירים בפרויקטים. אפשר להתחיל ממבצע פשוט ולשפר בהמשך.
           </p>
         </div>

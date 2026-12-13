@@ -255,9 +255,9 @@ export default function SupplierOffers() {
               { label: "פעילות", value: `${totals.activeCount}`, hint: `${totals.closedCount} הסתיימו` },
             ].map((s) => (
               <div key={s.label} className="text-center px-1 py-2 rounded-xl bg-[#F5F1EA]">
-                <div className="text-[13px] font-extrabold text-[#0F172A] tabular-nums truncate">{s.value}</div>
+                <div className="text-[13px] font-extrabold text-foreground tabular-nums truncate">{s.value}</div>
                 <div className="text-[10px] font-bold text-[#31594B] mt-0.5">{s.label}</div>
-                <div className="text-[9px] text-[#64748B] mt-0.5 truncate">{s.hint}</div>
+                <div className="text-[9px] text-muted-foreground mt-0.5 truncate">{s.hint}</div>
               </div>
             ))}
           </div>
@@ -277,7 +277,7 @@ export default function SupplierOffers() {
                 key={t.k}
                 onClick={() => setFilter(t.k)}
                 className={`h-9 text-[12px] font-bold rounded-xl transition-colors ${
-                  filter === t.k ? "bg-[#31594B] text-white" : "text-[#64748B]"
+                  filter === t.k ? "bg-[#31594B] text-white" : "text-muted-foreground"
                 }`}
               >
                 {t.label}
@@ -403,27 +403,27 @@ function FeaturedDealCard({
             <DealActionsMenu dealId={d.id} status={d.status} onChanged={onChanged} />
           </div>
 
-          <h3 className="mt-1.5 text-[15px] font-extrabold text-[#0F172A] leading-snug line-clamp-2">{d.title}</h3>
+          <h3 className="mt-1.5 text-[15px] font-extrabold text-foreground leading-snug line-clamp-2">{d.title}</h3>
 
           <div className="mt-2.5 flex items-start justify-between gap-2">
             <div className="text-right">
               <div className="text-[22px] font-extrabold text-emerald-600 leading-none tracking-tight">
                 {display.headline}
               </div>
-              <div className="text-[10px] text-[#6B7280] font-medium mt-1">מחיר נוכחי</div>
+              <div className="text-[10px] text-muted-foreground font-medium mt-1">מחיר נוכחי</div>
             </div>
             {d.original_price ? (
               <div className="text-left">
                 <div className="text-[12px] text-[#9CA3AF] line-through">
                   ₪{d.original_price.toLocaleString("he-IL")}
                 </div>
-                <div className="text-[10px] text-[#6B7280] mt-0.5">מחיר רגיל</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">מחיר רגיל</div>
               </div>
             ) : null}
           </div>
 
           <div className="mt-3">
-            <div className="flex items-center justify-between text-[10.5px] text-[#6B7280] mb-1.5">
+            <div className="flex items-center justify-between text-[10.5px] text-muted-foreground mb-1.5">
               <span className="font-bold text-emerald-700">{pct}%</span>
               <span>{participants} מתוך {goal} מצטרפים</span>
             </div>
@@ -446,8 +446,8 @@ function FeaturedDealCard({
             ].map((s, i) => (
               <div key={i} className="text-center">
                 <div className={`h-6 w-6 mx-auto rounded-full flex items-center justify-center ${s.color}`}>{s.icon}</div>
-                <div className="mt-1 text-[12px] font-extrabold text-[#0F172A] leading-none">{s.value}</div>
-                <div className="mt-0.5 text-[9px] text-[#6B7280] font-medium">{s.label}</div>
+                <div className="mt-1 text-[12px] font-extrabold text-foreground leading-none">{s.value}</div>
+                <div className="mt-0.5 text-[9px] text-muted-foreground font-medium">{s.label}</div>
               </div>
             ))}
           </div>
@@ -477,14 +477,14 @@ function FeaturedDealCard({
       <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
         <button
           onClick={onToggle}
-          className="h-9 px-3 rounded-[10px] text-[11px] font-bold text-[#6B7280] hover:bg-[#F3EFE8] inline-flex items-center gap-1"
+          className="h-9 px-3 rounded-[10px] text-[11px] font-bold text-muted-foreground hover:bg-[#F3EFE8] inline-flex items-center gap-1"
         >
           <ChevronDown className="h-3.5 w-3.5 rotate-180" /> סגירה
         </button>
         <div className="flex items-center gap-2">
           <Link
             to={`/supplier/offers/${d.id}/edit`}
-            className="h-10 px-3 rounded-[12px] bg-white border border-[#D9D0C1] text-[#1F2937] text-[12px] font-bold inline-flex items-center gap-1.5"
+            className="h-10 px-3 rounded-[12px] gb-premium-surface border border-[#D9D0C1] text-foreground text-[12px] font-bold inline-flex items-center gap-1.5"
           >
             <Pencil className="h-3.5 w-3.5" /> ניהול הצעה
           </Link>
@@ -545,7 +545,7 @@ function CompactDealCard({
           </span>
         )}
         <div className="flex items-start justify-between gap-2">
-          <h4 className="text-[14px] font-bold text-[#0F172A] leading-snug line-clamp-2 flex-1">{d.title}</h4>
+          <h4 className="text-[14px] font-bold text-foreground leading-snug line-clamp-2 flex-1">{d.title}</h4>
           <div onClick={stop}>
             <DealActionsMenu dealId={d.id} status={d.status} onChanged={onChanged} />
           </div>
@@ -561,14 +561,14 @@ function CompactDealCard({
         </div>
 
         <div className="mt-2">
-          <div className="flex items-center justify-between text-[10.5px] text-[#6B7280] mb-1">
+          <div className="flex items-center justify-between text-[10.5px] text-muted-foreground mb-1">
             <span className="font-bold text-emerald-700">{pct}%</span>
             <span>{participants} מתוך {goal} מצטרפים</span>
           </div>
           <ProgressBar pct={pct} />
         </div>
 
-        <div className="mt-2 flex items-center gap-3 text-[11px] text-[#6B7280]">
+        <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1 text-rose-500"><Heart className="h-3 w-3" /> {compact(saves)}</span>
           <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {participants}</span>
           <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {daysAgo(d.created_at)} ימים</span>
@@ -577,7 +577,7 @@ function CompactDealCard({
               <TrendingUp className="h-2.5 w-2.5" /> ביצועים גבוהים
             </span>
           ) : (
-            <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold text-[#6B7280]">
+            <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
               פתיחה מורחבת <ChevronDown className="h-3 w-3" />
             </span>
           )}
@@ -586,7 +586,7 @@ function CompactDealCard({
         <div className="mt-2.5 flex items-center justify-end gap-2" onClick={stop}>
           <Link
             to={`/supplier/offers/${d.id}/edit`}
-            className="h-8 px-3 rounded-[10px] bg-white border border-[#D9D0C1] text-[#1F2937] text-[11px] font-bold inline-flex items-center gap-1.5 hover:bg-[#F5F1EA]"
+            className="h-8 px-3 rounded-[10px] gb-premium-surface border border-[#D9D0C1] text-foreground text-[11px] font-bold inline-flex items-center gap-1.5 hover:bg-[#F5F1EA]"
           >
             <Pencil className="h-3 w-3" /> ניהול הצעה
           </Link>

@@ -147,7 +147,7 @@ export default function AdminReferrals() {
 
   return (
     <MobileShell>
-      <div className="bg-[#F7F8FA] min-h-screen" dir="rtl">
+      <div className="bg-background min-h-screen" dir="rtl">
         <AdminPageHeader
           title="הפניות ספקים"
           description="מעקב אחרי הזמנות, סטטוסים ותגמולי קרדיט"
@@ -157,7 +157,7 @@ export default function AdminReferrals() {
           {loading ? (
             <LoadingState fullHeight={false} />
           ) : rows.length === 0 ? (
-            <div className="bg-white border border-[#EEF0F4] rounded-2xl p-10 text-center text-[#8B94A3] text-sm">
+            <div className="gb-premium-surface border border-border rounded-2xl p-10 text-center text-muted-foreground text-sm">
               אין הפניות עדיין
             </div>
           ) : (
@@ -172,14 +172,14 @@ export default function AdminReferrals() {
                 return (
                   <div
                     key={r.id}
-                    className="bg-white border border-[#EEF0F4] rounded-2xl p-4 space-y-2"
+                    className="gb-premium-surface border border-border rounded-2xl p-4 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 text-right">
-                        <div className="text-[14px] font-semibold text-[#0F172A]">
+                        <div className="text-[14px] font-semibold text-foreground">
                           {referrer?.full_name || "מפנה לא ידוע"}
                         </div>
-                        <div className="text-[12px] text-[#8B94A3] truncate">
+                        <div className="text-[12px] text-muted-foreground truncate">
                           {referrer?.email || r.referrer_user_id}
                         </div>
                       </div>
@@ -188,10 +188,10 @@ export default function AdminReferrals() {
                       </span>
                     </div>
 
-                    <div className="text-[12px] text-[#4B5563] space-y-0.5">
+                    <div className="text-[12px] text-muted-foreground space-y-0.5">
                       <div>
                         ספק:{" "}
-                        <span className="font-medium text-[#0F172A]">
+                        <span className="font-medium text-foreground">
                           {supplierName ||
                             r.invitee_email ||
                             r.invitee_phone ||
@@ -253,18 +253,18 @@ export default function AdminReferrals() {
           )}
 
           <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8B94A3] mb-3 px-1 flex items-center gap-1.5">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-3 px-1 flex items-center gap-1.5">
               <ScrollText className="h-3 w-3" strokeWidth={1.75} />
               יומן ביקורת (50 אחרונים)
             </h2>
-            <div className="bg-white border border-[#EEF0F4] rounded-2xl divide-y divide-[#F3F5F8] overflow-hidden">
+            <div className="gb-premium-surface border border-border rounded-2xl divide-y divide-[#F3F5F8] overflow-hidden">
               {audit.length === 0 ? (
-                <div className="px-4 py-8 text-center text-[13px] text-[#8B94A3]">אין רשומות</div>
+                <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">אין רשומות</div>
               ) : (
                 audit.map((a) => (
                   <div key={a.id} className="px-4 py-3 text-right">
-                    <div className="text-[13px] font-semibold text-[#0F172A]">{a.action}</div>
-                    <div className="text-[11px] text-[#8B94A3] mt-0.5">
+                    <div className="text-[13px] font-semibold text-foreground">{a.action}</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">
                       {formatDate(a.created_at)}
                       {a.from_status || a.to_status
                         ? ` · ${a.from_status ?? "—"} → ${a.to_status ?? "—"}`

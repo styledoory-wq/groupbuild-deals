@@ -88,7 +88,7 @@ export default function Favorites() {
         {loading ? (
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] rounded-[20px] bg-white animate-pulse border border-[#ECEEF2]" />
+              <div key={i} className="aspect-[3/4] rounded-[20px] gb-premium-surface animate-pulse border border-border" />
             ))}
           </div>
         ) : error ? (
