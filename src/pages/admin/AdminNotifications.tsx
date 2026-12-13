@@ -77,7 +77,7 @@ export default function AdminNotifications() {
       <AdminPageHeader title="התראות מערכת" description="כתובת אימייל לאדמין וסוגי התראות" />
 
       <div className="px-5 lg:px-8 py-5 max-w-3xl space-y-4">
-        <div className="bg-white border border-[#ECEEF2] rounded-[14px] p-5 space-y-3">
+        <div className="gb-premium-surface border border-border rounded-[14px] p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Mail className="h-4 w-4 text-[#0E6B5A]" />
             <h3 className="font-extrabold text-[14px]">אימייל לקבלת התראות</h3>
@@ -91,11 +91,11 @@ export default function AdminNotifications() {
               onChange={(e) => setSettings({ ...settings, notification_email: e.target.value })}
               placeholder="admin@example.co.il"
             />
-            <p className="text-[12px] text-[#6B7280] mt-1.5">לכתובת זו יישלחו התראות על אירועים חדשים במערכת.</p>
+            <p className="text-[12px] text-muted-foreground mt-1.5">לכתובת זו יישלחו התראות על אירועים חדשים במערכת.</p>
           </div>
         </div>
 
-        <div className="bg-white border border-[#ECEEF2] rounded-[14px] p-5 space-y-2">
+        <div className="gb-premium-surface border border-border rounded-[14px] p-5 space-y-2">
           <div className="flex items-center gap-2 mb-2">
             <Bell className="h-4 w-4 text-[#0E6B5A]" />
             <h3 className="font-extrabold text-[14px]">סוגי התראות</h3>
@@ -105,7 +105,7 @@ export default function AdminNotifications() {
             { key: "notify_on_new_supplier" as const, label: "ספק חדש נרשם", desc: "התראה בכל הרשמת ספק" },
             { key: "notify_on_deal_interest" as const, label: "מתעניין חדש בעסקה", desc: "התראה כשדייר מסמן עניין בעסקה" },
           ].map((opt) => (
-            <label key={opt.key} className="flex items-center gap-3 p-2 rounded-[10px] hover:bg-[#FAFBFC] cursor-pointer">
+            <label key={opt.key} className="flex items-center gap-3 p-2 rounded-[10px] hover:bg-card cursor-pointer">
               <input
                 type="checkbox"
                 checked={settings[opt.key]}
@@ -114,7 +114,7 @@ export default function AdminNotifications() {
               />
               <div className="flex-1">
                 <div className="text-[13px] font-extrabold">{opt.label}</div>
-                <div className="text-[12px] text-[#6B7280]">{opt.desc}</div>
+                <div className="text-[12px] text-muted-foreground">{opt.desc}</div>
               </div>
             </label>
           ))}
@@ -129,7 +129,7 @@ export default function AdminNotifications() {
           {saving ? "שומר…" : "שמירת הגדרות"}
         </Button>
 
-        <div className="bg-white border border-[#ECEEF2] rounded-[14px] p-5 space-y-3">
+        <div className="gb-premium-surface border border-border rounded-[14px] p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Mail className="h-4 w-4 text-[#0E6B5A]" />
             <h3 className="font-extrabold text-[14px]">בדיקת שליחת מיילים</h3>

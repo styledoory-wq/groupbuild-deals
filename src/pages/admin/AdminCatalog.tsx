@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
-import { iconForCategory } from "@/lib/categoryIcons";
+import { premiumCategoryImage } from "@/lib/premiumStageIcons";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Cat = {
@@ -247,7 +247,7 @@ export default function AdminCatalog() {
           <button onClick={() => toggle(c.id)} className="w-6 h-6 flex items-center justify-center shrink-0" aria-label="פתח">
             {hasKids ? (isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />) : <span className="w-4" />}
           </button>
-          <span className="text-lg shrink-0 w-6 text-center">{c.icon || "•"}</span>
+          <img src={premiumCategoryImage(c.id, c.name)} alt="" width={40} height={40} className="h-10 w-10 rounded-lg object-cover shrink-0" loading="lazy" decoding="async" />
           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${LEVEL_COLORS[c.level] ?? ""}`}>
             {LEVEL_LABELS[c.level] ?? `L${c.level}`}
           </span>
@@ -398,15 +398,15 @@ export default function AdminCatalog() {
                     <div key={c.id} className="relative">
                       <CategorySquareCard
                         title={c.name}
-                        Icon={iconForCategory(c.id, c.name)}
+                        iconSrc={premiumCategoryImage(c.id, c.name)}
                         subtitle={kidsCount > 0 ? `${kidsCount} תת־פריטים` : (LEVEL_LABELS[c.level] ?? "")}
                         onClick={() => { if (canDrill) setGridParentId(c.id); else setEditing(c); }}
-                        className={c.is_active ? "" : "opacity-60"}
+                        className={`gb-admin-catalog-tile ${c.is_active ? "" : "opacity-60"}`}
                       />
                       {/* Delete */}
                       <button
                         onClick={(e) => { e.stopPropagation(); void softDelete(c); }}
-                        className="absolute -top-1.5 -right-1.5 h-7 w-7 rounded-full bg-white border border-red-200 text-red-600 shadow-md grid place-items-center active:scale-90"
+                        className="absolute -top-1.5 -right-1.5 h-7 w-7 rounded-full gb-premium-surface border border-red-200 text-red-600 shadow-md grid place-items-center active:scale-90"
                         aria-label="מחק"
                         title="מחק"
                       >
@@ -415,7 +415,7 @@ export default function AdminCatalog() {
                       {/* Edit */}
                       <button
                         onClick={(e) => { e.stopPropagation(); setEditing(c); }}
-                        className="absolute -top-1.5 -left-1.5 h-7 w-7 rounded-full bg-white border border-slate-200 text-slate-600 shadow-md grid place-items-center active:scale-90"
+                        className="absolute -top-1.5 -left-1.5 h-7 w-7 rounded-full gb-premium-surface border border-border text-slate-600 shadow-md grid place-items-center active:scale-90"
                         aria-label="ערוך"
                         title="ערוך"
                       >

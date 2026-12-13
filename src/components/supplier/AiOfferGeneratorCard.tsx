@@ -71,12 +71,12 @@ export function AiOfferGeneratorCard({ categories, onDraftReady, disabled }: Pro
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center gap-2.5 py-2.5 px-3 rounded-xl bg-white ring-1 ring-[#0E6B5A]/25 hover:ring-[#0E6B5A]/40 transition-colors text-right"
+        className="w-full flex items-center gap-2.5 py-2.5 px-3 rounded-xl gb-premium-surface ring-1 ring-[#0E6B5A]/25 hover:ring-[#0E6B5A]/40 transition-colors text-right"
       >
         <div className="h-6 w-6 rounded-full bg-[#0E6B5A]/10 flex items-center justify-center shrink-0">
           <Check className="h-3.5 w-3.5 text-[#0E6B5A]" strokeWidth={2.5} />
         </div>
-        <span className="text-[12.5px] text-[#1F2937] font-medium flex-1 truncate">
+        <span className="text-[12.5px] text-foreground font-medium flex-1 truncate">
           טיוטה נוצרה — אפשר לערוך למטה
         </span>
         <span className="text-[11.5px] text-[#0E6B5A] font-semibold shrink-0">צור מחדש</span>
@@ -90,14 +90,14 @@ export function AiOfferGeneratorCard({ categories, onDraftReady, disabled }: Pro
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center gap-2.5 py-2.5 px-3 rounded-xl bg-white ring-1 ring-black/[0.06] hover:ring-black/[0.12] transition-colors text-right"
+        className="w-full flex items-center gap-2.5 py-2.5 px-3 rounded-xl gb-premium-surface ring-1 ring-black/[0.06] hover:ring-black/[0.12] transition-colors text-right"
       >
         <div className="h-6 w-6 rounded-full bg-[#0E6B5A]/10 flex items-center justify-center shrink-0">
           <Sparkles className="h-3.5 w-3.5 text-[#0E6B5A]" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[12.5px] font-semibold text-[#1F2937] leading-tight">בנה טיוטה עם AI</div>
-          <div className="text-[11px] text-[#6B7280] leading-tight mt-0.5">תאר את השירות בקצרה, ונבנה לך טיוטה.</div>
+          <div className="text-[12.5px] font-semibold text-foreground leading-tight">בנה טיוטה עם AI</div>
+          <div className="text-[11px] text-muted-foreground leading-tight mt-0.5">תאר את השירות בקצרה, ונבנה לך טיוטה.</div>
         </div>
         <span className="text-[11.5px] text-[#0E6B5A] font-semibold shrink-0">פתח</span>
       </button>
@@ -106,16 +106,16 @@ export function AiOfferGeneratorCard({ categories, onDraftReady, disabled }: Pro
 
   // Expanded
   return (
-    <div className="rounded-xl bg-white ring-1 ring-black/[0.06] p-3 space-y-2.5">
+    <div className="rounded-xl gb-premium-surface ring-1 ring-black/[0.06] p-3 space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="h-3.5 w-3.5 text-[#0E6B5A]" />
-          <span className="text-[12.5px] font-semibold text-[#1F2937]">בנה טיוטה עם AI</span>
+          <span className="text-[12.5px] font-semibold text-foreground">בנה טיוטה עם AI</span>
         </div>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="h-6 w-6 flex items-center justify-center rounded-full text-[#6B7280] hover:bg-black/5"
+          className="h-6 w-6 flex items-center justify-center rounded-full text-muted-foreground hover:bg-black/5"
           aria-label="סגור"
         >
           <X className="h-3.5 w-3.5" />

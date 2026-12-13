@@ -101,7 +101,7 @@ export default function AdminCommitteeRequests() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`h-9 px-4 rounded-full text-sm ${tab === t ? "bg-[#0E6B5A] text-white" : "bg-white text-[#1F1F1F] border border-[#EDEAE3]"}`}
+            className={`h-9 px-4 rounded-full text-sm ${tab === t ? "bg-[#0E6B5A] text-white" : "gb-premium-surface text-[#1F1F1F] border border-[#EDEAE3]"}`}
           >{t === "pending" ? `ממתינות (${rows.filter(r => r.status === "pending").length})` : "הכל"}</button>
         ))}
       </div>
@@ -115,7 +115,7 @@ export default function AdminCommitteeRequests() {
             <p className="text-sm">אין בקשות להצגה</p>
           </div>
         ) : filtered.map(r => (
-          <div key={r.id} className="bg-white rounded-2xl border border-[#EDEAE3] p-4">
+          <div key={r.id} className="gb-premium-surface rounded-2xl border border-[#EDEAE3] p-4">
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-[#1F1F1F]">{profiles[r.user_id]?.full_name ?? "—"}</div>

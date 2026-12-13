@@ -77,8 +77,8 @@ export default function SupplierAccount() {
     <MobileShell className="bg-[#E8E3DB]">
       <div className="min-h-screen pb-8" style={{ background: SUPPLIER.pageBg }} dir="rtl">
         <header className="px-5 pt-6 pb-4">
-          <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">חשבון</h1>
-          <p className="text-[13px] text-[#64748B] mt-1">ניהול העסק והגדרות</p>
+          <h1 className="text-[22px] font-bold text-foreground tracking-tight">חשבון</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">ניהול העסק והגדרות</p>
         </header>
 
         <div className="px-5 mb-4">
@@ -93,8 +93,8 @@ export default function SupplierAccount() {
                 {initial}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-[16px] text-[#0F172A] truncate">{displayName}</div>
-                <div className="text-[12px] text-[#64748B] truncate mt-0.5">{user?.email ?? "ספק"}</div>
+                <div className="font-bold text-[16px] text-foreground truncate">{displayName}</div>
+                <div className="text-[12px] text-muted-foreground truncate mt-0.5">{user?.email ?? "ספק"}</div>
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
                   <span
                     className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full ${
@@ -109,7 +109,7 @@ export default function SupplierAccount() {
                     {live ? "מאושר" : approvalStatus === "rejected" ? "נדחה" : "ממתין לאישור"}
                   </span>
                   {percent != null && (
-                    <span className="text-[11px] font-semibold text-[#64748B]">
+                    <span className="text-[11px] font-semibold text-muted-foreground">
                       פרופיל {percent}%
                     </span>
                   )}
@@ -127,7 +127,7 @@ export default function SupplierAccount() {
               <div className="mt-4 pt-4 border-t border-[#EAE5DC]">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[11px] font-bold text-[#31594B]">{percent}%</span>
-                  <span className="text-[12px] font-semibold text-[#0F172A]">השלמת פרופיל</span>
+                  <span className="text-[12px] font-semibold text-foreground">השלמת פרופיל</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-[#EAE5DC] overflow-hidden">
                   <div
@@ -167,10 +167,10 @@ export default function SupplierAccount() {
                     <Icon className="h-[18px] w-[18px] text-[#31594B]" strokeWidth={2} />
                   </div>
                   <div className="flex-1 min-w-0 text-right">
-                    <div className="font-semibold text-[14px] text-[#0F172A]">{r.label}</div>
-                    {r.sub && <div className="text-[12px] text-[#64748B] mt-0.5 truncate">{r.sub}</div>}
+                    <div className="font-semibold text-[14px] text-foreground">{r.label}</div>
+                    {r.sub && <div className="text-[12px] text-muted-foreground mt-0.5 truncate">{r.sub}</div>}
                   </div>
-                  <ChevronLeft className="h-4 w-4 text-[#64748B] shrink-0" />
+                  <ChevronLeft className="h-4 w-4 text-muted-foreground shrink-0" />
                 </button>
               );
             })}
@@ -194,7 +194,7 @@ export default function SupplierAccount() {
                     </div>
                     <div className="flex-1 min-w-0 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-muted-foreground">
                           לא זמין
                         </span>
                         <div className="font-semibold text-[14px] text-[#94A3B8]">{r.label}</div>
@@ -212,7 +212,7 @@ export default function SupplierAccount() {
         <section className="px-5 mt-6">
           <button
             onClick={handleLogout}
-            className="w-full py-3.5 rounded-2xl bg-white border border-[#FECACA] text-[#DC2626] font-bold flex items-center justify-center gap-2 active:scale-[0.99] transition shadow-[0_2px_14px_-6px_rgba(15,23,42,0.08)]"
+            className="w-full py-3.5 rounded-2xl gb-premium-surface border border-[#FECACA] text-[#DC2626] font-bold flex items-center justify-center gap-2 active:scale-[0.99] transition shadow-[0_2px_14px_-6px_rgba(15,23,42,0.08)]"
           >
             <LogOut className="h-4 w-4" strokeWidth={2.4} />
             יציאה מהחשבון

@@ -194,40 +194,40 @@ export default function AdminDeals() {
 
   return (
     <MobileShell>
-      <div dir="rtl" className="min-h-screen bg-[#F7F8FA] pb-32">
+      <div dir="rtl" className="min-h-screen bg-background pb-32">
         {/* Header */}
         <header className="px-5 pt-6 pb-4">
           <div className="flex items-center gap-2 mb-4">
             <button
               onClick={() => navigate(-1)}
               aria-label="חזרה"
-              className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-[#0F172A]/70 hover:bg-white transition"
+              className="h-9 w-9 -mr-1 rounded-full flex items-center justify-center text-foreground/70 hover:gb-premium-surface transition"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
             <div className="flex-1" />
             <button
               onClick={() => { setPickerSupplierId(""); setPickerQuery(""); setPickerOpen(true); }}
-              className="h-9 px-3.5 rounded-full bg-[#0F172A] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+              className="h-9 px-3.5 rounded-full gb-premium-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <Plus className="h-4 w-4" />
               הצעה חדשה
             </button>
           </div>
-          <h1 className="text-[26px] font-bold text-[#0F172A] tracking-tight leading-tight">
+          <h1 className="text-[26px] font-bold text-foreground tracking-tight leading-tight">
             הצעות
-            <span className="ms-2 text-[15px] font-semibold text-[#8B94A3] tabular-nums">
+            <span className="ms-2 text-[15px] font-semibold text-muted-foreground tabular-nums">
               {tabCounts.all}
             </span>
           </h1>
 
           <div className="relative mt-4">
-            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-[#8B94A3] pointer-events-none" />
+            <Search className="h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="חיפוש לפי כותרת, ספק או פרויקט…"
-              className="h-10 pr-9 text-[14px] rounded-xl bg-white border-[#EEF0F4] focus-visible:ring-1 focus-visible:ring-[#0F172A]/10"
+              className="h-10 pr-9 text-[14px] rounded-xl gb-premium-surface border-border focus-visible:ring-1 focus-visible:ring-[#0F172A]/10"
             />
           </div>
         </header>
@@ -242,14 +242,14 @@ export default function AdminDeals() {
           {loading ? (
             <LoadingState fullHeight={false} />
           ) : filteredDeals.length === 0 ? (
-            <div className="mt-8 rounded-2xl bg-white border border-[#EEF0F4] p-10 text-center flex flex-col items-center gap-2">
-              <div className="h-11 w-11 rounded-full bg-[#F4F6FA] flex items-center justify-center">
-                <Inbox className="h-5 w-5 text-[#8B94A3]" />
+            <div className="mt-8 rounded-2xl gb-premium-surface border border-border p-10 text-center flex flex-col items-center gap-2">
+              <div className="h-11 w-11 rounded-full bg-muted flex items-center justify-center">
+                <Inbox className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="text-[14px] font-semibold text-[#0F172A]">
+              <p className="text-[14px] font-semibold text-foreground">
                 {query ? "לא נמצאו הצעות תואמות" : emptyLabel[activeTab]}
               </p>
-              {query && <p className="text-[12px] text-[#8B94A3]">נסה חיפוש אחר או בחר טאב אחר</p>}
+              {query && <p className="text-[12px] text-muted-foreground">נסה חיפוש אחר או בחר טאב אחר</p>}
             </div>
           ) : (
             <ul className="grid grid-cols-2 gap-3">
@@ -263,14 +263,14 @@ export default function AdminDeals() {
 
                 return (
                   <li key={d.id}>
-                    <div className="group relative h-full bg-white rounded-2xl border border-[#EEF0F4] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:border-[#E1E5EC] hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_10px_28px_-14px_rgba(15,23,42,0.15)] overflow-hidden">
+                    <div className="group relative h-full gb-premium-surface rounded-2xl border border-border shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:border-[#E1E5EC] hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_10px_28px_-14px_rgba(15,23,42,0.15)] overflow-hidden">
                       {/* Cover */}
                       <div
                         role="button"
                         tabIndex={0}
                         onClick={() => navigate(`/admin/offers/${d.id}/edit`)}
                         onKeyDown={(e) => { if (e.key === "Enter") navigate(`/admin/offers/${d.id}/edit`); }}
-                        className="relative w-full aspect-[4/3] bg-[#F4F6FA] block overflow-hidden cursor-pointer"
+                        className="relative w-full aspect-[4/3] bg-muted block overflow-hidden cursor-pointer"
                         aria-label={`פתח ${d.title}`}
                       >
                         {d.cover_image_url ? (
@@ -295,10 +295,10 @@ export default function AdminDeals() {
                           onClick={() => navigate(`/admin/offers/${d.id}/edit`)}
                           className="text-right"
                         >
-                          <h3 className="font-bold text-[13.5px] text-[#0F172A] leading-tight line-clamp-2 min-h-[2.2em]">
+                          <h3 className="font-bold text-[13.5px] text-foreground leading-tight line-clamp-2 min-h-[2.2em]">
                             {d.title}
                           </h3>
-                          <div className="mt-1 text-[11px] text-[#8B94A3] truncate">
+                          <div className="mt-1 text-[11px] text-muted-foreground truncate">
                             {supplierName}
                             {categoryName && <> <span className="text-[#E5E7EB]">·</span> {categoryName}</>}
                           </div>
@@ -345,9 +345,9 @@ export default function AdminDeals() {
                 placeholder="חיפוש ספק…"
                 className="h-9 text-[13px]"
               />
-              <div className="max-h-[320px] overflow-y-auto border border-[#ECEEF2] rounded-[10px] divide-y divide-[#F1F3F7]">
+              <div className="max-h-[320px] overflow-y-auto border border-border rounded-[10px] divide-y divide-[#F1F3F7]">
                 {allSuppliers.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-[12px] text-[#6B7280]">טוען ספקים…</div>
+                  <div className="px-3 py-6 text-center text-[12px] text-muted-foreground">טוען ספקים…</div>
                 ) : (
                   allSuppliers
                     .filter((s) => !pickerQuery.trim() || s.business_name.toLowerCase().includes(pickerQuery.trim().toLowerCase()))
@@ -357,7 +357,7 @@ export default function AdminDeals() {
                         key={s.id}
                         onClick={() => setPickerSupplierId(s.id)}
                         className={cn(
-                          "w-full text-right px-3 py-2 text-[13px] hover:bg-[#F4F6FA] transition-colors",
+                          "w-full text-right px-3 py-2 text-[13px] hover:bg-muted transition-colors",
                           pickerSupplierId === s.id && "bg-[#E8F4F1] font-bold text-[#0E6B5A]",
                         )}
                       >

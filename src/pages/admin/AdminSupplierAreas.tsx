@@ -173,7 +173,7 @@ export default function AdminSupplierAreas() {
                                 className={
                                   "px-2.5 py-1 rounded-full text-fs-xs font-bold border transition " +
                                   (active
-                                    ? "bg-[#FFF8E1] text-[#1F2937] border-[#0E6B5A]"
+                                    ? "bg-[#FFF8E1] text-foreground border-[#0E6B5A]"
                                     : "bg-card text-foreground border-border")
                                 }
                               >

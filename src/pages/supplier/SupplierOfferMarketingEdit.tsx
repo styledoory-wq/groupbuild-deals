@@ -107,13 +107,13 @@ export default function SupplierOfferMarketingEdit() {
 
       <div className="px-5 -mt-4 relative z-10 space-y-4 pb-32">
         {/* Trust banner */}
-        <div className="rounded-[16px] bg-white border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)] p-3.5 flex items-start gap-2.5">
+        <div className="rounded-[16px] gb-premium-surface border border-border shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)] p-3.5 flex items-start gap-2.5">
           <div className="h-8 w-8 rounded-[12px] bg-[#FFF8E1] flex items-center justify-center shrink-0">
             <Sparkles className="h-4 w-4 text-[#0E6B5A]" />
           </div>
           <div className="text-fs-sm leading-relaxed">
-            <div className="font-bold text-[#1F2937] mb-0.5">עריכה בטוחה</div>
-            <p className="text-[#6B7280]">
+            <div className="font-bold text-foreground mb-0.5">עריכה בטוחה</div>
+            <p className="text-muted-foreground">
               ניתן לעדכן את הטקסט השיווקי, הכותרת והתיאור — נתוני תמחור, מדרגות ותנאים נעולים לשמירה על ההוגנות לדיירים.
             </p>
           </div>
@@ -183,13 +183,13 @@ export default function SupplierOfferMarketingEdit() {
               {highlights.map((h, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 text-fs-sm font-bold px-2.5 py-1.5 rounded-full bg-[#F4F6FA] text-[#1F2937] border border-[#ECEEF2]"
+                  className="inline-flex items-center gap-1.5 text-fs-sm font-bold px-2.5 py-1.5 rounded-full bg-muted text-foreground border border-border"
                 >
                   {h}
                   <button
                     type="button"
                     onClick={() => setHighlights((arr) => arr.filter((_, idx) => idx !== i))}
-                    className="h-4 w-4 rounded-full bg-white border border-[#ECEEF2] hover:bg-destructive hover:text-destructive-foreground flex items-center justify-center"
+                    className="h-4 w-4 rounded-full gb-premium-surface border border-border hover:bg-destructive hover:text-destructive-foreground flex items-center justify-center"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -200,17 +200,17 @@ export default function SupplierOfferMarketingEdit() {
         </section>
 
         {/* Locked fields */}
-        <section className="rounded-[20px] border border-[#ECEEF2] bg-[#F4F6FA] p-4 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#6B7280]">
+        <section className="rounded-[20px] border border-border bg-muted p-4 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
             <Lock className="h-3.5 w-3.5" /> שדות נעולים לעריכה
           </div>
-          <ul className="text-fs-sm text-[#6B7280] space-y-1 pr-5 list-disc">
+          <ul className="text-fs-sm text-muted-foreground space-y-1 pr-5 list-disc">
             <li>סכום פיקדון ודרישת פיקדון</li>
             <li>מדרגות מחיר / הנחה</li>
             <li>סטטוס ההצעה ותנאי הצטרפות</li>
             <li>קטגוריה ונראות (ציבורי / פרויקט)</li>
           </ul>
-          <p className="text-fs-xs text-[#6B7280] flex items-start gap-1.5 pt-1">
+          <p className="text-fs-xs text-muted-foreground flex items-start gap-1.5 pt-1">
             <ShieldAlert className="h-3.5 w-3.5 text-[#0E6B5A] shrink-0 mt-0.5" />
             לשינויים בשדות אלו יש לפנות למנהל המערכת. נועד למניעת שינויים לאחר שדיירים כבר הצטרפו.
           </p>

@@ -31,10 +31,7 @@ import {
   peekCategoryProjectStages,
   type StageRow,
 } from "@/lib/supplierCatalog";
-import { NEW_BUILD_ARTWORK } from "@/lib/catalogArtwork";
-import projectNewBuildImg from "@/assets/project-new-build.jpg";
-import projectRenoImg from "@/assets/project-renovation.jpg";
-import projectBuildingImg from "@/assets/project-building.jpg";
+import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 
 
 const STORAGE_KEY = "gb:projectType";
@@ -54,21 +51,21 @@ const PROJECT_TYPES: ProjectTypeDef[] = [
     id: "new",
     title: "בנייה חדשה",
     subtitle: "הכל לבניית בית חדש",
-    img: projectNewBuildImg,
+    img: PROJECT_ARTWORK.new,
     Icon: HomeIcon,
   },
   {
     id: "reno",
     title: "שיפוץ",
     subtitle: "שדרוג ושיפוץ הבית",
-    img: projectRenoImg,
+    img: PROJECT_ARTWORK.reno,
     Icon: PaintRoller,
   },
   {
     id: "building",
-    title: "בנייה משותפת",
+    title: "בניין משותף",
     subtitle: "ועד בית ואחזקה",
-    img: projectBuildingImg,
+    img: PROJECT_ARTWORK.building,
     Icon: Building2,
   },
 ];
@@ -421,10 +418,10 @@ export default function CategoriesList() {
                     {filtered.map((s, i) => {
                       const wide = s.key === "turnkey";
                       return (
-                        <div key={s.key} className={`gb-catalog-stage${wide ? " gb-catalog-turnkey" : ""}${selectedProject === "new" ? " gb-catalog-stage--realistic" : ""}`}>
+                        <div key={s.key} className={`gb-catalog-stage gb-catalog-stage--realistic${wide ? " gb-catalog-turnkey" : ""}`}>
                           <PremiumCategoryTile
                             title={s.title}
-                            iconSrc={(selectedProject === "new" ? NEW_BUILD_ARTWORK[s.key] : undefined) ?? premiumStageImage(s.key)}
+                            iconSrc={premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
                             subtitle={wide ? (countsReady && s.serviceCount === 0 ? "בקרוב · מענה כולל לפרויקט שלך" : "מענה כולל לפרויקט שלך") : undefined}
                             countUnit="קטגוריות"

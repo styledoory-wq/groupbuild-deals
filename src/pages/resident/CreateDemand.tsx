@@ -257,7 +257,7 @@ export default function CreateDemand() {
                 onChange={(e) => setSubTopic(e.target.value)}
                 enterKeyHint="next"
                 placeholder="לדוגמה: ריצוף גרניט פורצלן"
-                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px]"
+                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[14px]"
                 maxLength={100}
               />
             </label>
@@ -274,7 +274,7 @@ export default function CreateDemand() {
               <select
                 value={regionId}
                 onChange={(e) => { setRegionId(e.target.value); setCityId(""); }}
-                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px]"
+                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[14px]"
               >
                 <option value="">בחר אזור</option>
                 {regions.map((r) => <option key={r.id} value={r.id}>{r.name_he}</option>)}
@@ -286,7 +286,7 @@ export default function CreateDemand() {
                 value={cityId}
                 onChange={(e) => setCityId(e.target.value)}
                 disabled={!regionId}
-                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px] disabled:opacity-50"
+                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[14px] disabled:opacity-50"
               >
                 <option value="">בחר עיר</option>
                 {filteredCities.map((c) => <option key={c.id} value={c.id}>{c.name_he}</option>)}
@@ -300,7 +300,7 @@ export default function CreateDemand() {
                 autoComplete="street-address"
                 enterKeyHint="next"
                 placeholder="רחוב, מספר בית"
-                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px]"
+                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[14px]"
                 maxLength={150}
               />
             </label>
@@ -320,7 +320,7 @@ export default function CreateDemand() {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="לדוגמה: אנחנו 12 דיירים בבניין מחפשים חברת ניקיון לחדר מדרגות, פעם בשבוע..."
                 rows={6}
-                className="w-full p-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px] resize-none"
+                className="w-full p-3 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[14px] resize-none"
                 maxLength={2000}
               />
               <div className="text-[11px] text-[#8E8E93] mt-1 text-left">{description.length}/2000</div>
@@ -334,7 +334,7 @@ export default function CreateDemand() {
                 min={1}
                 value={participants}
                 onChange={(e) => setParticipants(e.target.value)}
-                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] bg-white text-[14px]"
+                className="w-full h-11 px-3 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[14px]"
               />
             </label>
             <div className="p-3 rounded-xl bg-[var(--page-bg)] border border-[#E5E5EA] text-[12px] text-[#8E8E93] leading-relaxed">
@@ -349,7 +349,7 @@ export default function CreateDemand() {
           <section>
             <h2 className="text-[18px] font-bold text-[#1C1C1E] mb-1">סיכום ושליחה</h2>
             <p className="text-[13px] text-[#8E8E93] mb-4">בדוק את הפרטים לפני השליחה</p>
-            <div className="bg-white rounded-2xl border border-[#E5E5EA] divide-y divide-[#E5E5EA]">
+            <div className="gb-premium-surface rounded-2xl border border-[#E5E5EA] divide-y divide-[#E5E5EA]">
               <SummaryRow label="סוג פרויקט" value={selectedType?.label ?? "—"} />
               <SummaryRow label="תחום" value={selectedCategory?.name ?? "—"} />
               {subTopic && <SummaryRow label="תת-תחום" value={subTopic} />}
@@ -376,7 +376,7 @@ export default function CreateDemand() {
           <button
             onClick={prevStep}
             disabled={submitting}
-            className="h-12 px-4 rounded-xl border border-[#E5E5EA] bg-white text-[#1C1C1E] text-[14px] font-medium inline-flex items-center gap-1"
+            className="h-12 px-4 rounded-xl border border-[#E5E5EA] gb-premium-surface text-[#1C1C1E] text-[14px] font-medium inline-flex items-center gap-1"
           >
             <ChevronRight className="h-4 w-4" /> חזרה
           </button>

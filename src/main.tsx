@@ -6,6 +6,7 @@ import "./styles/premium-cards.css";
 import "./styles/premium-projects.css";
 import "./styles/premium-search.css";
 import "./styles/premium-dock.css";
+import "./styles/reference-design.css";
 // Critical path: only the body/UI Hebrew font. Urbanist/Epilogue load with BudgetPlanner.
 import "@fontsource/heebo/400.css";
 import "@fontsource/heebo/600.css";

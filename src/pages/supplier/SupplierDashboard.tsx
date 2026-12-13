@@ -23,6 +23,7 @@ import {
   SupplierGettingStarted,
 } from "@/components/supplier/SupplierWorkspace";
 import { SUPPLIER } from "@/lib/supplierUi";
+import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
 
 type DbSupplier = {
   id: string;
@@ -348,20 +349,20 @@ export default function SupplierDashboard() {
       <div className="flex items-center justify-between gap-3">
         <button
           onClick={() => navigate("/settings/notifications")}
-          className="shrink-0 h-11 w-11 rounded-2xl bg-white border border-[#D9D0C1] shadow-sm flex items-center justify-center relative"
+          className="shrink-0 h-11 w-11 rounded-2xl gb-premium-surface border border-[#D9D0C1] shadow-sm flex items-center justify-center relative"
           aria-label="התראות"
         >
-          <Bell className="h-[18px] w-[18px] text-[#0F172A]" strokeWidth={2} />
+          <Bell className="h-[18px] w-[18px] text-foreground" strokeWidth={2} />
           {pendingLeads > 0 && (
             <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#EA6A3A] ring-2 ring-white" />
           )}
         </button>
         <div className="flex items-center gap-3 flex-1 justify-end min-w-0">
           <div className="text-right min-w-0">
-            <h1 className="text-[20px] font-bold text-[#0F172A] leading-tight tracking-tight truncate">
+            <h1 className="text-[20px] font-bold text-foreground leading-tight tracking-tight truncate">
               שלום, {firstName}
             </h1>
-            <div className="text-[12px] text-[#64748B] mt-0.5 truncate">{businessName}</div>
+            <div className="text-[12px] text-muted-foreground mt-0.5 truncate">{businessName}</div>
           </div>
           <button
             onClick={() => navigate("/supplier/account")}
@@ -406,6 +407,12 @@ export default function SupplierDashboard() {
       <div className="min-h-screen w-full overflow-x-hidden pb-8" style={{ background: BG }}>
         <TopBar />
 
+        <WorkspaceHero eyebrow="מרכז הספקים" title="העסק שלך, צעד קדימה" subtitle="ההצעות, הפניות והביצועים שלך — במקום אחד." image="/assets/catalog-realistic/business.webp">
+          <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-gold-surface inline-flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-[14px]">
+            <Plus className="h-4 w-4" /> יצירת הצעה חדשה
+          </button>
+        </WorkspaceHero>
+
         {myDeals.length === 0 && (
           <SupplierGettingStarted businessName={businessName} />
         )}
@@ -419,8 +426,8 @@ export default function SupplierDashboard() {
                 {actionTotal}
               </span>
               <div className="text-right">
-                <h2 className="text-[16px] font-bold text-[#0F172A] tracking-tight">מרכז פעולות</h2>
-                <div className="text-[12px] text-[#64748B] mt-0.5">דברים שמחכים לטיפול שלך</div>
+                <h2 className="text-[16px] font-bold text-foreground tracking-tight">מרכז פעולות</h2>
+                <div className="text-[12px] text-muted-foreground mt-0.5">דברים שמחכים לטיפול שלך</div>
               </div>
             </div>
 
@@ -449,10 +456,10 @@ export default function SupplierDashboard() {
               <button onClick={() => navigate("/supplier/offers")} className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5">
                 הכל <ChevronLeft className="h-3 w-3" />
               </button>
-              <h2 className="text-[15px] font-bold text-[#0F172A] tracking-tight">ההצעה המובילה</h2>
+              <h2 className="text-[15px] font-bold text-foreground tracking-tight">ההצעה המובילה</h2>
             </div>
             <div className={SUPPLIER.card + " overflow-hidden"}>
-              <div className="relative h-[168px] bg-[#0F172A]">
+              <div className="relative h-[168px] gb-premium-cta">
                 {topImage ? (
                   <SmartImg src={topImage} size="card" alt={topDeal.title} className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
@@ -467,26 +474,26 @@ export default function SupplierDashboard() {
               <div className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="text-left shrink-0">
-                    <div className="text-[10px] text-[#64748B] font-medium">מחיר נוכחי</div>
+                    <div className="text-[10px] text-muted-foreground font-medium">מחיר נוכחי</div>
                     <div className="font-bold text-[22px] tracking-tight tabular-nums" style={{ color: GREEN }}>
                       {shortILS(priceFor(topDeal))}
                     </div>
                   </div>
-                  <h3 className="font-bold text-[16px] text-[#0F172A] tracking-tight flex-1 text-right line-clamp-2 leading-snug">
+                  <h3 className="font-bold text-[16px] text-foreground tracking-tight flex-1 text-right line-clamp-2 leading-snug">
                     {topDeal.title}
                   </h3>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-[#0F172A] shrink-0">{topProgress}%</span>
+                  <span className="text-[11px] font-bold text-foreground shrink-0">{topProgress}%</span>
                   <div className="flex-1 h-2 rounded-full bg-[#EAE5DC] overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: `${topProgress}%`, background: GREEN }} />
                   </div>
-                  <span className="text-[11px] text-[#64748B] font-semibold shrink-0">{topCounts.interests}/{topGoal}</span>
+                  <span className="text-[11px] text-muted-foreground font-semibold shrink-0">{topCounts.interests}/{topGoal}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="text-left">
-                    <div className="text-[10px] text-[#64748B]">הכנסה צפויה</div>
-                    <div className="font-bold text-[14px] text-[#0F172A]">{shortILS(topRevenue)}</div>
+                    <div className="text-[10px] text-muted-foreground">הכנסה צפויה</div>
+                    <div className="font-bold text-[14px] text-foreground">{shortILS(topRevenue)}</div>
                   </div>
                   <button
                     onClick={() => navigate(`/supplier/offers/${topDeal.id}/edit`)}
@@ -507,15 +514,15 @@ export default function SupplierDashboard() {
               <button onClick={() => navigate("/supplier/leads")} className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5">
                 הכל <ChevronLeft className="h-3 w-3" />
               </button>
-              <h2 className="text-[15px] font-bold text-[#0F172A] tracking-tight">פעילות אחרונה</h2>
+              <h2 className="text-[15px] font-bold text-foreground tracking-tight">פעילות אחרונה</h2>
             </div>
             <div className={SUPPLIER.card + " p-2"}>
               {activity.map((a, i) => (
                 <div key={a.id} className="flex items-center gap-3 px-3 py-3 relative">
-                  <div className="text-[10px] text-[#64748B] font-medium shrink-0 w-14 text-left">{timeAgo(a.at)}</div>
+                  <div className="text-[10px] text-muted-foreground font-medium shrink-0 w-14 text-left">{timeAgo(a.at)}</div>
                   <div className="flex-1 min-w-0 text-right">
-                    <div className="font-semibold text-[13px] text-[#0F172A] truncate">{a.title}</div>
-                    <div className="text-[11px] text-[#64748B] truncate mt-0.5">{a.subtitle}</div>
+                    <div className="font-semibold text-[13px] text-foreground truncate">{a.title}</div>
+                    <div className="text-[11px] text-muted-foreground truncate mt-0.5">{a.subtitle}</div>
                   </div>
                   <div
                     className="h-2 w-2 rounded-full shrink-0"
@@ -539,7 +546,7 @@ export default function SupplierDashboard() {
             >
               אנליטיקס <ChevronLeft className="h-3 w-3" />
             </button>
-            <h2 className="text-[15px] font-bold text-[#0F172A] tracking-tight">ביצועי השבוע</h2>
+            <h2 className="text-[15px] font-bold text-foreground tracking-tight">ביצועי השבוע</h2>
           </div>
           <div className={SUPPLIER.cardPad}>
             <div className="grid grid-cols-4 gap-2">
@@ -558,8 +565,8 @@ export default function SupplierDashboard() {
                 <TrendingUp className="h-5 w-5" style={{ color: GREEN }} strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0 text-right">
-                <div className="text-[11px] text-[#64748B] font-medium">חסכת ללקוחות שלך</div>
-                <div className="font-bold text-[16px] text-[#0F172A]">{shortILS(customerSavings)}</div>
+                <div className="text-[11px] text-muted-foreground font-medium">חסכת ללקוחות שלך</div>
+                <div className="font-bold text-[16px] text-foreground">{shortILS(customerSavings)}</div>
               </div>
             </div>
           </section>
@@ -592,7 +599,7 @@ function ActionRow({
       <div className="font-bold text-[15px] tabular-nums" style={{ color: count > 0 ? accent : "#94A3B8" }}>
         {count}
       </div>
-      <div className="text-[14px] text-[#0F172A] font-semibold flex-1 mr-3">{label}</div>
+      <div className="text-[14px] text-foreground font-semibold flex-1 mr-3">{label}</div>
     </button>
   );
 }
@@ -603,8 +610,8 @@ function WeekStat({ icon: Icon, value, label }: { icon: typeof Users; value: str
       <div className="h-8 w-8 rounded-xl bg-[#EAE5DC] flex items-center justify-center mb-2">
         <Icon className="h-4 w-4 text-[#31594B]" strokeWidth={2} />
       </div>
-      <div className="font-bold text-[15px] text-[#0F172A] leading-none tracking-tight truncate w-full">{value}</div>
-      <div className="text-[10px] text-[#64748B] font-medium mt-1.5">{label}</div>
+      <div className="font-bold text-[15px] text-foreground leading-none tracking-tight truncate w-full">{value}</div>
+      <div className="text-[10px] text-muted-foreground font-medium mt-1.5">{label}</div>
     </div>
   );
 }

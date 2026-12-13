@@ -90,7 +90,7 @@ export default function AdminReferralSettings() {
 
   return (
     <MobileShell>
-      <div className="bg-[#F7F8FA] min-h-screen" dir="rtl">
+      <div className="bg-background min-h-screen" dir="rtl">
         <AdminPageHeader
           title="הגדרות קרדיט הפניות"
           description="הפעלה, סכום תגמול וחלון זמן של תוכנית ההפניות"
@@ -100,11 +100,11 @@ export default function AdminReferralSettings() {
           {loading ? (
             <LoadingState fullHeight={false} />
           ) : (
-            <div className="bg-white border border-[#EEF0F4] rounded-2xl p-5 space-y-5">
+            <div className="gb-premium-surface border border-border rounded-2xl p-5 space-y-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="text-right">
-                  <div className="text-[14px] font-semibold text-[#0F172A]">תוכנית פעילה</div>
-                  <div className="text-[12px] text-[#8B94A3] mt-0.5">
+                  <div className="text-[14px] font-semibold text-foreground">תוכנית פעילה</div>
+                  <div className="text-[12px] text-muted-foreground mt-0.5">
                     כבוי — לא יוצגו הזמנות ולא יינתן קרדיט חדש
                   </div>
                 </div>

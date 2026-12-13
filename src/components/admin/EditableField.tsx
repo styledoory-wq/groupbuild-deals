@@ -94,7 +94,7 @@ export function EditableField({
 
   // Editing UI
   const commonCls =
-    "w-full bg-white border-2 border-[#0E6B5A] rounded-[8px] px-2 py-1 text-inherit font-inherit outline-none";
+    "w-full gb-premium-surface border-2 border-[#0E6B5A] rounded-[8px] px-2 py-1 text-inherit font-inherit outline-none";
 
   if (type === "textarea") {
     return (

@@ -13,6 +13,7 @@ import { Seo } from "@/components/seo/Seo";
 import { isShowcase, showcaseDealCards, SHOWCASE_DEAL_COUNTS } from "@/lib/showcase";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
+import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
 
 type DealWithSupplier = RealDealCardData;
 type TabKey = "active" | "favorites" | "archive";
@@ -127,6 +128,8 @@ export default function DealsList() {
           {cat ? `הצעות בקטגוריית ${cat.name}` : stageTitle ? `הצעות בשלב ${stageTitle}` : "כל ההצעות הפעילות לדיירים חדשים"}
         </h1>
 
+        <WorkspaceHero eyebrow="כוח הקנייה של כולם" title="מוצאים את העסקה הבאה" subtitle="הצעות לבית ולפרויקט, עם פרטים ומחירים במקום אחד." image="/assets/catalog-realistic/kitchen.webp" />
+
         {/* Tabs — segmented control (gold accent) */}
         <div className="px-5 mt-3">
           <div className="gb-premium-surface rounded-full p-1 flex items-center">
@@ -159,14 +162,14 @@ export default function DealsList() {
         {/* Search */}
         <div className="px-5 mt-3">
           <div className="relative">
-            <SearchIcon className="absolute right-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-[#6B7280]" strokeWidth={2} />
+            <SearchIcon className="absolute right-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground" strokeWidth={2} />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
               aria-label="חיפוש הצעה לפי שם"
               placeholder="חפש הצעה לפי שם..."
-              className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-[#1F2937] placeholder:text-[#6B7280] focus:outline-none focus:border-[#31594B] focus:ring-[3px] focus:ring-[#31594B]/15 transition"
+              className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#31594B] focus:ring-[3px] focus:ring-[#31594B]/15 transition"
               dir="rtl"
             />
           </div>

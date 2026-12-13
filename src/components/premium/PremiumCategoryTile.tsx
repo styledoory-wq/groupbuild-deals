@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { DEFAULT_CATALOG_ICON, premiumCategoryImage } from "@/lib/premiumStageIcons";
+import { DEFAULT_CATALOG_ICON, premiumCategoryImage, catalogImageSrcSet } from "@/lib/premiumStageIcons";
 
 type Props = {
   title: string;
@@ -43,8 +43,11 @@ export function PremiumCategoryTile({
       {
         <img
           src={iconSrc || premiumCategoryImage(null, title)}
+          srcSet={catalogImageSrcSet(iconSrc || premiumCategoryImage(null, title))}
+          sizes={wide ? "(min-width: 1024px) 360px, 180px" : "(min-width: 1024px) 340px, 180px"}
           onError={(event) => {
             const img = event.currentTarget;
+            img.removeAttribute("srcset");
             if (img.getAttribute("src") !== DEFAULT_CATALOG_ICON) img.src = DEFAULT_CATALOG_ICON;
           }}
           alt=""
@@ -54,7 +57,6 @@ export function PremiumCategoryTile({
           draggable={false}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority="auto"
         />
       }
       <span className={wide ? "min-w-0 flex-1" : undefined}>

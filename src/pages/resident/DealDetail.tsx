@@ -30,7 +30,7 @@ import { useApp } from "@/store/AppStore";
 import { useGuestGate, useResumeAction } from "@/hooks/useGuestGate";
 import { getFriendlyLoadError } from "@/lib/safeAsync";
 import { EditableField } from "@/components/admin/EditableField";
-import { getCategoryCover } from "@/lib/categoryCover";
+import { premiumCategoryImage } from "@/lib/premiumStageIcons";
 import { isShowcase, showcaseDealById, SHOWCASE_SUPPLIER, SHOWCASE_DEAL_COUNTS } from "@/lib/showcase";
 import {
   describeCurrentOffer,
@@ -1039,12 +1039,12 @@ export default function DealDetail() {
       {isSupplierPreview && (
         <div className="px-4 mt-2">
           <div className="rounded-2xl border border-[#0E6B5A]/25 bg-[#E8F4F1] px-3.5 py-2.5 flex items-center gap-2.5 shadow-[0_4px_12px_-8px_rgba(10,31,61,0.18)]">
-            <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl gb-premium-surface flex items-center justify-center shrink-0">
               <span aria-hidden className="text-base">👁️</span>
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[12px] font-extrabold text-[#0E6B5A] leading-tight">תצוגה מקדימה – כך הדייר רואה את ההצעה שלך</div>
-              <div className="text-[10.5px] text-[#1F2937]/70 leading-tight mt-0.5">פעולות הצטרפות ותשלום מוסתרות כאן</div>
+              <div className="text-[10.5px] text-foreground/70 leading-tight mt-0.5">פעולות הצטרפות ותשלום מוסתרות כאן</div>
             </div>
             <Link
               to={`/supplier/offers/${deal.id}/edit`}
@@ -1065,14 +1065,7 @@ export default function DealDetail() {
           className="gb-deal-hero relative overflow-hidden"
           style={{
             background:
-              heroImages.length > 0
-                ? undefined
-                : getCategoryCover({
-                    categoryId: deal.category_id,
-                    categoryName: category?.name,
-                    categoryIcon: category?.icon,
-                    seed: deal.id,
-                  }).gradient,
+              heroImages.length > 0 ? undefined : "var(--card-gradient)",
           }}
         >
           {heroImages.length > 0 ? (
@@ -1100,14 +1093,10 @@ export default function DealDetail() {
               )}
             </div>
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-              <div className="text-[72px] leading-none mb-2 drop-shadow-md">
-                {category?.icon || "✨"}
-              </div>
-              <div className="text-white/95 text-[15px] font-extrabold drop-shadow">
-                {category?.name || deal.title}
-              </div>
-            </div>
+            <>
+              <img src={premiumCategoryImage(deal.category_id, category?.name || deal.title)} alt="" className="absolute inset-0 w-full h-full object-cover" width={640} height={640} decoding="async" />
+              <span className="absolute bottom-6 right-4 rounded-full bg-white/95 px-3 py-1 text-[12px] text-foreground">תמונת תחום להמחשה</span>
+            </>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#F7F5F0] via-transparent to-black/20 pointer-events-none" />
 
@@ -1120,7 +1109,7 @@ export default function DealDetail() {
           </span>
 
           {!isSupplierPreview && (hasCompletedJoin || hasPendingDeposit) && (
-            <div className="absolute top-4 left-4 bg-gradient-to-l from-[#1A8870] to-[#34A88E] text-[#1F2937] px-3 py-1 rounded-full flex items-center gap-1.5 shadow-[0_2px_6px_rgba(10,31,61,0.18)]">
+            <div className="absolute top-4 left-4 bg-gradient-to-l from-[#1A8870] to-[#34A88E] text-foreground px-3 py-1 rounded-full flex items-center gap-1.5 shadow-[0_2px_6px_rgba(10,31,61,0.18)]">
               {hasCompletedJoin ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
               <span className="text-[11px] font-extrabold">{hasCompletedJoin ? "הצטרפת" : "ממתין לתשלום"}</span>
             </div>
@@ -1139,7 +1128,7 @@ export default function DealDetail() {
             )}
             {supplier && (
               <div className="flex items-center gap-1 min-w-0">
-                <span className="text-[11px] font-bold text-[#6B7280] truncate">{supplier.business_name}</span>
+                <span className="text-[11px] font-bold text-muted-foreground truncate">{supplier.business_name}</span>
                 {supplier.approval_status === "approved" && (
                   <BadgeCheck className="h-3.5 w-3.5 text-[#2EA85A] shrink-0" strokeWidth={2.4} />
                 )}
@@ -1152,13 +1141,13 @@ export default function DealDetail() {
             field="title"
             value={deal.title}
             as="h1"
-            className="text-[20px] leading-[1.25] font-black text-[#1F2937] tracking-tight mb-1"
+            className="text-[20px] leading-[1.25] font-black text-foreground tracking-tight mb-1"
           />
           {deal.service_areas?.length ? <p className="gb-deal-location"><MapPin size={15}/>{deal.service_areas.join(", ")}</p> : null}
           {sortedTiers.length > 0 ? null : display.effectivePrice != null ? (
             <div className="space-y-1.5">
               <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="text-[28px] font-black text-[#1F2937] gb-num leading-none">{ils(display.effectivePrice)}</span>
+                <span className="text-[28px] font-black text-foreground gb-num leading-none">{ils(display.effectivePrice)}</span>
                 {savingsAmount ? (
                   <span className="text-[11px] font-extrabold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-0.5 rounded-full">
                     חיסכון {ils(savingsAmount)}
@@ -1170,14 +1159,14 @@ export default function DealDetail() {
                 ) : null}
               </div>
               {display.referencePrice && display.referencePrice > display.effectivePrice && (
-                <div className="text-[11px] text-[#6B7280] flex items-center gap-1.5">
+                <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                   <span>מחיר רגיל ללא רכישה קבוצתית:</span>
                   <span className="line-through gb-num">{ils(display.referencePrice)}</span>
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-[16px] font-black text-[#1F2937]">{display.headline}</p>
+            <p className="text-[16px] font-black text-foreground">{display.headline}</p>
           )}
         </div>
       </div>
@@ -1214,60 +1203,60 @@ export default function DealDetail() {
         <div className="gb-deal-accordion-wrap">
           {deal.description && <div className="gb-deal-summary"><h2><Layers size={19}/> עיקרי ההצעה</h2><ul>{deal.description.split(/\n+|(?<=[.!?])\s+/).map(line => line.trim()).filter(Boolean).slice(0,3).map((line,index) => <li key={index}><CheckCircle2 size={16}/><span>{line}</span></li>)}</ul><button type="button" onClick={() => { const section = document.getElementById("deal-full-details") as HTMLDetailsElement | null; if (section) { section.open = true; section.scrollIntoView({block:"nearest"}); } }}>לפרטים המלאים <ChevronLeft size={13}/></button></div>}
           <details id="deal-full-details" className="gb-deal-accordion"><summary><FileText size={20}/> מפרט מלא ותנאי העסקה <ChevronDown size={18}/></summary>
-          <div className="bg-white rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] space-y-4">
+          <div className="gb-premium-surface rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] space-y-4">
             {deal.description && (
               <div>
-                <div className="text-[11px] font-extrabold text-[#6B7280] mb-1">תיאור</div>
-                <p className="text-[13px] text-[#1F2937] leading-relaxed whitespace-pre-wrap">{deal.description}</p>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">תיאור</div>
+                <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{deal.description}</p>
               </div>
             )}
             {(deal as { product_details?: string | null }).product_details && (
               <div>
-                <div className="text-[11px] font-extrabold text-[#6B7280] mb-1">פירוט מוצר</div>
-                <p className="text-[13px] text-[#1F2937] leading-relaxed whitespace-pre-wrap">{(deal as { product_details?: string | null }).product_details}</p>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">פירוט מוצר</div>
+                <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{(deal as { product_details?: string | null }).product_details}</p>
               </div>
             )}
             {deal.offer_terms && (
               <div>
-                <div className="text-[11px] font-extrabold text-[#6B7280] mb-1">תנאי ההצעה</div>
-                <p className="text-[13px] text-[#1F2937] leading-relaxed whitespace-pre-wrap">{deal.offer_terms}</p>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">תנאי ההצעה</div>
+                <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{deal.offer_terms}</p>
               </div>
             )}
             {deal.restrictions && (
               <div>
-                <div className="text-[11px] font-extrabold text-[#6B7280] mb-1">הגבלות / חריגים</div>
-                <p className="text-[13px] text-[#1F2937] leading-relaxed whitespace-pre-wrap">{deal.restrictions}</p>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">הגבלות / חריגים</div>
+                <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{deal.restrictions}</p>
               </div>
             )}
             {deal.service_areas && deal.service_areas.length > 0 && (
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-[#0E6B5A] mt-0.5 shrink-0" />
                 <div>
-                  <div className="text-[11px] font-extrabold text-[#6B7280] mb-0.5">אזורי שירות</div>
-                  <p className="text-[13px] text-[#1F2937]">{deal.service_areas.join(", ")}</p>
+                  <div className="text-[11px] font-extrabold text-muted-foreground mb-0.5">אזורי שירות</div>
+                  <p className="text-[13px] text-foreground">{deal.service_areas.join(", ")}</p>
                 </div>
               </div>
             )}
             {(deal.join_deadline || deal.redemption_deadline) && (
               <div className="grid grid-cols-2 gap-3 pt-1">
                 {deal.join_deadline && (
-                  <div className="bg-[#F4F6FA] rounded-2xl p-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#6B7280] mb-1">
+                  <div className="bg-muted rounded-2xl p-3">
+                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-muted-foreground mb-1">
                       <CalendarDays className="h-3.5 w-3.5" />
                       תאריך אחרון להצטרפות
                     </div>
-                    <div className="text-[13px] font-extrabold text-[#1F2937]">
+                    <div className="text-[13px] font-extrabold text-foreground">
                       {new Date(deal.join_deadline).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}
                     </div>
                   </div>
                 )}
                 {deal.redemption_deadline && (
-                  <div className="bg-[#F4F6FA] rounded-2xl p-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#6B7280] mb-1">
+                  <div className="bg-muted rounded-2xl p-3">
+                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-muted-foreground mb-1">
                       <CalendarDays className="h-3.5 w-3.5" />
                       תאריך אחרון למימוש
                     </div>
-                    <div className="text-[13px] font-extrabold text-[#1F2937]">
+                    <div className="text-[13px] font-extrabold text-foreground">
                       {new Date(deal.redemption_deadline).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}
                     </div>
                   </div>
@@ -1277,7 +1266,7 @@ export default function DealDetail() {
             {deal.appointment_required && (
               <div className="flex items-center gap-2 bg-[#FFF8E1] rounded-xl px-3 py-2">
                 <Clock className="h-4 w-4 text-[#B07E2E] shrink-0" />
-                <span className="text-[12px] font-bold text-[#1F2937]">נדרשת קביעת פגישה לפני המימוש</span>
+                <span className="text-[12px] font-bold text-foreground">נדרשת קביעת פגישה לפני המימוש</span>
               </div>
             )}
           </div>
@@ -1293,7 +1282,7 @@ export default function DealDetail() {
               {benefits.map((benefit) => (
                 <div
                   key={benefit.title}
-                  className="rounded-[18px] border border-[#ECEEF2] bg-white p-3 shadow-[0_6px_16px_-12px_rgba(10,31,61,0.25)]"
+                  className="rounded-[18px] border border-border gb-premium-surface p-3 shadow-[0_6px_16px_-12px_rgba(10,31,61,0.25)]"
                 >
                   <div
                     className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl"
@@ -1301,27 +1290,27 @@ export default function DealDetail() {
                   >
                     <benefit.icon className="h-[18px] w-[18px]" style={{ color: benefit.accent }} strokeWidth={2.2} />
                   </div>
-                  <p className="text-[12.5px] font-extrabold text-[#1F2937]">{benefit.title}</p>
-                  <p className="mt-1 text-[10.5px] leading-snug text-[#6B7280]">{benefit.subtitle}</p>
+                  <p className="text-[12.5px] font-extrabold text-foreground">{benefit.title}</p>
+                  <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">{benefit.subtitle}</p>
                 </div>
               ))}
             </div>
           </details>
 
           <details className="gb-deal-accordion gb-deal-outer"><summary><Handshake size={20}/> איך ההצטרפות עובדת? <ChevronDown size={18}/></summary>
-            <ol className="overflow-hidden rounded-[22px] border border-[#ECEEF2] bg-white shadow-[0_8px_20px_-12px_rgba(10,31,61,0.22)]">
+            <ol className="overflow-hidden rounded-[22px] border border-border gb-premium-surface shadow-[0_8px_20px_-12px_rgba(10,31,61,0.22)]">
               {timeline.map((step, idx) => (
                 <li
                   key={step.title}
-                  className="flex items-center gap-3 border-b border-[#ECEEF2] px-3.5 py-3 last:border-b-0"
+                  className="flex items-center gap-3 border-b border-border px-3.5 py-3 last:border-b-0"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0E6B5A] text-[12px] font-black text-white">
                     {idx + 1}
                   </span>
                   <step.icon className="h-5 w-5 shrink-0 text-[#0E6B5A]" strokeWidth={2.1} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-extrabold text-[#1F2937]">{step.title}</p>
-                    <p className="mt-0.5 text-[10.5px] leading-snug text-[#6B7280]">{step.subtitle}</p>
+                    <p className="text-[12.5px] font-extrabold text-foreground">{step.title}</p>
+                    <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground">{step.subtitle}</p>
                   </div>
                 </li>
               ))}
@@ -1334,7 +1323,7 @@ export default function DealDetail() {
       <Dialog open={showPaymentInstructions} onOpenChange={setShowPaymentInstructions}>
         <DialogContent className="max-w-sm rounded-3xl p-5" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-right text-[17px] font-black text-[#1F2937]">תשלום דמי השתתפות</DialogTitle>
+            <DialogTitle className="text-right text-[17px] font-black text-foreground">תשלום דמי השתתפות</DialogTitle>
             <DialogDescription className="text-right text-[12px] text-muted-foreground">
               העבר/י לספק בביט או בהעברה בנקאית, ואז סמן/י שביצעת.
             </DialogDescription>
@@ -1357,17 +1346,17 @@ export default function DealDetail() {
       {/* ===== SECTION 5 — SUPPLIER CARD ===== */}
       {supplier && (
         <details className="gb-deal-accordion gb-deal-outer"><summary><Store size={20}/> מידע על הספק <ChevronDown size={18}/></summary>
-          <div className="bg-white rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)]">
+          <div className="gb-premium-surface rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)]">
             <div className="flex items-center gap-3">
               <SupplierLogo name={supplier.business_name} logoUrl={supplier.logo_url} size="md" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-[15px] font-extrabold text-[#1F2937] truncate">{supplier.business_name}</p>
+                  <p className="text-[15px] font-extrabold text-foreground truncate">{supplier.business_name}</p>
                   {supplier.approval_status === "approved" && (
                     <BadgeCheck className="h-4 w-4 text-[#2EA85A] shrink-0" strokeWidth={2.4} />
                   )}
                 </div>
-                <div className="text-[11px] text-[#6B7280] mt-0.5">
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   <SupplierRatingBadge supplierId={supplier.id} showEmpty />
                 </div>
               </div>
@@ -1390,14 +1379,14 @@ export default function DealDetail() {
             className="flex items-center gap-3 rounded-[20px] border border-[#0E6B5A]/15 bg-[#E8F4F1] px-4 py-3.5"
             dir="rtl"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#0E6B5A] shadow-sm">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl gb-premium-surface text-[#0E6B5A] shadow-sm">
               <ShieldCheck className="h-6 w-6" strokeWidth={2.2} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-extrabold text-[#0F172A]">
+              <div className="text-[13px] font-extrabold text-foreground">
                 דמי רצינות חד־פעמיים: <span className="text-[#0E6B5A]">{ils(feeAmount)}</span>
               </div>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#6B7280]">
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
                 הסכום מאשר את ההצטרפות. מחיר העסקה עצמו משולם לספק בהתאם לתנאי ההצעה.
               </p>
             </div>
@@ -1420,9 +1409,9 @@ export default function DealDetail() {
             <div className="flex items-center gap-2.5 bg-[#0E6B5A] text-white p-3.5 rounded-2xl shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)]">
               <div className="w-10 h-10 bg-gradient-to-l from-[#1A8870] to-[#34A88E] rounded-full flex items-center justify-center shrink-0">
                 {hasCompletedJoin ? (
-                  <CheckCircle2 className="w-5 h-5 text-[#1F2937]" strokeWidth={2.6} />
+                  <CheckCircle2 className="w-5 h-5 text-foreground" strokeWidth={2.6} />
                 ) : (
-                  <Clock className="w-5 h-5 text-[#1F2937]" strokeWidth={2.6} />
+                  <Clock className="w-5 h-5 text-foreground" strokeWidth={2.6} />
                 )}
               </div>
               <div className="flex-1 text-right">
@@ -1440,7 +1429,7 @@ export default function DealDetail() {
                   type="button"
                   onClick={handleResumePayment}
                   disabled={resumingPayment}
-                  className="tap-target h-10 px-3 rounded-2xl bg-white text-[#1F2937] text-[11px] font-extrabold active:scale-[0.97] transition-transform disabled:opacity-60"
+                  className="tap-target h-10 px-3 rounded-2xl gb-premium-surface text-foreground text-[11px] font-extrabold active:scale-[0.97] transition-transform disabled:opacity-60"
                 >
                   {resumingPayment ? "..." : "לתשלום"}
                 </button>
@@ -1502,7 +1491,7 @@ export default function DealDetail() {
             {supplier?.phone && (
               <a
                 href={`tel:${supplier.phone}`}
-                className="mt-2 flex items-center justify-center h-11 rounded-2xl bg-white border-2 border-[#0E6B5A]/25 text-[#0E6B5A] font-extrabold text-[13px]"
+                className="mt-2 flex items-center justify-center h-11 rounded-2xl gb-premium-surface border-2 border-[#0E6B5A]/25 text-[#0E6B5A] font-extrabold text-[13px]"
               >
                 צור קשר עם הספק
               </a>
@@ -1528,7 +1517,7 @@ export default function DealDetail() {
               </Link>
               <Link
                 to="/supplier/offers"
-                className="h-14 px-4 rounded-2xl bg-white border-2 border-[#0E6B5A]/25 text-[#0E6B5A] font-extrabold text-[13px] flex items-center justify-center"
+                className="h-14 px-4 rounded-2xl gb-premium-surface border-2 border-[#0E6B5A]/25 text-[#0E6B5A] font-extrabold text-[13px] flex items-center justify-center"
               >
                 סגור
               </Link>
@@ -1550,7 +1539,7 @@ export default function DealDetail() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
-            <div className="rounded-xl bg-[var(--page-bg)] p-3 text-[12px] leading-relaxed text-[#1F2937]">
+            <div className="rounded-xl bg-[var(--page-bg)] p-3 text-[12px] leading-relaxed text-foreground">
               <div className="flex items-start gap-2">
                 <Users className="h-4 w-4 mt-0.5 text-[#0E6B5A] shrink-0" />
                 <div>
@@ -1567,7 +1556,7 @@ export default function DealDetail() {
               >
                 {submittingGroupBuyRequest ? <Loader2 className="h-4 w-4 animate-spin" /> : groupBuyRequested ? "הבקשה כבר נשלחה ✓" : "שלח בקשה"}
               </Button>
-              <div className="text-[12px] font-bold text-[#1F2937]/70 text-center mt-1">שתף עם שכנים כדי להגדיל את הסיכוי</div>
+              <div className="text-[12px] font-bold text-foreground/70 text-center mt-1">שתף עם שכנים כדי להגדיל את הסיכוי</div>
               <ShareButton deal={deal} />
             </div>
           </div>
@@ -1814,15 +1803,15 @@ function StatCard({
   icon: typeof Tag; accent: string; tint: string; label: string; value: string; sub?: string;
 }) {
   return (
-    <div className="bg-white rounded-[20px] p-4 shadow-[0_4px_12px_-6px_rgba(10,31,61,0.12)]">
+    <div className="gb-premium-surface rounded-[20px] p-4 shadow-[0_4px_12px_-6px_rgba(10,31,61,0.12)]">
       <div className="flex items-center gap-2 mb-2">
         <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: tint }}>
           <Icon className="w-4 h-4" style={{ color: accent }} strokeWidth={2.2} />
         </div>
-        <p className="text-[11px] font-bold text-[#6B7280]">{label}</p>
+        <p className="text-[11px] font-bold text-muted-foreground">{label}</p>
       </div>
-      <p className="text-[20px] font-black text-[#1F2937] leading-none tracking-tight gb-num">{value}</p>
-      {sub && <p className="text-[10px] font-bold text-[#6B7280] mt-1.5">{sub}</p>}
+      <p className="text-[20px] font-black text-foreground leading-none tracking-tight gb-num">{value}</p>
+      {sub && <p className="text-[10px] font-bold text-muted-foreground mt-1.5">{sub}</p>}
     </div>
   );
 }
@@ -1831,13 +1820,13 @@ function DetailCell({
   icon: Icon, label, value,
 }: { icon: typeof Tag; label: string; value: string }) {
   return (
-    <div className="bg-white rounded-[18px] p-3.5 shadow-[0_4px_12px_-6px_rgba(10,31,61,0.10)] flex items-center gap-3">
-      <div className="w-9 h-9 rounded-xl bg-[#F4F6FA] flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4 text-[#1F2937]" strokeWidth={2} />
+    <div className="gb-premium-surface rounded-[18px] p-3.5 shadow-[0_4px_12px_-6px_rgba(10,31,61,0.10)] flex items-center gap-3">
+      <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-foreground" strokeWidth={2} />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wide">{label}</p>
-        <p className="text-[13px] font-extrabold text-[#1F2937] truncate">{value}</p>
+        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">{label}</p>
+        <p className="text-[13px] font-extrabold text-foreground truncate">{value}</p>
       </div>
     </div>
   );
@@ -1878,7 +1867,7 @@ function ShareButton({ deal, compact = false }: { deal: { id: string; title: str
         onClick={handleShare}
         aria-label="שתפו את ההצעה"
         className={cn("tap-target", 
-          "rounded-2xl bg-white text-[#1F2937] font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-[0_4px_12px_-6px_rgba(10,31,61,0.18)]",
+          "rounded-2xl gb-premium-surface text-foreground font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-[0_4px_12px_-6px_rgba(10,31,61,0.18)]",
           compact ? "h-10 w-10" : "h-14 w-14",
         )}
       >
@@ -1913,7 +1902,7 @@ function ShareButton({ deal, compact = false }: { deal: { id: string; title: str
             <button
               type="button"
               onClick={copyLink}
-              className="h-12 rounded-xl border-2 border-[#0E6B5A] bg-white text-[#1F2937] font-bold flex items-center justify-center gap-2 hover:bg-[#FFFBEB] transition"
+              className="h-12 rounded-xl border-2 border-[#0E6B5A] gb-premium-surface text-foreground font-bold flex items-center justify-center gap-2 hover:bg-[#FFFBEB] transition"
             >
               <Share2 className="h-5 w-5" />
               העתק קישור

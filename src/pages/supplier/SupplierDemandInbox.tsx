@@ -217,7 +217,7 @@ export default function SupplierDemandInbox() {
               return (
                 <article
                   key={r.invitation_id}
-                  className="bg-white rounded-2xl p-4 border transition"
+                  className="gb-premium-surface rounded-2xl p-4 border transition"
                   style={{
                     borderColor: highlight ? GREEN : "#D5DED9",
                     boxShadow: highlight ? "0 4px 20px rgba(14,107,90,0.10)" : "0 1px 2px rgba(15,23,42,0.04)",
@@ -226,7 +226,7 @@ export default function SupplierDemandInbox() {
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Tag className="h-4 w-4 text-[#0E6B5A] shrink-0" strokeWidth={2.2} />
-                      <span className="font-extrabold text-[15px] text-[#0F172A] truncate">
+                      <span className="font-extrabold text-[15px] text-foreground truncate">
                         {r.category_id ? categoryName[r.category_id] ?? "בקשה" : "בקשה"}
                       </span>
                     </div>
@@ -237,7 +237,7 @@ export default function SupplierDemandInbox() {
                     {r.description}
                   </p>
 
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-[#6B7280]">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-muted-foreground">
                     {location && (
                       <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {location}</span>
                     )}
@@ -263,7 +263,7 @@ export default function SupplierDemandInbox() {
                     <button
                       disabled={busy === r.invitation_id}
                       onClick={() => updateStatus(r, "declined")}
-                      className="h-10 rounded-xl border border-[#D5DED9] text-[#6B7280] font-semibold text-[13px] flex items-center justify-center gap-1 disabled:opacity-60"
+                      className="h-10 rounded-xl border border-[#D5DED9] text-muted-foreground font-semibold text-[13px] flex items-center justify-center gap-1 disabled:opacity-60"
                     >
                       <X className="h-4 w-4" /> לא רלוונטי
                     </button>

@@ -109,9 +109,9 @@ export default function SupplierDeposits() {
 
       <div className="px-5 pb-8 space-y-5">
         <section className="space-y-2">
-          <h2 className="text-[14px] font-bold text-[#0F172A]">ממתינים לאישור ({awaiting.length})</h2>
+          <h2 className="text-[14px] font-bold text-foreground">ממתינים לאישור ({awaiting.length})</h2>
           {awaiting.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-border p-5 text-center text-[13px] text-muted-foreground">
+            <div className="rounded-2xl gb-premium-surface border border-border p-5 text-center text-[13px] text-muted-foreground">
               אין פיקדונות שמחכים לאישור.
             </div>
           ) : (
@@ -123,7 +123,7 @@ export default function SupplierDeposits() {
 
         {pending.length > 0 && (
           <section className="space-y-2">
-            <h2 className="text-[14px] font-bold text-[#0F172A]">דיירים שטרם דיווחו על העברה ({pending.length})</h2>
+            <h2 className="text-[14px] font-bold text-foreground">דיירים שטרם דיווחו על העברה ({pending.length})</h2>
             {pending.map((r) => (
               <DepositCard key={r.id} row={r} onConfirm={confirm} confirming={confirmingId === r.id} />
             ))}
@@ -145,16 +145,16 @@ function DepositCard({
 }) {
   const isAwaiting = row.status === "awaiting_confirmation";
   return (
-    <div className="rounded-2xl bg-white border border-border p-4 space-y-3 shadow-[0_2px_10px_-6px_rgba(10,31,61,0.08)]">
+    <div className="rounded-2xl gb-premium-surface border border-border p-4 space-y-3 shadow-[0_2px_10px_-6px_rgba(10,31,61,0.08)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0 text-right">
-          <div className="text-[14px] font-bold text-[#0F172A] truncate">{row.deal_title ?? "עסקה"}</div>
+          <div className="text-[14px] font-bold text-foreground truncate">{row.deal_title ?? "עסקה"}</div>
           <div className="text-[12px] text-muted-foreground truncate mt-0.5">
             {row.resident_name ?? "דייר"} {row.resident_phone ? `· ${row.resident_phone}` : ""}
           </div>
         </div>
         <div className="text-left shrink-0">
-          <div className="text-[16px] font-extrabold text-[#0F172A]">{ils(Number(row.amount))}</div>
+          <div className="text-[16px] font-extrabold text-foreground">{ils(Number(row.amount))}</div>
           <div className="flex items-center gap-1 text-[10px] font-semibold mt-0.5 justify-end">
             {isAwaiting ? (
               <>

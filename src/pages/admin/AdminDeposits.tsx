@@ -40,13 +40,13 @@ type DealMap = Record<string, { title: string }>;
 type ProfileMap = Record<string, { name: string; email: string | null; phone: string | null }>;
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
-  pending: { label: "ממתין", cls: "bg-[#FFF8E1] text-[#1F2937]" },
+  pending: { label: "ממתין", cls: "bg-[#FFF8E1] text-foreground" },
   paid: { label: "שולם", cls: "bg-success/10 text-success" },
   refunded: { label: "הוחזר", cls: "bg-muted text-muted-foreground" },
   cancelled: { label: "בוטל", cls: "bg-muted text-muted-foreground" },
   expired: { label: "פג תוקף", cls: "bg-muted text-muted-foreground" },
   failed: { label: "נכשל", cls: "bg-destructive/10 text-destructive" },
-  awaiting_confirmation: { label: "ממתין לאישור", cls: "bg-[#FFF8E1] text-[#1F2937]" },
+  awaiting_confirmation: { label: "ממתין לאישור", cls: "bg-[#FFF8E1] text-foreground" },
 };
 
 
@@ -266,7 +266,7 @@ export default function AdminDeposits() {
                       <p className="text-fs-xs text-muted-foreground/80 mt-0.5 flex flex-wrap items-center gap-1">
                         <span>{stamp}{dep.payment_provider ? ` · ${dep.payment_provider}` : ""}</span>
                         {dep.payment_environment === "test" && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#FFF8E1] text-[#1F2937] font-bold">
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#FFF8E1] text-foreground font-bold">
                             בדיקה
                           </span>
                         )}
@@ -330,7 +330,7 @@ export default function AdminDeposits() {
                   )}
                   {dep.refund_status && dep.refund_status !== "refunded" && (
                     <div className="mt-3 pt-3 border-t border-border">
-                      <div className={"inline-block text-fs-xs font-bold px-2 py-0.5 rounded-full " + (dep.refund_status === "failed" ? "bg-destructive/10 text-destructive" : "bg-[#FFF8E1] text-[#1F2937]")}>
+                      <div className={"inline-block text-fs-xs font-bold px-2 py-0.5 rounded-full " + (dep.refund_status === "failed" ? "bg-destructive/10 text-destructive" : "bg-[#FFF8E1] text-foreground")}>
                         {dep.refund_status === "failed" ? "החזר נכשל" : "החזר בתהליך"}
                       </div>
                       {dep.refund_status === "failed" && (

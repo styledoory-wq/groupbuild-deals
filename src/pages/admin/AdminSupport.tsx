@@ -66,10 +66,10 @@ export default function AdminSupport() {
       <AdminPageHeader title="תמיכה" description="ניהול פרטי יצירת קשר לתמיכת משתמשים" />
 
       <div className="px-5 lg:px-8 py-5 max-w-2xl space-y-6">
-        <section className="bg-white border border-[#ECEEF2] rounded-[14px] p-5 space-y-4">
+        <section className="gb-premium-surface border border-border rounded-[14px] p-5 space-y-4">
           <div>
-            <h2 className="text-[15px] font-extrabold text-[#0F172A]">מספר וואטסאפ לתמיכה</h2>
-            <p className="text-[12.5px] text-[#6B7280] mt-1">
+            <h2 className="text-[15px] font-extrabold text-foreground">מספר וואטסאפ לתמיכה</h2>
+            <p className="text-[12.5px] text-muted-foreground mt-1">
               המספר שיוצג בכפתור "צריך עזרה?" ובמסך התמיכה, לדיירים ולספקים.
             </p>
           </div>
@@ -83,9 +83,9 @@ export default function AdminSupport() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="052-624-7941"
               disabled={loading}
-              className="mt-1.5 w-full h-11 rounded-[10px] border border-[#E5E7EB] px-3 text-[14px] font-semibold text-[#0F172A] focus:border-[#0E6B5A] focus:outline-none disabled:opacity-50"
+              className="mt-1.5 w-full h-11 rounded-[10px] border border-[#E5E7EB] px-3 text-[14px] font-semibold text-foreground focus:border-[#0E6B5A] focus:outline-none disabled:opacity-50"
             />
-            <span className="text-[11px] text-[#6B7280] mt-1 block">
+            <span className="text-[11px] text-muted-foreground mt-1 block">
               ניתן להזין בכל פורמט: 0526247941 / 052-624-7941 / +972 52 624 7941
             </span>
           </label>

@@ -30,8 +30,8 @@ import { ProjectMembersCard } from "@/components/project/ProjectMembersCard";
 import { ProjectStagesStepper } from "@/components/project/ProjectStagesStepper";
 import { CategoryIcon, StageIcon } from "@/components/ds/CategoryIcon";
 
-const URBANIST = "'Urbanist', system-ui, sans-serif";
-const EPILOGUE = "'Epilogue', system-ui, sans-serif";
+const URBANIST = "'Heebo', system-ui, sans-serif";
+const EPILOGUE = "'Heebo', system-ui, sans-serif";
 const BRAND = "#0E6B5A";
 const BRAND_DARK = "#0A5447";
 
@@ -761,12 +761,12 @@ export default function ProjectManagement() {
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={() => navigate(-1)}
-            className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center active:scale-95"
+            className="w-9 h-9 rounded-full gb-premium-surface border border-border flex items-center justify-center active:scale-95"
             aria-label="חזרה"
           >
             <ArrowLeft className="h-4 w-4 text-gray-700" />
           </button>
-          <h1 className="text-[17px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+          <h1 className="text-[17px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
             ניהול הפרויקט
           </h1>
           <div className="flex items-center gap-1.5">
@@ -787,14 +787,14 @@ export default function ProjectManagement() {
 
         {/* Project card / empty state */}
         {!info.name && !info.manager && !info.targetDate ? (
-          <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-center">
+          <div className="gb-premium-surface rounded-3xl p-6 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-center">
             <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-[36px]" style={{ background: "linear-gradient(135deg,#0E6B5A 0%,#3aa089 100%)" }}>
               <Home className="h-6 w-6" strokeWidth={1.75} aria-hidden />
             </div>
-            <h2 className="text-[16px] font-extrabold text-[#1A1A1A] mt-4" style={{ fontFamily: URBANIST }}>
+            <h2 className="text-[16px] font-extrabold text-foreground mt-4" style={{ fontFamily: URBANIST }}>
               פרטי הפרויקט
             </h2>
-            <p className="text-[13px] text-gray-500 mt-1 leading-relaxed">
+            <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">
               הזינו את שם הפרויקט, שם מנהל הפרויקט ותאריך צפי סיום כדי לנהל את הבנייה בצורה מסודרת
             </p>
             <button
@@ -806,7 +806,7 @@ export default function ProjectManagement() {
             </button>
           </div>
         ) : (
-          <div className="bg-white rounded-3xl p-4 border border-gray-100 shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] relative">
+          <div className="gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] relative">
             <button
               onClick={() => setEditInfoOpen(true)}
               className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#0E6B5A]/10 flex items-center justify-center active:scale-95"
@@ -815,17 +815,16 @@ export default function ProjectManagement() {
               <Pencil className="h-3.5 w-3.5 text-[#0E6B5A]" />
             </button>
             <div className="flex items-start gap-3">
-              <div
-                className="w-20 h-20 rounded-2xl shrink-0 bg-cover bg-center"
-                style={{ backgroundImage: "linear-gradient(135deg,#0E6B5A 0%,#3aa089 100%)" }}
-              >
-                <div className="w-full h-full flex items-center justify-center"><Home className="h-9 w-9 text-[#0E6B5A]" strokeWidth={1.5} aria-hidden /></div>
-              </div>
+              <img
+                className="gb-project-summary__image shrink-0"
+                src={`/assets/catalog-realistic/${info.projectType === "renovation" ? "renovation" : info.projectType === "committee" ? "building" : info.projectType === "mamad" ? "foundation" : "house"}.webp`}
+                alt="" width={96} height={112} decoding="async"
+              />
               <div className="flex-1 min-w-0 pl-8">
-                <h2 className="text-[16px] font-extrabold text-[#1A1A1A] break-words" style={{ fontFamily: URBANIST }}>
+                <h2 className="text-[16px] font-extrabold text-foreground break-words" style={{ fontFamily: URBANIST }}>
                   {info.name || <span className="text-gray-400 font-medium">שם הפרוייקט</span>}
                 </h2>
-                <p className="text-[12px] text-gray-500 mt-0.5 break-words">{info.subtitle || "הוסיפו תיאור קצר"}</p>
+                <p className="text-[12px] text-muted-foreground mt-0.5 break-words">{info.subtitle || "הוסיפו תיאור קצר"}</p>
 
                 {/* Progress ring */}
                 <div className="mt-3 flex items-center gap-3">
@@ -839,12 +838,12 @@ export default function ProjectManagement() {
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-[13px] font-extrabold text-[#1A1A1A] tabular-nums" style={{ fontFamily: URBANIST }}>
+                      <span className="text-[13px] font-extrabold text-foreground tabular-nums" style={{ fontFamily: URBANIST }}>
                         {overallPct}%
                       </span>
                     </div>
                   </div>
-                  <div className="text-[11px] text-gray-500 leading-tight">
+                  <div className="text-[11px] text-muted-foreground leading-tight">
                     התקדמות<br />כוללת
                   </div>
                 </div>
@@ -862,7 +861,7 @@ export default function ProjectManagement() {
         {/* Budget management — persistent primary action */}
         <button
           onClick={() => setBudgetOpen(true)}
-          className="mt-4 w-full bg-white rounded-3xl p-4 border border-gray-100 shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
+          className="mt-4 w-full gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
         >
           <div
             className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-white"
@@ -873,14 +872,14 @@ export default function ProjectManagement() {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-[14.5px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+              <h3 className="text-[14.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
                 <span className="inline-flex items-center gap-1"><Wallet className="h-4 w-4" strokeWidth={1.9} aria-hidden /> ניהול תקציב</span>
               </h3>
               <span className="text-[9.5px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-1.5 py-0.5 rounded-full">
                 {overPct === 0 ? "בתקציב" : `${overPct}% חריגה`}
               </span>
             </div>
-            <p className="text-[11.5px] text-gray-500 mt-1 leading-snug tabular-nums">
+            <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug tabular-nums">
               ₪{budgetUsed.toLocaleString()} מתוך ₪{budgetTotal.toLocaleString()}
               {groupSavings > 0 && <> · חיסכון ₪{groupSavings.toLocaleString()}</>}
             </p>
@@ -918,7 +917,7 @@ export default function ProjectManagement() {
                 },
               })
             }
-            className="mt-3 w-full bg-white rounded-3xl p-4 border border-gray-100 shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
+            className="mt-3 w-full gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
           >
             <div
               className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-[28px]"
@@ -929,14 +928,14 @@ export default function ProjectManagement() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="text-[14.5px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+                <h3 className="text-[14.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
                   אומדן עלות AI
                 </h3>
                 <span className="text-[9.5px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-1.5 py-0.5 rounded-full">
                   {info.projectType ? "מותאם אישית" : "שלב תכנון"}
                 </span>
               </div>
-              <p className="text-[11.5px] text-gray-500 mt-1 leading-snug">
+              <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug">
                 {info.projectType
                   ? "אומדן חכם לפי סוג הפרויקט והנתונים שהזנת בפרטי הפרויקט."
                   : "מלא/י תחילה את פרטי הפרויקט לקבלת אומדן מדויק ואישי."}
@@ -948,7 +947,7 @@ export default function ProjectManagement() {
 
         {/* Timeline */}
         <div className="mt-6 mb-2 flex items-center justify-between">
-          <h3 className="text-[14px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+          <h3 className="text-[14px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
             שלבי הפרויקט
           </h3>
           <span className="text-[11px] font-bold text-gray-400 tabular-nums">
@@ -971,29 +970,29 @@ export default function ProjectManagement() {
               <div className="text-[12.5px] font-extrabold text-[#0A5447]" style={{ fontFamily: URBANIST }}>
                 {stagesDone} מתוך {stages.length} שלבים הושלמו
               </div>
-              <div className="text-[10.5px] text-gray-500">הפרויקט מתקדם כמתוכנן</div>
+              <div className="text-[10.5px] text-muted-foreground">הפרויקט מתקדם כמתוכנן</div>
             </div>
           </div>
           <button
             onClick={() => setScheduleOpen(true)}
-            className="text-[11px] font-bold text-[#0E6B5A] bg-white border border-[#0E6B5A]/20 px-2.5 py-1.5 rounded-full whitespace-nowrap active:scale-95"
+            className="text-[11px] font-bold text-[#0E6B5A] gb-premium-surface border border-[#0E6B5A]/20 px-2.5 py-1.5 rounded-full whitespace-nowrap active:scale-95"
           >
             <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" strokeWidth={1.9} /> לוח זמנים</span>
           </button>
         </div>
 
         {/* Current stage section */}
-        <div className="mt-6 bg-white rounded-3xl p-4 border border-gray-100 shadow-sm">
+        <div className="mt-6 gb-premium-surface rounded-3xl p-4 border border-border shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#F0F9F6" }}>
                 <StageIcon stageKey={current.key} size={20} />
               </span>
               <div>
-                <div className="text-[15px] font-extrabold text-[#1A1A1A] leading-tight" style={{ fontFamily: URBANIST }}>
+                <div className="text-[15px] font-extrabold text-foreground leading-tight" style={{ fontFamily: URBANIST }}>
                   השלב הנוכחי: {current.title}
                 </div>
-                <div className="text-[11px] text-gray-500">
+                <div className="text-[11px] text-muted-foreground">
                   {doneTasks} מתוך {current.tasks.length} משימות הושלמו
                 </div>
               </div>
@@ -1013,7 +1012,7 @@ export default function ProjectManagement() {
                   <li key={t}>
                     <button
                       onClick={() => toggleTask(key)}
-                      className="w-full flex items-center justify-between gap-2 py-2 px-2 rounded-lg hover:bg-white text-right active:scale-[0.99] transition-all"
+                      className="w-full flex items-center justify-between gap-2 py-2 px-2 rounded-lg hover:gb-premium-surface text-right active:scale-[0.99] transition-all"
                     >
                       <span className={`text-[13px] font-medium ${done ? "text-gray-400 line-through" : "text-gray-800"}`}>
                         {t}
@@ -1035,8 +1034,8 @@ export default function ProjectManagement() {
 
           {/* Suppliers in this stage */}
           {suppliersError && suppliers.length === 0 && (
-            <div className="rounded-2xl bg-white border border-[#EDEAE3] p-4 text-center">
-              <p className="text-[13px] font-semibold text-[#1F2937]">לא הצלחנו לטעון ספקים לשלב זה</p>
+            <div className="rounded-2xl gb-premium-surface border border-[#EDEAE3] p-4 text-center">
+              <p className="text-[13px] font-semibold text-foreground">לא הצלחנו לטעון ספקים לשלב זה</p>
               <button
                 onClick={() => setSuppliersTick((t) => t + 1)}
                 className="mt-3 h-10 px-5 rounded-xl bg-[#0E6B5A] text-white text-[13px] font-bold active:scale-95 transition"
@@ -1067,10 +1066,10 @@ export default function ProjectManagement() {
                   >
                     <SupplierLogo name={s.business_name} logoUrl={s.logo_url} size="sm" />
                     <div className="flex-1 min-w-0">
-                      <div className="text-[13px] font-bold text-[#1A1A1A] truncate" style={{ fontFamily: URBANIST }}>
+                      <div className="text-[13px] font-bold text-foreground truncate" style={{ fontFamily: URBANIST }}>
                         {s.business_name}
                       </div>
-                      <div className="flex items-center gap-1 text-[10.5px] text-gray-500">
+                      <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
                         <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                         <span className="tabular-nums">{(4.6 + (i % 3) * 0.1).toFixed(1)}</span>
                         <span>·</span>
@@ -1096,7 +1095,7 @@ export default function ProjectManagement() {
         {/* Recommendations */}
         <div className="mt-6 mb-3 flex items-center gap-1.5">
           <Sparkles className="h-4 w-4 text-amber-500" />
-          <h3 className="text-[14px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+          <h3 className="text-[14px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
             מומלץ לבצע עכשיו
           </h3>
         </div>
@@ -1104,7 +1103,7 @@ export default function ProjectManagement() {
           {current.recommendations.map((r) => (
             <div
               key={r.title}
-              className="shrink-0 w-[160px] bg-white rounded-2xl p-3 border border-gray-100 shadow-sm"
+              className="shrink-0 w-[160px] gb-premium-surface rounded-2xl p-3 border border-border shadow-sm"
             >
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center text-[20px] mb-2"
@@ -1112,10 +1111,10 @@ export default function ProjectManagement() {
               >
                 <CategoryIcon categoryId={r.catId} label={r.title} size={20} />
               </div>
-              <div className="text-[12.5px] font-extrabold text-[#1A1A1A] leading-tight" style={{ fontFamily: URBANIST }}>
+              <div className="text-[12.5px] font-extrabold text-foreground leading-tight" style={{ fontFamily: URBANIST }}>
                 {r.title}
               </div>
-              <div className="text-[10.5px] text-gray-500 mt-0.5 leading-tight">
+              <div className="text-[10.5px] text-muted-foreground mt-0.5 leading-tight">
                 {r.subtitle}
               </div>
               <button className="mt-2 text-[10.5px] font-bold text-[#0E6B5A] flex items-center gap-0.5">
@@ -1196,7 +1195,7 @@ function InfoChip({
         {icon}
         <span className="text-[10px] font-bold">{label}</span>
       </div>
-      <div className="text-[11.5px] font-extrabold text-[#1A1A1A] truncate" style={{ fontFamily: URBANIST }}>
+      <div className="text-[11.5px] font-extrabold text-foreground truncate" style={{ fontFamily: URBANIST }}>
         {value}
       </div>
     </Comp>
@@ -1281,7 +1280,7 @@ function EditInfoModal({
     <ModalShell title={title} onClose={onClose}>
       {step === 1 ? (
         <div className="space-y-2">
-          <p className="text-[12.5px] text-gray-500 leading-snug mb-2">
+          <p className="text-[12.5px] text-muted-foreground leading-snug mb-2">
             בחר/י את סוג הפרויקט כדי שנציג רק את השדות הרלוונטיים ואומדן ה-AI יהיה מדויק לתחום שלך.
           </p>
           {PROJECT_TYPES.map((pt) => {
@@ -1304,10 +1303,10 @@ function EditInfoModal({
                   <pt.icon size={20} strokeWidth={1.75} className="text-[#0E6B5A]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13.5px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+                  <div className="text-[13.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
                     {pt.label}
                   </div>
-                  <div className="text-[11px] text-gray-500 mt-0.5 leading-snug">{pt.desc}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{pt.desc}</div>
                 </div>
                 {sel && (
                   <span className="w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0" style={{ background: BRAND }}>
@@ -1388,7 +1387,7 @@ function EditInfoModal({
           <button
             type="button"
             onClick={() => setShowAdvanced((s) => !s)}
-            className="w-full flex items-center justify-between mt-2 py-2 border-t border-gray-100 text-[13px] font-extrabold text-[#0A5447]"
+            className="w-full flex items-center justify-between mt-2 py-2 border-t border-border text-[13px] font-extrabold text-[#0A5447]"
             style={{ fontFamily: URBANIST }}
           >
             <span className="flex items-center gap-1.5">
@@ -1421,7 +1420,7 @@ function EditInfoModal({
                   type="date"
                   value={form.targetDate}
                   onChange={(e) => set("targetDate", e.target.value)}
-                  className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+                  className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A]"
                 />
               </Field>
 
@@ -1432,7 +1431,7 @@ function EditInfoModal({
                     value={form.area ?? ""}
                     onChange={(e) => set("area", e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="לדוגמה: 120"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-gray-200 focus:border-[#0E6B5A] text-right"
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
                   />
                 </Field>
               )}
@@ -1444,7 +1443,7 @@ function EditInfoModal({
                     value={form.rooms ?? ""}
                     onChange={(e) => set("rooms", e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="לדוגמה: 4"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-gray-200 focus:border-[#0E6B5A] text-right"
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
                   />
                 </Field>
               )}
@@ -1456,7 +1455,7 @@ function EditInfoModal({
                     value={form.floors ?? ""}
                     onChange={(e) => set("floors", e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="לדוגמה: 2"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-gray-200 focus:border-[#0E6B5A] text-right"
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
                   />
                 </Field>
               )}
@@ -1543,7 +1542,7 @@ function EditInfoModal({
                     value={form.units ?? ""}
                     onChange={(e) => set("units", e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="לדוגמה: 12"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-gray-200 focus:border-[#0E6B5A] text-right"
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
                   />
                 </Field>
               )}
@@ -1553,7 +1552,7 @@ function EditInfoModal({
                   <select
                     value={form.committeeService ?? ""}
                     onChange={(e) => set("committeeService", e.target.value || undefined)}
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A]"
                   >
                     <option value="">בחר/י…</option>
                     {COMMITTEE_SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -1567,7 +1566,7 @@ function EditInfoModal({
                     <select
                       value={form.serviceCategory ?? ""}
                       onChange={(e) => set("serviceCategory", e.target.value || undefined)}
-                      className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+                      className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A]"
                     >
                       <option value="">בחר/י…</option>
                       {POINT_SERVICE_CATS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -1614,11 +1613,11 @@ function EditInfoModal({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-sm bg-white rounded-3xl p-5 shadow-2xl my-auto max-h-full overflow-y-auto"
+            className="w-full sm:max-w-sm gb-premium-surface rounded-3xl p-5 shadow-2xl my-auto max-h-full overflow-y-auto"
           >
             <div className="flex items-center gap-2 mb-2">
               <RefreshCw className="h-5 w-5 text-[#0E6B5A]" strokeWidth={1.8} aria-hidden />
-              <h4 className="text-[15px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+              <h4 className="text-[15px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
                 איפוס פרויקט
               </h4>
             </div>
@@ -1675,10 +1674,10 @@ function ScheduleModal({
     <ModalShell title="לוח זמנים — שלבי הפרויקט" onClose={onClose}>
       <div className="space-y-3">
         {stages.map((s) => (
-          <div key={s.key} className="bg-[#FAFAF7] rounded-2xl p-3 border border-gray-100">
+          <div key={s.key} className="bg-[#FAFAF7] rounded-2xl p-3 border border-border">
             <div className="flex items-center gap-2 mb-2">
               <StageIcon stageKey={s.key} size={16} />
-              <div className="text-[13px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+              <div className="text-[13px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
                 {s.num}. {s.title}
               </div>
             </div>
@@ -1688,7 +1687,7 @@ function ScheduleModal({
                   type="date"
                   value={form[s.key].start}
                   onChange={(e) => set(s.key, "start", e.target.value)}
-                  className="w-full bg-white rounded-xl px-2.5 py-2 text-[13px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+                  className="w-full gb-premium-surface rounded-xl px-2.5 py-2 text-[13px] outline-none border border-border focus:border-[#0E6B5A]"
                 />
               </Field>
               <Field label="סיום">
@@ -1696,7 +1695,7 @@ function ScheduleModal({
                   type="date"
                   value={form[s.key].end}
                   onChange={(e) => set(s.key, "end", e.target.value)}
-                  className="w-full bg-white rounded-xl px-2.5 py-2 text-[13px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+                  className="w-full gb-premium-surface rounded-xl px-2.5 py-2 text-[13px] outline-none border border-border focus:border-[#0E6B5A]"
                 />
               </Field>
             </div>
@@ -1768,11 +1767,11 @@ function BudgetModal({
                 value={total}
                 onChange={(e) => setTotal(onlyDigits(e.target.value))}
                 placeholder="0"
-                className="flex-1 bg-white/95 text-[#1A1A1A] rounded-xl px-3 py-2 text-[15px] font-extrabold tabular-nums outline-none text-right"
+                className="flex-1 bg-white/95 text-foreground rounded-xl px-3 py-2 text-[15px] font-extrabold tabular-nums outline-none text-right"
               />
               <button
                 onClick={() => setEditTotal(false)}
-                className="px-4 rounded-xl bg-white text-[#0E6B5A] text-[13px] font-extrabold active:scale-95"
+                className="px-4 rounded-xl gb-premium-surface text-[#0E6B5A] text-[13px] font-extrabold active:scale-95"
               >
                 שמור
               </button>
@@ -1818,19 +1817,19 @@ function BudgetModal({
 
       {/* Expenses list */}
       {items.length === 0 ? (
-        <div className="text-center py-8 text-[13px] text-gray-500">
+        <div className="text-center py-8 text-[13px] text-muted-foreground">
           עדיין לא נוספו הוצאות.
           <br />לחצו על "הוסף הוצאה" כדי להתחיל.
         </div>
       ) : (
         <div className="space-y-1.5">
           {items.map((it) => (
-            <div key={it.id} className="flex items-center gap-3 bg-white rounded-2xl p-3 border border-gray-100">
+            <div key={it.id} className="flex items-center gap-3 gb-premium-surface rounded-2xl p-3 border border-border">
               <div className="flex-1 min-w-0">
-                <div className="text-[13.5px] font-extrabold text-[#1A1A1A] truncate" style={{ fontFamily: URBANIST }}>
+                <div className="text-[13.5px] font-extrabold text-foreground truncate" style={{ fontFamily: URBANIST }}>
                   {it.label}
                 </div>
-                <div className="text-[11px] text-gray-500 truncate">
+                <div className="text-[11px] text-muted-foreground truncate">
                   {[it.category, it.date ? formatDateShort(it.date) : null].filter(Boolean).join(" · ") || "—"}
                 </div>
               </div>
@@ -1893,10 +1892,10 @@ function AddExpenseSheet({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col"
+        className="w-full sm:max-w-md gb-premium-surface rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col"
       >
         <div className="flex items-center justify-between p-5 pb-3 shrink-0">
-          <h3 className="text-[16px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+          <h3 className="text-[16px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
             הוסף הוצאה
           </h3>
           <button
@@ -1916,14 +1915,14 @@ function AddExpenseSheet({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="לדוגמה: אלומיניום"
-              className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+              className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-border focus:border-[#0E6B5A]"
             />
           </Field>
           <Field label="קטגוריה">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+              className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-border focus:border-[#0E6B5A]"
             >
               {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -1935,7 +1934,7 @@ function AddExpenseSheet({
                 value={amount}
                 onChange={(e) => setAmount(onlyDigits(e.target.value))}
                 placeholder="0"
-                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] tabular-nums outline-none border border-gray-200 focus:border-[#0E6B5A] text-right"
+                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
               />
             </Field>
             <Field label="תאריך">
@@ -1943,7 +1942,7 @@ function AddExpenseSheet({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-gray-200 focus:border-[#0E6B5A]"
+                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-border focus:border-[#0E6B5A]"
               />
             </Field>
           </div>
@@ -1953,7 +1952,7 @@ function AddExpenseSheet({
               onChange={(e) => setNote(e.target.value)}
               rows={2}
               placeholder="מס' קבלה, פרטים נוספים…"
-              className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[13px] outline-none border border-gray-200 focus:border-[#0E6B5A] resize-none"
+              className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[13px] outline-none border border-border focus:border-[#0E6B5A] resize-none"
             />
           </Field>
           <div className="flex gap-2 pt-1">
@@ -2002,10 +2001,10 @@ function ModalShell({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl max-h-[80dvh] flex flex-col"
+        className="w-full sm:max-w-md gb-premium-surface rounded-t-3xl sm:rounded-3xl max-h-[80dvh] flex flex-col"
       >
         <div className="flex items-center justify-between p-5 pb-3 shrink-0">
-          <h3 className="text-[16px] font-extrabold text-[#1A1A1A]" style={{ fontFamily: URBANIST }}>
+          <h3 className="text-[16px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
             {title}
           </h3>
           <button
@@ -2058,7 +2057,7 @@ function TextInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-gray-200 focus:border-[#0E6B5A] placeholder:text-gray-400"
+      className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A] placeholder:text-gray-400"
     />
   );
 }

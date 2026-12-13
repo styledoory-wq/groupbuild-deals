@@ -41,13 +41,13 @@ export function PageHeader({
   const large = size === "large";
 
   return (
-    <header className={cn("px-5 pt-4 animate-fade-in", large ? "pb-2" : "pb-3")}>
+    <header className={cn("gb-page-header px-5 pt-4 animate-fade-in", large ? "pb-2" : "pb-3")}>
       <div className={cn("flex items-center justify-between", large ? "mb-3" : "mb-2")}>
         {back ? (
           <button
             onClick={onBack ?? smartBack}
             className={cn(
-              "h-11 w-11 rounded-full flex items-center justify-center bg-card",
+              "gb-page-header__control h-11 w-11 rounded-full flex items-center justify-center bg-card",
               "shadow-[var(--shadow-soft)] active:scale-95 transition-transform",
             )}
             aria-label="חזרה"
@@ -75,7 +75,7 @@ export function PageHeader({
         </div>
       </div>
 
-      <div className={large ? "" : "text-right"}>
+      <div className={cn("gb-page-header__title", !large && "text-right")}>
         <h1
           className={cn(
             "font-extrabold tracking-tight text-foreground",

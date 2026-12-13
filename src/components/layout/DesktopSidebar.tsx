@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Home, Tag, User, Briefcase, Users, Building2, ShieldCheck, Heart, CheckSquare, LogOut, TrendingUp, CreditCard, Settings, BadgeDollarSign, type LucideIcon } from "lucide-react";
+import { Home, Tag, User, Briefcase, Users, Building2, ShieldCheck, Heart, CheckSquare, LogOut, TrendingUp, CreditCard, Settings, BadgeDollarSign, Search, LayoutGrid, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { preloadRoute } from "@/lib/routePreload";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -13,6 +13,9 @@ const items: Record<Role, { to: string; label: string; icon: LucideIcon; badgeKe
   resident: [
     { to: "/resident", label: "בית", icon: Home },
     { to: "/resident/deals", label: "עסקאות", icon: Tag },
+    { to: "/resident/categories", label: "קטגוריות", icon: LayoutGrid },
+    { to: "/resident/search", label: "חיפוש", icon: Search },
+    { to: "/resident/project-management", label: "הפרויקט שלי", icon: Building2 },
     { to: "/resident/favorites", label: "מועדפים", icon: Heart },
     { to: "/resident/my-offers", label: "ההצעות שלי", icon: CheckSquare },
     { to: "/resident/profile", label: "פרופיל", icon: User },
@@ -22,6 +25,7 @@ const items: Record<Role, { to: string; label: string; icon: LucideIcon; badgeKe
     { to: "/supplier/leads", label: "לידים", icon: Users },
     { to: "/supplier/offers", label: "הצעות", icon: Briefcase },
     { to: "/supplier/revenue", label: "הכנסות", icon: TrendingUp },
+    { to: "/supplier/analytics", label: "נתונים וביצועים", icon: TrendingUp },
     { to: "/supplier/account", label: "חשבון", icon: User },
   ],
   admin: [
@@ -64,14 +68,14 @@ export function DesktopSidebar({ role }: { role: Role }) {
   };
 
   return (
-    <aside dir="rtl" className="hidden lg:flex fixed top-0 right-0 bottom-0 w-[248px] z-[80] flex-col bg-card border-l border-[#DED7CC] pt-[env(safe-area-inset-top)]">
-      <div className="px-5 pt-6 pb-4 border-b border-[#DED7CC]"><BrandLogo /></div>
+    <aside dir="rtl" className="gb-desktop-sidebar hidden lg:flex fixed top-0 right-0 bottom-0 w-[248px] z-[80] flex-col bg-card border-l border-[#DED7CC] pt-[env(safe-area-inset-top)]">
+      <div className="px-5 pt-6 pb-4 border-b border-[#DED7CC]/30"><BrandLogo variant="light" /></div>
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
         {items[role].map(({ to, label, icon: Icon, badgeKey }) => {
           const active = pathname === to || (to !== `/${role}` && pathname.startsWith(to));
           const badge = badgeFor(badgeKey);
           return (
-            <NavLink key={to} to={to} onMouseEnter={() => preloadRoute(to)} onFocus={() => preloadRoute(to)} className={cn("flex items-center gap-3 h-11 px-3.5 rounded-[10px] text-[14px] font-semibold transition-all duration-200 ease-out", active ? "gb-premium-cta text-white" : "text-[#4B5563] hover:bg-[#F3EFE8] hover:text-[#0F172A]")}>
+            <NavLink key={to} to={to} end={to === `/${role}`} onMouseEnter={() => preloadRoute(to)} onFocus={() => preloadRoute(to)} className={cn("flex items-center gap-3 h-11 px-3.5 rounded-[10px] text-[14px] font-semibold transition-all duration-200 ease-out", active ? "gb-premium-cta text-white" : "text-[#4B5563] hover:bg-[#F3EFE8] hover:text-[#0F172A]")}>
               <Icon className="shrink-0" style={{ width: 18, height: 18 }} strokeWidth={active ? 2 : 1.75} />
               <span className="truncate flex-1">{label}</span>
               {badge > 0 && <span className={cn("min-w-[20px] h-5 px-1.5 rounded-full text-[10.5px] font-bold flex items-center justify-center tabular-nums", active ? "bg-white/20 text-white" : "bg-[#C1483C] text-white")}>{badge > 99 ? "99+" : badge}</span>}

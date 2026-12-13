@@ -37,7 +37,7 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
 
   return (
     <div
-      className="min-h-screen min-h-[100dvh] relative"
+      className="gb-app-shell min-h-screen min-h-[100dvh] relative"
       style={{ overscrollBehavior: "none", backgroundColor: "var(--page-bg)" }}
     >
       {/* Desktop top header — sits to the LEFT of the right sidebar (248px).
@@ -107,7 +107,7 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
         <div
           className={cn(
             // Mobile column
-            "w-full max-w-[var(--app-max-w)] min-h-screen min-h-[100dvh] relative z-10 overflow-x-hidden",
+            "gb-app-shell__content w-full max-w-[var(--app-max-w)] min-h-screen min-h-[100dvh] relative z-10 overflow-x-hidden",
             "pt-[env(safe-area-inset-top)]",
             "pb-[calc(env(safe-area-inset-bottom)+var(--dock-height)+20px)]",
             // Desktop overrides

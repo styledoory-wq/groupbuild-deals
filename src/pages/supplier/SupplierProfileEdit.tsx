@@ -350,7 +350,7 @@ export default function SupplierProfileEdit() {
                 >
                   {t.label}
                   {t.badge != null && (
-                    <span className={"text-[10px] font-bold px-1.5 py-0.5 rounded-full " + (on ? "bg-white/20" : "bg-[#F1F5F9] text-[#64748B]")}>
+                    <span className={"text-[10px] font-bold px-1.5 py-0.5 rounded-full " + (on ? "bg-white/20" : "bg-[#F1F5F9] text-muted-foreground")}>
                       {t.badge}
                     </span>
                   )}
@@ -366,8 +366,8 @@ export default function SupplierProfileEdit() {
             <SupplierLogo name={businessName || "ספק"} logoUrl={logoUrl} size="md" />
             <div className="flex-1 min-w-0 text-right">
               <div className="text-[11px] font-bold text-[#0E6B5A] mb-0.5">כך זה נראה לדיירים</div>
-              <div className="text-[15px] font-bold text-[#0F172A] truncate">{businessName || "שם העסק"}</div>
-              <div className="text-[12px] text-[#64748B] mt-0.5 line-clamp-2">
+              <div className="text-[15px] font-bold text-foreground truncate">{businessName || "שם העסק"}</div>
+              <div className="text-[12px] text-muted-foreground mt-0.5 line-clamp-2">
                 {shortDescription.trim() || "הוסיפו תיאור קצר — הוא יופיע בכרטיס שלכם"}
               </div>
             </div>
@@ -376,7 +376,7 @@ export default function SupplierProfileEdit() {
           {activeSection === "details" && (
             <Section title="פרטי העסק" subtitle="שם, קשר ותיאור שיופיעו בכרטיס">
               <Field label="שם העסק">
-                <Input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={80} autoComplete="organization" enterKeyHint="next" required className="h-12 rounded-2xl bg-white border-[#D5DED9]" />
+                <Input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={80} autoComplete="organization" enterKeyHint="next" required className="h-12 rounded-2xl gb-premium-surface border-[#D5DED9]" />
               </Field>
 
               <div className="space-y-1.5">
@@ -394,13 +394,13 @@ export default function SupplierProfileEdit() {
                       className={
                         "rounded-2xl p-3.5 text-right transition-all relative border " +
                         (opt.checked
-                          ? "bg-[#F1FAF7] border-[#0E6B5A]/40 text-[#0F172A]"
-                          : "bg-white border-[#D5DED9] text-[#1F2937]")
+                          ? "bg-[#F1FAF7] border-[#0E6B5A]/40 text-foreground"
+                          : "bg-white border-[#D5DED9] text-foreground")
                       }
                     >
                       <div className={"text-[14px] font-bold " + (opt.checked ? "text-[#0E6B5A]" : "text-foreground")}>{opt.label}</div>
                       <div className="text-[11px] text-[#8E95A2] mt-0.5 leading-tight">{opt.sub}</div>
-                      <span className={"absolute top-2.5 left-2.5 h-5 w-5 rounded-md flex items-center justify-center text-[11px] font-bold " + (opt.checked ? "bg-[#0E6B5A] text-white" : "bg-[#F4F6FA] text-transparent")}>
+                      <span className={"absolute top-2.5 left-2.5 h-5 w-5 rounded-md flex items-center justify-center text-[11px] font-bold " + (opt.checked ? "bg-[#0E6B5A] text-white" : "bg-muted text-transparent")}>
                         ✓
                       </span>
                     </button>
@@ -413,29 +413,29 @@ export default function SupplierProfileEdit() {
 
               <div className="grid grid-cols-1 gap-4">
                 <Field label="שם איש קשר">
-                  <Input value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={60} autoComplete="name" enterKeyHint="next" className="h-12 rounded-2xl bg-white border-[#D5DED9]" />
+                  <Input value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={60} autoComplete="name" enterKeyHint="next" className="h-12 rounded-2xl gb-premium-surface border-[#D5DED9]" />
                 </Field>
                 <Field label="טלפון">
-                  <Input type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} dir="ltr" className="h-12 rounded-2xl bg-white border-[#D5DED9]" />
+                  <Input type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} dir="ltr" className="h-12 rounded-2xl gb-premium-surface border-[#D5DED9]" />
                 </Field>
                 <Field label="אימייל">
-                  <Input type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} dir="ltr" required className="h-12 rounded-2xl bg-white border-[#D5DED9]" />
+                  <Input type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} dir="ltr" required className="h-12 rounded-2xl gb-premium-surface border-[#D5DED9]" />
                   {email.trim().toLowerCase() !== originalEmail.toLowerCase() && (
                     <p className="text-[12px] text-[#0A5446] mt-1">בלחיצה על שמירה יישלח מייל אימות לכתובת החדשה</p>
                   )}
                 </Field>
                 <Field label="תיאור קצר לכרטיס">
-                  <Input value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} maxLength={140} className="h-12 rounded-2xl bg-white border-[#D5DED9]" placeholder="משפט אחד שמושך דיירים (עד 140 תווים)" />
+                  <Input value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} maxLength={140} className="h-12 rounded-2xl gb-premium-surface border-[#D5DED9]" placeholder="משפט אחד שמושך דיירים (עד 140 תווים)" />
                 </Field>
                 <Field label="תיאור עסק מלא">
-                  <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={4} className="rounded-2xl bg-white border-[#D5DED9]" placeholder="ספרו על הניסיון, סוגי עבודות, ומה מייחד אתכם" />
+                  <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={4} className="rounded-2xl gb-premium-surface border-[#D5DED9]" placeholder="ספרו על הניסיון, סוגי עבודות, ומה מייחד אתכם" />
                 </Field>
               </div>
 
               <div className="flex items-center justify-between py-3 px-4 rounded-2xl bg-[#F1FAF7] border border-[#0E6B5A]/15">
                 <div>
-                  <div className="text-[14px] font-semibold text-[#0F172A]">מוצג לדיירים</div>
-                  <p className="text-[12px] text-[#64748B] mt-0.5">{isActive ? "הפרופיל גלוי בחיפוש" : "כבוי — לא יוצג לדיירים"}</p>
+                  <div className="text-[14px] font-semibold text-foreground">מוצג לדיירים</div>
+                  <p className="text-[12px] text-muted-foreground mt-0.5">{isActive ? "הפרופיל גלוי בחיפוש" : "כבוי — לא יוצג לדיירים"}</p>
                 </div>
                 <Switch checked={isActive} onCheckedChange={setIsActive} />
               </div>
@@ -583,7 +583,7 @@ export default function SupplierProfileEdit() {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="w-full h-9 text-[13px] font-semibold text-[#64748B]"
+                className="w-full h-9 text-[13px] font-semibold text-muted-foreground"
               >
                 ביטול
               </button>
@@ -607,7 +607,7 @@ function Section({
   return (
     <section className={SUPPLIER.cardPad + " space-y-4"}>
       <header>
-        <h3 className="text-[16px] font-bold text-[#0F172A] leading-tight">{title}</h3>
+        <h3 className="text-[16px] font-bold text-foreground leading-tight">{title}</h3>
         <p className="text-[13px] text-[#8E95A2] mt-1 leading-snug">{subtitle}</p>
       </header>
       {children}

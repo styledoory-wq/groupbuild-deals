@@ -37,18 +37,18 @@ export default function ProjectJoin() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-[var(--page-bg)] flex items-center justify-center p-6">
-      <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-lg text-center">
+      <div className="w-full max-w-sm gb-premium-surface rounded-3xl p-6 shadow-lg text-center">
         <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-[#0E6B5A]/10 text-[#0E6B5A]">
           {status === "done" ? <Check className="h-8 w-8" /> :
            status === "error" ? <AlertCircle className="h-8 w-8 text-red-500" /> :
            <Users className="h-8 w-8" />}
         </div>
-        <h1 className="text-[18px] font-extrabold text-[#1A1A1A] mb-2">
+        <h1 className="text-[18px] font-extrabold text-foreground mb-2">
           {status === "done" ? "הצטרפת לפרויקט 🎉" :
            status === "error" ? "לא ניתן להצטרף" :
            "מצרף אותך לפרויקט..."}
         </h1>
-        <p className="text-[13px] text-gray-500">
+        <p className="text-[13px] text-muted-foreground">
           {status === "error" ? error : status === "done" ? "מעביר אותך לניהול הפרויקט..." : "רק רגע"}
         </p>
         {status === "error" && (

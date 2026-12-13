@@ -63,11 +63,11 @@ export default function AdminStats() {
       <PageHeader title="סטטיסטיקות מערכת" subtitle="מבט-על על ביצועי הפלטפורמה" back={false} />
 
       <div className="px-5 mb-4">
-        <div className="rounded-[20px] bg-white p-5 border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18),0_2px_4px_-2px_rgba(10,31,61,0.05)]">
+        <div className="rounded-[20px] gb-premium-surface p-5 border border-border shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18),0_2px_4px_-2px_rgba(10,31,61,0.05)]">
           <div className="flex items-center justify-between">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">הכנסה מוערכת</div>
-              <div className="text-[26px] font-extrabold text-[#1F2937] mt-1 tracking-tight leading-none">
+              <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">הכנסה מוערכת</div>
+              <div className="text-[26px] font-extrabold text-foreground mt-1 tracking-tight leading-none">
                 {formatILS(revenue)}
               </div>
             </div>
@@ -75,14 +75,14 @@ export default function AdminStats() {
               <TrendingUp className="h-[18px] w-[18px] text-[#0E6B5A]" strokeWidth={2.2} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-[#ECEEF2]">
+          <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-border">
             <div>
-              <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">חיסכון לדיירים</div>
-              <div className="font-extrabold text-[#1F2937] mt-1 text-[15px]">{formatILS(totalSavings)}</div>
+              <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">חיסכון לדיירים</div>
+              <div className="font-extrabold text-foreground mt-1 text-[15px]">{formatILS(totalSavings)}</div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">שווי עסקה ממוצע</div>
-              <div className="font-extrabold text-[#1F2937] mt-1 text-[15px]">{formatILS(avgDealSize)}</div>
+              <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">שווי עסקה ממוצע</div>
+              <div className="font-extrabold text-foreground mt-1 text-[15px]">{formatILS(avgDealSize)}</div>
             </div>
           </div>
         </div>
@@ -98,18 +98,18 @@ export default function AdminStats() {
       </div>
 
       <section className="px-5 mb-5">
-        <h2 className="text-[12px] font-extrabold text-[#1F2937] tracking-tight mb-2.5 px-1">קטגוריות מובילות</h2>
-        <div className="rounded-[20px] bg-white p-4 border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18),0_2px_4px_-2px_rgba(10,31,61,0.05)] space-y-3">
+        <h2 className="text-[12px] font-extrabold text-foreground tracking-tight mb-2.5 px-1">קטגוריות מובילות</h2>
+        <div className="rounded-[20px] gb-premium-surface p-4 border border-border shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18),0_2px_4px_-2px_rgba(10,31,61,0.05)] space-y-3">
           {catStats.map((c) => (
             <div key={c.id}>
               <div className="flex items-center justify-between text-[12px] mb-1.5">
-                <span className="font-extrabold text-[#1F2937] flex items-center gap-1.5">
+                <span className="font-extrabold text-foreground flex items-center gap-1.5">
                   <span className="text-base">{c.icon}</span>
                   {c.name}
                 </span>
-                <span className="text-[#6B7280] font-medium">{c.count} · {formatILS(c.revenue)}</span>
+                <span className="text-muted-foreground font-medium">{c.count} · {formatILS(c.revenue)}</span>
               </div>
-              <div className="h-2 rounded-full bg-[#F4F6FA] overflow-hidden">
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
                 <div className="h-full bg-[#0E6B5A]" style={{ width: `${(c.count / maxCount) * 100}%` }} />
               </div>
             </div>
@@ -124,12 +124,12 @@ export default function AdminStats() {
 
 function Mini({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
   return (
-    <div className="bg-white rounded-[16px] p-4 border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
+    <div className="gb-premium-surface rounded-[16px] p-4 border border-border shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
       <div className="h-9 w-9 rounded-[10px] bg-[#FFF8E1] flex items-center justify-center mb-2.5">
         <Icon className="h-[16px] w-[16px] text-[#0E6B5A]" strokeWidth={2.2} />
       </div>
-      <div className="text-[20px] font-extrabold text-[#1F2937] leading-none tracking-tight">{value.toLocaleString("he-IL")}</div>
-      <div className="text-[12px] text-[#6B7280] mt-1.5 font-medium">{label}</div>
+      <div className="text-[20px] font-extrabold text-foreground leading-none tracking-tight">{value.toLocaleString("he-IL")}</div>
+      <div className="text-[12px] text-muted-foreground mt-1.5 font-medium">{label}</div>
     </div>
   );
 }

@@ -1,0 +1,797 @@
+{
+  "checkedAt": "2026-12-13T00:08:30.226Z",
+  "environment": "Isolated read-only QA providers with existing development showcase data. No production writes or payments.",
+  "checks": [
+    {
+      "label": "catalog 390",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "קטגוריות מובילות"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/deals mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "כל ההצעות הפעילות לדיירים חדשים",
+        "מוצאים את העסקה הבאה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/suppliers/showcase-supplier-1 mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "אלמוג מטבחים ועיצוב פנים",
+        "על העסק",
+        "גלריית עבודות",
+        " ההצעות הפעילות· 4",
+        "תחומים",
+        " אזורי שירות",
+        "קישורים",
+        " המלצות· 3"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/profile mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "שלום, אלמוג",
+        "העסק שלך, צעד קדימה",
+        "מרכז פעולות",
+        "ההצעה המובילה",
+        "ביצועי השבוע"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier/onboarding mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "העסק שלך מתחיל כאן",
+        "פרטי העסק",
+        "פרטי העסק"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier/offers mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ההצעות שלי"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier/offers/new mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרטי ההצעה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier/leads mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "לידים"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier/analytics mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "אנליטיקס"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/supplier/account mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "חשבון"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/admin mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "בוקר טוב, יעקב",
+        "תמונה מלאה. ניהול מדויק.",
+        "פעולות מהירות",
+        "מצב המערכת"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/admin/deals mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "הצעות6"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/admin/catalog mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול עץ קטגוריות"
+      ],
+      "scrollWidth": 388,
+      "width": 388
+    },
+    {
+      "label": "/admin/suppliers mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ספקים1"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/admin/leads mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול לידים"
+      ],
+      "scrollWidth": 388,
+      "width": 388
+    },
+    {
+      "label": "/admin/projects mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרויקטים1"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/admin/payments mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "תשלומים"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/admin/settings mobile",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "הגדרות",
+        "תוכן",
+        "משתמשים",
+        "מערכת",
+        "פיצ׳רים בטא"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/ mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה",
+        "הפרויקט שלי",
+        "פעולות מהירות",
+        "בשבילך עכשיו"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה",
+        "הפרויקט שלי",
+        "פעולות מהירות",
+        "בשבילך עכשיו"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/categories mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "קטגוריות מובילות"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/categories/stages?type=new&stage=planning mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "תכנון ורישוי"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/categories/sc-kitchen mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "מטבחים"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/search mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "חיפוש ספקים ובעלי מקצוע ב־GroupBuild",
+        "בעץ הקטגוריות (4)",
+        "ספקים (4)"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/deals mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "כל ההצעות הפעילות לדיירים חדשים",
+        "מוצאים את העסקה הבאה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/deals/showcase-deal-kitchen mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרטי העסקה",
+        "מטבח מלא בהתאמה אישית — כולל התקנה",
+        "עד 25% הנחה קבוצתית",
+        " עיקרי ההצעה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/suppliers/showcase-supplier-1 mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "אלמוג מטבחים ועיצוב פנים",
+        "על העסק",
+        "גלריית עבודות",
+        " ההצעות הפעילות· 4",
+        "תחומים",
+        " אזורי שירות",
+        "קישורים",
+        " המלצות· 3"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/profile mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident/project-management mobile verified",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול הפרויקט",
+        "שיפוץ דירת 4 חדרים"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "/resident desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה",
+        "הפרויקט שלי",
+        "פעולות מהירות",
+        "בשבילך עכשיו"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/categories desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "קטגוריות מובילות"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/categories/sc-kitchen desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "מטבחים"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/search desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "חיפוש ספקים ובעלי מקצוע ב־GroupBuild",
+        "בעץ הקטגוריות (4)",
+        "ספקים (4)"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/deals desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "כל ההצעות הפעילות לדיירים חדשים",
+        "מוצאים את העסקה הבאה"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/deals/showcase-deal-kitchen desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרטי העסקה",
+        "מטבח מלא בהתאמה אישית — כולל התקנה",
+        "עד 25% הנחה קבוצתית",
+        " עיקרי ההצעה"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/suppliers/showcase-supplier-1 desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "אלמוג מטבחים ועיצוב פנים",
+        "על העסק",
+        "גלריית עבודות",
+        " ההצעות הפעילות· 4",
+        "תחומים",
+        " אזורי שירות",
+        "קישורים",
+        " המלצות· 3"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/profile desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/project-management desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול הפרויקט",
+        "שיפוץ דירת 4 חדרים"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "שלום, אלמוג",
+        "העסק שלך, צעד קדימה",
+        "מרכז פעולות",
+        "ההצעה המובילה",
+        "ביצועי השבוע"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier/onboarding desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "העסק שלך מתחיל כאן",
+        "פרטי העסק",
+        "פרטי העסק"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier/offers desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ההצעות שלי"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier/offers/new desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרטי ההצעה"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier/leads desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "לידים"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier/analytics desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "אנליטיקס"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/supplier/account desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "חשבון"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "בוקר טוב, יעקב",
+        "תמונה מלאה. ניהול מדויק.",
+        "פעולות מהירות",
+        "מצב המערכת"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin/deals desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "הצעות6"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin/catalog desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול עץ קטגוריות"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin/suppliers desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ספקים1"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin/leads desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול לידים"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin/projects desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרויקטים1"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/admin/payments desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "תשלומים"
+      ],
+      "scrollWidth": 1278,
+      "width": 1278
+    },
+    {
+      "label": "/admin/settings desktop",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "הגדרות",
+        "תוכן",
+        "משתמשים",
+        "מערכת",
+        "פיצ׳רים בטא"
+      ],
+      "scrollWidth": 1263,
+      "width": 1263
+    },
+    {
+      "label": "/resident/categories small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "קטגוריות מובילות"
+      ],
+      "scrollWidth": 303,
+      "width": 303
+    },
+    {
+      "label": "/resident/categories/sc-kitchen small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "מטבחים"
+      ],
+      "scrollWidth": 303,
+      "width": 303
+    },
+    {
+      "label": "/resident/deals small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "כל ההצעות הפעילות לדיירים חדשים",
+        "מוצאים את העסקה הבאה"
+      ],
+      "scrollWidth": 303,
+      "width": 303
+    },
+    {
+      "label": "/supplier/offers/new small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרטי ההצעה"
+      ],
+      "scrollWidth": 303,
+      "width": 303
+    },
+    {
+      "label": "/supplier/onboarding small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "העסק שלך מתחיל כאן",
+        "פרטי העסק",
+        "פרטי העסק"
+      ],
+      "scrollWidth": 303,
+      "width": 303
+    },
+    {
+      "label": "/admin/deals small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "הצעות6"
+      ],
+      "scrollWidth": 303,
+      "width": 303
+    },
+    {
+      "label": "/admin/catalog small 320",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול עץ קטגוריות"
+      ],
+      "scrollWidth": 318,
+      "width": 318
+    },
+    {
+      "label": "/resident tablet",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "יעקב · חשבון לדוגמה",
+        "הפרויקט שלי",
+        "פעולות מהירות",
+        "בשבילך עכשיו"
+      ],
+      "scrollWidth": 751,
+      "width": 751
+    },
+    {
+      "label": "/resident/categories tablet",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "קטגוריות מובילות"
+      ],
+      "scrollWidth": 751,
+      "width": 751
+    },
+    {
+      "label": "/resident/project-management tablet",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "ניהול הפרויקט",
+        "שיפוץ דירת 4 חדרים"
+      ],
+      "scrollWidth": 751,
+      "width": 751
+    },
+    {
+      "label": "/supplier tablet",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "שלום, אלמוג",
+        "העסק שלך, צעד קדימה",
+        "מרכז פעולות",
+        "ההצעה המובילה",
+        "ביצועי השבוע"
+      ],
+      "scrollWidth": 751,
+      "width": 751
+    },
+    {
+      "label": "/supplier/leads tablet",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "לידים"
+      ],
+      "scrollWidth": 751,
+      "width": 751
+    },
+    {
+      "label": "/admin tablet",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "בוקר טוב, יעקב",
+        "תמונה מלאה. ניהול מדויק.",
+        "פעולות מהירות",
+        "מצב המערכת"
+      ],
+      "scrollWidth": 751,
+      "width": 751
+    },
+    {
+      "label": "category project selectors",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "קטגוריות מובילות"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "offer editor validation",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "פרטי ההצעה"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    },
+    {
+      "label": "nested kitchen drill-down",
+      "broken": [],
+      "error": false,
+      "headings": [
+        "מטבחים"
+      ],
+      "scrollWidth": 373,
+      "width": 373
+    }
+  ],
+  "flows": [
+    "New-build/renovation/shared-building selector renders distinct relevant artwork",
+    "Missing offer title prevents next step",
+    "Entering a title opens pricing step; Back returns to offer details",
+    "Kitchen hierarchy renders four service links with distinct relevant subject imagery"
+  ]
+}

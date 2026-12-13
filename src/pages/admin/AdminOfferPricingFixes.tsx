@@ -95,9 +95,9 @@ export default function AdminOfferPricingFixes() {
               {broken.length} הצעות · מתוכן {active.length} פעילות
             </p>
             {broken.map(({ deal, reason }) => (
-              <div key={deal.id} className="rounded-2xl bg-white ring-1 ring-black/[0.06] p-3">
+              <div key={deal.id} className="rounded-2xl gb-premium-surface ring-1 ring-black/[0.06] p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[13.5px] font-bold text-[#0F172A] leading-snug">
+                  <p className="text-[13.5px] font-bold text-foreground leading-snug">
                     {deal.title ?? "ללא כותרת"}
                   </p>
                   <Badge variant={deal.status === "active" ? "destructive" : "secondary"}>

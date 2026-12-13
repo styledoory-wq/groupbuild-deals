@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 const buttonVariants = cva(
   [
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap",
+    "gb-button inline-flex items-center justify-center gap-2 whitespace-nowrap",
     "rounded-[16px] text-[14px] font-bold tracking-tight",
     "min-h-touch ring-offset-background",
     "transition-[transform,box-shadow,filter,background-color,color] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]",
@@ -32,15 +32,17 @@ const buttonVariants = cva(
         secondary:
           "gb-premium-surface text-foreground hover:brightness-[1.02]",
         outline:
-          "bg-card text-foreground ring-1 ring-inset ring-border shadow-none hover:bg-background hover:ring-secondary/30",
+          "gb-button--outline bg-card text-foreground ring-1 ring-inset ring-border shadow-none hover:bg-background hover:ring-secondary/30",
         ghost:
-          "bg-transparent text-[#0B1220] hover:bg-[#F1F1ED]",
+          "gb-button--ghost bg-transparent text-foreground hover:bg-muted",
         destructive:
           "bg-[#DC2626] text-white shadow-[0_8px_20px_-10px_rgba(220,38,38,0.45)] hover:bg-[#B91C1C]",
         link:
           "text-secondary underline-offset-4 hover:underline min-h-0 shadow-none",
         navy:
-          "bg-[#0B1220] text-white shadow-[0_8px_20px_-10px_rgba(11,18,32,0.45)] hover:bg-black",
+          "gb-premium-cta text-white hover:brightness-105",
+        gold:
+          "gb-button--gold hover:brightness-105",
         glass:
           "bg-white/10 backdrop-blur-md border border-white/15 text-white hover:bg-white/15",
 

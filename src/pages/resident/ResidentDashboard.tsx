@@ -418,10 +418,10 @@ export default function ResidentDashboard() {
         <section className="px-4 mt-5">
           <button
             onClick={() => navigate("/resident/my-offers")}
-            className="gb-premium-cta w-full text-right rounded-3xl p-5 border border-[var(--champagne)] shadow-[var(--surface-shadow)] active:scale-[0.99] transition-transform relative overflow-hidden"
+            className="gb-home-savings gb-premium-cta w-full text-right rounded-3xl p-5 border border-[var(--champagne)] shadow-[var(--surface-shadow)] active:scale-[0.99] transition-transform relative overflow-hidden"
             style={{ background: "var(--active-gradient)" }}
           >
-            <div className="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+            <img src="/assets/catalog-realistic/savings.webp" alt="" className="gb-home-savings__art" width={220} height={180} decoding="async" />
             <div className="absolute -bottom-12 -right-6 w-48 h-48 rounded-full bg-[#789386]/25 blur-3xl pointer-events-none" />
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-3">
@@ -495,7 +495,7 @@ export default function ResidentDashboard() {
                 </button>
                 <button
                   onClick={() => navigate("/committee")}
-                  className="bg-white border border-[#31594B]/20 text-[#31594B] rounded-2xl py-3 px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition"
+                  className="gb-premium-surface border border-[#31594B]/20 text-[#31594B] rounded-2xl py-3 px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition"
                 >
                   <ClipboardList className="h-3.5 w-3.5" strokeWidth={2.6} /> משימות וניהול
                 </button>
@@ -572,7 +572,7 @@ export default function ResidentDashboard() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] bg-white overflow-hidden animate-pulse"
+                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] gb-premium-surface overflow-hidden animate-pulse"
                   style={{ minHeight: 200 }}
                 >
                   <div className="h-28 bg-[var(--card-bottom)]" />
@@ -606,7 +606,7 @@ export default function ResidentDashboard() {
               )}
               <button
                 onClick={() => navigate("/resident/deals")}
-                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 bg-white flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
+                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 gb-premium-surface flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
                 style={{ minHeight: 200 }}
               >
                 <div className="h-10 w-10 rounded-full bg-[#31594B]/10 flex items-center justify-center">

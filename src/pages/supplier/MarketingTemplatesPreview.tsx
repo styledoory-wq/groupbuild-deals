@@ -854,7 +854,7 @@ export default function MarketingTemplatesPreview() {
           ))}
         </div>
 
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
+        <div className="gb-premium-surface rounded-2xl p-4 shadow-sm">
           <div className="text-xs text-neutral-500 mb-3">
             {TEMPLATES.find((t) => t.key === active)!.desc}
           </div>
@@ -889,7 +889,7 @@ export default function MarketingTemplatesPreview() {
             const s = scale * 0.62;
             const TComp = t.Comp;
             return (
-              <div key={t.key} className="bg-white rounded-2xl p-3 shadow-sm">
+              <div key={t.key} className="gb-premium-surface rounded-2xl p-3 shadow-sm">
                 <div className="flex items-center justify-between mb-2 px-1">
                   <div className="font-bold">{t.name}</div>
                   <div className="text-xs text-neutral-500">{t.desc}</div>

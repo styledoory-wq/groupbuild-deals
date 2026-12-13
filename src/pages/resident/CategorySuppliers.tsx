@@ -195,7 +195,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
   return (
     <MobileShell>
       <div
-        className="min-h-screen pb-24"
+        className="gb-nested-catalog min-h-screen pb-24"
         dir="rtl"
         style={{ background: "var(--page-bg)", fontFamily: "var(--font-family)", color: "var(--text-primary)" }}
       >
@@ -208,7 +208,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
         >
           {/* Sticky header — solid wash, no heavy backdrop-filter while scrolling */}
           <header
-            className="sticky z-20 pb-3 pt-2 -mx-[var(--page-padding)] px-[var(--page-padding)]"
+            className="relative z-20 pb-3 pt-2 -mx-[var(--page-padding)] px-[var(--page-padding)]"
             style={{ top: "env(safe-area-inset-top)", background: "rgba(var(--page-rgb),0.96)" }}
           >
             <button
@@ -221,24 +221,13 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               חזרה לתחומים
             </button>
 
-            <div className="flex items-center gap-3 min-w-0 mb-4">
-              <div
-                className="h-12 w-12 rounded-full grid place-items-center shrink-0 overflow-hidden"
-                style={{
-                  background: "var(--card-gradient)",
-                  border: "1px solid #E4DACE",
-                  boxShadow: "0 4px 8px rgba(38,75,66,0.14), inset 0 1px 2px rgba(255,255,255,0.95)",
-                }}
-              >
-                {headerIcon ? (
-                  <img src={headerIcon} alt="" width={32} height={32} className="object-contain" decoding="async" />
-                ) : null}
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-[22px] leading-tight font-extrabold truncate" style={{ color: "var(--text-primary)" }}>
+            <div className="gb-category-cover">
+              <img src={headerIcon} alt="" width={640} height={210} decoding="async" />
+              <div className="gb-category-cover__copy">
+                <h1>
                   {activeCategory?.name ?? "ספקים"}
                 </h1>
-                <p className="text-[13px] mt-0.5 truncate" style={{ color: "var(--text-secondary)" }}>
+                <p>
                   {childCategories.length > 0
                     ? `${childCategories.length} תחומי משנה`
                     : `${filteredSuppliers.length} ספקים זמינים · ${areaLabel}`}

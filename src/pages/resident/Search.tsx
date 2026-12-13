@@ -145,13 +145,14 @@ export default function SearchPage() {
           {!term ? (
             <>
               <h2 className="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">חיפושים פופולריים</h2>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
                     onClick={() => setQ(s)}
-                    className="min-h-11 px-4 rounded-full gb-premium-surface hover:shadow-[0_6px_14px_-6px_rgba(10,31,61,0.18)] text-[13px] font-semibold text-[var(--text-primary)] active:scale-95 transition-[transform,box-shadow]"
+                    className="min-h-24 overflow-hidden rounded-2xl gb-premium-surface text-[14px] font-bold text-[var(--text-primary)] active:scale-95 transition-transform text-right flex items-center gap-3 pe-3"
                   >
+                    <img src={premiumCategoryImage(null, s)} alt="" width={86} height={96} className="w-[44%] h-24 object-cover" loading="lazy" decoding="async" />
                     {s}
                   </button>
                 ))}
@@ -189,11 +190,11 @@ export default function SearchPage() {
                           }}
                         >
                           <span
-                            className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
+                            className="h-20 w-20 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
                             style={{ background: "rgba(49,89,75,0.08)" }}
                           >
                             {icon ? (
-                              <img src={icon} alt="" width={28} height={28} className="object-contain" loading="lazy" decoding="async" />
+                              <img src={icon} alt="" width={80} height={80} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                             ) : null}
                           </span>
                           <div className="flex-1 min-w-0">
