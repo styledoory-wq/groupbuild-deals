@@ -406,7 +406,7 @@ export default function AdminCatalog() {
                       {/* Delete */}
                       <button
                         onClick={(e) => { e.stopPropagation(); void softDelete(c); }}
-                        className="absolute -top-1.5 -right-1.5 h-7 w-7 rounded-full gb-premium-surface border border-red-200 text-red-600 shadow-md grid place-items-center active:scale-90"
+                        className="gb-admin-catalog-action absolute top-2 right-2 h-9 w-9 rounded-xl gb-premium-surface border border-red-200 text-red-600 grid place-items-center active:scale-90"
                         aria-label="מחק"
                         title="מחק"
                       >
@@ -415,7 +415,7 @@ export default function AdminCatalog() {
                       {/* Edit */}
                       <button
                         onClick={(e) => { e.stopPropagation(); setEditing(c); }}
-                        className="absolute -top-1.5 -left-1.5 h-7 w-7 rounded-full gb-premium-surface border border-border text-slate-600 shadow-md grid place-items-center active:scale-90"
+                        className="gb-admin-catalog-action absolute top-2 left-2 h-9 w-9 rounded-xl gb-premium-surface border border-border text-slate-600 grid place-items-center active:scale-90"
                         aria-label="ערוך"
                         title="ערוך"
                       >
