@@ -195,3 +195,49 @@
 @media (prefers-reduced-motion: reduce) {
   .gb-reference-app *, .gb-reference-app *::before, .gb-reference-app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Reference polish: compact, readable screens; preserve all existing interactions. */
+.gb-reference-app .gb-catalog-photo { background: linear-gradient(180deg, #0038270d 0%, #03453033 40%, #034530 95%), url('/assets/catalog-realistic/house.webp') center 38% / cover; }
+.gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-icon { background: var(--catalog-art-surface); mix-blend-mode: multiply; object-fit: contain; }
+.gb-reference-app .gb-nested-grid .gb-category-card { background: var(--card-gradient); }
+.gb-reference-app .gb-nested-grid .gb-card-icon { mix-blend-mode: multiply; }
+.gb-reference-app .gb-admin-catalog-tile .gb-card-icon { object-fit: contain; background: var(--card-top); }
+.gb-admin-catalog-action { box-shadow: 0 1px 3px #58432620; }
+.gb-admin-catalog-action:hover, .gb-admin-catalog-action:focus-visible { box-shadow: var(--surface-shadow); }
+@media (max-width: 639px) {
+  .gb-reference-app .gb-catalog-page { --card-height: 124px; --grid-gap: 8px; --project-size: clamp(70px, 22vw, 92px); }
+  .gb-reference-app .gb-catalog-search { height: calc(env(safe-area-inset-top) + 72px); }
+  .gb-reference-app .gb-catalog-projects { padding-bottom: 8px; }
+  .gb-reference-app .gb-catalog-section { padding-top: 9px; }
+  .gb-reference-app .gb-catalog-heading { margin-bottom: 5px; }
+  .gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-icon { height: 65px; aspect-ratio: auto; margin-bottom: 2px; }
+  .gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-title { min-height: 30px; font-size: 12.5px; line-height: 15px; }
+  .gb-reference-app .gb-catalog-turnkey .gb-category-card { min-height: 88px; }
+  .gb-reference-app .gb-catalog-turnkey.gb-catalog-stage--realistic .gb-card-icon { height: 88px; }
+  .gb-reference-app .gb-catalog-content { padding-bottom: calc(env(safe-area-inset-bottom) + var(--dock-height) + 44px); }
+  .gb-reference-app .gb-category-cover { min-height: 152px; margin-bottom: 12px; }
+  .gb-reference-app .gb-category-cover > img { height: 160px; }
+  .gb-reference-app .gb-nested-grid .gb-category-card { min-height: 82px; grid-template-columns: 82px minmax(0, 1fr); gap: 0 10px; }
+  .gb-reference-app .gb-nested-grid .gb-card-icon { width: 82px; height: 82px; }
+  .gb-reference-app .gb-nested-grid .gb-card-title { font-size: 14px; }
+  .gb-supplier-dashboard-hero { margin: 8px 16px 14px; min-height: 0; }
+  .gb-supplier-dashboard-hero .gb-workspace-hero__copy { padding: 14px 12px; }
+  .gb-supplier-dashboard-hero h2 { font-size: 19px; }
+  .gb-supplier-dashboard-hero p { font-size: 12px; line-height: 1.45; margin-top: 5px; }
+  .gb-supplier-dashboard-hero .gb-workspace-hero__eyebrow { margin-bottom: 5px; font-size: 10px; }
+  .gb-supplier-dashboard-hero .gb-workspace-hero__actions { margin-top: 9px; }
+  .gb-supplier-dashboard-hero .gb-workspace-hero__art { width: 32%; height: auto; min-height: 140px; }
+}
+@media (max-width: 359px) {
+  .gb-reference-app .gb-catalog-page { --card-height: 116px; --grid-gap: 6px; }
+  .gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-icon { height: 59px; }
+  .gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-title { font-size: 12px; }
+}
+@media (min-width: 1024px) {
+  .gb-supplier-dashboard-hero { min-height: 160px; margin-bottom: 16px; }
+  .gb-supplier-dashboard-hero .gb-workspace-hero__copy { padding: 18px 24px; }
+  .gb-supplier-dashboard-hero .gb-workspace-hero__art { height: auto; min-height: 160px; }
+  .gb-supplier-action-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gb-supplier-action-list > button { border: 0; border-bottom: 1px solid var(--card-border); }
+  .gb-supplier-action-list > button:nth-child(odd) { border-inline-end: 1px solid var(--card-border); }
+}
