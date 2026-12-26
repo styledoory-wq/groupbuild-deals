@@ -300,6 +300,20 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
       }
 
 
+      // An independent backend uses Supabase's direct Apple provider.
+      // Preserve the existing Lovable broker by default for the live build.
+      if (import.meta.env.VITE_GB_INDEPENDENT_BACKEND === "true") {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "apple",
+          options: { redirectTo: window.location.origin },
+        });
+        if (error) {
+          toast.error(translateAuthError(error.message ?? "ההתחברות עם Apple נכשלה"));
+          setLoading(false);
+        }
+        return;
+      }
+
       // Managed Apple provider. Apple returns the name only on first authorization;
       // it is persisted to the profile by backfillOAuthProfileName on the auth-state event.
       const { lovable } = await import("@/integrations/lovable/index");
@@ -323,6 +337,9 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
   const getSiteOrigin = () => {
     const host = window.location.hostname;
+    if (import.meta.env.VITE_GB_INDEPENDENT_BACKEND === "true") {
+      return window.location.origin;
+    }
     // Always send confirmation links to the production custom domain,
     // even if the user signs up from the lovable.app preview.
     if (host.endsWith("lovable.app") || host.endsWith("lovable.dev")) {
