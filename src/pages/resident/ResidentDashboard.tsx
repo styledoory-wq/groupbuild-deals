@@ -377,10 +377,10 @@ export default function ResidentDashboard() {
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         {/* Top bar */}
-        <header className="px-5 pt-5 pb-1 flex items-start justify-between">
+        <header className="px-4 lg:px-6 pt-5 pb-1 flex items-start justify-between">
           <div className="text-right flex-1 min-w-0">
             <div className="text-[13px] text-[var(--text-secondary)] font-medium mb-0.5">שלום,</div>
-            <h1 className="text-[28px] font-bold text-[var(--text-primary)] leading-[1.1] tracking-[-0.03em] break-words">
+            <h1 className="text-[24px] lg:text-[30px] font-bold text-[var(--text-primary)] leading-[1.1] tracking-[-0.03em] break-words">
               {fullName || "דייר"}
             </h1>
             {city && (
@@ -415,32 +415,45 @@ export default function ResidentDashboard() {
           </div>
         )}
         {/* Primary resident action: discovery first, then group request. */}
-        <section className="px-4 mt-4" aria-label="חיפוש ורכישה קבוצתית">
-          <div className="gb-premium-cta rounded-3xl border border-[var(--champagne)] p-4 text-white shadow-[var(--surface-shadow)]">
-            <h2 className="text-[21px] font-bold leading-tight tracking-tight">מה אתם מחפשים לבית?</h2>
-            <p className="mt-1 text-[12px] leading-relaxed text-white/85">מצטרפים יחד כדי לקבל מחירים משתלמים יותר.</p>
-            <button
-              type="button"
-              onClick={() => navigate("/resident/search")}
-              className="mt-4 min-h-12 w-full rounded-2xl bg-white px-3.5 flex items-center gap-2 text-right text-[var(--text-primary)] active:scale-[0.99] transition-transform"
-            >
-              <Search className="h-5 w-5 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-              <span className="flex-1 min-w-0 font-semibold text-[14px]">חיפוש ספקים ובעלי מקצוע</span>
-              <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/resident/demand/new")}
-              className="mt-2 min-h-11 w-full rounded-2xl border border-white/35 px-3 flex items-center justify-between gap-2 text-white active:scale-[0.99] transition-transform"
-            >
-              <span className="text-[13px] font-semibold">פתיחת בקשה לרכישה קבוצתית</span>
-              <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            </button>
+        <section className="px-4 lg:px-6 mt-4" aria-label="חיפוש ורכישה קבוצתית">
+          <div className="gb-resident-discovery">
+            <div className="gb-resident-discovery__intro">
+              <h2>מה מחפשים לבית?</h2>
+              <p>רכישות קבוצתיות לבנייה ולשיפוץ</p>
+            </div>
+            <img
+              className="gb-resident-discovery__art"
+              src="/assets/catalog-realistic/house.webp"
+              alt=""
+              width={640}
+              height={640}
+              decoding="async"
+            />
+            <div className="gb-resident-discovery__actions">
+              <button
+                type="button"
+                onClick={() => navigate("/resident/search")}
+                className="gb-resident-discovery__search"
+              >
+                <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="flex-1 min-w-0">חיפוש בעלי מקצוע</span>
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/resident/demand/new")}
+                className="gb-resident-discovery__request"
+              >
+                <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>פתיחת בקשה קבוצתית</span>
+              </button>
+            </div>
           </div>
         </section>
 
+        <div className={`gb-resident-summary-grid${projectSummary.hasProject ? "" : " gb-resident-summary-grid--no-project"}`}>
         {/* Compact savings and activity summary, no extra requests. */}
-        <section aria-label="הפעילות והחיסכון שלי" className="px-4 mt-3">
+        <section aria-label="הפעילות והחיסכון שלי" className="px-4 mt-3 gb-resident-summary-cell">
           <div className="gb-premium-surface rounded-3xl p-3.5">
             <button type="button" onClick={() => navigate("/resident/my-offers")} className="w-full flex items-center justify-between gap-3 text-right min-h-11 active:opacity-75">
               <span className="flex items-center gap-2 min-w-0">
@@ -464,7 +477,7 @@ export default function ResidentDashboard() {
 
         {/* === Committee management — only for approved committee reps === */}
         {isCommittee && (
-          <section className="px-5 mt-5">
+          <section className="px-4 mt-4 lg:col-span-2 gb-resident-summary-cell">
             <div
               className="rounded-3xl p-5 border border-[#31594B]/20 shadow-sm relative overflow-hidden"
               style={{ background: "var(--card-gradient)" }}
@@ -517,17 +530,17 @@ export default function ResidentDashboard() {
 
         {/* Project summary remains synced with Project Management. */}
         <MyProjectCard onOpen={() => navigate("/resident/project-management")} />
+        </div>
 
         {/* === FEED === */}
         <SectionHeader
-          title="עסקאות בשבילך"
-          subtitle="הצעות פעילות"
+          title="עסקאות פעילות"
           action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#31594B]">הצג הכל</button>}
         />
         <div className="mt-3">
           {feedLoading && feedItems.length === 0 ? (
             <div
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="gb-resident-deals-row flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               dir="rtl"
               aria-busy
               aria-label="טוען הצעות"
@@ -560,7 +573,7 @@ export default function ResidentDashboard() {
             </div>
           ) : (
             <div
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="gb-resident-deals-row gb-resident-deals-row--loaded flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               dir="rtl"
             >
               {feedItems.map((item, idx) =>
@@ -586,8 +599,7 @@ export default function ResidentDashboard() {
           )}
         </div>
         {/* Compact shortcuts — after the main discovery and project actions. */}
-        <SectionHeader title="הפעולות שלי" />
-        <section className="px-4 mt-3 grid grid-cols-2 min-[380px]:grid-cols-4 gap-2">
+        <section aria-label="הפעולות שלי" className="gb-resident-shortcuts px-4 mt-4 grid grid-cols-2 min-[380px]:grid-cols-4 gap-2">
           {projectSummary.hasProject
             ? <QuickAction icon={Search} label="קטגוריות" onClick={() => navigate("/resident/categories")} />
             : <QuickAction icon={ClipboardList} label="ניהול פרויקט" onClick={() => navigate("/resident/project-management")} />}
@@ -641,7 +653,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
   };
 
   return (
-    <div className="px-4 mt-5">
+    <div className="px-4 mt-3 min-w-0 gb-resident-summary-cell gb-resident-project-cell">
       <SectionHeader
         title="הפרויקט שלי"
         subtitle={`${p.progressPct}% הושלם`}
@@ -728,7 +740,7 @@ function MiniStat({ label, value, small }: { label: string; value: string; small
 
 function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
-    <div className="px-4 mt-5 flex items-end justify-between gap-3">
+    <div className="px-4 lg:px-6 mt-5 flex items-end justify-between gap-3">
       <div className="text-right">
         <h2 className="text-[20px] font-bold text-[var(--text-primary)] tracking-[-0.02em] leading-tight">{title}</h2>
         {subtitle && <div className="text-[13px] text-[var(--text-secondary)] mt-0.5">{subtitle}</div>}
@@ -757,7 +769,7 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
   return (
     <button
       onClick={onClick}
-      className="snap-start shrink-0 basis-[68%] max-w-[260px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
+      className="gb-resident-deal-card snap-start shrink-0 basis-[68%] max-w-[260px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
       style={{ minHeight: 200,  }}
     >
       <div className="relative aspect-[16/10] w-full bg-[var(--page-bg)] overflow-hidden shrink-0">
