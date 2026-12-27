@@ -277,3 +277,7 @@
   .gb-resident-shortcuts{padding-inline:24px}
 }
 @media(prefers-reduced-motion:reduce){.gb-resident-discovery__search,.gb-resident-discovery__request{transition:none}}
+
+@media (min-width: 1024px) {
+  .gb-resident-summary-grid--no-project > .gb-resident-summary-cell { grid-column: 1 / -1; }
+}
