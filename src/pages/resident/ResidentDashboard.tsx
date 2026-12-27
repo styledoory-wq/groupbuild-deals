@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  MapPin, Sparkles, Users, Search,
+  MapPin, Sparkles, Users, Flame, Search,
   PencilRuler, Hammer, Plug, ShieldCheck, Palette, ChefHat, Trees, KeyRound, Calculator,
   TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList,
 } from "lucide-react";
@@ -371,16 +371,16 @@ export default function ResidentDashboard() {
   }, [areaDeals]);
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full bg-[var(--page-bg)]">
+    <div dir="rtl" className="gb-resident-home min-h-screen min-h-[100dvh] w-full">
       <div
-        className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
+        className="gb-resident-content mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         {/* Top bar */}
-        <header className="px-4 lg:px-6 pt-5 pb-1 flex items-start justify-between">
+        <header className="px-5 pt-5 pb-1 flex items-start justify-between">
           <div className="text-right flex-1 min-w-0">
             <div className="text-[13px] text-[var(--text-secondary)] font-medium mb-0.5">שלום,</div>
-            <h1 className="text-[24px] lg:text-[30px] font-bold text-[var(--text-primary)] leading-[1.1] tracking-[-0.03em] break-words">
+            <h1 className="text-[28px] font-bold text-[var(--text-primary)] leading-[1.1] tracking-[-0.03em] break-words">
               {fullName || "דייר"}
             </h1>
             {city && (
@@ -414,70 +414,170 @@ export default function ResidentDashboard() {
             <button type="button" className="mr-2 font-bold underline" onClick={() => setRetryCount(n => n + 1)}>נסה שוב</button>
           </div>
         )}
-        {/* Primary resident action: discovery first, then group request. */}
-        <section className="px-4 lg:px-6 mt-4" aria-label="חיפוש ורכישה קבוצתית">
-          <div className="gb-resident-discovery">
-            <div className="gb-resident-discovery__intro">
-              <h2>מה מחפשים לבית?</h2>
-              <p>רכישות קבוצתיות לבנייה ולשיפוץ</p>
-            </div>
-            <img
-              className="gb-resident-discovery__art"
-              src="/assets/catalog-realistic/house.webp"
-              alt=""
-              width={640}
-              height={640}
-              decoding="async"
-            />
-            <div className="gb-resident-discovery__actions">
-              <button
-                type="button"
-                onClick={() => navigate("/resident/search")}
-                className="gb-resident-discovery__search"
-              >
-                <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span className="flex-1 min-w-0">חיפוש בעלי מקצוע</span>
-                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/resident/demand/new")}
-                className="gb-resident-discovery__request"
-              >
-                <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>פתיחת בקשה קבוצתית</span>
-              </button>
-            </div>
+        {/* Editorial home — existing catalog art and existing routes. */}
+        <section className="gb-resident-editorial-hero" aria-labelledby="gb-home-title">
+          <div>
+            <h2 id="gb-home-title">בונים ביחד.<br />משלמים פחות.</h2>
           </div>
+          <img src="/assets/catalog-realistic/supplies.webp" width={240} height={160} alt="" decoding="async" className="gb-resident-editorial-art" />
+          <button type="button" onClick={() => navigate("/resident/search")} className="gb-resident-editorial-search">
+            <span>חיפוש בעלי מקצוע, מוצרים ושירותים</span>
+            <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
+          </button>
         </section>
-
-        <div className={`gb-resident-summary-grid${projectSummary.hasProject ? "" : " gb-resident-summary-grid--no-project"}`}>
-        {/* Compact savings and activity summary, no extra requests. */}
-        <section aria-label="הפעילות והחיסכון שלי" className="px-4 mt-3 gb-resident-summary-cell">
-          <div className="gb-premium-surface rounded-3xl p-3.5">
-            <button type="button" onClick={() => navigate("/resident/my-offers")} className="w-full flex items-center justify-between gap-3 text-right min-h-11 active:opacity-75">
-              <span className="flex items-center gap-2 min-w-0">
-                <span className="h-9 w-9 shrink-0 rounded-xl gb-premium-icon-well flex items-center justify-center">
-                  <TrendingUp className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
-                </span>
-                <span className="text-[13px] font-semibold text-[var(--text-secondary)]">סך החיסכון שלי</span>
-              </span>
-              <span className="flex items-center gap-1 shrink-0 text-[var(--brand-primary)]">
-                <span dir="ltr" className="text-[21px] font-bold tabular-nums">{dataReady ? formatILS(estimatedSavings) : "—"}</span>
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </span>
+        <section className="gb-resident-editorial-categories" aria-label="קטגוריות">
+          <div className="gb-resident-editorial-category-row">
+            {[
+              { label: "שלד ובנייה", image: "/assets/catalog-realistic/foundation.webp", to: "/resident/categories/stages?type=new&stage=foundation" },
+              { label: "גמרים ועיצוב פנים", image: "/assets/catalog-realistic/finishes.webp", to: "/resident/categories/stages?type=new&stage=finishes" },
+              { label: "מטבח ואמבטיה", image: "/assets/catalog-realistic/kitchen-bath.webp", to: "/resident/categories/stages?type=reno&stage=kitchen-bath" },
+            ].map(({ label, image, to }) => (
+              <button key={to} type="button" onClick={() => navigate(to)} className="gb-resident-editorial-category">
+                <img src={image} alt="" width={144} height={108} decoding="async" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => navigate("/resident/categories")} className="gb-resident-editorial-all">כל הקטגוריות <ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
+        </section>
+        {/* === Single-purchase callout === */}
+        {journey === "single_purchase" && (
+          <div className="px-4 mt-5">
+            <button
+              onClick={() => navigate("/resident/categories")}
+              className="w-full text-right gb-premium-surface rounded-3xl shadow-sm p-5 active:scale-[0.99] transition-transform"
+            >
+              <div className="text-[12px] text-[#31594B] font-semibold mb-1">חיפוש לפי קטגוריה</div>
+              <div className="text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
+                מה אתה צריך עכשיו?
+              </div>
+              <div className="text-[12px] text-[var(--text-secondary)] mt-1">דפדוף בכל הקטגוריות והעסקאות הזמינות</div>
             </button>
-            <div className="mt-3 pt-3 border-t border-[var(--champagne)]/30 grid grid-cols-3 gap-2">
-              <Kpi label="הצעות שלי" value={dataReady ? joinedCount.toString() : "—"} />
-              <Kpi label="עסקאות" value={dataReady ? areaDeals.length.toString() : "—"} accent />
-              <Kpi label="ספקים" value={dataReady ? areaSuppliersCount.toString() : "—"} />
-            </div>
           </div>
+        )}
+
+        {/* === Group buy CTA === */}
+        <div className="gb-resident-editorial-request px-4 mt-4">
+          <button
+            onClick={() => navigate("/resident/demand/new")}
+            className="w-full text-right gb-premium-cta border border-[var(--champagne)] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[12px] font-semibold opacity-90 mb-1">רכישה קבוצתית</div>
+                <div className="text-[16px] font-bold tracking-tight">פתח בקשה חדשה</div>
+                <div className="text-[12px] opacity-90 mt-1">נחפש עבורך ספקים במחירים משתלמים</div>
+              </div>
+              <div className="h-11 w-11 rounded-2xl bg-white/20 flex items-center justify-center">
+                <Plus className="h-5 w-5" strokeWidth={2.6} />
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* === FEED === */}
+        <SectionHeader
+          title="רכישות קבוצתיות"
+          subtitle="הצעות חמות באזורך"
+          action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#31594B]">הצג הכל</button>}
+        />
+        <div className="mt-3">
+          {feedLoading && feedItems.length === 0 ? (
+            <div
+              className="gb-resident-editorial-deals flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              dir="rtl"
+              aria-busy
+              aria-label="טוען הצעות"
+            >
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] gb-premium-surface overflow-hidden animate-pulse"
+                  style={{ minHeight: 200 }}
+                >
+                  <div className="h-28 bg-[var(--card-bottom)]" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-3 w-3/4 rounded bg-[var(--card-bottom)]" />
+                    <div className="h-3 w-1/2 rounded bg-[var(--card-bottom)]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : feedItems.length === 0 ? (
+            <div className="mx-5 gb-premium-surface rounded-3xl shadow-sm p-7 text-center">
+              <div className="h-12 w-12 mx-auto rounded-2xl gb-premium-icon-well flex items-center justify-center mb-3">
+                <Sparkles className="h-5 w-5 text-[var(--text-secondary)]" />
+              </div>
+              <p className="text-[13px] text-[var(--text-secondary)] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
+            </div>
+          ) : (
+            <div
+              className="gb-resident-editorial-deals flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              dir="rtl"
+            >
+              {feedItems.map((item, idx) =>
+                item.kind === "deal" ? (
+                  <DealFeedCard
+                    key={`d-${item.deal.id}-${idx}`}
+                    deal={item.deal}
+                    onClick={() => navigate(`/resident/deals/${item.deal.id}`)}
+                  />
+                ) : null,
+              )}
+              <button
+                onClick={() => navigate("/resident/deals")}
+                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 gb-premium-surface flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
+                style={{ minHeight: 200 }}
+              >
+                <div className="h-10 w-10 rounded-full bg-[#31594B]/10 flex items-center justify-center">
+                  <TrendingUp className="h-4 w-4" strokeWidth={2.4} />
+                </div>
+                <span className="text-[12px] font-semibold">הצג הכל</span>
+              </button>
+            </div>
+          )}
+        </div>
+<div className="gb-resident-editorial-summary">
+<div className="gb-resident-editorial-savings">
+        {/* === HERO: Savings (brand green tile) === */}
+        <section className="px-4 mt-5">
+          <button
+            onClick={() => navigate("/resident/my-offers")}
+            className="gb-home-savings gb-premium-cta w-full text-right rounded-3xl p-5 border border-[var(--champagne)] shadow-[var(--surface-shadow)] active:scale-[0.99] transition-transform relative overflow-hidden"
+            style={{ background: "var(--active-gradient)" }}
+          >
+            <img src="/assets/catalog-realistic/savings.webp" alt="" className="gb-home-savings__art" width={220} height={180} decoding="async" />
+            <div className="absolute -bottom-12 -right-6 w-48 h-48 rounded-full bg-[#789386]/25 blur-3xl pointer-events-none" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full border border-white/20">
+                  <Flame className="h-3 w-3" strokeWidth={2.4} /> חיסכון מצטבר
+                </span>
+                <ChevronLeft className="h-4 w-4 text-white/50" strokeWidth={2} />
+              </div>
+              <div className="text-white/70 text-[12px] font-medium mb-1">סך הכל חסכת</div>
+              <div className="text-white text-[36px] font-bold leading-none tabular-nums tracking-[-0.03em]">
+                {dataReady ? formatILS(estimatedSavings) : "—"}
+              </div>
+            </div>
+          </button>
         </section>
 
+        {/* KPI tiles */}
+        <section className="px-5 mt-3 grid grid-cols-3 gap-3">
+          <Kpi label="הצעות שלי" value={dataReady ? joinedCount.toString() : "—"} />
+          <Kpi label="פעילות" value={dataReady ? areaDeals.length.toString() : "—"} accent />
+          <Kpi label="ספקים" value={dataReady ? areaSuppliersCount.toString() : "—"} />
+        </section>
+
+</div>
+        {/* === My project — synced with Project Management === */}
+        <MyProjectCard onOpen={() => navigate("/resident/project-management")} />
+
+</div>
         {/* === Committee management — only for approved committee reps === */}
         {isCommittee && (
-          <section className="px-4 mt-4 lg:col-span-2 gb-resident-summary-cell">
+          <section className="px-5 mt-5">
             <div
               className="rounded-3xl p-5 border border-[#31594B]/20 shadow-sm relative overflow-hidden"
               style={{ background: "var(--card-gradient)" }}
@@ -526,90 +626,22 @@ export default function ResidentDashboard() {
 
 
 
-        {/* Project stages carousel moved to Project Management screen — dashboard shows summary only via MyProjectCard */}
-
-        {/* Project summary remains synced with Project Management. */}
-        <MyProjectCard onOpen={() => navigate("/resident/project-management")} />
-        </div>
-
-        {/* === FEED === */}
-        <SectionHeader
-          title="עסקאות פעילות"
-          action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#31594B]">הצג הכל</button>}
-        />
-        <div className="mt-3">
-          {feedLoading && feedItems.length === 0 ? (
-            <div
-              className="gb-resident-deals-row flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              dir="rtl"
-              aria-busy
-              aria-label="טוען הצעות"
-            >
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] gb-premium-surface overflow-hidden animate-pulse"
-                  style={{ minHeight: 200 }}
-                >
-                  <div className="h-28 bg-[var(--card-bottom)]" />
-                  <div className="p-3 space-y-2">
-                    <div className="h-3 w-3/4 rounded bg-[var(--card-bottom)]" />
-                    <div className="h-3 w-1/2 rounded bg-[var(--card-bottom)]" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : loadError && feedItems.length === 0 ? (
-            <div className="mx-4 gb-premium-surface rounded-2xl p-5 text-center">
-              <p className="text-[13px] text-[var(--text-secondary)]">לא ניתן לטעון הצעות כרגע.</p>
-              <button type="button" onClick={() => setRetryCount(n => n + 1)} className="mt-2 min-h-11 font-semibold text-[var(--brand-primary)]">נסה שוב</button>
-            </div>
-          ) : feedItems.length === 0 ? (
-            <div className="mx-5 gb-premium-surface rounded-3xl shadow-sm p-7 text-center">
-              <div className="h-12 w-12 mx-auto rounded-2xl gb-premium-icon-well flex items-center justify-center mb-3">
-                <Sparkles className="h-5 w-5 text-[var(--text-secondary)]" />
-              </div>
-              <p className="text-[13px] text-[var(--text-secondary)] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
-            </div>
-          ) : (
-            <div
-              className="gb-resident-deals-row gb-resident-deals-row--loaded flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              dir="rtl"
-            >
-              {feedItems.map((item, idx) =>
-                item.kind === "deal" ? (
-                  <DealFeedCard
-                    key={`d-${item.deal.id}-${idx}`}
-                    deal={item.deal}
-                    onClick={() => navigate(`/resident/deals/${item.deal.id}`)}
-                  />
-                ) : null,
-              )}
-              <button
-                onClick={() => navigate("/resident/deals")}
-                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 gb-premium-surface flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
-                style={{ minHeight: 200 }}
-              >
-                <div className="h-10 w-10 rounded-full bg-[#31594B]/10 flex items-center justify-center">
-                  <TrendingUp className="h-4 w-4" strokeWidth={2.4} />
-                </div>
-                <span className="text-[12px] font-semibold">הצג הכל</span>
-              </button>
-            </div>
-          )}
-        </div>
-        {/* Compact shortcuts — after the main discovery and project actions. */}
-        <section aria-label="הפעולות שלי" className="gb-resident-shortcuts px-4 mt-4 grid grid-cols-2 min-[380px]:grid-cols-4 gap-2">
-          {projectSummary.hasProject
-            ? <QuickAction icon={Search} label="קטגוריות" onClick={() => navigate("/resident/categories")} />
-            : <QuickAction icon={ClipboardList} label="ניהול פרויקט" onClick={() => navigate("/resident/project-management")} />}
+        {/* === Quick actions === */}
+        <SectionHeader title="פעולות מהירות" />
+        <section className="px-5 mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <QuickAction icon={ClipboardList} label="ניהול פרויקט" onClick={() => navigate("/resident/project-management")} />
           <QuickAction icon={ClipboardList} label="הבקשות שלי" onClick={() => navigate("/resident/demands")} />
           <QuickAction icon={Heart} label="מועדפים" onClick={() => navigate("/resident/favorites")} />
           <QuickAction icon={Ticket} label="שוברים" onClick={() => navigate("/resident/my-vouchers")} />
         </section>
+
         {showInviteCard && (
-          <InviteSupplierCard rewardAmount={inviteRewardAmount} onInvite={() => setInviteOpen(true)} />
+          <InviteSupplierCard
+            rewardAmount={inviteRewardAmount}
+            onInvite={() => setInviteOpen(true)}
+          />
         )}
+
       </div>
       <BottomNav role="resident" />
       <HelpButton role="resident" />
@@ -653,7 +685,7 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
   };
 
   return (
-    <div className="px-4 mt-3 min-w-0 gb-resident-summary-cell gb-resident-project-cell">
+    <div className="px-4 mt-5 gb-resident-editorial-project">
       <SectionHeader
         title="הפרויקט שלי"
         subtitle={`${p.progressPct}% הושלם`}
@@ -722,7 +754,7 @@ function MiniInfo({ label, value, hint }: { label: string; value: string; hint?:
 
 function Kpi({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="min-w-0 text-center px-1">
+    <div className="gb-premium-surface rounded-2xl p-3">
       <div className="text-[11px] font-medium text-[var(--text-secondary)] mb-1">{label}</div>
       <div className={`text-[20px] font-bold tracking-tight leading-none tabular-nums truncate ${accent ? "text-[#31594B]" : "text-[var(--text-primary)]"}`}>{value}</div>
     </div>
@@ -740,9 +772,9 @@ function MiniStat({ label, value, small }: { label: string; value: string; small
 
 function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
-    <div className="px-4 lg:px-6 mt-5 flex items-end justify-between gap-3">
+    <div className="px-5 mt-8 flex items-end justify-between gap-3">
       <div className="text-right">
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)] tracking-[-0.02em] leading-tight">{title}</h2>
+        <h2 className="text-[22px] font-bold text-[var(--text-primary)] tracking-[-0.02em] leading-tight">{title}</h2>
         {subtitle && <div className="text-[13px] text-[var(--text-secondary)] mt-0.5">{subtitle}</div>}
       </div>
       {action}
@@ -754,12 +786,12 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
   return (
     <button
       onClick={onClick}
-      className="tap-target min-w-0 gb-premium-surface rounded-2xl p-2 flex flex-col items-center gap-1.5 active:scale-95 transition"
+      className="tap-target gb-premium-surface rounded-3xl p-3 flex flex-col items-center gap-2 active:scale-95 transition"
     >
-      <div className="h-9 w-9 rounded-xl gb-premium-icon-well flex items-center justify-center">
+      <div className="h-11 w-11 rounded-2xl gb-premium-icon-well flex items-center justify-center">
         <Icon className="h-[20px] w-[20px] text-[var(--brand-primary)]" strokeWidth={2} />
       </div>
-      <span className="text-[11px] font-semibold text-[var(--text-primary)] tracking-tight text-center leading-tight break-words">{label}</span>
+      <span className="text-[12px] font-semibold text-[var(--text-primary)] tracking-tight">{label}</span>
     </button>
   );
 }
@@ -769,7 +801,7 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
   return (
     <button
       onClick={onClick}
-      className="gb-resident-deal-card snap-start shrink-0 basis-[68%] max-w-[260px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
+      className="gb-resident-editorial-deal snap-start shrink-0 basis-[78%] max-w-[300px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
       style={{ minHeight: 200,  }}
     >
       <div className="relative aspect-[16/10] w-full bg-[var(--page-bg)] overflow-hidden shrink-0">
