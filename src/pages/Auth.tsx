@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { isAdminEmail, setAdminSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { requestPendingWelcome } from "@/lib/welcomeMail";
+import { markPendingSignupNotice, requestPendingSignupNotice, requestPendingWelcome } from "@/lib/welcomeMail";
 
 import { toast } from "sonner";
 import type { Role } from "@/types";
@@ -406,13 +406,13 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
           if (pErr) console.warn("[signup] terms update failed", pErr);
         });
       }
-      supabase.functions.invoke("notify-admin", {
-        body: {
-          event: role === "supplier" ? "new_supplier" : "new_resident",
-          title: role === "supplier" ? "ספק חדש נרשם" : "דייר חדש נרשם",
-          details: { full_name: fullName, email, phone: phone.trim(), city, business_name: businessName, role },
-        },
-      }).catch((e) => console.warn("[signup] notify-admin failed", e));
+      // Signup may return no session when email confirmation is required.
+      // Retain the notice until the verified account signs in.
+      if (newUserId) {
+        const signupRole = role === "supplier" ? "supplier" : "resident";
+        markPendingSignupNotice(newUserId, signupRole);
+        if (data.session) void requestPendingSignupNotice(newUserId, signupRole);
+      }
 
       // Only request a welcome email after obtaining an authenticated session.
       // Confirmation mail is handled by the signed auth hook.
