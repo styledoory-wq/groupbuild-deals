@@ -33,6 +33,7 @@ import { toast } from "sonner";
 import { consumePendingReturnUrl } from "@/lib/returnUrl";
 import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
 import { withTimeout } from "@/lib/safeAsync";
+import { markPendingSignupNotice, requestPendingSignupNotice } from "@/lib/welcomeMail";
 
 type StepKey = SupplierOnboardingStep;
 
@@ -463,7 +464,12 @@ export default function SupplierOnboarding() {
     try {
       await save({ silent: true, completed: true });
       hydrated.current = false;
-      if (userId) clearSupplierDraft(userId);
+      if (userId) {
+        clearSupplierDraft(userId);
+        // Completion also covers suppliers who confirmed on another device.
+        markPendingSignupNotice(userId, "supplier");
+        void requestPendingSignupNotice(userId, "supplier");
+      }
       toast.success("הפרופיל הושלם! ההרשמה בבדיקת אדמין");
       navigate(consumePendingReturnUrl() ?? "/supplier");
     } catch {
