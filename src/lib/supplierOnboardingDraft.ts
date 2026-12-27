@@ -84,8 +84,10 @@ export function saveSupplierDraft(userId: string, draft: Omit<SupplierOnboarding
   try {
     const payload: SupplierOnboardingDraft = { ...draft, savedAt: Date.now() };
     localStorage.setItem(keyFor(userId), JSON.stringify(payload));
+    return true;
   } catch {
-    /* localStorage quota / private mode — silent fallback */
+    // Let callers distinguish a real saved draft from unavailable device storage.
+    return false;
   }
 }
 
