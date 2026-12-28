@@ -6,13 +6,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
 import {
-  Building2,
   Check,
   ChevronLeft,
-  Home as HomeIcon,
-  PaintRoller,
   Search,
-  type LucideIcon,
 } from "lucide-react";
 import { EmptyState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
@@ -45,7 +41,6 @@ type ProjectTypeDef = {
   title: string;
   subtitle: string;
   img: string;
-  Icon: LucideIcon;
 };
 
 const PROJECT_TYPES: ProjectTypeDef[] = [
@@ -54,25 +49,22 @@ const PROJECT_TYPES: ProjectTypeDef[] = [
     title: "בנייה חדשה",
     subtitle: "הכל לבניית בית חדש",
     img: PROJECT_ARTWORK.new,
-    Icon: HomeIcon,
   },
   {
     id: "reno",
     title: "שיפוץ",
     subtitle: "שדרוג ושיפוץ הבית",
     img: PROJECT_ARTWORK.reno,
-    Icon: PaintRoller,
   },
   {
     id: "building",
     title: "בניין משותף",
     subtitle: "ועד בית ואחזקה",
     img: PROJECT_ARTWORK.building,
-    Icon: Building2,
   },
 ];
 
-function ProjectTypeCircle({
+function ProjectTypeCard({
   def,
   selected,
   onSelect,
@@ -82,40 +74,22 @@ function ProjectTypeCircle({
   onSelect: () => void;
 }) {
   const { t: tr } = useLocale();
-  const BadgeIcon = def.Icon;
   return (
     <Button
       variant="ghost"
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="gb-catalog-project-button tap-target flex min-w-0 flex-1 flex-col items-center gap-1"
+      className="gb-project-choice tap-target"
     >
-      <span className={`gb-project-wrap mx-auto mb-3 block ${selected ? "is-selected" : ""}`}>
-        <span className="gb-project-circle block">
-          <CatalogArtwork src={def.img} alt="" eager />
-        </span>
-
-        <span className="gb-project-check" aria-hidden={!selected}>
-          <Check size={15} strokeWidth={2.5} />
-        </span>
-
-        <span className="gb-project-badge" aria-hidden>
-          <BadgeIcon size={14} strokeWidth={2}  />
-        </span>
+      <span className="gb-project-choice-art">
+        <CatalogArtwork src={def.img} alt="" eager sizes="(min-width: 760px) 140px, 112px" width={140} height={120} />
       </span>
-
-      <span className="px-0.5 text-center">
-        <span
-          className="block text-[14px] font-extrabold leading-[19px]"
-
-        >
-          {tr(def.title)}
-        </span>
-        <span className="mt-0.5 block text-[11px] font-normal leading-[15px]">
-          {tr(def.subtitle)}
-        </span>
+      <span className="gb-project-choice-copy">
+        <span className="gb-project-choice-title">{tr(def.title)}</span>
+        <span className="gb-project-choice-subtitle">{tr(def.subtitle)}</span>
       </span>
+      {selected && <span className="gb-project-choice-check" aria-hidden="true"><Check size={14} strokeWidth={2.5} /></span>}
     </Button>
   );
 }
@@ -295,19 +269,23 @@ export default function CategoriesList() {
           className="gb-catalog-content mx-auto w-full max-w-[var(--app-max-w)]"
 
         >
-          <div className="gb-catalog-hero">
-            <div className="gb-catalog-photo" aria-hidden style={{backgroundImage: `linear-gradient(180deg, rgba(247,244,236,.72) 0%, rgba(29,65,50,.16) 30%, rgba(25,62,50,.92) 84%, #193e32 100%), url("/assets/catalog-realistic/house.webp")`, backgroundSize: "cover", backgroundPosition: "center 38%", backgroundRepeat: "no-repeat"}} />
+          <div className="gb-catalog-selector">
             <CategoryHeroSearch value={query} onChange={setQuery} />
-            {!query.trim() && (<div className="gb-catalog-projects relative z-[1] flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
-                {PROJECT_TYPES.map((def) => (
-                  <ProjectTypeCircle
-                    key={def.id}
-                    def={def}
-                    selected={def.id === selectedProject}
-                    onSelect={() => setSelectedProject(def.id)}
-                  />
-                ))}
-              </div>)}
+            {!query.trim() && (
+              <section className="gb-project-selector" aria-labelledby="gb-project-selector-title">
+                <h2 id="gb-project-selector-title">{tr("מה הפרויקט שלכם?")}</h2>
+                <div className="gb-project-choices">
+                  {PROJECT_TYPES.map((def) => (
+                    <ProjectTypeCard
+                      key={def.id}
+                      def={def}
+                      selected={def.id === selectedProject}
+                      onSelect={() => setSelectedProject(def.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           {query.trim() ? (
