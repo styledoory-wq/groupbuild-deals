@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   TrendingUp,
   LayoutGrid,
-  Search,
+  ClipboardList,
   CreditCard,
   type LucideIcon,
 } from "lucide-react";
@@ -22,9 +22,9 @@ import type { Role } from "@/types";
 const items: Record<Role, { to: string; label: string; icon: LucideIcon; badgeKey?: "suppliers" | "deals" | "leads" | "total" }[]> = {
   resident: [
     { to: "/resident", label: "בית", icon: Home },
+    { to: "/resident/categories", label: "תחומים", icon: LayoutGrid },
     { to: "/resident/deals", label: "עסקאות", icon: Tag },
-    { to: "/resident/categories", label: "קטגוריות", icon: LayoutGrid },
-    { to: "/resident/search", label: "חיפוש", icon: Search },
+    { to: "/resident/project-management", label: "הפרויקט שלי", icon: ClipboardList },
     { to: "/resident/profile", label: "פרופיל", icon: User },
   ],
   supplier: [
@@ -65,7 +65,9 @@ function BottomNavImpl({ role }: { role: Role }) {
     icon,
     badge: badgeFor(badgeKey) || undefined,
     match:
-      to === `/${role}`
+      to === "/resident/categories"
+        ? (p: string) => p.startsWith("/resident/search") || p === to || p.startsWith(`${to}/`)
+        : to === `/${role}`
         ? (p: string) => p === to || p === `${to}/`
         : (p: string) => p === to || p.startsWith(`${to}/`),
   }));
