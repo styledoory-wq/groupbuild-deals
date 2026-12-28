@@ -1,4 +1,5 @@
 import "./catalog-reference.css";
+import { CatalogArtwork, catalogPreview } from "@/components/premium/CatalogArtwork";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -90,7 +91,7 @@ function ProjectTypeCircle({
     >
       <span className={`gb-project-wrap mx-auto mb-3 block ${selected ? "is-selected" : ""}`}>
         <span className="gb-project-circle block">
-          <img src={def.img} alt="" loading="lazy" decoding="async" />
+          <CatalogArtwork src={def.img} alt="" eager />
         </span>
 
         <span className="gb-project-check" aria-hidden={!selected}>
@@ -292,7 +293,7 @@ export default function CategoriesList() {
 
         >
           <div className="gb-catalog-hero">
-            <div className="gb-catalog-photo" aria-hidden />
+            <div className="gb-catalog-photo" aria-hidden style={{backgroundImage: `linear-gradient(180deg, rgba(247,244,236,.72) 0%, rgba(29,65,50,.16) 30%, rgba(25,62,50,.92) 84%, #193e32 100%), url("/assets/catalog-realistic/house.webp"), url("${catalogPreview("/assets/catalog-realistic/house.webp")}")`, backgroundSize: "cover", backgroundPosition: "center 38%", backgroundRepeat: "no-repeat"}} />
             <CategoryHeroSearch value={query} onChange={setQuery} />
             {!query.trim() && (<div className="gb-catalog-projects relative z-[1] flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
                 {PROJECT_TYPES.map((def) => (
@@ -328,7 +329,7 @@ export default function CategoriesList() {
                           style={{ transitionDuration: "120ms" }}
                         >
                           {icon ? (
-                            <img src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} loading="lazy" decoding="async" />
+                            <CatalogArtwork src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} />
                           ) : null}
                           <span className="min-w-0 flex-1 text-right">
                             <span className="gb-card-title block truncate !text-[15px] !text-right">{h.name}</span>
@@ -395,7 +396,7 @@ export default function CategoriesList() {
                   />
                 ) : (
                   <div className="categories-grid">
-                    {filtered.map((s, i) => {
+                    {filtered.map((s) => {
                       const wide = s.key === "turnkey";
                       return (
                         <div key={s.key} className={`gb-catalog-stage gb-catalog-stage--realistic${wide ? " gb-catalog-turnkey" : ""}`}>
@@ -407,7 +408,7 @@ export default function CategoriesList() {
                             countUnit="קטגוריות"
                             onClick={() => openStage(s.key)}
                             wide={wide}
-                            eager={i < 6}
+                            eager
                           />
                         </div>
                       );
