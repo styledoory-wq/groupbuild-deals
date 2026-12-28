@@ -32,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { consumePendingReturnUrl } from "@/lib/returnUrl";
 import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
+import { withTimeout } from "@/lib/safeAsync";
+import { markPendingSignupNotice, requestPendingSignupNotice } from "@/lib/welcomeMail";
 
 type StepKey = SupplierOnboardingStep;
 
@@ -92,6 +94,10 @@ export default function SupplierOnboarding() {
   const { categories, setUser } = useApp();
 
   const [loading, setLoading] = useState(true);
+  const [initError, setInitError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const hydrated = useRef(false);
+  const saveInFlight = useRef(false);
   const [saving, setSaving] = useState(false);
   const [supplierId, setSupplierId] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -150,25 +156,28 @@ export default function SupplierOnboarding() {
 
   useEffect(() => {
     let cancelled = false;
+    hydrated.current = false;
+    setLoading(true);
+    setInitError(false);
     (async () => {
       try {
-        const { data: session, error: sessErr } = await supabase.auth.getSession();
+        const { data: session, error: sessErr } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות");
         if (sessErr) throw sessErr;
         const uid = session.session?.user?.id;
         const sessionEmail = session.session?.user?.email ?? "";
         if (!uid) {
-          navigate("/auth", { replace: true });
+          if (!cancelled) navigate("/auth/supplier?mode=signin", { replace: true });
           return;
         }
         if (cancelled) return;
         setUserId(uid);
         setEmail(sessionEmail);
 
-        const [{ data: profile, error: profErr }, existing] = await Promise.all([
+        const [{ data: profile, error: profErr }, existing] = await withTimeout(Promise.all([
           supabase.from("profiles").select("full_name,phone,business_name").eq("id", uid).maybeSingle(),
           resolveSupplierForUser(uid, sessionEmail, "*"),
-        ]);
-        if (profErr) console.warn("[onboarding] profile fetch failed:", profErr.message);
+        ]), "טעינת פרטי העסק");
+        if (profErr) throw profErr;
 
         const draft = loadSupplierDraft(uid);
 
@@ -187,10 +196,12 @@ export default function SupplierOnboarding() {
 
         if (existing) {
           setSupplierId(existing.id);
-          const [{ data: regs }, { data: cits }] = await Promise.all([
+          const [{ data: regs, error: regsErr }, { data: cits, error: citsErr }] = await withTimeout(Promise.all([
             supabase.from("supplier_regions").select("region_id").eq("supplier_id", existing.id),
             supabase.from("supplier_cities").select("city_id").eq("supplier_id", existing.id),
-          ]);
+          ]), "טעינת אזורי שירות");
+          if (regsErr) throw regsErr;
+          if (citsErr) throw citsErr;
           baseAreas = {
             servesAllCountry: !!existing.serves_all_country,
             regionIds: (regs ?? []).map((r) => r.region_id as string),
@@ -200,20 +211,15 @@ export default function SupplierOnboarding() {
 
         const useDraft = draftHasContent(draft);
         if (useDraft && draft) {
-          baseBusinessName = draft.businessName || baseBusinessName;
-          baseContactName = draft.contactName || baseContactName;
-          basePhone = draft.phone || basePhone;
-          baseEmail = draft.email || baseEmail;
-          baseCategories = draft.selectedCategories.length ? draft.selectedCategories : baseCategories;
-          baseShort = draft.shortDescription || baseShort;
-          baseLogo = draft.logoUrl ?? baseLogo;
-          if (
-            draft.areas.servesAllCountry ||
-            draft.areas.regionIds.length ||
-            draft.areas.cityIds.length
-          ) {
-            baseAreas = draft.areas;
-          }
+          // Restore the saved snapshot exactly, including deliberately cleared fields.
+          baseBusinessName = draft.businessName;
+          baseContactName = draft.contactName;
+          basePhone = draft.phone;
+          baseEmail = draft.email;
+          baseCategories = draft.selectedCategories;
+          baseShort = draft.shortDescription;
+          baseLogo = draft.logoUrl;
+          baseAreas = draft.areas;
         }
 
         if (cancelled) return;
@@ -226,14 +232,16 @@ export default function SupplierOnboarding() {
         setLogoUrl(baseLogo);
         setAreas(baseAreas);
         if (useDraft && draft?.openStep) setStep(draft.openStep);
+        hydrated.current = true;
         if (useDraft) {
           toast.info("שחזרנו את הטיוטה שלך — תוכל להמשיך מהמקום שבו עצרת");
         }
       } catch (err) {
         console.error("[onboarding] init failed:", err);
-        toast.error("טעינת ההרשמה נכשלה", {
-          description: err instanceof Error ? err.message : "נסה לרענן את הדף",
-        });
+        if (!cancelled) {
+          setInitError(true);
+          toast.error("לא ניתן לטעון את ההרשמה כרגע", { description: "הטיוטה הקיימת לא שונתה. בדקו את החיבור ונסו שוב." });
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -241,27 +249,21 @@ export default function SupplierOnboarding() {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, loadAttempt]);
+
+  const persistDraft = (openStep: StepKey = step) => {
+    if (!userId || !hydrated.current) return false;
+    return saveSupplierDraft(userId, { businessName, contactName, phone, email, selectedCategories, areas, shortDescription, logoUrl, openStep });
+  };
 
   useEffect(() => {
-    if (!userId || loading) return;
-    const handle = window.setTimeout(() => {
-      saveSupplierDraft(userId, {
-        businessName,
-        contactName,
-        phone,
-        email,
-        selectedCategories,
-        areas,
-        shortDescription,
-        logoUrl,
-        openStep: step,
-      });
-    }, 350);
-    return () => window.clearTimeout(handle);
+    if (!userId || loading || initError || !hydrated.current) return;
+    // Small JSON snapshot: persist immediately, including before navigation/reload.
+    saveSupplierDraft(userId, { businessName, contactName, phone, email, selectedCategories, areas, shortDescription, logoUrl, openStep: step });
   }, [
     userId,
     loading,
+    initError,
     businessName,
     contactName,
     phone,
@@ -330,6 +332,7 @@ export default function SupplierOnboarding() {
   };
 
   const goToStep = (next: StepKey) => {
+    persistDraft(next);
     setFieldErrors({});
     setAttemptedContinue(false);
     setStep(next);
@@ -337,6 +340,7 @@ export default function SupplierOnboarding() {
   };
 
   const handleContinue = async () => {
+    if (saveInFlight.current || !hydrated.current) return;
     setAttemptedContinue(true);
     const errors = validateStep(step);
     setFieldErrors(errors);
@@ -356,7 +360,8 @@ export default function SupplierOnboarding() {
     try {
       await save({ silent: true });
     } catch {
-      /* toast in save — still allow navigation if draft exists */
+      // Continue offline only if the current snapshot was actually saved.
+      if (!persistDraft()) return;
     }
 
     const idx = WIZARD_STEPS.indexOf(step);
@@ -387,22 +392,20 @@ export default function SupplierOnboarding() {
   };
 
   const save = async (opts: { silent?: boolean; completed?: boolean } = {}) => {
-    if (!userId) {
-      toast.error("החיבור למערכת אבד — התחבר מחדש כדי לשמור");
-      return;
-    }
-    if (!businessName.trim() || businessName.trim().length < 2) {
-      toast.error("חסר שם עסק — נא למלא לפני שמירה");
-      return;
-    }
+    if (saveInFlight.current) throw new Error("שמירה כבר מתבצעת");
+    saveInFlight.current = true;
+    const savedLocally = persistDraft();
     setSaving(true);
     try {
-      const { data: sess } = await supabase.auth.getSession();
-      if (!sess.session) {
+      if (!userId || !hydrated.current) throw new Error("החיבור למערכת אבד");
+      if (businessName.trim().length < 2) throw new Error("חסר שם עסק");
+      const { data: sess, error: sessErr } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות");
+      if (sessErr) throw sessErr;
+      if (!sess.session || sess.session.user.id !== userId) {
         throw new Error("החיבור פג — יש להתחבר מחדש. הנתונים נשמרו כטיוטה מקומית.");
       }
 
-      const { data: sid, error } = await supabase.rpc("save_supplier_onboarding" as never, {
+      const { data: sid, error } = await withTimeout(supabase.rpc("save_supplier_onboarding" as never, {
         _business_name: businessName.trim(),
         _contact_name: contactName.trim() || null,
         _phone: phone.trim() || null,
@@ -414,11 +417,13 @@ export default function SupplierOnboarding() {
         _city_ids: areas.servesAllCountry ? [] : areas.cityIds,
         _logo_url: logoUrl,
         _completed: opts.completed === true,
-      } as never);
-      if (error) throw new Error(`שמירת פרופיל הספק נכשלה: ${error.message}`);
+      } as never), "שמירת פרופיל הספק");
+      if (error) throw error;
+      // A successful RPC without the expected supplier id cannot confirm completion.
+      if (opts.completed && (typeof sid !== "string" || !sid)) throw new Error("לא התקבל אישור שמירה מלא");
       if (typeof sid === "string") setSupplierId(sid);
       // New suppliers are recorded as accepting the current agreement version (v4).
-      try { await acceptSupplierTerms(); } catch (e) { console.warn("[onboarding] terms record failed", e); }
+      try { await withTimeout(acceptSupplierTerms(), "שמירת תנאי שימוש"); } catch (e) { console.warn("[onboarding] terms record failed", e); }
       setUser({
         id: userId,
         role: "supplier",
@@ -428,18 +433,19 @@ export default function SupplierOnboarding() {
       });
       if (!opts.silent) toast.success("נשמר בהצלחה");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "שמירה נכשלה";
       console.error("[onboarding] save failed:", err);
-      toast.error(msg, {
-        description: "הפרטים שמילאת נשמרו כטיוטה — לא תאבד אותם גם אם תרענן",
+      toast.error("לא התקבל אישור שמירה מהשרת", {
+        description: savedLocally ? "הפרטים נשמרו בטיוטה במכשיר. בדקו את החיבור ונסו שוב." : "לא ניתן לשמור טיוטה במכשיר. אל תסגרו את המסך; בדקו את החיבור ונסו שוב.",
       });
       throw err;
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   };
 
   const handleFinish = async () => {
+    if (saveInFlight.current || !hydrated.current) return;
     // Re-validate all required steps before submit.
     for (const key of ["business", "contact", "category", "area", "description"] as const) {
       const errors = validateStep(key);
@@ -457,13 +463,32 @@ export default function SupplierOnboarding() {
     }
     try {
       await save({ silent: true, completed: true });
-      if (userId) clearSupplierDraft(userId);
+      hydrated.current = false;
+      if (userId) {
+        clearSupplierDraft(userId);
+        // Completion also covers suppliers who confirmed on another device.
+        markPendingSignupNotice(userId, "supplier");
+        void requestPendingSignupNotice(userId, "supplier");
+      }
       toast.success("הפרופיל הושלם! ההרשמה בבדיקת אדמין");
       navigate(consumePendingReturnUrl() ?? "/supplier");
     } catch {
       /* toast handled in save() */
     }
   };
+
+  if (initError) {
+    return (
+      <MobileShell>
+        <div dir="rtl" className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
+          <AlertCircle className="h-8 w-8 text-muted-foreground" />
+          <h1 className="text-lg font-bold">לא הצלחנו לטעון את ההרשמה</h1>
+          <p className="text-sm text-muted-foreground">הטיוטה הקיימת לא שונתה. בדקו את החיבור ונסו שוב.</p>
+          <Button onClick={() => setLoadAttempt((n) => n + 1)}>ניסיון נוסף</Button>
+        </div>
+      </MobileShell>
+    );
+  }
 
   if (loading) {
     return (

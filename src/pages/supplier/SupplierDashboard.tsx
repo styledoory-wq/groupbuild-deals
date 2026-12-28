@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/safeAsync";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -100,7 +101,7 @@ export default function SupplierDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    const safety = window.setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
+    const safety = window.setTimeout(() => { if (!cancelled) { cancelled = true; setError("השרת לא הגיב בזמן. נסו להתחבר מחדש."); setLoading(false); } }, 30000);
 
     if (isShowcase()) {
       setDbSupplier(SHOWCASE_SUPPLIER as unknown as DbSupplier);
@@ -117,42 +118,28 @@ export default function SupplierDashboard() {
     }
     (async () => {
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
+        const { data: sessionData, error: sessionError } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות");
+        if (sessionError) throw sessionError;
         const session = sessionData.session;
         if (!session) {
           if (!cancelled) { setLoading(false); navigate("/auth", { replace: true }); }
           return;
         }
         const email = session.user.email ?? "";
-        let supplierRow = await resolveSupplierForUser<DbSupplier>(
+        const supplierRow = await resolveSupplierForUser<DbSupplier>(
           session.user.id, email,
           "id, business_name, approval_status, is_active, user_id, email",
         );
-        if (!supplierRow) {
-          const meta = (session.user.user_metadata ?? {}) as Record<string, string>;
-          const businessName = meta.business_name?.trim() || meta.full_name?.trim() || session.user.email || "ספק חדש";
-          const { data: created, error: insertErr } = await supabase
-            .from("suppliers")
-            .insert({
-              user_id: session.user.id,
-              business_name: businessName,
-              contact_name: meta.full_name ?? null,
-              email: session.user.email ?? null,
-              phone: meta.phone ?? null,
-              approval_status: "pending",
-              is_active: true,
-            })
-            .select("id, business_name, approval_status, is_active, user_id, email")
-            .maybeSingle();
-          if (insertErr) throw insertErr;
-          supplierRow = created as DbSupplier;
+        if (!supplierRow || supplierRow.approval_status === "draft") {
+          if (!cancelled) navigate("/supplier/onboarding", { replace: true });
+          return;
         }
         if (cancelled) return;
         setDbSupplier(supplierRow);
 
         // Load completeness. If incomplete, redirect to onboarding.
         try {
-          const { completeness: comp } = await loadSupplierCompletenessForUser(session.user.id);
+          const { completeness: comp } = await withTimeout(loadSupplierCompletenessForUser(session.user.id), "טעינת פרופיל");
           if (!cancelled) setCompleteness(comp);
           if (!cancelled && !comp.complete) {
             setLoading(false);

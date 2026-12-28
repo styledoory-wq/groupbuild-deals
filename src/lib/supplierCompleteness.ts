@@ -97,7 +97,7 @@ export function computeCompleteness(
 export async function loadSupplierCompletenessForUser(
   userId: string,
 ): Promise<{ supplierId: string | null; completeness: SupplierCompleteness }> {
-  const { data: supplier } = await supabase
+  const { data: supplier, error: supplierError } = await supabase
     .from("suppliers")
     .select("id,business_name,contact_name,phone,email,categories,serves_all_country,short_description,description,logo_url")
     .eq("user_id", userId)
@@ -105,6 +105,7 @@ export async function loadSupplierCompletenessForUser(
     .limit(1)
     .maybeSingle();
 
+  if (supplierError) throw supplierError;
   if (!supplier) {
     return {
       supplierId: null,
@@ -115,7 +116,7 @@ export async function loadSupplierCompletenessForUser(
     };
   }
 
-  const [{ count: regionsCount }, { count: citiesCount }] = await Promise.all([
+  const [{ count: regionsCount, error: regionError }, { count: citiesCount, error: cityError }] = await Promise.all([
     supabase
       .from("supplier_regions")
       .select("region_id", { count: "exact", head: true })
@@ -126,6 +127,7 @@ export async function loadSupplierCompletenessForUser(
       .eq("supplier_id", supplier.id),
   ]);
 
+  if (regionError || cityError) throw regionError ?? cityError;
   return {
     supplierId: supplier.id,
     completeness: computeCompleteness({

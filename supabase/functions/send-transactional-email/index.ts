@@ -119,6 +119,10 @@ Deno.serve(async (req) => {
 
   const bearer = req.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
   const isServiceRole = !!bearer && bearer === supabaseServiceKey
+  // Only trusted service-role registration notices can set a stable message ID.
+  if (isServiceRole && templateName === 'admin-notification' && /^admin-registration-[0-9a-f-]{36}$/i.test(idempotencyKey)) {
+    messageId = idempotencyKey
+  }
   if (!isServiceRole) {
     const authClient = createClient(supabaseUrl, supabaseServiceKey, { auth: { persistSession: false } })
     if (!bearer) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })

@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useEffect } from "react";
+import { useState, useLayoutEffect, useEffect, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Building2, Briefcase, Mail, ArrowLeft, User as UserIcon, MapPin, Phone, Lock, Eye, EyeOff, HelpCircle } from "lucide-react";
 import { BrandLogo, BrandMark } from "@/components/BrandLogo";
@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { isAdminEmail, setAdminSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { requestPendingWelcome } from "@/lib/welcomeMail";
+import { markPendingSignupNotice, requestPendingSignupNotice, requestPendingWelcome } from "@/lib/welcomeMail";
 
 import { toast } from "sonner";
 import type { Role } from "@/types";
@@ -49,6 +49,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
     : "signin";
   const [mode, setMode] = useState<Mode>(initialMode);
   const [loading, setLoading] = useState(false);
+  const authSubmitting = useRef(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -108,10 +109,11 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
     // Load profile + roles + supplier record in parallel.
     // user_roles is the source of truth for role; profile.user_type is fallback only.
     setAuthError(null);
-    const [{ data: profile }, { data: roles }] = await Promise.all([
+    const [{ data: profile, error: profileError }, { data: roles, error: rolesError }] = await Promise.all([
       withTimeout(supabase.from("profiles").select("*").eq("id", userId).maybeSingle(), "טעינת פרופיל"),
       withTimeout(supabase.from("user_roles").select("role").eq("user_id", userId), "טעינת הרשאות"),
     ]);
+    if (profileError || rolesError) throw profileError ?? rolesError;
     const supplierRow = await withTimeout(resolveSupplierForUser(userId, userEmail, "id"), "טעינת ספק");
 
     // Admin access is granted ONLY by verified email match.
@@ -216,15 +218,17 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (authSubmitting.current) return;
+    authSubmitting.current = true;
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await withTimeout(supabase.auth.signInWithPassword({ email, password }), "התחברות");
       if (error) throw error;
       // Redirect handled by onAuthStateChange
     } catch (err) {
-      const raw = err instanceof Error ? err.message : "התחברות נכשלה";
-      toast.error(translateAuthError(raw));
+      toast.error(translateAuthError(err));
     } finally {
+      authSubmitting.current = false;
       setLoading(false);
     }
   };
@@ -352,7 +356,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("[signup] submit start", { role, email, hasName: !!fullName, hasCity: !!city, hasBusiness: !!businessName });
+    if (authSubmitting.current) return;
     if (!email.trim()) { toast.error("יש להזין כתובת אימייל"); return; }
     if (!password || password.length < 6) { toast.error("סיסמה חייבת להיות באורך של 6 תווים לפחות"); return; }
     if (!fullName.trim()) { toast.error("יש להזין שם מלא"); return; }
@@ -366,11 +370,12 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
       toast.error("יש לאשר את תנאי השימוש כדי להמשיך");
       return;
     }
+    authSubmitting.current = true;
     setLoading(true);
     setAuthError(null);
     try {
       const redirectUrl = `${getSiteOrigin()}/`;
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await withTimeout(supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
@@ -384,8 +389,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
             project_id: projectId || null,
           },
         },
-      });
-      console.log("[signup] response", { hasUser: !!data?.user, hasSession: !!data?.session, error });
+      }), "הרשמה");
       if (error) throw error;
 
       // Supabase returns a fake user (identities === []) when email is already registered.
@@ -406,13 +410,13 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
           if (pErr) console.warn("[signup] terms update failed", pErr);
         });
       }
-      supabase.functions.invoke("notify-admin", {
-        body: {
-          event: role === "supplier" ? "new_supplier" : "new_resident",
-          title: role === "supplier" ? "ספק חדש נרשם" : "דייר חדש נרשם",
-          details: { full_name: fullName, email, phone: phone.trim(), city, business_name: businessName, role },
-        },
-      }).catch((e) => console.warn("[signup] notify-admin failed", e));
+      // Signup may return no session when email confirmation is required.
+      // Retain the notice until the verified account signs in.
+      if (newUserId) {
+        const signupRole = role === "supplier" ? "supplier" : "resident";
+        markPendingSignupNotice(newUserId, signupRole);
+        if (data.session) void requestPendingSignupNotice(newUserId, signupRole);
+      }
 
       // Only request a welcome email after obtaining an authenticated session.
       // Confirmation mail is handled by the signed auth hook.
@@ -443,11 +447,11 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
       toast.success("נרשמתם בהצלחה! שלחנו לך מייל אישור — בדוק את תיבת הדואר שלך");
     } catch (err) {
-      console.error("[signup] failed", err);
       const translated = translateAuthError(err);
       setAuthError(translated);
       toast.error(translated);
     } finally {
+      authSubmitting.current = false;
       setLoading(false);
     }
   };

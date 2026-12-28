@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { withTimeout } from "@/lib/safeAsync";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { verifyAdminFromSession } from "@/lib/auth";
 import {
@@ -32,13 +34,6 @@ type SupplierLite = {
   categories: string[] | null;
   email: string | null;
   user_id: string | null;
-};
-
-type ClaimSupplierRpc = {
-  rpc: (
-    fn: "claim_supplier_profile_by_email",
-    args: { _supplier_id: string },
-  ) => Promise<{ error: unknown }>;
 };
 
 type DepositLimits = { min: number | null; max: number | null };
@@ -121,6 +116,8 @@ export default function OfferEditor() {
   const [depositLimits, setDepositLimits] = useState<DepositLimits>({ min: null, max: null });
   const [saving, setSaving] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
+  const persistInFlight = useRef(false);
+  const pendingNewDealId = useRef<string | null>(null);
   const [step, setStep] = useState<StepNum>(1);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [listingType, setListingType] = useState<"group_buy" | "regular">(
@@ -222,21 +219,7 @@ export default function OfferEditor() {
             .eq("id", adminTargetSupplierId).maybeSingle();
           s = (r.data as SupplierLite | null) ?? null;
         } else {
-          const email = session.user.email ?? "";
-          const byUser = await supabase.from("suppliers")
-            .select(supplierSelect)
-            .eq("user_id", session.user.id).maybeSingle();
-          s = (byUser.data as SupplierLite | null) ?? null;
-          if (!s && email) {
-            const byEmail = await supabase.from("suppliers")
-              .select(supplierSelect)
-              .ilike("email", email).maybeSingle();
-            s = (byEmail.data as SupplierLite | null) ?? null;
-            if (s && !s.user_id) {
-              const { error: claimError } = await (supabase as unknown as ClaimSupplierRpc).rpc("claim_supplier_profile_by_email", { _supplier_id: s.id });
-              if (!claimError) s = { ...s, user_id: session.user.id, email: email || s.email };
-            }
-          }
+          s = await withTimeout(resolveSupplierForUser<SupplierLite>(session.user.id, session.user.email, supplierSelect), "טעינת חשבון ספק");
 
           // Admin editing an offer of another supplier (e.g. from /admin/offers/:id/edit):
           // load the offer's supplier instead of blocking on the admin's own profile.
@@ -348,16 +331,18 @@ export default function OfferEditor() {
             setMaxRedemptions(deal.max_redemptions != null ? String(deal.max_redemptions) : "");
             setAppointmentRequired(!!deal.appointment_required);
             setServiceAreas(Array.isArray(deal.service_areas) ? (deal.service_areas as string[]) : []);
-            const [{ data: dRegs }, { data: dCits }] = await Promise.all([
+            const [{ data: dRegs, error: regError }, { data: dCits, error: cityError }] = await Promise.all([
               supabase.from("deal_regions").select("region_id").eq("deal_id", dealId),
               supabase.from("deal_cities").select("city_id").eq("deal_id", dealId),
             ]);
+            if (regError || cityError) throw new Error("לא הצלחנו לטעון את אזורי השירות של ההצעה");
+            if (cancelled) return;
             setWorkAreas({
               servesAllCountry: !!dealAny.serves_all_country,
               regionIds: (dRegs ?? []).map((r) => (r as { region_id: string }).region_id),
               cityIds: (dCits ?? []).map((c) => (c as { city_id: string }).city_id),
             });
-            setCommitmentAccepted(true);
+            setCommitmentAccepted(deal.supplier_commitment_accepted === true);
             // If any advanced field is set, open the advanced panel by default.
             if (deal.offer_terms || deal.restrictions || deal.max_redemptions || deal.appointment_required || deal.join_deadline || deal.redemption_deadline || deal.deposit_required) {
               setShowAdvanced(true);
@@ -446,11 +431,11 @@ export default function OfferEditor() {
       for (let i = 0; i < tiers.length; i++) {
         const t = tiers[i];
         const min = num(t.minParticipants);
-        if (!Number.isFinite(min) || min < 1) { toast.error(`מדרגה ${i + 1}: מינימום מצטרפים לא תקין`); return null; }
+        if (!Number.isSafeInteger(min) || min < 1) { toast.error(`מדרגה ${i + 1}: מינימום מצטרפים לא תקין`); return null; }
         let max: number | null = null;
         if (t.maxParticipants.trim() !== "") {
           const m = num(t.maxParticipants);
-          if (!Number.isFinite(m) || m < min) { toast.error(`מדרגה ${i + 1}: מקסימום חייב להיות ≥ מינימום`); return null; }
+          if (!Number.isSafeInteger(m) || m < min) { toast.error(`מדרגה ${i + 1}: מקסימום חייב להיות ≥ מינימום`); return null; }
           max = m;
         }
         if (offerType === "percentage") {
@@ -513,7 +498,7 @@ export default function OfferEditor() {
       max_redemptions: maxRedemptions ? Number(maxRedemptions) : null,
       appointment_required: appointmentRequired,
       service_areas: effectiveServiceAreas,
-      supplier_commitment_accepted: true,
+      supplier_commitment_accepted: commitmentAccepted,
     };
 
     if (isRegular) {
@@ -544,7 +529,7 @@ export default function OfferEditor() {
   };
 
   const persist = async (status: "active" | "draft") => {
-    if (saving || savingDraft) return;
+    if (persistInFlight.current || saving || savingDraft) return;
     if (!isEditing && needsTermsAccept) {
       toast.error("יש לאשר את הסכם הספקים המעודכן לפני יצירת הצעה חדשה");
       return;
@@ -562,63 +547,91 @@ export default function OfferEditor() {
     payload.status = status;
 
     const setLoading = status === "draft" ? setSavingDraft : setSaving;
+    persistInFlight.current = true;
     setLoading(true);
     try {
-      let savedId = dealId;
+      let savedId: string;
       if (isEditing) {
-        const { error } = await supabase.from("deals").update(payload as never).eq("id", dealId!);
-        if (error) {
-          const msg = error.message?.includes("row-level")
-            ? "אין הרשאה לשמור. ודא שהספק אושר."
-            : `שמירה נכשלה: ${error.message}`;
-          toast.error(msg);
-          return;
-        }
+        if (!dealId) throw new Error("מזהה ההצעה חסר");
+        savedId = dealId;
+        const { data: existing, error } = await withTimeout(supabase.from("deals")
+          .select("id,supplier_id").eq("id", savedId).single(), "בדיקת הצעה");
+        if (error || existing?.supplier_id !== supplier?.id) throw new Error("לא התקבל אישור לגישה להצעה");
       } else {
-        const { data, error } = await supabase.from("deals").insert([payload as never]).select("id").single();
-        if (error) {
-          const msg = error.message?.includes("row-level")
-            ? "אין הרשאה לשמור. ודא שהספק אושר."
-            : `שמירה נכשלה: ${error.message}`;
-          toast.error(msg);
-          return;
+        // Retain a stable ID when a request times out or area synchronization fails.
+        // New offers remain drafts until their related records are verified.
+        savedId = pendingNewDealId.current ?? crypto.randomUUID();
+        pendingNewDealId.current = savedId;
+        const { data: existing, error: readError } = await withTimeout(supabase.from("deals")
+          .select("id,supplier_id").eq("id", savedId).maybeSingle(), "בדיקת טיוטה");
+        if (readError) throw readError;
+        if (existing && existing.supplier_id !== supplier?.id) throw new Error("לא ניתן לשחזר את הטיוטה");
+        if (!existing) {
+          const { data, error } = await withTimeout(supabase.from("deals")
+            .insert([{ ...payload, id: savedId, status: "draft" } as never]).select("id").single(), "שמירת טיוטה");
+          if (error || data?.id !== savedId) throw error ?? new Error("לא התקבל אישור לשמירת הטיוטה");
         }
-        savedId = (data as { id: string }).id;
       }
 
-      if (savedId) {
-        try {
-          await Promise.all([
-            supabase.from("deal_regions").delete().eq("deal_id", savedId),
-            supabase.from("deal_cities").delete().eq("deal_id", savedId),
-          ]);
-          if (!workAreas.servesAllCountry) {
-            if (workAreas.regionIds.length) {
-              await supabase.from("deal_regions").insert(
-                workAreas.regionIds.map((rid) => ({ deal_id: savedId!, region_id: rid })),
-              );
-            }
-            if (workAreas.cityIds.length) {
-              await supabase.from("deal_cities").insert(
-                workAreas.cityIds.map((cid) => ({ deal_id: savedId!, city_id: cid })),
-              );
-            }
-          }
-        } catch (e) {
-          console.warn("[OfferEditor] failed to sync deal areas", e);
-        }
+      const desiredRegions = [...new Set(workAreas.servesAllCountry ? [] : workAreas.regionIds)];
+      const desiredCities = [...new Set(workAreas.servesAllCountry ? [] : workAreas.cityIds)];
+      const [regionRes, cityRes] = await withTimeout(Promise.all([
+        supabase.from("deal_regions").select("region_id").eq("deal_id", savedId),
+        supabase.from("deal_cities").select("city_id").eq("deal_id", savedId),
+      ]), "טעינת אזורי שירות");
+      if (regionRes.error || cityRes.error) throw regionRes.error ?? cityRes.error;
+      const existingRegions = (regionRes.data ?? []).map(r => r.region_id);
+      const existingCities = (cityRes.data ?? []).map(c => c.city_id);
+      const addRegions = desiredRegions.filter(id => !existingRegions.includes(id));
+      const addCities = desiredCities.filter(id => !existingCities.includes(id));
+      // Add first, and do not remove existing areas when an insertion fails.
+      if (addRegions.length) {
+        const { error } = await withTimeout(supabase.from("deal_regions").upsert(addRegions.map(region_id => ({ deal_id: savedId, region_id })), { onConflict: "deal_id,region_id", ignoreDuplicates: true }), "שמירת אזורים");
+        if (error) throw error;
       }
-      toast.success(
-        status === "draft"
-          ? "הטיוטה נשמרה"
-          : isEditing ? "ההצעה עודכנה!" : "ההצעה פורסמה!"
-      );
-      if (status === "active" && !isEditing && savedId) {
+      if (addCities.length) {
+        const { error } = await withTimeout(supabase.from("deal_cities").upsert(addCities.map(city_id => ({ deal_id: savedId, city_id })), { onConflict: "deal_id,city_id", ignoreDuplicates: true }), "שמירת ערים");
+        if (error) throw error;
+      }
+      const removeRegions = existingRegions.filter(id => !desiredRegions.includes(id));
+      const removeCities = existingCities.filter(id => !desiredCities.includes(id));
+      if (removeRegions.length) {
+        const { error } = await withTimeout(supabase.from("deal_regions").delete().eq("deal_id", savedId).in("region_id", removeRegions), "עדכון אזורים");
+        if (error) throw error;
+      }
+      if (removeCities.length) {
+        const { error } = await withTimeout(supabase.from("deal_cities").delete().eq("deal_id", savedId).in("city_id", removeCities), "עדכון ערים");
+        if (error) throw error;
+      }
+      const [verifiedRegions, verifiedCities] = await withTimeout(Promise.all([
+        supabase.from("deal_regions").select("region_id").eq("deal_id", savedId),
+        supabase.from("deal_cities").select("city_id").eq("deal_id", savedId),
+      ]), "אימות אזורי שירות");
+      const sameIds = (actual: string[], desired: string[]) => actual.length === desired.length && desired.every(id => actual.includes(id));
+      if (verifiedRegions.error || verifiedCities.error ||
+          !sameIds((verifiedRegions.data ?? []).map(r => r.region_id), desiredRegions) ||
+          !sameIds((verifiedCities.data ?? []).map(c => c.city_id), desiredCities)) {
+        throw new Error("לא התקבל אישור מלא לשמירת אזורי השירות");
+      }
+
+      const { data: finalDeal, error: finalError } = await withTimeout(supabase.from("deals")
+        .update(payload as never).eq("id", savedId).eq("supplier_id", supplier!.id).select("id,status").single(), "שמירת ההצעה");
+      if (finalError || finalDeal?.status !== status || finalDeal.id !== savedId) {
+        throw finalError ?? new Error("לא התקבל אישור מלא לשמירת ההצעה");
+      }
+      toast.success(status === "draft" ? "הטיוטה נשמרה" : isEditing ? "ההצעה עודכנה!" : "ההצעה פורסמה!");
+      if (status === "active" && !isEditing) {
         navigate(`/supplier/offers/${savedId}/marketing-tools?welcome=1`, { replace: true });
       } else {
         navigate("/supplier/offers", { replace: true });
       }
+    } catch (error) {
+      console.error("[OfferEditor] save could not be verified", error);
+      toast.error("לא התקבל אישור מלא לשמירת ההצעה", {
+        description: "הפרטים עדיין במסך. בדקו את החיבור ונסו שוב.",
+      });
     } finally {
+      persistInFlight.current = false;
       setLoading(false);
     }
   };
