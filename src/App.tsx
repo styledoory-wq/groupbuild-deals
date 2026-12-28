@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { lazy } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -76,25 +76,34 @@ const SuspenseFallback = () => {
 
 const PreloadImportantRoutes = () => {
   const { user, authReady } = useApp();
+  const { pathname } = useLocation();
   const role = user?.role;
+  const workspace = pathname.startsWith("/resident") ? "resident" : pathname.startsWith("/supplier") ? "supplier" : pathname.startsWith("/admin") ? "admin" : null;
   useEffect(() => {
-    if (!authReady) return;
-
-    // Warm JS for the role tabs ASAP — don't wait a full idle second.
-    const warmTabs = window.setTimeout(() => {
-      if (role) preloadRoleRoutes(role);
-      else if (includesResidentRoutes) {
-        // Guests mostly browse resident discovery surfaces.
-        preloadRoleRoutes("resident");
+    if (!authReady || !workspace) return;
+    // No bulk downloads on landing/login pages or metered/slow connections.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
+    let cancelled = false;
+    let idleId: number | undefined;
+    const warm = () => {
+      if (cancelled) return;
+      if (workspace === "resident" && includesResidentRoutes) {
+        void prefetchResidentTabs(() => cancelled);
       }
-      if (includesResidentRoutes && (!role || role === "resident")) {
-        void import("./pages/resident/DealDetail").catch(() => {});
-        prefetchResidentTabs();
-      }
-    }, 400);
-
-    return () => window.clearTimeout(warmTabs);
-  }, [authReady, role]);
+      if (role === workspace) void preloadRoleRoutes(role, () => cancelled);
+    };
+    // Allow first paint and foreground fetches to settle before warming anything.
+    const timer = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(warm, { timeout: 2500 });
+      else warm();
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+    };
+  }, [authReady, role, workspace]);
   return null;
 };
 
@@ -119,8 +128,8 @@ const App = () => (
               <PreloadImportantRoutes />
               <TermsAcceptanceGate>
                 <GuestGateProvider>
-                  <RouteTransition>
-                    <Suspense fallback={<SuspenseFallback />}>
+                  <Suspense fallback={<SuspenseFallback />}>
+                    <RouteTransition>
                       <Routes>
                         {publicRoutes}
                         {includesResidentRoutes && residentRoutes}
@@ -128,8 +137,8 @@ const App = () => (
                         {includesAdminRoutes && adminRoutes}
                         <Route path="*" element={<NotFound />} />
                       </Routes>
-                    </Suspense>
-                  </RouteTransition>
+                    </RouteTransition>
+                  </Suspense>
                 </GuestGateProvider>
               </TermsAcceptanceGate>
             </ConfirmDialogProvider>

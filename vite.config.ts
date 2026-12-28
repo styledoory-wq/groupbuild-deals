@@ -79,7 +79,7 @@ function heroPreloadPlugin(appMode: string) {
           ? ["/marketing/supplier-hero-bg.jpg"]
           : mode === "residents"
             ? ["/marketing/resident-hero-bg.jpg"]
-            : ["/marketing/resident-hero-bg.jpg", "/marketing/supplier-hero-bg.jpg"];
+            : []; // Web entry chooses its own hero in prefetchEntryHero, not both images.
 
       const tags = images
         .map(

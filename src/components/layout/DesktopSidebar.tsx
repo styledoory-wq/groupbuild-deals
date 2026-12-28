@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Home, Tag, User, Briefcase, Users, Building2, ShieldCheck, Heart, CheckSquare, LogOut, TrendingUp, CreditCard, Settings, BadgeDollarSign, Search, LayoutGrid, Files, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ export function DesktopSidebar({ role }: { role: Role }) {
   const { logout } = useApp();
   const { data: attention } = useAdminAttention();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.body.classList.add("has-desktop-sidebar");
     return () => document.body.classList.remove("has-desktop-sidebar");
   }, []);

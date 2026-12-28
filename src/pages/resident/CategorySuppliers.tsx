@@ -35,7 +35,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
   const { categories } = useApp();
   const { regions, cities } = useRegions();
 
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(aliasCategoryId(categoryId ?? "") || categoryId || "all");
+  const activeCategoryId = aliasCategoryId(categoryId ?? "") || categoryId || "all";
 
   const cachedSuppliers = peekFullSuppliers();
   const cachedAreas = peekSupplierAreas();
@@ -76,30 +76,25 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
     return Array.from(ids);
   }, [activeCategoryId, categories]);
 
+  const { user } = useApp();
+  const [profileArea, setProfileArea] = useState<{ region: string | null; city: string | null } | null>(null);
+  const [areaChosen, setAreaChosen] = useState(false);
   useEffect(() => {
-    setActiveCategoryId(aliasCategoryId(categoryId ?? "") || categoryId || "all");
-  }, [categoryId]);
-
+    let active = true;
+    setProfileArea(null);
+    if (!user?.id) return;
+    void supabase.from("profiles").select("city,region").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (active && data) setProfileArea(data);
+    });
+    return () => { active = false; };
+  }, [user?.id]);
   useEffect(() => {
-    (async () => {
-      const { data: session } = await supabase.auth.getSession();
-      const uid = session.session?.user?.id;
-      if (!uid) return;
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("city,region")
-        .eq("id", uid)
-        .maybeSingle();
-      if (prof?.region) {
-        const r = regions.find((x) => x.slug === prof.region);
-        if (r) setRegionId(r.id);
-      }
-      if (prof?.city) {
-        const c = cities.find((x) => x.name_he === prof.city);
-        if (c) setCityId(c.id);
-      }
-    })();
-  }, [regions, cities]);
+    if (!profileArea || areaChosen || !regions.length || !cities.length) return;
+    const region = regions.find(x => x.slug === profileArea.region);
+    const city = cities.find(x => x.name_he === profileArea.city);
+    if (region) setRegionId(region.id);
+    if (city) setCityId(city.id);
+  }, [profileArea, areaChosen, regions, cities]);
 
   useEffect(() => {
     let cancelled = false;
@@ -228,7 +223,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 <p>
                   {childCategories.length > 0
                     ? `${childCategories.length} תחומי משנה`
-                    : `${filteredSuppliers.length} ספקים זמינים · ${areaLabel}`}
+                    : loading ? "טוען ספקים…" : loadError ? "הספקים אינם זמינים כרגע" : `${filteredSuppliers.length} ספקים זמינים · ${areaLabel}`}
                 </p>
               </div>
             </div>
@@ -258,7 +253,8 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                       <CategorySquareCard
                         title={c.name}
                         iconSrc={premiumCategoryImage(c.id, c.name)}
-                        count={count}
+                        count={loading || loadError ? undefined : count}
+                        subtitle={loading ? "טוען…" : loadError ? "לא זמין כרגע" : undefined}
                         as="div"
                         eager={i < 6}
                       />
@@ -307,6 +303,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 <select
                   value={regionId}
                   onChange={(e) => {
+                    setAreaChosen(true);
                     setRegionId(e.target.value);
                     setCityId("all");
                   }}
@@ -320,7 +317,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 </select>
                 <select
                   value={cityId}
-                  onChange={(e) => setCityId(e.target.value)}
+                  onChange={(e) => { setAreaChosen(true); setCityId(e.target.value); }}
                   className="min-w-0 h-11 rounded-xl px-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-primary)] disabled:opacity-50"
                   style={{ background: "var(--page-bg)", color: "var(--text-primary)", border: "1px solid rgba(101,114,120,0.2)" }}
                   disabled={regionId === "all" && filteredCities.length === 0}
@@ -369,7 +366,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 </p>
                 <button
                   type="button"
-                  onClick={() => { setRegionId("all"); setCityId("all"); }}
+                  onClick={() => { setAreaChosen(true); setRegionId("all"); setCityId("all"); }}
                   className="mt-4 h-10 px-4 rounded-[14px] text-white text-xs font-bold active:scale-[0.97] transition-transform duration-120"
                   style={{ background: "var(--active-gradient)" }}
                 >
