@@ -7,7 +7,7 @@ describe("entry font warmup", () => {
     const load = vi.fn().mockResolvedValue([]);
     const doc = { fonts:{load}, documentElement:{lang:"he"} } as unknown as Document;
     await warmEntryFonts(doc);
-    expect(load).toHaveBeenCalledTimes(3);
+    expect(load).toHaveBeenCalledTimes(5);
   });
   it("never holds startup past the font budget", async () => {
     vi.useFakeTimers();

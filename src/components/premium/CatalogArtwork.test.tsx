@@ -1,21 +1,31 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, cleanup } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { CatalogArtwork } from "./CatalogArtwork";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 import { STAGE_ORDER } from "@/lib/stageCatalog";
 import { premiumStageImage } from "@/lib/premiumStageIcons";
-
-describe("critical catalog artwork", () => {
-  it("renders every project and stage immediately, even if the remote images never load", () => {
+afterEach(cleanup);
+describe("sharp catalog artwork", () => {
+  it("requests the real image immediately for every project and stage", () => {
     const paths = [...Object.values(PROJECT_ARTWORK), ...Object.values(STAGE_ORDER).flat().map(premiumStageImage)];
     const { container } = render(<>{paths.map((path, i) => <CatalogArtwork key={i} src={path} eager alt=""/>)}</>);
     const images = Array.from(container.querySelectorAll("img"));
     expect(images).toHaveLength(paths.length);
-    images.forEach((image, i) => expect(image.getAttribute("src"), paths[i]).toMatch(/^data:image\/webp;base64,/));
+    images.forEach((image, i) => {
+      expect(image.getAttribute("src"), paths[i]).toBe(paths[i]);
+      expect(image.loading || image.getAttribute("loading")).toBe("eager");
+    });
   });
-  it("retains its matching preview when the network request fails", () => {
-    const load = vi.fn();
-    const {container} = render(<CatalogArtwork src={PROJECT_ARTWORK.reno} eager alt="" onLoad={load}/>);
-    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^data:/);
+  it("retries the original, then keeps the reserved space on failure", () => {
+    const src = "/assets/catalog-realistic/house.webp";
+    const {container} = render(<CatalogArtwork src={src} eager alt="" width={180} height={180}/>);
+    const img = container.querySelector("img")!;
+    expect(img.getAttribute("srcset")).toContain("320w");
+    fireEvent.error(img);
+    expect(img.getAttribute("srcset")).toBeNull();
+    expect(img.getAttribute("src")).toBe(src);
+    fireEvent.error(img);
+    expect(img.style.visibility).toBe("hidden");
+    expect(img.getAttribute("width")).toBe("180");
   });
 });
