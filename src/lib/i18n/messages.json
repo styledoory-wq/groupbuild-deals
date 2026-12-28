@@ -2706,5 +2706,21 @@
   "הוספת מסמך לתיקייה": {
     "en": "Add a document to folder",
     "ar": "إضافة مستند إلى المجلد"
+  },
+  "עד {percent}% הנחה": {
+    "en": "Up to {percent}% off",
+    "ar": "خصم حتى {percent}%"
+  },
+  "{percent}% הנחה": {
+    "en": "{percent}% off",
+    "ar": "خصم {percent}%"
+  },
+  "בהתאם לכמות המצטרפים": {
+    "en": "Depending on the number of participants",
+    "ar": "حسب عدد المشاركين"
+  },
+  "לפרטים": {
+    "en": "Details",
+    "ar": "التفاصيل"
   }
 }

@@ -1,3 +1,4 @@
+import { advertisedDiscountLabel, getAdvertisedDiscount } from "@/lib/advertisedDiscount";
 import { useLandingArtworkReady } from "@/hooks/useLandingArtworkReady";
 import { StartupLoading } from "@/components/StartupLoading";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -99,7 +100,10 @@ export default function ResidentsHome() {
 }
 
 function DealCard({ deal }: { deal: PublicDeal }) {
+  const { t: tr } = useLocale();
   const region = deal.service_areas?.[0];
+  const discount = advertisedDiscountLabel(deal, tr);
+  const conditional = getAdvertisedDiscount(deal)?.conditional;
   return (
     <Link
       to={`/deals/${deal.id}`}
@@ -112,9 +116,9 @@ function DealCard({ deal }: { deal: PublicDeal }) {
         )}
         style={deal.cover_image_url ? { backgroundImage: `url("${deal.cover_image_url}")` } : undefined}
       >
-        {typeof deal.discount_percentage === "number" && deal.discount_percentage > 0 && (
-          <div className="absolute top-3 left-3 bg-[#B24A3A] text-white text-[10px] font-bold px-2.5 py-1 rounded-md">
-            {Math.round(deal.discount_percentage)}% הנחה
+        {discount && (
+          <div className="absolute top-3 end-3 bg-[#F5E5B9] text-[#173C30] border border-[#D9C78F] text-[13px] font-extrabold px-3 py-1.5 rounded-full shadow-sm">
+            {discount}
           </div>
         )}
         {region && (
@@ -125,11 +129,12 @@ function DealCard({ deal }: { deal: PublicDeal }) {
       </div>
       <div className="p-4 flex justify-between items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold text-[#0B1220] truncate text-[14.5px]">{deal.title}</h3>
+          <h3 className="font-bold text-[#173C30] line-clamp-2 text-[14.5px]">{deal.title}</h3>
           <p className="text-xs text-stone-500 mt-0.5 truncate">{deal.supplier.business_name}</p>
+          {conditional && discount && <p className="text-[11px] text-[#52695A] mt-1">{tr("בהתאם לכמות המצטרפים")}</p>}
         </div>
-        <div className="text-[#31594B] bg-[#31594B]/10 p-2 rounded-xl shrink-0">
-          <ChevronLeft className="h-5 w-5" />
+        <div className="text-[#143D30] bg-[#143D30]/10 px-2 py-2 rounded-xl shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold">
+          {tr("לפרטים")}<ChevronLeft className="h-4 w-4 rtl:rotate-0 ltr:rotate-180" />
         </div>
       </div>
     </Link>
