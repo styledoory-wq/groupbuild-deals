@@ -219,3 +219,371 @@
 184. `20260901213000_repair_deal_participation_fee_controls.sql` — `d552c1da034b11c6c7faf08528405f786f64a603`
 185. `20260902061000_restore_joining_and_fee_mode_access.sql` — `de0487a9183d3b86e96d9ff8c83bf9d14e73a9f4`
 186. `20261209144956_harden_analytics_and_project_image_policies.sql` — `536c08b79df7841fc1292c14b7a058c861a5e0dc`
+
+
+## 2026-12-28 — staging restore execution (partial; not production-ready)
+
+Target: `baxsyiwvnfusxfiqcutr` only. Original production project was not mutated. No new server was purchased.
+
+- Source files 1–154 processed in 22 committed batches, with the staging-specific substitutions below.
+- Source files 155–186 were not replayed in full: the attempted batch 155–163 was blocked because it included broad public access, anonymous writes, and financial-state changes. Two separate, restricted structural-only migrations succeeded; they do not install the original business logic, grants, functions, seed values, triggers, or all indexes.
+- Nonfinancial structural subset: source files 155, 156, 157, 158, 159, 160, 169, 179.
+- Inactive financial structural subset: sources 162, 163, 164, 168, 173, 176, 177, 181, 184. No active fee rules or referral program. All eleven newly created tables have RLS enabled and all PUBLIC/anon/authenticated table grants revoked. No release or production migration should use these staging-only scripts.
+- Original source 179 also contains authorization risk: client-supplied metadata can be cast to an application role and an unclaimed supplier may be matched by supplied email. Its replacement business logic must be reviewed before running onboarding tests. Original admin approval RPC from source 180 was not installed.
+- Verified: 71 public tables, 71 with RLS enabled; 332 category rows; 0 auth users, profiles, suppliers, deals, deposits, storage objects, cron jobs, fee-rule rows, active fee/referral settings, and deployed Edge Functions. Existing onboarding RPC names are present but not an E2E verification; admin_approve_supplier is absent.
+- Security Advisor: 11 informational RLS/no-policy findings (intentional closed staging tables), 1 extension-in-public warning, 67 anonymous SECURITY DEFINER executable warnings and 74 authenticated SECURITY DEFINER executable warnings. Review each RPC and grant before any app connection, even in staging. No external customer access until reviewed.
+- Remaining: inventory/check all missing RPCs/indexes/policies, harden role and supplier claim logic, install authorized nonfinancial onboarding and supplier directory behavior, run isolated synthetic role/registration/admin QA, then review performance. Do not activate live payments, emails, referral credit, production traffic, or real data.
+
+### Staging deviations in processed files 1–154
+
+- 7: skip account repair
+- 15: skip account repair
+- 51: skip cron
+- 54: skip account-specific QA
+- 58: skip cron
+- 59: skip cron
+- 72: omitted payment provider default
+- 74: omitted payment provider default
+- 94: omit permissive Realtime broadcast policies
+- 107: seed three missing legacy catalog IDs from later mapping
+- 112: payment write RPCs replaced with fail-closed staging stubs: supplier_confirm_deposit
+- 113: payment write RPCs replaced with fail-closed staging stubs: supplier_confirm_deposit
+- 118: payment write RPCs replaced with fail-closed staging stubs: confirm_deposit_received, declare_deposit_paid
+- 120: payment detail RPCs disabled
+- 126: staging URL; external webhook dispatch omitted
+
+### Exact successful structural-only scripts (for review, not for automatic deployment)
+
+```sql
+ALTER TABLE public.suppliers ADD COLUMN IF NOT EXISTS slug text;
+CREATE TABLE IF NOT EXISTS public.supplier_analytics_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  supplier_id uuid NOT NULL REFERENCES public.suppliers(id) ON DELETE CASCADE,
+  event_type text NOT NULL CHECK (event_type IN (
+    'view','call','whatsapp','website','navigate','open_project','favorite_attempt','gallery_open','deal_click','share'
+  )),
+  session_id text,
+  user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  referrer text,
+  page_url text,
+  utm_source text,
+  utm_medium text,
+  utm_campaign text,
+  meta jsonb DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.supplier_analytics_events ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS public.search_queries (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  query text NOT NULL,
+  results_count integer NOT NULL DEFAULT 0,
+  session_id text,
+  user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  clicked_result_id text,
+  clicked_result_type text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.search_queries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cities ADD COLUMN IF NOT EXISTS slug text;
+ALTER TABLE public.supplier_analytics_events DROP CONSTRAINT IF EXISTS supplier_analytics_events_event_type_check;
+ALTER TABLE public.supplier_analytics_events ADD CONSTRAINT supplier_analytics_events_event_type_check
+  CHECK (event_type IN (
+    'view','call','reveal_phone','whatsapp','website','navigate',
+    'open_project','favorite_attempt','gallery_open','deal_click','share'
+  ));
+alter table public.supplier_analytics_events drop constraint if exists supplier_analytics_events_event_type_check;
+alter table public.supplier_analytics_events add constraint supplier_analytics_events_event_type_check
+  check (event_type in (
+    'view','call','reveal_phone','phone_impression','whatsapp','website','navigate',
+    'open_project','favorite_attempt','gallery_open','deal_click','share'
+  ));
+CREATE TABLE IF NOT EXISTS public.admin_message_templates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  audience text NOT NULL CHECK (audience IN ('supplier','resident','committee','all')),
+  title text NOT NULL,
+  subject text NOT NULL DEFAULT '',
+  body text NOT NULL,
+  created_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.admin_message_templates ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.suppliers_public_profiles (
+  supplier_id          uuid PRIMARY KEY REFERENCES public.suppliers(id) ON DELETE CASCADE,
+  user_id              uuid,
+  business_name        text        NOT NULL,
+  slug                 text        UNIQUE,
+  short_description    text,
+  description          text,
+  logo_url             text,
+  website_url          text,
+  whatsapp_url         text,
+  instagram_url        text,
+  facebook_url         text,
+  catalog_url          text,
+  phone                text,
+  categories           text[]      NOT NULL DEFAULT '{}',
+  service_areas        text[]      NOT NULL DEFAULT '{}',
+  serves_all_country   boolean     NOT NULL DEFAULT false,
+  supplier_kind        text,
+  offers_services      boolean     NOT NULL DEFAULT false,
+  offers_products      boolean     NOT NULL DEFAULT false,
+  approval_status      text        NOT NULL,
+  is_active            boolean     NOT NULL,
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  updated_at           timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.suppliers_public_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.device_tokens
+  ADD COLUMN IF NOT EXISTS app_profile TEXT NOT NULL DEFAULT 'web';
+ALTER TABLE public.device_tokens
+  DROP CONSTRAINT IF EXISTS device_tokens_app_profile_check;
+ALTER TABLE public.device_tokens
+  ADD CONSTRAINT device_tokens_app_profile_check
+  CHECK (app_profile IN ('residents', 'suppliers', 'web'));
+ALTER TABLE public.suppliers
+  ADD COLUMN IF NOT EXISTS onboarding_completed_at timestamptz,
+  ADD COLUMN IF NOT EXISTS admin_notified_at timestamptz;
+REVOKE ALL ON TABLE public.supplier_analytics_events FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.search_queries FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.admin_message_templates FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.suppliers_public_profiles FROM PUBLIC, anon, authenticated;
+```
+
+```sql
+CREATE TABLE IF NOT EXISTS public.platform_fees (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text,
+  fee_type text NOT NULL DEFAULT 'participation',
+  min_deal_price numeric(12,2) NOT NULL DEFAULT 0,
+  max_deal_price numeric(12,2),
+  fee_amount numeric(12,2) NOT NULL,
+  currency text NOT NULL DEFAULT 'ILS',
+  is_active boolean NOT NULL DEFAULT false,
+  category_id text REFERENCES public.categories(id) ON DELETE SET NULL,
+  offer_type text,
+  listing_type text,
+  priority integer NOT NULL DEFAULT 100,
+  sort_order integer NOT NULL DEFAULT 0,
+  conditions jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT platform_fees_fee_amount_nonneg CHECK (fee_amount >= 0),
+  CONSTRAINT platform_fees_min_nonneg CHECK (min_deal_price >= 0),
+  CONSTRAINT platform_fees_max_gte_min CHECK (
+    max_deal_price IS NULL OR max_deal_price >= min_deal_price
+  )
+);
+ALTER TABLE public.deposits
+  ADD COLUMN IF NOT EXISTS payment_kind text NOT NULL DEFAULT 'legacy_deposit',
+  ADD COLUMN IF NOT EXISTS platform_fee_rule_id uuid REFERENCES public.platform_fees(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS deal_price_snapshot numeric(12,2),
+  ADD COLUMN IF NOT EXISTS platform_fee_amount numeric(12,2);
+ALTER TABLE public.platform_fees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.deal_interests
+  ADD COLUMN IF NOT EXISTS participation_status text;
+ALTER TABLE public.deals
+  ADD COLUMN IF NOT EXISTS participation_fee_base_price numeric(12,2),
+  ADD COLUMN IF NOT EXISTS participation_fee_rule_id uuid REFERENCES public.platform_fees(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS participation_fee_amount numeric(12,2),
+  ADD COLUMN IF NOT EXISTS participation_fee_locked_at timestamptz;
+CREATE TABLE IF NOT EXISTS public.platform_fee_audit_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  fee_id uuid,
+  action text NOT NULL,
+  actor_id uuid,
+  old_values jsonb,
+  new_values jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.platform_fee_audit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.deposits
+  ADD COLUMN IF NOT EXISTS payment_environment text;
+ALTER TABLE public.deposits
+  DROP CONSTRAINT IF EXISTS deposits_payment_environment_check;
+ALTER TABLE public.deposits
+  ADD CONSTRAINT deposits_payment_environment_check
+  CHECK (payment_environment IS NULL OR payment_environment IN ('test','production'));
+ALTER TABLE public.categories
+  ADD COLUMN IF NOT EXISTS participation_fee_mode text NOT NULL DEFAULT 'price_based',
+  ADD COLUMN IF NOT EXISTS participation_fee_amount numeric;
+ALTER TABLE public.categories
+  DROP CONSTRAINT IF EXISTS categories_participation_fee_mode_check;
+ALTER TABLE public.categories
+  ADD CONSTRAINT categories_participation_fee_mode_check
+  CHECK (participation_fee_mode IN ('price_based','fixed'));
+ALTER TABLE public.categories
+  DROP CONSTRAINT IF EXISTS categories_participation_fee_amount_check;
+ALTER TABLE public.categories
+  ADD CONSTRAINT categories_participation_fee_amount_check
+  CHECK (participation_fee_amount IS NULL OR participation_fee_amount >= 0);
+ALTER TABLE public.deals
+  ADD COLUMN IF NOT EXISTS participation_fee_source text;
+ALTER TABLE public.deals
+  DROP CONSTRAINT IF EXISTS deals_participation_fee_source_check;
+ALTER TABLE public.deals
+  ADD CONSTRAINT deals_participation_fee_source_check
+  CHECK (participation_fee_source IS NULL OR participation_fee_source IN ('price_band','category_fixed'));
+ALTER TABLE public.deposits
+  ADD COLUMN IF NOT EXISTS refund_status text,
+  ADD COLUMN IF NOT EXISTS refund_reason text,
+  ADD COLUMN IF NOT EXISTS refund_error_code text,
+  ADD COLUMN IF NOT EXISTS refund_error_description text,
+  ADD COLUMN IF NOT EXISTS refund_attempts integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS last_refund_attempt_at timestamptz,
+  ADD COLUMN IF NOT EXISTS provider_refund_id text,
+  ADD COLUMN IF NOT EXISTS join_email_sent_at timestamptz,
+  ADD COLUMN IF NOT EXISTS refund_email_sent_at timestamptz;
+ALTER TABLE public.deposits
+      ADD CONSTRAINT deposits_refund_status_check
+      CHECK (refund_status IS NULL OR refund_status = ANY (ARRAY['pending','processing','refunded','failed']));
+ALTER TABLE public.system_settings
+  ADD COLUMN IF NOT EXISTS participation_fee_mode text NOT NULL DEFAULT 'maintenance';
+ALTER TABLE public.system_settings
+  DROP CONSTRAINT IF EXISTS system_settings_participation_fee_mode_check;
+ALTER TABLE public.system_settings
+  ADD CONSTRAINT system_settings_participation_fee_mode_check
+  CHECK (participation_fee_mode IN ('enabled','disabled','maintenance'));
+CREATE TABLE IF NOT EXISTS public.participation_mode_audit_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  changed_by uuid,
+  changed_by_email text,
+  previous_mode text,
+  new_mode text NOT NULL,
+  reason text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.participation_mode_audit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.suppliers
+  ADD COLUMN IF NOT EXISTS terms_version text,
+  ADD COLUMN IF NOT EXISTS accepted_terms_version text,
+  ADD COLUMN IF NOT EXISTS accepted_terms_at timestamptz,
+  ADD COLUMN IF NOT EXISTS accepted_terms_metadata jsonb,
+  ADD COLUMN IF NOT EXISTS requires_reacceptance boolean NOT NULL DEFAULT false;
+ALTER TABLE public.system_settings
+  ADD COLUMN IF NOT EXISTS supplier_referral_program_enabled boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS supplier_referral_reward_amount numeric NOT NULL DEFAULT 100,
+  ADD COLUMN IF NOT EXISTS supplier_referral_program_starts_at timestamptz,
+  ADD COLUMN IF NOT EXISTS supplier_referral_program_ends_at timestamptz;
+ALTER TABLE public.system_settings
+  DROP CONSTRAINT IF EXISTS system_settings_referral_reward_amount_check;
+ALTER TABLE public.system_settings
+  ADD CONSTRAINT system_settings_referral_reward_amount_check
+  CHECK (supplier_referral_reward_amount >= 0);
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS referral_code text;
+CREATE TABLE IF NOT EXISTS public.supplier_referrals (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  referrer_user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  referral_code text NOT NULL,
+  invitee_supplier_id uuid REFERENCES public.suppliers(id) ON DELETE SET NULL,
+  invitee_user_id uuid,
+  invitee_email text,
+  invitee_phone text,
+  status text NOT NULL DEFAULT 'registered'
+    CHECK (status IN (
+      'invited',
+      'registered',
+      'onboarding_completed',
+      'pending_approval',
+      'approved',
+      'rejected',
+      'reward_granted',
+      'cancelled'
+    )),
+  reward_amount numeric,
+  reward_granted_at timestamptz,
+  reward_transaction_id uuid,
+  reward_notified_at timestamptz,
+  duplicate_suspicion boolean NOT NULL DEFAULT false,
+  duplicate_reason text,
+  fraud_flag boolean NOT NULL DEFAULT false,
+  cancelled_reason text,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public.resident_credit_wallets (
+  user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  available_balance numeric NOT NULL DEFAULT 0,
+  used_balance numeric NOT NULL DEFAULT 0,
+  total_earned numeric NOT NULL DEFAULT 0,
+  allow_negative boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT resident_credit_wallets_used_nonneg CHECK (used_balance >= 0),
+  CONSTRAINT resident_credit_wallets_earned_nonneg CHECK (total_earned >= 0)
+);
+CREATE TABLE IF NOT EXISTS public.resident_credit_transactions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  amount numeric NOT NULL,
+  type text NOT NULL CHECK (type IN (
+    'referral_reward',
+    'deal_join_payment',
+    'admin_adjustment',
+    'reversal',
+    'expired'
+  )),
+  source text NOT NULL,
+  referral_id uuid REFERENCES public.supplier_referrals(id) ON DELETE SET NULL,
+  deal_id uuid,
+  deposit_id uuid,
+  status text NOT NULL DEFAULT 'posted'
+    CHECK (status IN ('posted', 'reversed', 'pending_reserve')),
+  description text,
+  idempotency_key text,
+  created_by uuid,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.supplier_referrals
+      ADD CONSTRAINT supplier_referrals_reward_tx_fkey
+      FOREIGN KEY (reward_transaction_id)
+      REFERENCES public.resident_credit_transactions(id)
+      ON DELETE SET NULL;
+ALTER TABLE public.deposits
+  ADD COLUMN IF NOT EXISTS credit_amount numeric NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS card_amount numeric,
+  ADD COLUMN IF NOT EXISTS credit_transaction_id uuid;
+ALTER TABLE public.deposits
+      ADD CONSTRAINT deposits_credit_tx_fkey
+      FOREIGN KEY (credit_transaction_id)
+      REFERENCES public.resident_credit_transactions(id)
+      ON DELETE SET NULL;
+ALTER TABLE public.deposits
+  DROP CONSTRAINT IF EXISTS deposits_credit_amount_nonneg;
+ALTER TABLE public.deposits
+  ADD CONSTRAINT deposits_credit_amount_nonneg CHECK (credit_amount >= 0);
+CREATE TABLE IF NOT EXISTS public.supplier_referral_audit_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  referral_id uuid REFERENCES public.supplier_referrals(id) ON DELETE SET NULL,
+  actor_id uuid,
+  action text NOT NULL,
+  from_status text,
+  to_status text,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.supplier_referrals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.resident_credit_wallets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.resident_credit_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.supplier_referral_audit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.deals DROP CONSTRAINT IF EXISTS deals_visibility_type_check;
+ALTER TABLE public.deals ADD CONSTRAINT deals_visibility_type_check
+  CHECK (visibility_type = ANY (ARRAY['public'::text, 'project_only'::text, 'region_only'::text]));
+ALTER TABLE public.deals
+  ADD COLUMN IF NOT EXISTS participation_fee_override_mode text NOT NULL DEFAULT 'inherit',
+  ADD COLUMN IF NOT EXISTS participation_fee_override_amount numeric;
+ALTER TABLE public.deals DROP CONSTRAINT IF EXISTS deals_participation_fee_override_mode_check;
+ALTER TABLE public.deals ADD CONSTRAINT deals_participation_fee_override_mode_check
+  CHECK (participation_fee_override_mode IN ('inherit','enabled','disabled'));
+ALTER TABLE public.deals DROP CONSTRAINT IF EXISTS deals_participation_fee_override_amount_check;
+ALTER TABLE public.deals ADD CONSTRAINT deals_participation_fee_override_amount_check
+  CHECK (participation_fee_override_amount IS NULL OR participation_fee_override_amount >= 0);
+REVOKE ALL ON TABLE public.platform_fees FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.platform_fee_audit_log FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.participation_mode_audit_log FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.supplier_referrals FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.resident_credit_wallets FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.resident_credit_transactions FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.supplier_referral_audit_log FROM PUBLIC, anon, authenticated;
+```
