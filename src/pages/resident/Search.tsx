@@ -10,6 +10,7 @@ import { Seo } from "@/components/seo/Seo";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
 import { premiumCategoryImage } from "@/lib/premiumStageIcons";
+import { CatalogArtwork } from "@/components/premium/CatalogArtwork";
 import { useApp } from "@/store/AppStore";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { localCatalogSearch, peekCatalogSearch, searchCatalog, type CatalogSearchHit } from "@/lib/searchCatalog";
@@ -152,7 +153,7 @@ export default function SearchPage() {
                     onClick={() => setQ(s)}
                     className="min-h-24 overflow-hidden rounded-2xl gb-premium-surface text-[14px] font-bold text-[var(--text-primary)] active:scale-95 transition-transform text-right flex items-center gap-3 pe-3"
                   >
-                    <img src={premiumCategoryImage(null, s)} alt="" width={86} height={96} className="w-[44%] h-24 object-cover" loading="lazy" decoding="async" />
+                    <CatalogArtwork src={premiumCategoryImage(null, s)} alt="" width={86} height={96} className="w-[44%] h-24 object-cover" sizes="100px" />
                     {s}
                   </button>
                 ))}
@@ -194,7 +195,7 @@ export default function SearchPage() {
                             style={{ background: "rgba(49,89,75,0.08)" }}
                           >
                             {icon ? (
-                              <img src={icon} alt="" width={80} height={80} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                              <CatalogArtwork src={icon} alt="" width={80} height={80} className="h-full w-full object-cover" sizes="80px" />
                             ) : null}
                           </span>
                           <div className="flex-1 min-w-0">
