@@ -8,6 +8,7 @@ import { ArrowRight, ChevronDown, MapPin, UserPlus } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
+import { CatalogArtwork } from "@/components/premium/CatalogArtwork";
 import { SupplierLogo } from "@/components/suppliers/SupplierLogo";
 import { SupplierRatingBadge } from "@/components/reviews/SupplierRatingBadge";
 import { useApp } from "@/store/AppStore";
@@ -215,7 +216,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
             </button>
 
             <div className="gb-category-cover">
-              <img src={headerIcon} alt="" width={640} height={210} decoding="async" />
+              <CatalogArtwork src={headerIcon} alt="" width={640} height={210} sizes="(min-width: 1024px) 400px, 240px" eager />
               <div className="gb-category-cover__copy">
                 <h1>
                   {activeCategory?.name ?? "ספקים"}
