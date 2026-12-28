@@ -13,18 +13,19 @@ const WANTS_ADMIN = MODE !== "residents" && MODE !== "suppliers";
 const routePreloads: Record<string, PreloadFn> = {
   ...(WANTS_RESIDENT
     ? {
-        // Primary tabs are eager — keep preload as no-ops / detail pages.
+        // Warm common workspace chunks on navigation intent or after the first paint.
         "/": () => Promise.resolve(),
         "/home": () => Promise.resolve(),
-        "/categories": () => Promise.resolve(),
-        "/search": () => Promise.resolve(),
-        "/deals": () => Promise.resolve(),
-        "/resident": () => Promise.resolve(),
-        "/resident/deals": () => Promise.resolve(),
-        "/resident/search": () => Promise.resolve(),
+        "/categories": () => import("@/pages/resident/CategoriesList"),
+        "/search": () => import("@/pages/resident/Search"),
+        "/deals": () => import("@/pages/resident/DealsList"),
+        "/resident": () => import("@/pages/resident/ResidentDashboard"),
+        "/resident/deals": () => import("@/pages/resident/DealsList"),
+        "/resident/search": () => import("@/pages/resident/Search"),
         "/resident/my-offers": () => import("@/pages/resident/MyOffers"),
-        "/resident/profile": () => Promise.resolve(),
-        "/resident/categories": () => Promise.resolve(),
+        "/resident/profile": () => import("@/pages/resident/ResidentProfile"),
+        "/resident/categories": () => import("@/pages/resident/CategoriesList"),
+        "/resident/categories/stages": () => import("@/pages/resident/CategoryStages"),
         "/resident/projects": () => import("@/pages/resident/ProjectsList"),
         "/resident/deposits": () => import("@/pages/resident/MyDeposits"),
         "/resident/project-management": () => import("@/pages/resident/ProjectManagement"),

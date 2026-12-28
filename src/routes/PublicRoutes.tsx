@@ -9,11 +9,11 @@ import Gateway from "@/pages/marketing/Gateway";
 import SuppliersLanding from "@/pages/marketing/SuppliersLanding";
 import ResidentsLanding from "@/pages/marketing/ResidentsLanding";
 
-// Guest discovery tabs are eager — same screens as resident bottom-nav.
-import CategoriesList from "@/pages/resident/CategoriesList";
-import CategorySuppliers from "@/pages/resident/CategorySuppliers";
-import DealsList from "@/pages/resident/DealsList";
-import SearchPage from "@/pages/resident/Search";
+// Load catalog pages only when requested; public entry does not need them.
+const CategoriesList = lazy(() => import("@/pages/resident/CategoriesList"));
+const CategorySuppliers = lazy(() => import("@/pages/resident/CategorySuppliers"));
+const DealsList = lazy(() => import("@/pages/resident/DealsList"));
+const SearchPage = lazy(() => import("@/pages/resident/Search"));
 
 const Guides = lazy(() => import("@/pages/public/Guides"));
 const Auth = lazy(() => import("@/pages/Auth"));

@@ -43,37 +43,15 @@ const queryClient = new QueryClient({
 });
 
 const SuspenseFallback = () => {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const t = window.setTimeout(() => setShow(true), 180);
-    return () => window.clearTimeout(t);
-  }, []);
-  if (!show) return null;
+  const { t } = useLocale();
   return (
-    <div
-      role="status"
-      aria-label="טוען"
-      className="fixed top-0 inset-x-0 z-[80] pointer-events-none"
-    >
-      <div className="h-[2px] w-full overflow-hidden">
-        <div
-          className="h-full"
-          style={{
-            width: "40%",
-            background: "linear-gradient(90deg, transparent, #C9A961, transparent)",
-            animation: "gb-route-progress 1.1s ease-in-out infinite",
-          }}
-        />
-      </div>
-      <style>{`
-        @keyframes gb-route-progress {
-          0%   { transform: translateX(-100%); }
-          100% { transform: translateX(350%); }
-        }
-      `}</style>
+    <div role="status" aria-live="polite" className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 bg-[var(--page-bg,#F7F5F0)] text-[#153e30]">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#dce4db] border-t-[#31594b]" aria-hidden="true"/>
+      <span className="text-sm font-medium">{t("טוען…")}</span>
     </div>
   );
 };
+
 
 const PreloadImportantRoutes = () => {
   const { user, authReady } = useApp();
@@ -110,8 +88,10 @@ const PreloadImportantRoutes = () => {
 
 const AppSplash = () => {
   const { authReady } = useApp();
-  // Heroes paint via LQIP — splash only waits for session check.
-  return <SplashScreen ready={authReady} minDurationMs={320} />;
+  const { pathname } = useLocation();
+  // Public pages don't require authentication to display their content.
+  if (["/", "/home", "/residents", "/suppliers"].includes(pathname.replace(/\/$/, "") || "/")) return null;
+  return <SplashScreen ready={authReady} minDurationMs={0} />;
 };
 
 const LocalizedSonner = () => { const { dir } = useLocale(); return <Sonner position="top-center" dir={dir} />; };

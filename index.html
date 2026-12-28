@@ -39,7 +39,28 @@
     </script>
   </head>
  <body style="background:#F7F5F0">
-    <div id="root"></div>
+    <div id="root">
+      <div id="gb-entry-loading" role="status" aria-live="polite" style="min-height:100vh;min-height:100dvh;display:grid;place-content:center;text-align:center;gap:14px;color:#153e30;font-family:system-ui,Arial,sans-serif;background:#F7F5F0">
+        <strong style="font-size:26px;letter-spacing:-.7px">GroupBuild</strong>
+        <div style="height:3px;width:72px;margin:auto;border-radius:8px;background:#dedfd4;overflow:hidden"><div style="height:100%;width:50%;background:#31594b;border-radius:8px;animation:gb-entry-progress 1.25s ease-in-out infinite"></div></div>
+        <span id="gb-entry-message" style="font-size:14px;color:#52685d">טוען...</span>
+        <button id="gb-entry-retry" type="button" hidden style="margin:0 auto;padding:10px 18px;border:1px solid #d9d9cc;background:#fffdf7;color:#153e30;border-radius:12px;min-height:44px">נסו שוב</button>
+      </div>
+    </div>
+    <style>@keyframes gb-entry-progress{0%{transform:translateX(110%)}100%{transform:translateX(-110%)}} @media(prefers-reduced-motion:reduce){#gb-entry-loading *{animation:none!important}}</style>
+    <script>
+      (function(){
+        var root=document.getElementById("gb-entry-loading");
+        var msg=document.getElementById("gb-entry-message");
+        var retry=document.getElementById("gb-entry-retry");
+        var lang="he";try{lang=localStorage.getItem("gb:language")||"he"}catch(e){}
+        var texts=lang==="en"?["Loading…","Loading is taking longer than usual.","Try again"]:lang==="ar"?["جارٍ التحميل…","يستغرق التحميل وقتًا أطول من المعتاد.","حاول مجددًا"]:["טוען...","הטעינה מתארכת מהרגיל.","נסו שוב"];
+        msg.textContent=texts[0];retry.textContent=texts[2];
+        if(lang==="en"||lang==="ar"){document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl"}
+        retry.onclick=function(){window.location.reload()};
+        setTimeout(function(){if(root.isConnected){msg.textContent=texts[1];retry.hidden=false}},7000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

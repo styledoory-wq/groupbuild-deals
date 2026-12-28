@@ -2,15 +2,15 @@ import { lazy } from "react";
 import { Navigate, Route } from "react-router-dom";
 import { RequireRole } from "./guards";
 
-// Bottom-nav tabs are eager so tab switches never wait on a JS chunk.
-import ResidentDashboard from "@/pages/resident/ResidentDashboard";
-import CategoriesList from "@/pages/resident/CategoriesList";
-import DealsList from "@/pages/resident/DealsList";
-import ResidentProfile from "@/pages/resident/ResidentProfile";
-import SearchPage from "@/pages/resident/Search";
+// Load workspace screens on demand; route intent and idle preloading warm common tabs.
+const ResidentDashboard = lazy(() => import("@/pages/resident/ResidentDashboard"));
+const CategoriesList = lazy(() => import("@/pages/resident/CategoriesList"));
+const DealsList = lazy(() => import("@/pages/resident/DealsList"));
+const ResidentProfile = lazy(() => import("@/pages/resident/ResidentProfile"));
+const SearchPage = lazy(() => import("@/pages/resident/Search"));
 
-import CategoryStages from "@/pages/resident/CategoryStages";
-import CategorySuppliers from "@/pages/resident/CategorySuppliers";
+const CategoryStages = lazy(() => import("@/pages/resident/CategoryStages"));
+const CategorySuppliers = lazy(() => import("@/pages/resident/CategorySuppliers"));
 
 const ProjectsList = lazy(() => import("@/pages/resident/ProjectsList"));
 const ProjectManagement = lazy(() => import("@/pages/resident/ProjectManagement"));

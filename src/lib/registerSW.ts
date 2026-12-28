@@ -78,13 +78,8 @@ export function registerServiceWorker() {
       })
       .catch((err) => console.warn("[SW] registration failed", err));
 
-    // Reload-on-update is browser-only. It is unreachable in native because we
-    // returned above before ever registering.
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
+    // This worker handles push and image caching, not application HTML/JS.
+    // Let browsers adopt it without forcibly reloading the open screen.
+
   });
 }
