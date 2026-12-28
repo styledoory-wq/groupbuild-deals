@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Home, Tag, User, Briefcase, Users, Building2, ShieldCheck, Heart, CheckSquare, LogOut, TrendingUp, CreditCard, Settings, BadgeDollarSign, Search, LayoutGrid, type LucideIcon } from "lucide-react";
+import { Home, Tag, User, Briefcase, Users, Building2, ShieldCheck, Heart, CheckSquare, LogOut, TrendingUp, CreditCard, Settings, BadgeDollarSign, Search, LayoutGrid, Files, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { preloadRoute } from "@/lib/routePreload";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -16,6 +16,7 @@ const items: Record<Role, { to: string; label: string; icon: LucideIcon; badgeKe
     { to: "/resident/categories", label: "קטגוריות", icon: LayoutGrid },
     { to: "/resident/search", label: "חיפוש", icon: Search },
     { to: "/resident/project-management", label: "הפרויקט שלי", icon: Building2 },
+    { to: "/resident/documents", label: "מסמכים", icon: Files },
     { to: "/resident/favorites", label: "מועדפים", icon: Heart },
     { to: "/resident/my-offers", label: "ההצעות שלי", icon: CheckSquare },
     { to: "/resident/profile", label: "פרופיל", icon: User },
