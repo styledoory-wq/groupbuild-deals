@@ -1,3 +1,5 @@
+import { advertisedDiscountLabel, getAdvertisedDiscount } from "@/lib/advertisedDiscount";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Tag as TagIcon, TrendingDown, Flame, Users, Clock, Image as ImageIcon } from "lucide-react";
@@ -63,6 +65,7 @@ function RealDealCardImpl({
   hideFavorite?: boolean;
   onFavoriteChange?: (isFavorite: boolean) => void;
 }) {
+  const { t: tr } = useLocale();
   const offerType = ((deal.offer_type as OfferType | null) ?? "percentage") as OfferType;
   const tiers = Array.isArray(deal.tiers) ? deal.tiers : [];
   const display = describeOffer(
@@ -78,7 +81,6 @@ function RealDealCardImpl({
   );
 
   let bestSavings: number | null = null;
-  let bestDiscountPct: number | null = null;
   if (offerType === "price_comparison" && tiers.length > 0) {
     const list = tiers
       .map((t) => (t.original_price && t.discounted_price ? Number(t.original_price) - Number(t.discounted_price) : 0))
@@ -86,13 +88,7 @@ function RealDealCardImpl({
     if (list.length) bestSavings = Math.max(...list);
   } else if (offerType === "price_comparison" && deal.original_price && deal.discounted_price) {
     bestSavings = Number(deal.original_price) - Number(deal.discounted_price);
-  } else if (offerType === "percentage") {
-    const tierPcts = tiers
-      .map((t) => (t.discount_percentage != null ? Number(t.discount_percentage) : 0))
-      .filter((p) => p > 0);
-    const base = deal.discount_percentage ? Number(deal.discount_percentage) : 0;
-    const all = [...tierPcts, base].filter((p) => p > 0);
-    if (all.length) bestDiscountPct = Math.max(...all);
+
   }
 
   const left = timeLeft(deal.ends_at);
@@ -101,10 +97,8 @@ function RealDealCardImpl({
   const isClosed = deal.status === "closed" || !!deal.auto_closed_at;
   const cover = deal.cover_image_url ?? null;
   const galleryCount = Array.isArray(deal.gallery_images) ? deal.gallery_images.length : 0;
-  const discountBadge =
-    offerType === "percentage" && deal.discount_percentage
-      ? `${Math.round(Number(deal.discount_percentage))}%`
-      : null;
+  const discountBadge = advertisedDiscountLabel(deal, tr);
+  const conditionalDiscount = getAdvertisedDiscount(deal)?.conditional;
   const isRegular = (deal.listing_type ?? "group_buy") === "regular";
 
 
@@ -152,7 +146,7 @@ function RealDealCardImpl({
             )}
             {discountBadge && (
               <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--brand-primary)] text-white shadow-[0_2px_6px_-2px_rgba(14,107,90,0.5)]">
-                {discountBadge} הנחה
+                {discountBadge}
               </span>
             )}
           </div>
@@ -199,9 +193,9 @@ function RealDealCardImpl({
                 <div className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-0.5 mt-0.5">
                   <TrendingDown className="h-2.5 w-2.5" /> חוסכים עד {ils(bestSavings)}
                 </div>
-              ) : bestDiscountPct && bestDiscountPct > 0 ? (
+              ) : conditionalDiscount && discountBadge ? (
                 <div className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-0.5 mt-0.5">
-                  <TrendingDown className="h-2.5 w-2.5" /> עד {Math.round(bestDiscountPct)}% הנחה
+                  <TrendingDown className="h-2.5 w-2.5" /> {tr("בהתאם לכמות המצטרפים")}
                 </div>
               ) : null}
             </div>

@@ -6,6 +6,11 @@ export type PublicDeal = {
   id: string;
   title: string;
   discount_percentage: number | null;
+  offer_type: string | null;
+  listing_type: string | null;
+  original_price: number | null;
+  discounted_price: number | null;
+  tiers: unknown;
   cover_image_url: string | null;
   service_areas: string[];
   supplier: {
@@ -31,7 +36,7 @@ export function usePublicDeals(limit = 6) {
       const { data, error } = await supabase
         .from("deals")
         .select(
-          "id,title,discount_percentage,cover_image_url,service_areas,ends_at,auto_closed_at,created_at,suppliers!inner(id,business_name,logo_url,is_active,approval_status,is_deleted)",
+          "id,title,discount_percentage,offer_type,listing_type,original_price,discounted_price,tiers,cover_image_url,service_areas,ends_at,auto_closed_at,created_at,suppliers!inner(id,business_name,logo_url,is_active,approval_status,is_deleted)",
         )
         .eq("status", "active")
         .eq("is_deleted", false)
@@ -48,6 +53,11 @@ export function usePublicDeals(limit = 6) {
         id: string;
         title: string;
         discount_percentage: number | null;
+        offer_type: string | null;
+        listing_type: string | null;
+        original_price: number | null;
+        discounted_price: number | null;
+        tiers: unknown;
         cover_image_url: string | null;
         service_areas: string[] | null;
         suppliers: {
@@ -73,6 +83,11 @@ export function usePublicDeals(limit = 6) {
           id: r.id,
           title: r.title,
           discount_percentage: r.discount_percentage,
+          offer_type: r.offer_type,
+          listing_type: r.listing_type,
+          original_price: r.original_price,
+          discounted_price: r.discounted_price,
+          tiers: r.tiers,
           cover_image_url: r.cover_image_url,
           service_areas: r.service_areas ?? [],
           supplier: {
