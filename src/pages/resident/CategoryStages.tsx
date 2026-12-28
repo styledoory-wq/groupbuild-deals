@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Home as HomeIcon } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PremiumCategoryTile } from "@/components/premium";
+import { CatalogArtwork } from "@/components/premium/CatalogArtwork";
 import { useApp } from "@/store/AppStore";
 import { getCachedValue } from "@/lib/clientCache";
 import { PROJECT_TYPE_META, stageMeta, type ProjectType } from "@/lib/stageCatalog";
@@ -141,7 +142,7 @@ export default function CategoryStages() {
 
         <div className="gb-category-card gb-card--wide gb-nested-hero mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
           {stageIcon ? (
-            <img src={stageIcon} alt="" className="gb-nested-art" width={240} height={174} decoding="async" />
+            <CatalogArtwork src={stageIcon} alt="" className="gb-nested-art" width={240} height={174} sizes="(min-width: 1024px) 360px, 240px" eager />
           ) : null}
           <span className="min-w-0 flex-1 text-right">
             <h1 className="gb-card-title !text-[22px] !leading-tight block">{stageInfo.title}</h1>
