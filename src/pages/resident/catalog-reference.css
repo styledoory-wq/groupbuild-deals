@@ -190,3 +190,94 @@ html.gb-catalog-immersive,
   .gb-catalog-turnkey.gb-catalog-stage--realistic .gb-card-icon { width: 32%; height: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { .gb-catalog-page .gb-category-card, .gb-catalog-project-button { transition: none; } }
+/* Project selection is a separate, calm surface. Do not put a second
+   architecture image behind the three already detailed project illustrations. */
+.gb-reference-app .gb-catalog-page .gb-catalog-selector,
+.gb-catalog-page .gb-catalog-selector {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  margin-bottom: 12px;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-selector .gb-catalog-search,
+.gb-catalog-page .gb-catalog-selector .gb-catalog-search {
+  height: auto; padding: 0; margin: 0 0 20px;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-selector .gb-search,
+.gb-catalog-page .gb-catalog-selector .gb-search {
+  height: 48px; margin: 0; max-width: none;
+  background: #fffdf8; border: 1px solid #dedbd0;
+  box-shadow: 0 3px 10px #273e2f0b;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.gb-project-selector { min-width: 0; }
+.gb-project-selector h2 {
+  color: #193e32; font-weight: 800; font-size: 18px; line-height: 1.4;
+  margin: 0 0 10px; text-align: start;
+}
+.gb-project-choices {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.gb-reference-app .gb-catalog-page .gb-project-choice,
+.gb-catalog-page .gb-project-choice {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: start; gap: 0; min-width: 0; height: 100%; min-height: 144px;
+  padding: 5px 5px 10px; text-align: center; white-space: normal;
+  background: #fffdf8; border: 1px solid #dedbd0; border-radius: 17px;
+  box-shadow: 0 2px 7px #253c2f09; color: #193e32;
+  font-weight: 600; transform: none; letter-spacing: 0;
+  transition: background-color 120ms, border-color 120ms;
+}
+.gb-reference-app .gb-catalog-page .gb-project-choice[aria-pressed="true"],
+.gb-catalog-page .gb-project-choice[aria-pressed="true"] {
+  background: #edf1e9; border-color: #356653;
+  box-shadow: inset 0 -3px 0 #356653;
+}
+.gb-project-choice-art {
+  display: block; width: 100%; aspect-ratio: 1.15;
+  max-height: 110px; min-width: 0; flex-shrink: 0;
+}
+.gb-project-choice-art > img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.gb-project-choice-copy {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0;
+}
+.gb-project-choice-title { color: #193e32; font-size: 14px; font-weight: 800; line-height: 1.3; }
+.gb-project-choice-subtitle { color: #5e6c61; font-size: 11px; line-height: 1.4; font-weight: 500; }
+.gb-project-choice-check {
+  display: grid; position: absolute; inset-inline-end: 7px; inset-block-start: 7px;
+  place-items: center; width: 23px; height: 23px; border-radius: 50%;
+  background: #245c48; color: white; border: 2px solid #fffdf8;
+}
+@media (hover: hover) {
+  .gb-reference-app .gb-catalog-page .gb-project-choice:hover:not([aria-pressed="true"]),
+  .gb-catalog-page .gb-project-choice:hover:not([aria-pressed="true"]) {
+    border-color: #8caa99; background: #f6f7f1;
+  }
+}
+@media (max-width: 360px) {
+  .gb-project-choices { gap: 6px; }
+  .gb-project-choice-title { font-size: 12px; }
+  .gb-project-choice-subtitle { font-size: 10px; }
+}
+@media (min-width: 760px) {
+  .gb-reference-app .gb-catalog-page .gb-catalog-selector,
+  .gb-catalog-page .gb-catalog-selector {
+    padding-top: 22px; margin-bottom: 24px;
+  }
+  .gb-project-selector h2 { font-size: 22px; margin-bottom: 14px; }
+  .gb-project-choices { gap: 14px; }
+  .gb-reference-app .gb-catalog-page .gb-project-choice,
+  .gb-catalog-page .gb-project-choice {
+    flex-direction: row; justify-content: flex-start; text-align: start;
+    gap: 12px; min-height: 126px; padding: 12px;
+  }
+  .gb-project-choice-art { width: 43%; max-width: 140px; max-height: 112px; aspect-ratio: 1.15; }
+  .gb-project-choice-copy { width: auto; flex: 1; gap: 6px; }
+  .gb-project-choice-title { font-size: clamp(15px, 1.5vw, 19px); }
+  .gb-project-choice-subtitle { font-size: 13px; }
+  .gb-project-choice-check { inset-block-start: 9px; inset-inline-end: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-catalog-page .gb-project-choice { transition: none; }
+}
