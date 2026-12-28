@@ -1,0 +1,34 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { MyProjectCard } from "./ResidentDashboard";
+import { summarizeProject } from "@/lib/projectStore";
+
+describe("resident home project summary", () => {
+  it("keeps project and budget accessible for an account without a configured project", () => {
+    const open = vi.fn();
+    render(<MemoryRouter><MyProjectCard p={summarizeProject(null)} onOpen={open} onRetry={vi.fn()} /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "הפרויקט שלי" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "התקציב שלי" })).toBeVisible();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "הגדרת הפרויקט" }));
+    expect(open).toHaveBeenCalledOnce();
+    cleanup();
+  });
+  it("distinguishes a failed project read from a new project", () => {
+    const retry = vi.fn();
+    render(<MemoryRouter><MyProjectCard p={summarizeProject(null)} state="error" onOpen={vi.fn()} onRetry={retry} /></MemoryRouter>);
+    expect(screen.queryByRole("button", { name: "הגדרת הפרויקט" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "נסה שוב" }));
+    expect(retry).toHaveBeenCalledOnce();
+    cleanup();
+  });
+  it("uses actual task and budget values and shows both progress bars", () => {
+    const p = summarizeProject({info:{name:"בית בדיקה",projectType:"new_build"}, budget:[{id:"1",label:"שלד",planned:1000000,actual:350000}], budget_total:1000000, progress:{tasksDone:6,tasksTotal:35,stageIdx:3,stagesCount:9,currentStageTitle:"שלד וביסוס"}});
+    render(<MemoryRouter><MyProjectCard p={p} onOpen={vi.fn()} onRetry={vi.fn()} /></MemoryRouter>);
+    expect(screen.getByText("בית בדיקה")).toBeVisible();
+    expect(screen.getByRole("progressbar", {name:"התקדמות הפרויקט"})).toHaveAttribute("aria-valuenow","17");
+    expect(screen.getByRole("progressbar", {name:"ניצול התקציב"})).toHaveAttribute("aria-valuenow","35");
+    cleanup();
+  });
+});
