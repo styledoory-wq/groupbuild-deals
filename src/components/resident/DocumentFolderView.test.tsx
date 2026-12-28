@@ -21,6 +21,16 @@ describe("document folders", () => {
     render(<DocumentFolderGrid docs={[]} loading={false} incomplete onOpen={vi.fn()}/>);
     expect(screen.getAllByText("לא זמין כרגע")).toHaveLength(6);
   });
+  it("keeps file deletion separate from opening the card", async () => {
+    const open = vi.fn();
+    const remove = vi.fn();
+    render(<DocumentFileList docs={[document]} loading={false} searching={false} onOpen={open} onRemove={remove} onAdd={vi.fn()}/>);
+    const menu = screen.getByRole("button", { name: "פעולות למסמך תוכנית.pdf" });
+    fireEvent.keyDown(menu, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "מחיקת מסמך" }));
+    expect(remove).toHaveBeenCalledWith(document);
+    expect(open).not.toHaveBeenCalled();
+  });
   it("opens the original document and preserves storage labels", () => {
     const open=vi.fn();
     render(<DocumentFileList docs={[document]} loading={false} searching={false} onOpen={open} onRemove={vi.fn()} onAdd={vi.fn()}/>);
