@@ -78,7 +78,17 @@ const roleRoutes: Record<Role, string[]> = {
   admin: ["/admin", "/admin/projects", "/admin/suppliers", "/admin/deals", "/admin/stats"],
 };
 
-export function preloadRoute(to: string) {
+const warmed = new Map<string, Promise<unknown>>();
+
+function warm(key: string): Promise<unknown> {
+  const existing = warmed.get(key);
+  if (existing) return existing;
+  const pending = routePreloads[key]().catch(() => { warmed.delete(key); });
+  warmed.set(key, pending);
+  return pending;
+}
+
+export function preloadRoute(to: string): Promise<unknown> | undefined {
   // Skip routes not bundled into the current build.
   if (to.startsWith("/admin") && !includesAdminRoutes) return;
   if (to.startsWith("/supplier") && !includesSupplierRoutes) return;
@@ -86,8 +96,7 @@ export function preloadRoute(to: string) {
 
   const exact = routePreloads[to];
   if (exact) {
-    void exact().catch(() => {});
-    return;
+    return warm(to);
   }
 
   const prefix = Object.keys(routePreloads)
@@ -95,12 +104,15 @@ export function preloadRoute(to: string) {
     .sort((a, b) => b.length - a.length)[0];
 
   if (prefix) {
-    void routePreloads[prefix]().catch(() => {});
+    return warm(prefix);
   }
 }
 
-export function preloadRoleRoutes(role: Role) {
+export async function preloadRoleRoutes(role: Role, cancelled: () => boolean = () => false) {
+  // Sequential imports avoid parsing multiple heavy modules during a foreground tap.
   for (const route of roleRoutes[role]) {
-    preloadRoute(route);
+    if (cancelled()) break;
+    await preloadRoute(route);
+    await new Promise(resolve => setTimeout(resolve, 80));
   }
 }
