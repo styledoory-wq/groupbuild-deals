@@ -12,7 +12,7 @@ describe("guide catalog", () => {
       const result = guideForCategory(id);
       expect(result?.guideId).toBe(mapping.guideId);
       if (mapping.guideId === "index") {
-        expect(Object.hasOwn(index.taxonomy, mapping.anchor ?? "")).toBe(true);
+        expect(Object.prototype.hasOwnProperty.call(index.taxonomy, mapping.anchor ?? "")).toBe(true);
       } else {
         const article = articles[mapping.guideId as keyof typeof articles];
         expect(article).toBeDefined();
