@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/seo/Seo";
 import { useApp } from "@/store/AppStore";
@@ -13,12 +14,13 @@ import { SupplierHomeCta } from "@/components/supplier-home/SupplierHomeCta";
  * with supplier-specific value props and CTAs (no resident search).
  */
 export default function SuppliersHome() {
+  const { t: tr, dir: localeDir } = useLocale();
   const { user } = useApp();
   const signedIn = !!user && user.role === "supplier";
 
   return (
     <div
-      dir="rtl"
+      dir={localeDir}
       className="min-h-[100dvh] w-full flex justify-center text-[#0B1220] overflow-x-hidden"
       style={{ background: "var(--page-bg)" }}
     >
@@ -38,7 +40,7 @@ export default function SuppliersHome() {
         <SupplierWhatIsSection />
         <SupplierHowItWorksSection />
         <section className="px-5 mt-8 lg:mt-12" aria-labelledby="supplier-tools-title">
-          <h2 id="supplier-tools-title" className="text-[22px] font-bold mb-3 text-[var(--text-primary)]">מרחב עסקי שנותן יותר</h2>
+          <h2 id="supplier-tools-title" className="text-[22px] font-bold mb-3 text-[var(--text-primary)]">{tr("מרחב עסקי שנותן יותר")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               { title: "דף העסק שלכם", description: "הציגו את התמחות העסק, העבודות ואזורי הפעילות שלכם.", path: "/supplier/profile/edit", action: "ניהול דף העסק" },
@@ -46,9 +48,9 @@ export default function SuppliersHome() {
               { title: "פניות ולקוחות", description: "עקבו אחר פניות והתקדמות מול לקוחות.", path: "/supplier/leads", action: "למרכז הפניות" },
             ].map(tool => (
               <article key={tool.path} className="gb-premium-surface rounded-2xl p-4 flex flex-col gap-2">
-                <h3 className="font-bold text-[16px]">{tool.title}</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed flex-1">{tool.description}</p>
-                {signedIn && <Link to={tool.path} className="min-h-11 inline-flex items-center text-sm font-bold text-[var(--brand-primary)]">{tool.action}</Link>}
+                <h3 className="font-bold text-[16px]">{tr(tool.title)}</h3>
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed flex-1">{tr(tool.description)}</p>
+                {signedIn && <Link to={tool.path} className="min-h-11 inline-flex items-center text-sm font-bold text-[var(--brand-primary)]">{tr(tool.action)}</Link>}
               </article>
             ))}
           </div>

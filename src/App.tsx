@@ -1,3 +1,4 @@
+import { LocaleProvider, useLocale } from "@/lib/i18n/LocaleProvider";
 import { Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -113,12 +114,15 @@ const AppSplash = () => {
   return <SplashScreen ready={authReady} minDurationMs={320} />;
 };
 
+const LocalizedSonner = () => { const { dir } = useLocale(); return <Sonner position="top-center" dir={dir} />; };
+
 const App = () => (
+  <LocaleProvider>
   <QueryClientProvider client={queryClient}>
     <AppProvider>
       <TooltipProvider>
         <Toaster />
-        <Sonner position="top-center" dir="rtl" />
+        <LocalizedSonner />
         <HelmetProvider>
           <BrowserRouter>
             <ReferenceFrame>
@@ -149,6 +153,7 @@ const App = () => (
       </TooltipProvider>
     </AppProvider>
   </QueryClientProvider>
+  </LocaleProvider>
 );
 
 export default App;

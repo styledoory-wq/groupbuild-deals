@@ -1,3 +1,5 @@
+import { LanguageSelect } from "@/components/LanguageSelect";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useLayoutEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Home, Tag, User, Briefcase, Users, Building2, ShieldCheck, Heart, CheckSquare, LogOut, TrendingUp, CreditCard, Settings, BadgeDollarSign, Search, LayoutGrid, Files, type LucideIcon } from "lucide-react";
@@ -42,6 +44,7 @@ const items: Record<Role, { to: string; label: string; icon: LucideIcon; badgeKe
 };
 
 export function DesktopSidebar({ role }: { role: Role }) {
+  const { t: tr, dir: localeDir } = useLocale();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { logout } = useApp();
@@ -54,7 +57,7 @@ export function DesktopSidebar({ role }: { role: Role }) {
 
   const handleLogout = async () => {
     await logout();
-    toast.success("התנתקת בהצלחה");
+    toast.success(tr("התנתקת בהצלחה"));
     navigate("/", { replace: true });
   };
 
@@ -69,7 +72,7 @@ export function DesktopSidebar({ role }: { role: Role }) {
   };
 
   return (
-    <aside dir="rtl" className="gb-desktop-sidebar hidden lg:flex fixed top-0 right-0 bottom-0 w-[248px] z-[80] flex-col bg-card border-l border-[#DED7CC] pt-[env(safe-area-inset-top)]">
+    <aside dir={localeDir} style={{insetInlineStart:0}} className="gb-desktop-sidebar hidden lg:flex fixed top-0 bottom-0 w-[248px] z-[80] flex-col bg-card border-e border-[#DED7CC] pt-[env(safe-area-inset-top)]">
       <div className="px-5 pt-6 pb-4 border-b border-[#DED7CC]/30"><BrandLogo variant="light" /></div>
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
         {items[role].map(({ to, label, icon: Icon, badgeKey }) => {
@@ -78,16 +81,17 @@ export function DesktopSidebar({ role }: { role: Role }) {
           return (
             <NavLink key={to} to={to} end={to === `/${role}`} onMouseEnter={() => preloadRoute(to)} onFocus={() => preloadRoute(to)} className={cn("flex items-center gap-3 h-11 px-3.5 rounded-[10px] text-[14px] font-semibold transition-all duration-200 ease-out", active ? "gb-premium-cta text-white" : "text-[#4B5563] hover:bg-[#F3EFE8] hover:text-[#0F172A]")}>
               <Icon className="shrink-0" style={{ width: 18, height: 18 }} strokeWidth={active ? 2 : 1.75} />
-              <span className="truncate flex-1">{label}</span>
+              <span className="truncate flex-1">{tr(label)}</span>
               {badge > 0 && <span className={cn("min-w-[20px] h-5 px-1.5 rounded-full text-[10.5px] font-bold flex items-center justify-center tabular-nums", active ? "bg-white/20 text-white" : "bg-[#C1483C] text-white")}>{badge > 99 ? "99+" : badge}</span>}
             </NavLink>
           );
         })}
       </nav>
+      <div className="px-3 py-2"><LanguageSelect compact /></div>
       <div className="px-3 py-3 border-t border-[#DED7CC]">
         <button onClick={handleLogout} className="flex items-center gap-3 h-11 px-3.5 rounded-[10px] text-[14px] font-semibold text-[#4B5563] hover:bg-[#F3EFE8] hover:text-[#0F172A] w-full transition-all duration-200">
           <LogOut className="shrink-0" style={{ width: 18, height: 18 }} strokeWidth={1.75} />
-          <span className="truncate">יציאה</span>
+          <span className="truncate">{tr("יציאה")}</span>
         </button>
       </div>
       <div className="px-5 py-3 border-t border-[#DED7CC] text-[11px] text-[#8B94A3] text-center">GroupBuild © {new Date().getFullYear()}</div>

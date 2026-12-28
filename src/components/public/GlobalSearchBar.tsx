@@ -1,3 +1,6 @@
+import { useApp } from "@/store/AppStore";
+import { localCatalogSearch } from "@/lib/searchCatalog";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, Link, useLocation } from "react-router-dom";
@@ -33,6 +36,8 @@ export function GlobalSearchBar({
   variant?: "hero" | "compact" | "landing";
   placeholder?: string;
 }) {
+  const { t: tr, dir: localeDir } = useLocale();
+  const { categories } = useApp();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [hits, setHits] = useState<Hit[]>([]);
@@ -107,13 +112,15 @@ export function GlobalSearchBar({
     const t = setTimeout(async () => {
       const { data } = await supabase.rpc("search_global", { _q: term });
       if (cancelled) return;
-      const results = (data ?? []) as Hit[];
+      const remote = (data ?? []) as Hit[];
+      const local: Hit[] = localCatalogSearch(categories, term).map(c => ({result_type:"category",id:c.id,name:c.name,subtitle:c.path,slug:null,icon:c.icon,supplier_count:null,score:c.score}));
+      const results = [...remote, ...local.filter(c=>!remote.some(r=>r.result_type==="category" && r.id===c.id))].slice(0,24);
       setHits(results);
       setLoading(false);
       void logSearchQuery(term, results.length);
     }, 220);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [term]);
+  }, [term, categories]);
 
   // Outside click / touch closes dropdown.
   useEffect(() => {
@@ -171,22 +178,22 @@ export function GlobalSearchBar({
 
   const dropdown = open ? (
       <div
-        dir="rtl"
+        dir={localeDir}
         style={{ maxHeight: maxH }}
         className="absolute inset-x-0 top-full z-50 mt-2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card shadow-floating"
       >
         {!term ? (
           <div className="p-4">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">חיפושים פופולריים</p>
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{tr("חיפושים פופולריים")}</p>
             <div className="flex flex-wrap gap-2">
               {POPULAR.map((p) => (
                 <button
-                  key={p}
+                  key={tr(p)}
                   type="button"
                   onClick={() => { setQ(p); inputRef.current?.focus(); }}
                   className="inline-flex h-8 items-center justify-center rounded-full bg-background px-3.5 text-[12px] font-semibold leading-none text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
                 >
-                  {p}
+                  {tr(p)}
                 </button>
               ))}
             </div>
@@ -203,7 +210,7 @@ export function GlobalSearchBar({
         ) : (
           <div className="py-2">
             {grouped.categories.length > 0 && (
-              <Section title="קטגוריות">
+              <Section title={tr("קטגוריות")}>
                 {grouped.categories.map((h) => {
                   const CategoryIcon = iconForCategory(h.id, h.name) ?? FolderTree;
                   return (
@@ -212,10 +219,10 @@ export function GlobalSearchBar({
                       <CategoryIcon className="h-4 w-4" strokeWidth={2} />
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="truncate text-[14px] font-bold text-foreground">{h.name}</p>
+                      <p className="truncate text-[14px] font-bold text-foreground">{tr(h.name)}</p>
                     </div>
                     {typeof h.supplier_count === "number" && h.supplier_count > 0 && (
-                      <span className="shrink-0 text-[11px] font-semibold text-secondary">{h.supplier_count} ספקים</span>
+                      <span className="shrink-0 text-[11px] font-semibold text-secondary">{h.supplier_count} {tr("ספקים")}</span>
                     )}
                   </button>
                   );
@@ -223,14 +230,14 @@ export function GlobalSearchBar({
               </Section>
             )}
             {grouped.suppliers.length > 0 && (
-              <Section title="ספקים">
+              <Section title={tr("ספקים")}>
                 {grouped.suppliers.map((h) => (
                   <button key={`s-${h.id}`} onClick={() => goTo(h)} className="flex w-full items-center gap-3 px-4 py-2.5 text-right hover:bg-background">
                     <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-background">
                       {h.icon ? <img src={h.icon} alt={h.name} className="h-full w-full object-cover" /> : <Store className="h-4 w-4 text-muted-foreground" />}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="truncate text-[14px] font-bold text-foreground">{h.name}</p>
+                      <p className="truncate text-[14px] font-bold text-foreground">{h.result_type === "category" ? tr(h.name) : h.name}</p>
                       {h.subtitle && <p className="truncate text-[11px] text-muted-foreground">{h.subtitle}</p>}
                     </div>
                   </button>
@@ -244,7 +251,7 @@ export function GlobalSearchBar({
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-background">
                       <MapPin className="h-4 w-4 text-secondary" />
                     </span>
-                    <p className="flex-1 text-[14px] font-bold text-foreground">{h.name}</p>
+                    <p className="flex-1 text-[14px] font-bold text-foreground">{h.result_type === "category" ? tr(h.name) : h.name}</p>
                   </button>
                 ))}
               </Section>
@@ -266,10 +273,10 @@ export function GlobalSearchBar({
           ? "absolute left-4 right-4 top-[calc(env(safe-area-inset-top)+12px)]"
           : `relative w-full ${open ? "z-[1000]" : ""}`
       }
-      dir="rtl"
+      dir={localeDir}
     >
       <form onSubmit={onSubmit} className="relative">
-        {variant === "landing" ? <button type="submit" aria-label="חיפוש" className="absolute left-0 top-0 z-10 h-14 w-14 rounded-l-full bg-[#173e30] text-white flex items-center justify-center"><SearchIcon className="h-6 w-6" strokeWidth={2}/></button> : <SearchIcon className="pointer-events-none absolute right-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-muted-foreground" strokeWidth={2} />}
+        {variant === "landing" ? <button type="submit" aria-label={tr("חיפוש")} className="absolute left-0 top-0 z-10 h-14 w-14 rounded-l-full bg-[#173e30] text-white flex items-center justify-center"><SearchIcon className="h-6 w-6" strokeWidth={2}/></button> : <SearchIcon className="pointer-events-none absolute right-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-muted-foreground" strokeWidth={2} />}
         <input
           ref={inputRef}
           value={q}
@@ -283,7 +290,7 @@ export function GlobalSearchBar({
               }, 250);
             }
           }}
-          placeholder={placeholder}
+          placeholder={tr(placeholder)}
           className={
             `w-full border border-border bg-card font-medium text-foreground ` +
             `placeholder:text-muted-foreground/65 focus:border-secondary focus:outline-none ` +
@@ -301,7 +308,7 @@ export function GlobalSearchBar({
             type="button"
             onClick={() => { setQ(""); inputRef.current?.focus(); }}
             className={`absolute ${variant === "landing" ? "left-16" : "left-3"} top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-background`}
-            aria-label="נקה"
+            aria-label={tr("נקה")}
           >
             <X className="h-4 w-4 text-muted-foreground" strokeWidth={2.4} />
           </button>
@@ -317,7 +324,7 @@ export function GlobalSearchBar({
       <>
         <div aria-hidden className={variant === "compact" ? "h-12" : "h-14"} />
         {createPortal(
-          <div dir="rtl" className="fixed inset-0 z-[9999] bg-background">
+          <div dir={localeDir} className="fixed inset-0 z-[9999] bg-background">
             {searchShell}
           </div>,
           document.body,

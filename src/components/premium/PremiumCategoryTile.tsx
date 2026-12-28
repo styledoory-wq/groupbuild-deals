@@ -3,6 +3,8 @@ import { premiumCategoryImage } from "@/lib/premiumStageIcons";
 
 import { CatalogArtwork } from "./CatalogArtwork";
 
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+
 type Props = {
   title: string;
   iconSrc?: string | null;
@@ -31,10 +33,11 @@ export function PremiumCategoryTile({
   wide = false,
   eager = false,
 }: Props) {
+  const { t: tr, language } = useLocale();
   const soon = typeof count === "number" && count === 0;
   const bottom =
-    subtitle ??
-    (typeof count === "number" ? (soon ? "בקרוב" : `${count} ${countUnit}`) : null);
+    (subtitle ? tr(subtitle) : undefined) ??
+    (typeof count === "number" ? (soon ? tr("בקרוב") : `${new Intl.NumberFormat(language).format(count)} ${tr(countUnit)}`) : null);
 
   return (
     <button
@@ -55,7 +58,7 @@ export function PremiumCategoryTile({
         />
       }
       <span className={wide ? "min-w-0 flex-1" : undefined}>
-        <span className="gb-card-title block line-clamp-2">{title}</span>
+        <span className="gb-card-title block line-clamp-2">{tr(title)}</span>
         {bottom ? <span className="gb-card-subtitle block">{bottom}</span> : null}
       </span>
     </button>

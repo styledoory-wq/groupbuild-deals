@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { MotionHover } from "@/components/motion/MotionHover";
 import { Reveal } from "@/components/resident-home/Reveal";
@@ -11,6 +12,7 @@ function setSupplierIntent() {
 }
 
 export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
+  const { t: tr, dir: localeDir } = useLocale();
   return (
     <section className="px-6 mt-9 lg:mt-16 mb-8 lg:mb-16">
       <Reveal>
@@ -22,12 +24,12 @@ export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
           }}
         >
           <h2 className="text-[22px] lg:text-[30px] font-extrabold tracking-tight">
-            מוכנים לקבל לידים?
+            {tr("מוכנים לקבל לידים?")}
           </h2>
           <p className="mt-2 text-[14px] text-white/90 leading-relaxed max-w-[28ch] mx-auto">
             {signedIn
-              ? "עברו למרחב הספק — פרסמו הצעה והתחילו לקבל פניות."
-              : "ההרשמה חינם. תוך דקות בונים פרופיל ומתחילים לקבל פניות."}
+              ? tr("עברו למרחב הספק — פרסמו הצעה והתחילו לקבל פניות.")
+              : tr("ההרשמה חינם. תוך דקות בונים פרופיל ומתחילים לקבל פניות.")}
           </p>
           <div className="mt-5 space-y-2.5 sm:space-y-0 sm:flex sm:justify-center sm:gap-3 sm:max-w-lg sm:mx-auto">
             <MotionHover className="w-full sm:flex-1">
@@ -36,7 +38,7 @@ export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
                 onClick={signedIn ? undefined : setSupplierIntent}
                 className="flex h-[52px] items-center justify-center rounded-2xl bg-white text-[#31594B] font-extrabold text-[15px] shadow-[0_8px_20px_-12px_rgba(0,0,0,0.35)]"
               >
-                {signedIn ? "לאזור הספק" : "הצטרף כספק"}
+                {signedIn ? tr("לאזור הספק") : tr("הצטרף כספק")}
               </Link>
             </MotionHover>
             {!signedIn && (
@@ -46,14 +48,14 @@ export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
                   onClick={setSupplierIntent}
                   className="flex h-12 items-center justify-center rounded-2xl border border-white/35 text-white font-bold text-[14px]"
                 >
-                  כבר רשום? התחבר
+                  {tr("כבר רשום? התחבר")}
                 </Link>
               </MotionHover>
             )}
           </div>
         </div>
         <p className="mt-4 text-center text-[12px] text-[#8B93A1]">
-          רשת ספקים מאומתת · לידים מפרויקטים אמיתיים
+          {tr("רשת ספקים מאומתת · לידים מפרויקטים אמיתיים")}
         </p>
       </Reveal>
     </section>

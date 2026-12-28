@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search as SearchIcon, Store, ChevronLeft } from "lucide-react";
@@ -35,6 +36,7 @@ function catalogHref(hit: CatalogHit) {
 }
 
 export default function SearchPage() {
+  const { t: tr, dir: localeDir } = useLocale();
   const { categories } = useApp();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(() => params.get("q") ?? (isShowcase() ? SHOWCASE_SEARCH_QUERY : ""));
@@ -117,7 +119,7 @@ export default function SearchPage() {
   const hasResults = catalog.length + suppliers.length > 0;
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full overflow-x-hidden" style={{ background: "var(--page-bg)" }}>
+    <div dir={localeDir} className="min-h-screen min-h-[100dvh] w-full overflow-x-hidden" style={{ background: "var(--page-bg)" }}>
       <PullToRefreshIndicator {...ptr} />
       <Seo
         title="חיפוש ספקים ובעלי מקצוע לפי שירות | GroupBuild"
@@ -129,7 +131,7 @@ export default function SearchPage() {
         className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
-        <BackHeader title="חיפוש" subtitle="חפש שירותים, קטגוריות וספקים בכל עץ הקטגוריות" />
+        <BackHeader title={tr("חיפוש")} subtitle="חפש שירותים, קטגוריות וספקים בכל עץ הקטגוריות" />
         <h1 className="sr-only">חיפוש ספקים ובעלי מקצוע ב־GroupBuild</h1>
 
         <div className="px-4 mt-2">
@@ -145,16 +147,16 @@ export default function SearchPage() {
         <div className="px-5 mt-5">
           {!term ? (
             <>
-              <h2 className="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">חיפושים פופולריים</h2>
+              <h2 className="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">{tr("חיפושים פופולריים")}</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {SUGGESTIONS.map((s) => (
                   <button
-                    key={s}
+                    key={tr(s)}
                     onClick={() => setQ(s)}
                     className="min-h-24 overflow-hidden rounded-2xl gb-premium-surface text-[14px] font-bold text-[var(--text-primary)] active:scale-95 transition-transform text-right flex items-center gap-3 pe-3"
                   >
                     <CatalogArtwork src={premiumCategoryImage(null, s)} alt="" width={86} height={96} className="w-[44%] h-24 object-cover" sizes="100px" />
-                    {s}
+                    {tr(s)}
                   </button>
                 ))}
               </div>
@@ -164,8 +166,8 @@ export default function SearchPage() {
           ) : !hasResults ? (
             <EmptyState
               icon={<SearchIcon className="h-7 w-7 text-[#31594B]" />}
-              title="לא נמצאו תוצאות"
-              description="נסה מילה אחרת או קרובה"
+              title={tr("לא נמצאו תוצאות")}
+              description={tr("נסה מילה אחרת או קרובה")}
             />
           ) : (
             <div className="space-y-6">
@@ -199,9 +201,9 @@ export default function SearchPage() {
                             ) : null}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[15px] truncate tracking-tight" style={{ color: "var(--text-primary)" }}>{h.name}</p>
+                            <p className="font-bold text-[15px] truncate tracking-tight" style={{ color: "var(--text-primary)" }}>{tr(h.name)}</p>
                             <p className="text-[11px] font-semibold mt-0.5" style={{ color: "var(--brand-primary)" }}>
-                              {h.supplier_count > 0 ? `${h.supplier_count} ספקים` : "בקרוב"}
+                              {h.supplier_count > 0 ? `${h.supplier_count} ${tr("ספקים")}` : tr("בקרוב")}
                             </p>
                           </div>
                           <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: "var(--text-secondary)" }} strokeWidth={2.2} />

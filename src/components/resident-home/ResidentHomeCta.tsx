@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { MotionHover } from "@/components/motion/MotionHover";
 import { Reveal } from "./Reveal";
@@ -11,6 +12,7 @@ function setResidentIntent() {
 }
 
 export function ResidentHomeCta({ signedIn }: { signedIn: boolean }) {
+  const { t: tr, dir: localeDir } = useLocale();
   return (
     <section className="px-4 mt-6">
       <Reveal>
@@ -22,12 +24,12 @@ export function ResidentHomeCta({ signedIn }: { signedIn: boolean }) {
           }}
         >
           <h2 className="text-[22px] font-extrabold tracking-tight">
-            מוכנים להתחיל לחסוך?
+            {tr("מוכנים להתחיל לחסוך?")}
           </h2>
           <p className="mt-2 text-[14px] text-white/90 leading-relaxed max-w-[28ch] mx-auto">
             {signedIn
-              ? "עברו לאזור האישי או מצאו את הקבוצה של הפרויקט שלכם."
-              : "הירשמו כדייר או מצאו את הקבוצה של הפרויקט שלכם."}
+              ? tr("עברו לאזור האישי או מצאו את הקבוצה של הפרויקט שלכם.")
+              : tr("הירשמו כדייר או מצאו את הקבוצה של הפרויקט שלכם.")}
           </p>
           <div className="mt-5 space-y-2.5">
             <MotionHover className="w-full">
@@ -36,7 +38,7 @@ export function ResidentHomeCta({ signedIn }: { signedIn: boolean }) {
                 onClick={signedIn ? undefined : setResidentIntent}
                 className="flex h-[52px] items-center justify-center rounded-2xl bg-white text-[#31594B] font-extrabold text-[15px] shadow-[0_8px_20px_-12px_rgba(0,0,0,0.35)]"
               >
-                {signedIn ? "לאזור האישי" : "הירשם / התחבר כדייר"}
+                {signedIn ? tr("לאזור האישי") : tr("הירשם / התחבר כדייר")}
               </Link>
             </MotionHover>
             <MotionHover className="w-full">
@@ -45,13 +47,13 @@ export function ResidentHomeCta({ signedIn }: { signedIn: boolean }) {
                 onClick={signedIn ? undefined : setResidentIntent}
                 className="flex h-12 items-center justify-center rounded-2xl border border-white/35 text-white font-bold text-[14px]"
               >
-                מצא את הקבוצה שלך
+                {tr("מצא את הקבוצה שלך")}
               </Link>
             </MotionHover>
           </div>
         </div>
         <p className="mt-4 text-center text-[12px] text-[#8B93A1]">
-          אפשר גם לחפש ספק מיד למעלה — בלי הרשמה
+          {tr("אפשר גם לחפש ספק מיד למעלה — בלי הרשמה")}
         </p>
       </Reveal>
     </section>

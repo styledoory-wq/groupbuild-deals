@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "./catalog-reference.css";
 import { CatalogArtwork, catalogPreview } from "@/components/premium/CatalogArtwork";
 import { useEffect, useMemo, useState } from "react";
@@ -80,6 +81,7 @@ function ProjectTypeCircle({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { t: tr } = useLocale();
   const BadgeIcon = def.Icon;
   return (
     <Button
@@ -108,10 +110,10 @@ function ProjectTypeCircle({
           className="block text-[14px] font-extrabold leading-[19px]"
 
         >
-          {def.title}
+          {tr(def.title)}
         </span>
         <span className="mt-0.5 block text-[11px] font-normal leading-[15px]">
-          {def.subtitle}
+          {tr(def.subtitle)}
         </span>
       </span>
     </Button>
@@ -173,6 +175,7 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 }
 
 export default function CategoriesList() {
+  const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const { categories: appCategories } = useApp();
 
@@ -284,7 +287,7 @@ export default function CategoriesList() {
         path="/categories"
       />
       <div
-        dir="rtl"
+        dir={localeDir}
         className="gb-catalog-page min-h-screen min-h-[100dvh] w-full"
 
       >
@@ -311,11 +314,11 @@ export default function CategoriesList() {
             <div className="gb-catalog-results overflow-hidden">
               {searching ? (
                 <div className="p-6 text-center text-[13px]">
-                  מחפש…
+                  {tr("מחפש…")}
                 </div>
               ) : catalogHits.length === 0 ? (
                 <div className="p-6 text-center text-[13px]">
-                  לא נמצאו תוצאות
+                  {tr("לא נמצאו תוצאות")}
                 </div>
               ) : (
                 <ul className="py-1.5">
@@ -332,8 +335,8 @@ export default function CategoriesList() {
                             <CatalogArtwork src={icon} alt="" className="gb-card-icon !mb-0" width={36} height={36} />
                           ) : null}
                           <span className="min-w-0 flex-1 text-right">
-                            <span className="gb-card-title block truncate !text-[15px] !text-right">{h.name}</span>
-                            {h.path && <span className="gb-card-subtitle block truncate">{h.path}</span>}
+                            <span className="gb-card-title block truncate !text-[15px] !text-right">{tr(h.name)}</span>
+                            {h.path && <span className="gb-card-subtitle block truncate">{h.path.split(" › ").map(tr).join(" › ")}</span>}
                           </span>
                           <ChevronLeft className="h-4 w-4 shrink-0" style={{ color: "var(--text-secondary)" }} strokeWidth={2.2} />
                         </Link>
@@ -351,7 +354,7 @@ export default function CategoriesList() {
                     className="gb-section-heading m-0 font-black"
 
                   >
-                    קטגוריות מובילות
+                    {tr("קטגוריות מובילות")}
                   </h2>
                   <Button
                     variant="ghost"
@@ -362,14 +365,14 @@ export default function CategoriesList() {
                     }}
                     className="gb-catalog-view-all inline-flex items-center gap-0.5 p-0 text-[13px] font-bold leading-[18px] active:opacity-70"
                   >
-                    הצג הכל
+                    {tr("הצג הכל")}
                     <ChevronLeft size={14} strokeWidth={2.5} />
                   </Button>
                 </div>
 
                 {errorMsg && (
                   <div className="gb-catalog-count-warning mb-3 flex items-center justify-between gap-3 px-3 py-2.5 text-[11px]">
-                    <span>הספירות לא התעדכנו. הקטגוריות עדיין זמינות.</span>
+                    <span>{tr("הספירות לא התעדכנו. הקטגוריות עדיין זמינות.")}</span>
                     <Button
                       variant="ghost"
                       type="button"
@@ -379,7 +382,7 @@ export default function CategoriesList() {
                       }}
                       className="gb-catalog-retry shrink-0 font-extrabold underline"
                     >
-                      נסה שוב
+                      {tr("נסה שוב")}
                     </Button>
                   </div>
                 )}
@@ -404,8 +407,8 @@ export default function CategoriesList() {
                             title={s.title}
                             iconSrc={wide ? "/assets/catalog-approved/house-floating.webp" : premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
-                            subtitle={wide ? (countsReady && s.serviceCount === 0 ? "בקרוב · מענה כולל לפרויקט שלך" : "מענה כולל לפרויקט שלך") : undefined}
-                            countUnit="קטגוריות"
+                            subtitle={wide ? (countsReady && s.serviceCount === 0 ? tr("בקרוב · מענה כולל לפרויקט שלך") : tr("מענה כולל לפרויקט שלך")) : undefined}
+                            countUnit={tr("קטגוריות")}
                             onClick={() => openStage(s.key)}
                             wide={wide}
                             eager

@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronLeft, Sparkles, Tag } from "lucide-react";
@@ -24,6 +25,7 @@ import { IS_WEB_BUILD } from "@/config/appMode";
  * Guests and signed-in residents share this screen.
  */
 export default function ResidentsHome() {
+  const { t: tr, dir: localeDir } = useLocale();
   const { user } = useApp();
   const signedIn = user?.role === "resident";
   const { data: deals, isLoading, isError, refetch } = usePublicDeals(4);
@@ -34,7 +36,7 @@ export default function ResidentsHome() {
 
   return (
     <div
-      dir="rtl"
+      dir={localeDir}
       className="min-h-[100dvh] w-full flex justify-center text-[#0B1220] overflow-x-hidden"
       style={{ background: "var(--page-bg)" }}
     >
@@ -61,13 +63,13 @@ export default function ResidentsHome() {
         {/* Featured deals — real data */}
         <Reveal className="px-4 mt-7 pb-4">
           <div className="flex justify-between items-end mb-4">
-            <h2 className="text-lg font-bold text-[#0B1220]">מבצעים לחברי הקהילה</h2>
+            <h2 className="text-lg font-bold text-[#0B1220]">{tr("מבצעים לחברי הקהילה")}</h2>
             {deals && deals.length > 0 && (
               <Link
                 to="/deals"
                 className="text-[#31594B] text-[11px] font-bold uppercase tracking-wider flex items-center gap-0.5"
               >
-                צפה בהכל
+                {tr("צפה בהכל")}
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Link>
             )}
@@ -84,7 +86,7 @@ export default function ResidentsHome() {
             </div>
           )}
         </Reveal>
-        <div className="px-5 pb-8 text-center"><Link to="/guides/index.html" className="text-sm font-semibold underline text-[#31594B]">מדריכי בנייה ושיפוצים של GroupBuild</Link></div>
+        <div className="px-5 pb-8 text-center"><Link to="/guides/index.html" className="text-sm font-semibold underline text-[#31594B]">{tr("מדריכי בנייה ושיפוצים של GroupBuild")}</Link></div>
       </div>
       {!IS_WEB_BUILD && <BottomNav role="resident" />}
     </div>

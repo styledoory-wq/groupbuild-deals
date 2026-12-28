@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
 import { guideForStage } from "@/lib/guides/guideCatalog";
 import "./nested-catalog.css";
@@ -32,6 +33,7 @@ function resolveStageCats(rows: StageRow[], type: ProjectType, stageKeyParam: st
 }
 
 export default function CategoryStages() {
+  const { t: tr, dir: localeDir } = useLocale();
   const { categories } = useApp();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -100,7 +102,7 @@ export default function CategoryStages() {
 
   return (
     <div
-      dir="rtl"
+      dir={localeDir}
       className="gb-nested-catalog min-h-screen min-h-[100dvh] w-full"
       style={{ fontFamily: "var(--font-family)", color: "var(--text-primary)", background: "var(--page-bg)" }}
     >
@@ -116,7 +118,7 @@ export default function CategoryStages() {
           <button
             type="button"
             onClick={() => navigate("/resident/categories")}
-            aria-label="חזרה"
+            aria-label={tr("חזרה")}
             className="gb-category-card !min-h-0 !w-11 !h-11 !p-0 !rounded-full"
           >
             <ChevronRight className="h-5 w-5" style={{ color: "var(--text-primary)" }} strokeWidth={2.5} />
@@ -124,7 +126,7 @@ export default function CategoryStages() {
           <button
             type="button"
             onClick={() => navigate("/resident")}
-            aria-label="בית"
+            aria-label={tr("בית")}
             className="w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-transform"
             style={{ background: "rgba(49,89,75,0.10)", color: "var(--brand-primary)" }}
           >
@@ -134,10 +136,10 @@ export default function CategoryStages() {
 
         <div className="text-[11.5px] mb-4 flex items-center gap-1.5 flex-wrap" style={{ color: "var(--text-secondary)" }}>
           <button type="button" onClick={() => navigate("/resident/categories")} className="font-medium" style={{ color: "var(--brand-primary)" }}>
-            {typeMeta.label}
+            {tr(typeMeta.label)}
           </button>
           <ChevronLeft className="h-3 w-3 shrink-0" />
-          <span className="font-extrabold" style={{ color: "var(--text-primary)" }}>{stageInfo.title}</span>
+          <span className="font-extrabold" style={{ color: "var(--text-primary)" }}>{tr(stageInfo.title)}</span>
         </div>
 
         <div className="gb-category-card gb-card--wide gb-nested-hero mb-5 !w-full !cursor-default" style={{ pointerEvents: "none" }}>
@@ -145,19 +147,19 @@ export default function CategoryStages() {
             <CatalogArtwork src={stageIcon} alt="" className="gb-nested-art" width={240} height={174} sizes="(min-width: 1024px) 360px, 240px" eager />
           ) : null}
           <span className="min-w-0 flex-1 text-right">
-            <h1 className="gb-card-title !text-[22px] !leading-tight block">{stageInfo.title}</h1>
-            <span className="gb-card-subtitle block mt-0.5">בחר שירות ונציג לך את הספקים המומלצים</span>
+            <h1 className="gb-card-title !text-[22px] !leading-tight block">{tr(stageInfo.title)}</h1>
+            <span className="gb-card-subtitle block mt-0.5">{tr("בחר שירות ונציג לך את הספקים המומלצים")}</span>
           </span>
         </div>
 
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[16px] font-extrabold m-0" style={{ color: "var(--text-primary)" }}>שירותים בתחום</h3>
-          <span className="text-[12px] font-semibold" style={{ color: "var(--text-secondary)" }}>{stageLoading ? "טוען…" : services.length + " קטגוריות"}</span>
+          <h3 className="text-[16px] font-extrabold m-0" style={{ color: "var(--text-primary)" }}>{tr("שירותים בתחום")}</h3>
+          <span className="text-[12px] font-semibold" style={{ color: "var(--text-secondary)" }}>{stageLoading ? tr("טוען…") : services.length + " " + tr("קטגוריות")}</span>
         </div>
 
-        {stageLoading ? <p className="p-6 text-center text-sm">טוען שירותים…</p> : stageError ? <div className="p-5 text-center"><p>לא ניתן לטעון את התחום כרגע.</p><button className="underline mt-2" onClick={() => setRetry(n => n+1)}>נסה שוב</button></div> : services.length === 0 ? (
+        {stageLoading ? <p className="p-6 text-center text-sm">{tr("טוען שירותים…")}</p> : stageError ? <div className="p-5 text-center"><p>{tr("לא ניתן לטעון את התחום כרגע.")}</p><button className="underline mt-2" onClick={() => setRetry(n => n+1)}>{tr("נסה שוב")}</button></div> : services.length === 0 ? (
           <div className="gb-category-card !h-auto !py-6 !cursor-default" style={{ pointerEvents: "none" }}>
-            <span className="gb-card-subtitle">שירותים יתווספו בקרוב בשלב זה</span>
+            <span className="gb-card-subtitle">{tr("שירותים יתווספו בקרוב בשלב זה")}</span>
           </div>
         ) : (
           <div className="categories-grid gb-nested-grid">
@@ -167,7 +169,7 @@ export default function CategoryStages() {
                 title={c.name}
                 iconSrc={premiumCategoryImage(c.id, c.name)}
                 count={c.count}
-                countUnit="ספקים"
+                countUnit={tr("ספקים")}
                 eager={i < 6}
                 onClick={() => navigate(`/resident/categories/${c.id}`)}
               />

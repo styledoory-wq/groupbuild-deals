@@ -1,3 +1,5 @@
+import { LanguageSelect } from "@/components/LanguageSelect";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useState, useLayoutEffect, useEffect, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Building2, Briefcase, Mail, ArrowLeft, User as UserIcon, MapPin, Phone, Lock, Eye, EyeOff, HelpCircle } from "lucide-react";
@@ -34,6 +36,7 @@ import {
 type Mode = "signin" | "signup";
 
 export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin"> } = {}) {
+  const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { setUser, projects } = useApp();
@@ -338,7 +341,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      toast.error("הזינו אימייל ואז לחצו 'שכחתי סיסמה'");
+      toast.error(tr("הזינו אימייל ואז לחצו 'שכחתי סיסמה'"));
       return;
     }
     setLoading(true);
@@ -347,7 +350,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
         redirectTo: `${getSiteOrigin()}/reset-password`,
       });
       if (error) throw error;
-      toast.success("שלחנו אליכם קישור לאיפוס סיסמה במייל");
+      toast.success(tr("שלחנו אליכם קישור לאיפוס סיסמה במייל"));
     } catch (err) {
       toast.error(translateAuthError(err));
     } finally {
@@ -358,17 +361,17 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (authSubmitting.current) return;
-    if (!email.trim()) { toast.error("יש להזין כתובת אימייל"); return; }
-    if (!password || password.length < 6) { toast.error("סיסמה חייבת להיות באורך של 6 תווים לפחות"); return; }
-    if (!fullName.trim()) { toast.error("יש להזין שם מלא"); return; }
-    if (role === "resident" && !city.trim()) { toast.error("יש להזין עיר"); return; }
-    if (role === "supplier" && !businessName.trim()) { toast.error("יש להזין שם עסק"); return; }
+    if (!email.trim()) { toast.error(tr("יש להזין כתובת אימייל")); return; }
+    if (!password || password.length < 6) { toast.error(tr("סיסמה חייבת להיות באורך של 6 תווים לפחות")); return; }
+    if (!fullName.trim()) { toast.error(tr("יש להזין שם מלא")); return; }
+    if (role === "resident" && !city.trim()) { toast.error(tr("יש להזין עיר")); return; }
+    if (role === "supplier" && !businessName.trim()) { toast.error(tr("יש להזין שם עסק")); return; }
     if (role === "supplier") {
       const digits = phone.replace(/\D/g, "");
-      if (digits.length < 9) { toast.error("יש להזין מספר טלפון תקין (לפחות 9 ספרות)"); return; }
+      if (digits.length < 9) { toast.error(tr("יש להזין מספר טלפון תקין (לפחות 9 ספרות)")); return; }
     }
     if (!termsAccepted) {
-      toast.error("יש לאשר את תנאי השימוש כדי להמשיך");
+      toast.error(tr("יש לאשר את תנאי השימוש כדי להמשיך"));
       return;
     }
     authSubmitting.current = true;
@@ -396,7 +399,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
       // Supabase returns a fake user (identities === []) when email is already registered.
       const identities = (data.user as { identities?: unknown[] } | null)?.identities;
       if (data.user && Array.isArray(identities) && identities.length === 0) {
-        toast.error("משתמש כבר רשום במערכת. נסה להתחבר או לאפס סיסמה.");
+        toast.error(tr("משתמש כבר רשום במערכת. נסה להתחבר או לאפס סיסמה."));
         setMode("signin");
         return;
       }
@@ -438,7 +441,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
       // If Supabase returned a live session (auto-confirm on) → go straight in.
       if (data.session) {
-        toast.success("נרשמת בהצלחה!");
+        toast.success(tr("נרשמת בהצלחה!"));
         // Residents keep their pre-auth destination (deal page, supplier page…);
         // suppliers must finish onboarding first — the returnUrl stays stored.
         const pending = role === "supplier" ? null : consumePendingReturnUrl();
@@ -446,7 +449,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
         return;
       }
 
-      toast.success("נרשמתם בהצלחה! שלחנו לך מייל אישור — בדוק את תיבת הדואר שלך");
+      toast.success(tr("נרשמתם בהצלחה! שלחנו לך מייל אישור — בדוק את תיבת הדואר שלך"));
     } catch (err) {
       const translated = translateAuthError(err);
       setAuthError(translated);
@@ -470,7 +473,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
   return (
     <div
-      dir="rtl"
+      dir={localeDir}
       className="auth-screen min-h-[100dvh] w-full flex justify-center text-[#1F2937] relative overflow-hidden"
       style={{ background: "linear-gradient(170deg, var(--page-bg) 0%, #DDE5E3 100%)" }}
     >
@@ -499,7 +502,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
       >
         {/* Brand header — clean logo, no badge */}
         {/* Back button — never leaves guests stranded inside auth. */}
-        <div className="pt-1 animate-fade-up">
+        <div className="pt-1 animate-fade-up flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
@@ -512,12 +515,12 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
               }
               navigate("/", { replace: true });
             }}
-            aria-label="חזרה"
+            aria-label={tr("חזרה")}
             className="inline-flex items-center gap-1.5 text-[#0E6B5A] text-[13px] font-semibold h-10 pr-2 pl-3 rounded-full hover:bg-[#0E6B5A]/8 transition-colors"
           >
             <ArrowRight className="h-4 w-4" />
-            חזרה
-          </button>
+            {tr("חזרה")}
+          </button><LanguageSelect compact />
         </div>
         <div className="pt-4 pb-2 animate-fade-up flex flex-col items-center text-center">
           <img
@@ -529,13 +532,13 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
           {lockedRole === "supplier" && (
             <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#0E6B5A]/10 px-3 py-1 text-[11px] font-bold text-[#0E6B5A] ring-1 ring-[#0E6B5A]/20">
               <Briefcase className="h-3 w-3" />
-              חשבון ספק
+              {tr("חשבון ספק")}
             </div>
           )}
           {lockedRole === "resident" && (
             <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3 py-1 text-[11px] font-bold text-[#2563EB] ring-1 ring-[#2563EB]/20">
               <Building2 className="h-3 w-3" />
-              חשבון דייר
+              {tr("חשבון דייר")}
             </div>
           )}
           <h1 className={cn(
@@ -543,20 +546,20 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
             lockedRole ? "mt-3" : "mt-8",
           )}>
             {lockedRole === "supplier"
-              ? (mode === "signin" ? "התחברות לחשבון ספק" : "פותחים חשבון ספק")
+              ? (mode === "signin" ? tr("התחברות לחשבון ספק") : tr("פותחים חשבון ספק"))
               : lockedRole === "resident"
-                ? (mode === "signin" ? "התחברות לחשבון דייר" : "פותחים חשבון דייר")
-                : (mode === "signin" ? "מתחברים לעסקאות טובות יותר" : "בואו נצא לדרך")}
+                ? (mode === "signin" ? tr("התחברות לחשבון דייר") : tr("פותחים חשבון דייר"))
+                : (mode === "signin" ? tr("מתחברים לעסקאות טובות יותר") : tr("בואו נצא לדרך"))}
           </h1>
           <div className="mt-3 h-[2px] w-10 rounded-full bg-[#0E6B5A]" />
           <p className="mt-3 text-[#5B6472] text-[13px] font-medium leading-relaxed max-w-[22rem]">
             {lockedRole === "supplier"
-              ? "הצטרף ל-GroupBuild וקבל פניות מפרויקטים ודיירים שמחפשים ספקים אמינים"
+              ? tr("הצטרף ל-GroupBuild וקבל פניות מפרויקטים ודיירים שמחפשים ספקים אמינים")
               : lockedRole === "resident"
-                ? "מצא הצעות משתלמות וחסוך יחד עם דיירים נוספים"
+                ? tr("מצא הצעות משתלמות וחסוך יחד עם דיירים נוספים")
                 : (mode === "signin"
-                    ? "דיירים וספקים מתחברים לפלטפורמה אחת ויוצרים כוח קנייה שחוסך כסף לכולם"
-                    : "פתחו חשבון בדקות ספורות והצטרפו לכוח הקנייה של הפרויקט שלכם")}
+                    ? tr("דיירים וספקים מתחברים לפלטפורמה אחת ויוצרים כוח קנייה שחוסך כסף לכולם")
+                    : tr("פתחו חשבון בדקות ספורות והצטרפו לכוח הקנייה של הפרויקט שלכם"))}
           </p>
         </div>
 
@@ -581,8 +584,8 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   enterKeyHint="next"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="כתובת מייל"
-                  dir="rtl"
+                  placeholder={tr("כתובת מייל")}
+                  dir={localeDir}
                   required
                   className={fieldInput}
                 />
@@ -595,15 +598,15 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   enterKeyHint="done"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="סיסמה"
+                  placeholder={tr("סיסמה")}
                   required
-                  dir="rtl"
+                  dir={localeDir}
                   className={cn(fieldInput, "pl-12")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "הסתר סיסמה" : "הצג סיסמה"}
+                  aria-label={showPassword ? tr("הסתר סיסמה") : tr("הצג סיסמה")}
                   className="absolute left-2 top-1/2 -translate-y-1/2 h-11 w-11 grid place-items-center rounded-full text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F0EEE7] active:scale-95 transition"
                 >
                   {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
@@ -617,7 +620,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   disabled={loading}
                   className="text-xs text-[#6B7280] hover:text-[#1F2937] transition-colors underline-offset-4 hover:underline"
                 >
-                  שכחתי סיסמה ›
+                  {tr("שכחתי סיסמה ›")}
                 </button>
               </div>
             </form>
@@ -627,7 +630,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
               {!effectiveLockedRole && (
               <div className="space-y-2">
                 <div className="flex items-center gap-2 px-1">
-                  <span className="text-[12px] font-bold tracking-wide text-[#6B7280] uppercase">בחר סוג חשבון</span>
+                  <span className="text-[12px] font-bold tracking-wide text-[#6B7280] uppercase">{tr("בחר סוג חשבון")}</span>
                   <div className="flex-1 h-px bg-[#ECEEF2]" />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -668,7 +671,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                 <Input
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="שם מלא"
+                  placeholder={tr("שם מלא")}
                   required
                   maxLength={60}
                   className={fieldInput}
@@ -682,7 +685,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                     <Input
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      placeholder="עיר"
+                      placeholder={tr("עיר")}
                       required
                       maxLength={40}
                       className={fieldInput}
@@ -696,7 +699,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                       className={cn(fieldInput, "appearance-none cursor-pointer")}
                       style={{ color: projectId ? "#1F2937" : "#9CA3AF" }}
                     >
-                      <option value="" style={{ color: "#1F2937" }}>פרויקט (אופציונלי)</option>
+                      <option value="" style={{ color: "#1F2937" }}>{tr("פרויקט (אופציונלי)")}</option>
                       {projects.map((p) => (
                         <option key={p.id} value={p.id} style={{ color: "#1F2937" }}>
                           {p.name} — {p.city}
@@ -714,7 +717,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                     <Input
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
-                      placeholder="שם העסק"
+                      placeholder={tr("שם העסק")}
                       required
                       maxLength={80}
                       className={fieldInput}
@@ -729,7 +732,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                       enterKeyHint="next"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="טלפון ליצירת קשר"
+                      placeholder={tr("טלפון ליצירת קשר")}
                       required
                       dir="ltr"
                       maxLength={20}
@@ -740,7 +743,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                     <Input
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                      placeholder="קוד הפניה (אופציונלי)"
+                      placeholder={tr("קוד הפניה (אופציונלי)")}
                       maxLength={32}
                       dir="ltr"
                       autoComplete="off"
@@ -759,8 +762,8 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   enterKeyHint="next"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="כתובת מייל"
-                  dir="rtl"
+                  placeholder={tr("כתובת מייל")}
+                  dir={localeDir}
                   required
                   className={fieldInput}
                 />
@@ -774,15 +777,15 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   enterKeyHint="done"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="סיסמה"
+                  placeholder={tr("סיסמה")}
                   required
-                  dir="rtl"
+                  dir={localeDir}
                   className={cn(fieldInput, "pl-12")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "הסתר סיסמה" : "הצג סיסמה"}
+                  aria-label={showPassword ? tr("הסתר סיסמה") : tr("הצג סיסמה")}
                   className="absolute left-2 top-1/2 -translate-y-1/2 h-11 w-11 grid place-items-center rounded-full text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F0EEE7] active:scale-95 transition"
                 >
                   {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
@@ -820,7 +823,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
               disabled={loading}
               className="w-full h-[56px] rounded-[14px] text-base flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(10,31,61,0.35)]"
             >
-              {loading ? "מתחבר…" : "המשך לחשבון שלי"}
+              {loading ? tr("מתחבר…") : tr("המשך לחשבון שלי")}
               <ArrowLeft className="h-4 w-4" />
             </Button>
           ) : (
@@ -830,7 +833,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
               disabled={loading || !termsAccepted}
               className="w-full h-[56px] rounded-[14px] text-base disabled:opacity-60 flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(10,31,61,0.35)]"
             >
-              {loading ? "נרשם…" : "פתחו את החשבון"}
+              {loading ? tr("נרשם…") : tr("פתחו את החשבון")}
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
@@ -881,7 +884,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   onClick={() => setMode("signup")}
                   className="font-bold text-[#0A5446] hover:text-[#0E6B5A] transition-colors underline-offset-4 hover:underline"
                 >
-                  הרשמה
+                  {tr("הרשמה")}
                 </button>
               </>
             ) : (
@@ -892,7 +895,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
                   onClick={() => setMode("signin")}
                   className="font-bold text-[#0A5446] hover:text-[#0E6B5A] transition-colors underline-offset-4 hover:underline"
                 >
-                  התחברות
+                  {tr("התחברות")}
                 </button>
               </>
             )}
@@ -905,7 +908,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
               className="flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#1F2937] transition-colors"
             >
               <HelpCircle className="h-3.5 w-3.5" />
-              איך זה עובד?
+              {tr("איך זה עובד?")}
 
             </Link>
           </div>
