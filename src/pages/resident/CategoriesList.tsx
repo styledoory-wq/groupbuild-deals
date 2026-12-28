@@ -1,5 +1,5 @@
 import "./catalog-reference.css";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
@@ -172,26 +172,6 @@ function emptyStagesByType(): Record<string, StageItem[]> {
 }
 
 export default function CategoriesList() {
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    const elements = [html, document.body, document.getElementById("root")].filter((el): el is HTMLElement => el !== null);
-    const saved = elements.map(el => ({el, background: el.style.backgroundColor}));
-    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const status = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-status-bar-style"]');
-    const previousTheme = theme?.content;
-    const previousStatus = status?.content;
-    html.classList.add("gb-catalog-immersive");
-    const emerald = getComputedStyle(html).getPropertyValue("--catalog-emerald").trim();
-    elements.forEach(el => { el.style.backgroundColor = emerald; });
-    if (theme) theme.content = emerald;
-    if (status) status.content = "black-translucent";
-    return () => {
-      html.classList.remove("gb-catalog-immersive");
-      saved.forEach(({el, background}) => { el.style.backgroundColor = background; });
-      if (theme && previousTheme != null) theme.content = previousTheme;
-      if (status && previousStatus != null) status.content = previousStatus;
-    };
-  }, []);
   const navigate = useNavigate();
   const { categories: appCategories } = useApp();
 
@@ -311,8 +291,20 @@ export default function CategoriesList() {
           className="gb-catalog-content mx-auto w-full max-w-[var(--app-max-w)]"
 
         >
-          <div className="gb-catalog-photo" aria-hidden />
-          <CategoryHeroSearch value={query} onChange={setQuery} />
+          <div className="gb-catalog-hero">
+            <div className="gb-catalog-photo" aria-hidden />
+            <CategoryHeroSearch value={query} onChange={setQuery} />
+            {!query.trim() && (<div className="gb-catalog-projects relative z-[1] flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
+                {PROJECT_TYPES.map((def) => (
+                  <ProjectTypeCircle
+                    key={def.id}
+                    def={def}
+                    selected={def.id === selectedProject}
+                    onSelect={() => setSelectedProject(def.id)}
+                  />
+                ))}
+              </div>)}
+          </div>
 
           {query.trim() ? (
             <div className="gb-catalog-results overflow-hidden">
@@ -352,18 +344,6 @@ export default function CategoriesList() {
             </div>
           ) : (
             <>
-              <div className="gb-catalog-projects relative z-[1] flex items-start justify-between gap-1.5 px-0.5 lg:max-w-xl lg:mx-auto">
-                {PROJECT_TYPES.map((def) => (
-                  <ProjectTypeCircle
-                    key={def.id}
-                    def={def}
-                    selected={def.id === selectedProject}
-                    onSelect={() => setSelectedProject(def.id)}
-                  />
-                ))}
-              </div>
-
-              <div className="gb-catalog-wave" aria-hidden />
               <section className="gb-catalog-section">
                 <div className="gb-catalog-heading mb-3 flex items-center justify-between">
                   <h2
@@ -421,7 +401,7 @@ export default function CategoriesList() {
                         <div key={s.key} className={`gb-catalog-stage gb-catalog-stage--realistic${wide ? " gb-catalog-turnkey" : ""}`}>
                           <PremiumCategoryTile
                             title={s.title}
-                            iconSrc={premiumStageImage(s.key)}
+                            iconSrc={wide ? "/assets/catalog-approved/house-floating.webp" : premiumStageImage(s.key)}
                             count={countsReady ? s.serviceCount : undefined}
                             subtitle={wide ? (countsReady && s.serviceCount === 0 ? "בקרוב · מענה כולל לפרויקט שלך" : "מענה כולל לפרויקט שלך") : undefined}
                             countUnit="קטגוריות"
