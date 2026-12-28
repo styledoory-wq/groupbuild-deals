@@ -2,17 +2,16 @@ import { Camera, CheckCircle2, ChevronLeft, Cloud, FileText, Files, FolderOpen, 
 import { documentMime, formatDocumentSize, mergeDocuments } from "@/lib/deviceDocuments";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-// A single material palette: warm ivory, muted forest green and a restrained champagne accent.
+// One consistent folder material; categories are distinguished by their icons and labels.
 const sage = { tint: "#f7f7f1", border: "#dedfd4", light: "#739582", dark: "#426b56", ink: "#244f3b" };
-const champagne = { tint: "#faf8f2", border: "#e1ded2", light: "#e1d4b7", dark: "#b8a783", ink: "#244f3b" };
 export const DOCUMENT_FOLDERS = [
   { value: "plans", label: "תוכניות בנייה", icon: PencilRuler, ...sage },
-  { value: "approvals", label: "אישורים", icon: CheckCircle2, ...champagne },
+  { value: "approvals", label: "אישורים", icon: CheckCircle2, ...sage },
   { value: "contracts", label: "חוזים", icon: FileText, ...sage },
-  { value: "photos", label: "תמונות", icon: Camera, ...champagne },
+  { value: "photos", label: "תמונות", icon: Camera, ...sage },
   { value: "general", label: "מסמכים כלליים", icon: FolderOpen, ...sage },
 ] as const;
-const ALL_FOLDER = { value: "all", label: "כל המסמכים", icon: Files, ...sage, tint: "#eff3ec", border: "#b9c9bc", light: "#527660", dark: "#2d5441" };
+const ALL_FOLDER = { value: "all", label: "כל המסמכים", icon: Files, ...sage };
 export type DocumentItem = ReturnType<typeof mergeDocuments>[number];
 export function folderForCategory(category: string) {
   return DOCUMENT_FOLDERS.some(f => f.value === category) ? category : "general";
@@ -32,7 +31,6 @@ export function DocumentFolderGrid({ docs, loading, incomplete, onOpen }: {
       const count = folder.value === "all" ? docs.length : docs.filter(doc => folderForCategory(doc.category) === folder.value).length;
       const Icon = folder.icon;
       const countText = loading && !count ? "טוען…" : incomplete && !count ? "לא זמין כרגע" : fileCount(count);
-      const aggregate = folder.value === "all";
       return <button key={folder.value} type="button" onClick={() => onOpen(folder.value)}
         className="group relative min-h-[139px] sm:min-h-[158px] lg:min-h-[170px] rounded-[20px] border px-4 pt-3.5 pb-3 lg:px-5 lg:pt-5 text-right flex flex-col items-start transition-[transform,box-shadow] active:scale-[0.98] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#31594b] focus-visible:ring-offset-2 overflow-hidden"
         style={{
@@ -46,11 +44,11 @@ export function DocumentFolderGrid({ docs, loading, incomplete, onOpen }: {
           <span className="absolute left-[10px] right-[9px] top-[5px] h-[18px] rounded-[4px] border border-white/65 bg-[#fdfbf4] shadow-sm -rotate-3"/>
           <span className="absolute inset-x-0 top-[16px] bottom-[1px] rounded-[9px] border border-white/30 shadow-[0_4px_6px_#1c352521,inset_0_1px_0_#ffffff50]" style={{ background: `linear-gradient(155deg,${folder.light},${folder.dark})` }}/>
           <span className="absolute inset-x-2 top-[20px] h-px bg-white/30 rounded-full"/>
-          <Icon size={25} strokeWidth={1.7} className="relative mt-[15px]" style={{color:folder.value === "approvals" || folder.value === "photos" ? "#325442" : "#fffdf8", filter: "drop-shadow(0 1px 1px #00000014)"}}/>
+          <Icon size={25} strokeWidth={1.7} className="relative mt-[15px]" style={{color:"#fffdf8", filter: "drop-shadow(0 1px 1px #00000014)"}}/>
         </span>
         <span className="text-[15px] sm:text-base leading-tight font-semibold" style={{color:folder.ink}}>{folder.label}</span>
         <span className="text-[12px] mt-1" style={{color:"#63756a"}}>{countText}</span>
-        <ChevronLeft size={17} strokeWidth={1.7} className="absolute left-3 bottom-4" style={{color:folder.ink, opacity:aggregate ? 1 : .65}} aria-hidden="true"/>
+        <ChevronLeft size={17} strokeWidth={1.7} className="absolute left-3 bottom-4" style={{color:folder.ink, opacity:.65}} aria-hidden="true"/>
       </button>;
     })}
   </section>;
@@ -72,11 +70,10 @@ export function DocumentFileList({ docs, loading, incomplete, searching, onOpen,
     {docs.map(item => {
       const mime = documentMime(item.file_name);
       const isImage = mime.startsWith("image/");
-      const isPdf = mime === "application/pdf";
       const ext = item.file_name.includes(".") ? item.file_name.split(".").pop()?.toUpperCase().slice(0, 5) : null;
       const Icon = isImage ? Image : FileText;
       // Visual type artwork only: no background PDF/image downloads or thumbnail cache.
-      const colors = { tint: isPdf ? "#f2ede1" : "#edf1eb", accent: "#527660", ink: "#31594b" };
+      const colors = { tint: "#edf1eb", accent: "#527660", ink: "#31594b" };
       return <article key={(item.cloud?"cloud:":"local:")+item.id} className="relative flex flex-col min-w-0 rounded-[19px] bg-[#fffdf8] border border-[#e2ded3] shadow-[0_4px_12px_#273d2910] overflow-hidden">
         <button type="button" onClick={()=>onOpen(item)}
           className="flex flex-col flex-1 min-w-0 w-full text-right p-2.5 pb-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#31594b]">
