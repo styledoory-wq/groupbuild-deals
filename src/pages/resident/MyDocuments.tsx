@@ -155,14 +155,14 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
   const localUsage = local.reduce((n,d) => n + d.file_size, 0);
   const cloudUsage = cloud.reduce((n,d) => n + (d.file_size || 0), 0);
   const incomplete = cloudError || localError;
-  return <div dir="rtl" className="mx-auto w-full max-w-3xl px-4 pt-4 pb-8 space-y-5">
-    <header className="flex items-center gap-3">
-      <button onClick={() => folder ? setFolder("", true) : navigate(-1)} aria-label={folder ? "חזרה לתיקיות" : "חזרה"} className="shrink-0 rounded-full border border-[#deded3] bg-[#fffdf8] w-10 h-10 grid place-items-center text-[#31594b]"><ArrowRight size={20}/></button>
+  return <div dir="rtl" className="mx-auto w-full max-w-3xl px-4 pt-4 pb-8 space-y-4">
+    <header className="flex items-center gap-2.5 rounded-[20px] px-3 py-4 border border-[#b8a16d]/60 bg-gradient-to-br from-[#315b47] to-[#193e2e] shadow-[0_5px_14px_#244a3a20] sm:px-5">
+      <button onClick={() => folder ? setFolder("", true) : navigate(-1)} aria-label={folder ? "חזרה לתיקיות" : "חזרה"} className="shrink-0 rounded-full border border-white/25 bg-white/10 w-9 h-9 grid place-items-center text-white"><ArrowRight size={20}/></button>
       <div className="min-w-0 flex-1">
-        <h1 className="text-[21px] font-bold leading-tight text-[#193e32]">{folder ? folderLabel(folder) : "המסמכים שלי"}</h1>
-        <p className="text-xs text-[#748075] mt-1">{loading && !docs.length ? "טוען…" : fileCount(folder ? visible.length : docs.length)}</p>
+        <h1 className="text-[20px] sm:text-[22px] font-bold leading-tight text-[#fffdf5]">{folder ? folderLabel(folder) : "המסמכים שלי"}</h1>
+        <p className="text-xs text-[#e1e8df] mt-1">{loading && !docs.length ? "טוען…" : fileCount(folder ? visible.length : docs.length)}</p>
       </div>
-      <button onClick={showAdd} className="shrink-0 flex items-center gap-1.5 rounded-xl bg-[#31594b] text-white text-sm font-semibold min-h-11 px-3.5 shadow-sm"><Plus size={19}/> חדש</button>
+      <button onClick={showAdd} className="shrink-0 flex items-center gap-1 rounded-xl bg-[#f0dfb8] text-[#234b39] text-sm font-semibold min-h-11 px-3 shadow-[0_2px_5px_#142e2440]"><Plus size={19}/> חדש</button>
     </header>
 
     <div className="flex items-center gap-2.5 bg-[#fffdf8] border border-[#e2ded3] rounded-xl px-3.5 min-h-12 shadow-sm">
@@ -173,14 +173,14 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
 
     {incomplete && <div className="rounded-xl border border-[#e2ded3] p-3 text-sm flex justify-between gap-2"><span>{cloudError?"מסמכי הענן אינם זמינים כרגע. ":""}{localError?"האחסון במכשיר אינו זמין.":""}</span><button className="underline shrink-0" onClick={()=>void reload()}>נסה שוב</button></div>}
     {!folder && !searching ? <>
-      <div className="flex items-center justify-between"><h2 className="font-semibold text-[#214536] text-[17px]">התיקיות שלי</h2></div>
+      <div className="flex items-center justify-between"><h2 className="font-semibold text-[#214536] text-[17px] border-r-[3px] border-[#bd9c5b] pr-2.5">התיקיות שלי</h2></div>
       <DocumentFolderGrid docs={docs} loading={loading} incomplete={incomplete} onOpen={setFolder}/>
     </> : <DocumentFileList docs={visible} loading={loading} incomplete={incomplete} searching={searching} onOpen={item=>void open(item)} onRemove={item=>void remove(item)} onAdd={showAdd}/>}
 
-    {!folder && !searching && <section aria-label="אחסון מסמכים" className="rounded-2xl bg-[#fffdf8] border border-[#e2ded3] p-4 space-y-3 shadow-sm">
+    {!folder && !searching && <section aria-label="אחסון מסמכים" className="rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#e9eee4] border border-[#d6ddce] p-4 space-y-3 shadow-sm">
       <h2 className="flex gap-2 items-center text-sm font-semibold text-[#31594b]"><HardDrive size={17}/> אחסון מסמכים</h2>
       <div className="flex items-center justify-between text-xs text-[#657568]"><span className="inline-flex gap-2 items-center"><Smartphone size={15}/> במכשיר</span><span dir="ltr" className="font-medium">{localError ? "—" : formatDocumentSize(localUsage)+" / 100 MB"}</span></div>
-      <div className="h-1.5 bg-[#e4e4db] rounded-full overflow-hidden" role="progressbar" aria-label="אחסון במכשיר" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(localUsage/DEVICE_LIMIT*100))}><div className="h-full rounded-full bg-[#31594b]" style={{width:Math.min(100,localUsage/DEVICE_LIMIT*100)+"%"}}/></div>
+      <div className="h-1.5 bg-[#e4e4db] rounded-full overflow-hidden" role="progressbar" aria-label="אחסון במכשיר" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(localUsage/DEVICE_LIMIT*100))}><div className="h-full rounded-full bg-gradient-to-l from-[#31594b] to-[#bca76e]" style={{width:Math.min(100,localUsage/DEVICE_LIMIT*100)+"%"}}/></div>
       <div className="flex items-center justify-between text-xs text-[#657568] border-t border-[#e9e8df] pt-2.5"><span className="inline-flex gap-2 items-center"><Cloud size={16}/> בענן</span><span dir="ltr" className="font-medium">{cloudError ? "—" : formatDocumentSize(cloudUsage)}</span></div>
     </section>}
 
