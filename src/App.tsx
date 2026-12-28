@@ -11,7 +11,6 @@ import { RouteTransition } from "@/components/layout/RouteTransition";
 import { SplashScreen } from "@/components/SplashScreen";
 import { preloadRoleRoutes } from "@/lib/routePreload";
 import { prefetchResidentTabs } from "@/lib/prefetchTabs";
-import { prefetchSupplierCatalog } from "@/lib/supplierCatalog";
 import { TermsAcceptanceGate } from "./components/terms/TermsAcceptanceGate";
 import { PreviewModeBanner } from "./components/PreviewModeBanner";
 import { GuestGateProvider } from "./hooks/useGuestGate";
@@ -89,11 +88,10 @@ const PreloadImportantRoutes = () => {
         preloadRoleRoutes("resident");
       }
       if (includesResidentRoutes && (!role || role === "resident")) {
-        void import("./pages/resident/DealDetail");
+        void import("./pages/resident/DealDetail").catch(() => {});
         prefetchResidentTabs();
-        prefetchSupplierCatalog();
       }
-    }, 40);
+    }, 400);
 
     return () => window.clearTimeout(warmTabs);
   }, [authReady, role]);
