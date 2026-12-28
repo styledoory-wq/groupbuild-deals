@@ -106,9 +106,6 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
     (async () => {
       if (!cachedSuppliers) setLoading(true);
       setLoadError(null);
-      const safety = window.setTimeout(() => {
-        if (!cancelled) setLoading(false);
-      }, 8000);
 
       try {
         const [list, areas] = await Promise.all([
@@ -125,7 +122,6 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
         setLoadError(err instanceof Error ? err.message : "שגיאה בטעינה");
         if (!cachedSuppliers) setSuppliers([]);
       } finally {
-        window.clearTimeout(safety);
         if (!cancelled) setLoading(false);
       }
     })();
