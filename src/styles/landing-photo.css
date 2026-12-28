@@ -14,7 +14,7 @@
 .gb-photo-brand img{width:32px;height:32px;object-fit:contain}
 .gb-photo-menu-button{display:grid;place-items:center;width:38px;height:44px;flex-shrink:0;color:var(--landing-ink);border-radius:12px}
 .gb-photo-auth{font-size:clamp(11px,3vw,14px);font-weight:700;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--landing-ink);color:white;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;box-shadow:0 5px 15px #20392c1a}
-.gb-photo-menu{position:absolute;top:calc(100% + 3px);right:16px;min-width:200px;background:#fffdf7;border:1px solid #d9d2c4;border-radius:16px;padding:6px;box-shadow:0 10px 25px #12382b26}
+.gb-photo-menu{position:absolute;top:calc(100% + 3px);inset-inline-start:16px;width:min(270px,calc(100vw - 32px));max-height:70vh;max-height:70dvh;overflow-y:auto;overscroll-behavior:contain;background:#fffdf7;border:1px solid #d9d2c4;border-radius:16px;padding:6px;box-shadow:0 10px 25px #12382b26}
 .gb-photo-menu a{display:block;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:600}
 .gb-photo-menu a:hover,.gb-photo-menu a:focus-visible{background:#e8eee6}
 .gb-photo-intro{text-align:center;max-width:720px;margin:-5px auto 0;padding:0 18px;position:relative;z-index:2}
@@ -40,3 +40,12 @@
 .gb-photo-secondary{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;color:#31594b;font-weight:650;font-size:14px}
 @media(min-width:760px){.gb-photo-scene{height:440px;border-radius:0 0 36px 36px}.gb-photo-header{padding:18px 32px}.gb-photo-brand img{height:40px;width:40px}.gb-photo-models{inset:56px 10% 0}.gb-photo-model--build{left:12%;width:48%;height:100%}.gb-photo-model--finished{right:10%;width:42%;height:85%}.gb-photo-model--business{width:60%;left:20%}.gb-photo-project-grid{gap:16px}.gb-photo-project{padding:10px 8px 16px}.gb-photo-project-section{margin-top:28px}.gb-photo-project strong{gap:5px}.gb-photo-header .gb-photo-auth{font-size:15px}.gb-photo-together{margin-top:40px}}
 @media(prefers-reduced-motion:reduce){.gb-photo-project{transition:none}}
+
+/* Keep the open menu above the hero copy, including inside the scene's stacking context. */
+.gb-photo-scene:has(.gb-photo-menu){z-index:3}
+.gb-photo-header__actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.gb-photo-language{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;direction:ltr;flex-shrink:0;min-width:47px;min-height:44px;padding:0 7px;border-radius:999px;border:1px solid #d6d9ca;background:#fffdf7;color:var(--landing-ink);font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer}
+.gb-photo-language select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.gb-photo-language:focus-within{outline:2px solid var(--landing-green);outline-offset:2px}
+@media(max-width:420px){.gb-photo-header{padding-inline:12px;gap:4px}.gb-photo-header__brand,.gb-photo-brand{gap:3px}.gb-photo-menu-button{width:34px}.gb-photo-brand img{width:27px;height:27px}.gb-photo-brand{font-size:13px}.gb-photo-header__actions{gap:5px}.gb-photo-header .gb-photo-auth{padding-inline:9px;font-size:11px;white-space:normal;text-align:center;line-height:1.2}.gb-photo-language{min-width:44px;padding-inline:5px;gap:3px}}
+@media(max-width:340px){.gb-photo-header{padding-inline:8px}.gb-photo-brand{font-size:12px}.gb-photo-brand img{width:24px;height:24px}.gb-photo-header .gb-photo-auth{padding-inline:7px;max-width:96px}.gb-photo-language{gap:2px;padding-inline:4px}}
