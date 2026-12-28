@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
-import { DEFAULT_CATALOG_ICON, premiumCategoryImage, catalogImageSrcSet } from "@/lib/premiumStageIcons";
+import { premiumCategoryImage } from "@/lib/premiumStageIcons";
+
+import { CatalogArtwork } from "./CatalogArtwork";
 
 type Props = {
   title: string;
@@ -41,22 +43,15 @@ export function PremiumCategoryTile({
       className={cn("gb-category-card", wide && "gb-card--wide", soon && "is-disabled", className)}
     >
       {
-        <img
+        <CatalogArtwork
           src={iconSrc || premiumCategoryImage(null, title)}
-          srcSet={catalogImageSrcSet(iconSrc || premiumCategoryImage(null, title))}
           sizes={wide ? "(min-width: 1024px) 360px, 180px" : "(min-width: 1024px) 340px, 180px"}
-          onError={(event) => {
-            const img = event.currentTarget;
-            img.removeAttribute("srcset");
-            if (img.getAttribute("src") !== DEFAULT_CATALOG_ICON) img.src = DEFAULT_CATALOG_ICON;
-          }}
           alt=""
           className={cn("gb-card-icon", wide && "gb-card-icon--lg")}
           width={wide ? 40 : 36}
           height={wide ? 40 : 36}
           draggable={false}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
+          eager={eager}
         />
       }
       <span className={wide ? "min-w-0 flex-1" : undefined}>
