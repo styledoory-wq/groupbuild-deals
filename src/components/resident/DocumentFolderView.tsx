@@ -1,5 +1,6 @@
-import { ArrowLeft, Camera, CheckCircle2, ChevronLeft, Cloud, FileText, Files, FolderOpen, Image, PencilRuler, SearchX, Smartphone, Trash2 } from "lucide-react";
+import { Camera, CheckCircle2, ChevronLeft, Cloud, FileText, Files, FolderOpen, Image, MoreHorizontal, PencilRuler, SearchX, Smartphone, Trash2 } from "lucide-react";
 import { documentMime, formatDocumentSize, mergeDocuments } from "@/lib/deviceDocuments";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export const DOCUMENT_FOLDERS = [
   { value: "plans", label: "תוכניות בנייה", icon: PencilRuler, tint: "#e0eadf", border: "#c9d9c9", light: "#639579", dark: "#286448", ink: "#244f3b" },
@@ -64,26 +65,48 @@ export function DocumentFileList({ docs, loading, incomplete, searching, onOpen,
       {!loading && !incomplete && !searching && <button onClick={onAdd} className="mt-3 text-[#31594b] text-sm font-semibold underline underline-offset-4">הוספת מסמך לתיקייה</button>}
     </div>;
   }
-  return <div className="space-y-2">
+  return <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="מסמכים בתיקייה">
     {docs.map(item => {
-      const icon = documentMime(item.file_name).startsWith("image/") ? Image : FileText;
-      const Icon = icon;
-      const ext = item.file_name.includes(".") ? item.file_name.split(".").pop()?.toUpperCase() : null;
-      return <div key={(item.cloud?"cloud:":"local:")+item.id} className="rounded-[16px] bg-[#fffdf8] border border-[#e2ded3] shadow-sm flex items-center gap-1.5 p-3">
-        <button className="flex items-center gap-3 min-w-0 flex-1 text-right" onClick={()=>onOpen(item)}>
-          <span className="shrink-0 w-11 h-12 rounded-xl bg-[#edf0e8] text-[#31594b] flex items-center justify-center flex-col gap-0.5"><Icon size={21} strokeWidth={1.7}/>{ext && <span className="text-[9px] font-semibold" dir="ltr">{ext.slice(0, 5)}</span>}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block break-words line-clamp-2 font-semibold text-[14px] leading-5 text-[#24382f]" dir="auto">{item.file_name}</span>
-            <span className="flex gap-x-2 gap-y-1 flex-wrap items-center mt-1.5 text-[11px] text-[#6d786f]">
-              {item.file_size != null && <span dir="ltr">{formatDocumentSize(item.file_size)}</span>}
-              {item.cloud && <span className="inline-flex gap-1 items-center"><Cloud size={13}/> בענן</span>}
-              {item.localId && <span className="inline-flex gap-1 items-center"><Smartphone size={13}/> במכשיר</span>}
+      const mime = documentMime(item.file_name);
+      const isImage = mime.startsWith("image/");
+      const isPdf = mime === "application/pdf";
+      const ext = item.file_name.includes(".") ? item.file_name.split(".").pop()?.toUpperCase().slice(0, 5) : null;
+      const Icon = isImage ? Image : FileText;
+      // Visual type artwork only: no background PDF/image downloads or thumbnail cache.
+      const colors = isPdf ? { tint: "#f3e4df", accent: "#a85e4d", ink: "#854639" }
+        : isImage ? { tint: "#e3eee5", accent: "#578369", ink: "#31594b" }
+        : { tint: "#e4edf2", accent: "#527f93", ink: "#365e70" };
+      return <article key={(item.cloud?"cloud:":"local:")+item.id} className="relative flex flex-col min-w-0 rounded-[19px] bg-[#fffdf8] border border-[#e2ded3] shadow-[0_4px_12px_#273d2910] overflow-hidden">
+        <button type="button" onClick={()=>onOpen(item)}
+          className="flex flex-col flex-1 min-w-0 w-full text-right p-2.5 pb-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#31594b]">
+          <span aria-hidden="true" className="relative w-full h-[108px] sm:h-[124px] rounded-[13px] flex justify-center items-center overflow-hidden"
+            style={{background: `linear-gradient(145deg,#fffdfa 5%,${colors.tint} 100%)`}}>
+            <span className="absolute bottom-3 w-[65px] h-2.5 rounded-full blur-md" style={{background:"rgba(34,59,43,.22)"}}/>
+            <span className="relative w-[55px] h-[75px] rounded-[5px] -rotate-6 bg-[#e5e3da] border border-[#d3d2c9] shadow-sm translate-x-[-5px]"/>
+            <span className="absolute w-[61px] h-[80px] rounded-[6px] bg-white border border-[#e3dfd4] shadow-[0_5px_10px_#39463822] flex flex-col items-center justify-center gap-1.5">
+              <span className="absolute top-0 left-0 w-4 h-4 rounded-br-[4px]" style={{background:colors.tint,clipPath:"polygon(0 0,100% 100%,0 100%)"}}/>
+              <Icon size={23} strokeWidth={1.5} style={{color:colors.ink}}/>
+              {ext && <span dir="ltr" className="text-[10px] tracking-wider font-bold rounded-[4px] px-1.5 py-0.5 text-white" style={{background:colors.accent}}>{ext}</span>}
+              <span className="w-7 h-[2px] rounded-full bg-[#e0e2dd]"/>
             </span>
           </span>
+          <span title={item.file_name} dir="auto" className="mt-3 block w-full min-h-[54px] line-clamp-3 break-words [overflow-wrap:anywhere] text-[13px] sm:text-[14px] leading-[18px] font-semibold text-[#24382f]">{item.file_name}</span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-[#66776c]">
+            {item.file_size != null && <span dir="ltr">{formatDocumentSize(item.file_size)}</span>}
+            {item.cloud && <span className="inline-flex gap-1 items-center"><Cloud size={13}/> בענן</span>}
+            {item.localId && <span className="inline-flex gap-1 items-center"><Smartphone size={13}/> במכשיר</span>}
+          </span>
+          <span className="w-full border-t border-[#edece3] mt-auto pt-2.5 flex items-center justify-between text-[12px] font-semibold text-[#31594b]"><span>פתיחת מסמך</span><ChevronLeft size={15} strokeWidth={1.8}/></span>
         </button>
-        <button onClick={()=>onRemove(item)} className="p-2.5 rounded-lg text-[#9e5650] hover:bg-[#f7e9e6]" aria-label={"מחיקת מסמך " + item.file_name}><Trash2 size={17} strokeWidth={1.7}/></button>
-        <ArrowLeft size={15} className="hidden sm:block text-[#91a096]" aria-hidden="true"/>
-      </div>;
+        <DropdownMenu dir="rtl">
+          <DropdownMenuTrigger asChild>
+            <button type="button" aria-label={"פעולות למסמך " + item.file_name} title="פעולות למסמך" className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#fffdf8]/95 shadow-sm border border-[#e3e3d8] grid place-items-center text-[#31594b]"><MoreHorizontal size={19}/></button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="z-[120] rounded-xl border-[#e2ded3] bg-[#fffdf8] text-right" sideOffset={5}>
+            <DropdownMenuItem onSelect={()=>onRemove(item)} className="text-[#9e5650] gap-2"><Trash2 size={16}/> מחיקת מסמך</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </article>;
     })}
   </div>;
 }
