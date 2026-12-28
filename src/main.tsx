@@ -18,6 +18,7 @@ import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { initNative } from "@/lib/nativeInit";
 import { registerServiceWorker } from "@/lib/registerSW";
 import { prefetchEntryHero } from "@/lib/prefetchEntryHero";
+import { waitForEntryStyles } from "@/lib/entryStyles";
 
 // Fire-and-forget — no-op on web, sets up keyboard handling on iOS/Android.
 initNative();
@@ -26,8 +27,15 @@ registerServiceWorker();
 // Start hero photo download before React paints the landing (avoids black→photo flash).
 void prefetchEntryHero();
 
-createRoot(document.getElementById("root")!).render(
-  <AppErrorBoundary>
-    <App />
-  </AppErrorBoundary>,
-);
+// Keep the visible static boot screen until styles are ready; never flash an
+// unstyled page, even during a cold mobile launch.
+void waitForEntryStyles().then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>,
+  );
+}).catch(() => {
+  const retry = document.getElementById("gb-entry-retry");
+  if (retry) retry.hidden = false;
+});

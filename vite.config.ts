@@ -92,6 +92,22 @@ function heroPreloadPlugin(appMode: string) {
   };
 }
 
+// Paint the inline boot screen while the entry stylesheet downloads.
+function entryStylePreloadPlugin(): Plugin {
+  return {
+    name: "gb-entry-style",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        return html.replace(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+\.css)"[^>]*>/g,
+          (tag, href: string) =>
+            `<link rel="preload" as="style" href="${href}" crossorigin>\n    ${tag.replace(/\s*\/?>$/, ` media="print" data-gb-entry-style onload="this.media='all'">`)}\n    <noscript>${tag}</noscript>`);
+      },
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => {
   await generateEmeraldIcons();
@@ -112,7 +128,7 @@ export default defineConfig(async ({ mode }) => {
         overlay: false,
       },
     },
-    plugins: [react(), heroPreloadPlugin(appMode), guidePagesPlugin(appMode), stripNativeAssetsPlugin(appMode), mode === "development" && componentTagger()].filter(Boolean),
+    plugins: [react(), heroPreloadPlugin(appMode), entryStylePreloadPlugin(), guidePagesPlugin(appMode), stripNativeAssetsPlugin(appMode), mode === "development" && componentTagger()].filter(Boolean),
     build: {
       outDir: profileOutDir,
       emptyOutDir: true,
