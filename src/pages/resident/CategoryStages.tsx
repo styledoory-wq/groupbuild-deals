@@ -7,19 +7,17 @@ import { ChevronLeft, ChevronRight, Home as HomeIcon } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PremiumCategoryTile } from "@/components/premium";
 import { useApp } from "@/store/AppStore";
-import { supabase } from "@/integrations/supabase/client";
-import { cachedQuery, getCachedValue } from "@/lib/clientCache";
+import { getCachedValue } from "@/lib/clientCache";
 import { PROJECT_TYPE_META, stageMeta, type ProjectType } from "@/lib/stageCatalog";
 import { premiumCategoryImage, premiumStageImage } from "@/lib/premiumStageIcons";
 import {
   loadCategoryProjectStages,
+  loadFullSuppliersCached,
   peekCategoryProjectStages,
   type StageRow,
 } from "@/lib/supplierCatalog";
 
 interface SupplierLite { id: string; categories: string[] }
-type SupplierRow = { id: string; categories: string[] | null };
-type SupplierCategoryRow = { supplier_id: string; category_id: string };
 
 function resolveStageCats(rows: StageRow[], type: ProjectType, stageKeyParam: string) {
   const forType = rows
@@ -47,65 +45,34 @@ export default function CategoryStages() {
   const [catIds, setCatIds] = useState<string[]>(() => seeded?.ids ?? []);
   const [resolvedStageKey, setResolvedStageKey] = useState<string>(seeded?.sk || stageKeyParam);
 
+  const [stageLoading, setStageLoading] = useState(!seeded);
+  const [stageError, setStageError] = useState(false);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const rows = await loadCategoryProjectStages();
-        if (cancelled) return;
-        const { sk, ids } = resolveStageCats(rows, type, stageKeyParam);
-        setResolvedStageKey(sk);
-        setCatIds(ids);
-      } catch {
-        let sk = stageKeyParam;
-        if (!sk) {
-          const { data: first } = await supabase
-            .from("category_project_stages")
-            .select("stage_key,display_order")
-            .eq("project_type", type)
-            .order("display_order", { ascending: true })
-            .limit(1);
-          sk = first?.[0]?.stage_key ?? "";
-        }
-        if (cancelled) return;
-        setResolvedStageKey(sk);
-        if (!sk) { setCatIds([]); return; }
-        const { data } = await supabase
-          .from("category_project_stages")
-          .select("category_id,display_order")
-          .eq("project_type", type)
-          .eq("stage_key", sk)
-          .order("display_order", { ascending: true });
-        if (cancelled) return;
-        setCatIds((data ?? []).map((r: { category_id: string }) => r.category_id));
-      }
-    })();
+    const cached = peekCategoryProjectStages();
+    if (cached) {
+      const { sk, ids } = resolveStageCats(cached, type, stageKeyParam);
+      setResolvedStageKey(sk); setCatIds(ids);
+    } else { setStageLoading(true); setCatIds([]); setResolvedStageKey(stageKeyParam); }
+    setStageError(false);
+    loadCategoryProjectStages().then(rows => {
+      if (cancelled) return;
+      const { sk, ids } = resolveStageCats(rows, type, stageKeyParam);
+      setResolvedStageKey(sk); setCatIds(ids);
+    }).catch(() => { if (!cancelled) setStageError(true); })
+      .finally(() => { if (!cancelled) setStageLoading(false); });
     return () => { cancelled = true; };
-  }, [type, stageKeyParam]);
+  }, [type, stageKeyParam, retry]);
 
   const cached = getCachedValue<SupplierLite[]>("categories:suppliers:v2", 5 * 60_000);
   const [suppliers, setSuppliers] = useState<SupplierLite[]>(() => cached ?? []);
-
+  const [countsReady, setCountsReady] = useState(!!cached);
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const data = await cachedQuery<SupplierLite[]>("categories:suppliers:v2", async () => {
-        const { data } = await supabase
-          .from("suppliers")
-          .select("id,categories")
-          .eq("is_active", true).eq("is_deleted", false)
-          .in("approval_status", ["approved", "active"]);
-        const rows = ((data ?? []) as SupplierRow[]).map((s) => ({ id: s.id, categories: s.categories ?? [] }));
-        const ids = rows.map((s) => s.id);
-        const { data: joins } = ids.length
-          ? await supabase.from("supplier_categories").select("supplier_id,category_id").in("supplier_id", ids)
-          : { data: [] };
-        const by: Record<string, string[]> = {};
-        ((joins ?? []) as SupplierCategoryRow[]).forEach((r) => { (by[r.supplier_id] ||= []).push(r.category_id); });
-        return rows.map((s) => ({ id: s.id, categories: by[s.id]?.length ? by[s.id] : s.categories }));
-      }, 5 * 60_000);
-      if (!cancelled) setSuppliers(data);
-    })();
+    loadFullSuppliersCached().then(rows => {
+      if (!cancelled) { setSuppliers(rows.map(r => ({ id: r.id, categories: r.categories || [] }))); setCountsReady(true); }
+    }).catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
@@ -125,10 +92,10 @@ export default function CategoryStages() {
       return [{
         id,
         name: c.name,
-        count: counts[id] ?? 0,
+        count: countsReady ? counts[id] ?? 0 : undefined,
       }];
     });
-  }, [catIds, categories, counts]);
+  }, [catIds, categories, counts, countsReady]);
 
   return (
     <div
@@ -184,10 +151,10 @@ export default function CategoryStages() {
 
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-[16px] font-extrabold m-0" style={{ color: "var(--text-primary)" }}>שירותים בתחום</h3>
-          <span className="text-[12px] font-semibold" style={{ color: "var(--text-secondary)" }}>{services.length} קטגוריות</span>
+          <span className="text-[12px] font-semibold" style={{ color: "var(--text-secondary)" }}>{stageLoading ? "טוען…" : services.length + " קטגוריות"}</span>
         </div>
 
-        {services.length === 0 ? (
+        {stageLoading ? <p className="p-6 text-center text-sm">טוען שירותים…</p> : stageError ? <div className="p-5 text-center"><p>לא ניתן לטעון את התחום כרגע.</p><button className="underline mt-2" onClick={() => setRetry(n => n+1)}>נסה שוב</button></div> : services.length === 0 ? (
           <div className="gb-category-card !h-auto !py-6 !cursor-default" style={{ pointerEvents: "none" }}>
             <span className="gb-card-subtitle">שירותים יתווספו בקרוב בשלב זה</span>
           </div>
