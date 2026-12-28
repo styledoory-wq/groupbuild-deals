@@ -13,6 +13,13 @@ describe("document folders", () => {
     fireEvent.click(screen.getByRole("button",{name:/תוכניות בנייה/}));
     expect(open).toHaveBeenCalledWith("plans");
   });
+  it("uses identical card and folder colors across all six folders", () => {
+    render(<DocumentFolderGrid docs={[]} loading={false} onOpen={vi.fn()}/>);
+    const buttons = screen.getAllByRole("button");
+    expect(new Set(buttons.map(b => b.style.background)).size).toBe(1);
+    expect(new Set(buttons.map(b => b.style.borderColor)).size).toBe(1);
+    expect(new Set(buttons.map(b => b.querySelector<HTMLElement>('span[aria-hidden="true"] > span')?.style.background)).size).toBe(1);
+  });
   it("keeps legacy categories discoverable in general documents", () => {
     expect(folderForCategory("legacy")).toBe("general");
     expect(folderForCategory("photos")).toBe("photos");
