@@ -11,6 +11,7 @@ import { BrandMark } from "@/components/BrandLogo";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { consumePendingReturnUrl } from "@/lib/returnUrl";
 import { withTimeout } from "@/lib/safeAsync";
+import { markPendingSignupNotice, requestPendingSignupNotice } from "@/lib/welcomeMail";
 
 type Role = "resident" | "supplier";
 
@@ -40,6 +41,7 @@ export default function Onboarding() {
   const [city, setCity] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [checking, setChecking] = useState(true);
   const [checkError, setCheckError] = useState(false);
   const [checkAttempt, setCheckAttempt] = useState(0);
@@ -95,6 +97,7 @@ export default function Onboarding() {
     if (role === "resident" && !city.trim()) { toast.error("יש להזין עיר"); return; }
     if (role === "supplier" && !businessName.trim()) { toast.error("יש להזין שם עסק"); return; }
 
+    if (!termsAccepted) { toast.error("יש לאשר את תנאי השימוש"); return; }
     submitting.current = true;
     setLoading(true);
     try {
@@ -112,13 +115,8 @@ export default function Onboarding() {
         terms_version: CURRENT_TERMS_VERSION,
       } as never).eq("id", userId).then(() => { /* ignore */ });
 
-      supabase.functions.invoke("notify-admin", {
-        body: {
-          event: role === "supplier" ? "new_supplier" : "new_resident",
-          title: role === "supplier" ? "ספק חדש נרשם" : "דייר חדש נרשם",
-          details: { full_name: fullName, email, city, business_name: businessName, role, via: "google", intent },
-        },
-      }).catch(() => { /* ignore */ });
+      markPendingSignupNotice(userId, role);
+      void requestPendingSignupNotice(userId, role);
 
       setUser({
         id: userId,
@@ -131,7 +129,7 @@ export default function Onboarding() {
 
       clearIntent();
       toast.success("הפרטים נשמרו");
-      navigate(role === "supplier" ? "/supplier" : "/resident");
+      navigate(role === "supplier" ? "/supplier/onboarding" : consumePendingReturnUrl() ?? "/resident");
     } catch (err) {
       console.error("[complete_onboarding] failed:", err);
       toast.error("לא התקבל אישור לסיום ההרשמה", {
@@ -386,9 +384,13 @@ export default function Onboarding() {
             </div>
           )}
 
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} required />
+            <span>קראתי ואני מסכים ל<a href={role === "supplier" ? "/terms/suppliers" : "/terms/residents"} target="_blank" rel="noopener noreferrer" className="text-[#0E6B5A] underline">תנאי השימוש</a></span>
+          </label>
           <Button
             type="submit"
-            disabled={loading}
+            disabled={loading || !termsAccepted}
             className="w-full h-[56px] rounded-[14px] text-[15px] font-bold bg-[#0E6B5A] hover:bg-[#0a5447] text-white shadow-[0_8px_20px_-10px_rgba(14,107,90,0.6)]"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "המשך"}

@@ -47,8 +47,10 @@ Deno.serve(async (req) => {
     // For a delayed signup notification, derive the identity and role from the
     // authenticated account rather than accepting browser-supplied contact data.
     let registrationKey: string | null = null;
-    if (body.registrationNotice) {
+    if (body.registrationNotice || ["new_resident", "new_supplier"].includes(body.event)) {
       if (auth.isServiceRole || !["new_resident", "new_supplier"].includes(body.event)) return json({ error: "invalid_registration_notice" }, 400);
+      const { data: verified, error: verifiedError } = await admin.auth.admin.getUserById(auth.userId);
+      if (verifiedError || !verified?.user?.email_confirmed_at) return json({ error: "registration_unconfirmed" }, 403);
       const expectedRole = body.event === "new_supplier" ? "supplier" : "resident";
       const [{ data: profile, error: profileError }, { data: role, error: roleError }] = await Promise.all([
         admin.from("profiles").select("full_name,email,phone,city,business_name,user_type,created_at").eq("id", auth.userId).eq("is_deleted", false).maybeSingle(),

@@ -14,6 +14,7 @@ import { useRegions } from "@/hooks/useRegions";
 import { STAGE_THEMES, type StageId } from "@/lib/designSystem";
 import { JOURNEYS, VALID_JOURNEY_IDS, type JourneyId } from "@/lib/journeys";
 import { toast } from "sonner";
+import { withTimeout } from "@/lib/safeAsync";
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, "שם קצר מדי").max(60),
@@ -31,6 +32,8 @@ export default function ResidentProfileEdit() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,40 +56,52 @@ export default function ResidentProfileEdit() {
   );
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true); setLoadError(false);
     (async () => {
-      const { data: session } = await supabase.auth.getSession();
-      const uid = session.session?.user?.id;
-      const sessionEmail = session.session?.user?.email ?? "";
-      if (!uid) {
-        navigate("/", { replace: true });
-        return;
-      }
-      const { data } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
-      if (data) {
-        setFullName(data.full_name ?? "");
-        setPhone(data.phone ?? "");
-        setEmail(sessionEmail);
-        setOriginalEmail(sessionEmail);
-        setRegionSlug(data.region ?? "");
-        setCity(data.city ?? "");
-        setAddress(data.address ?? "");
-        setProjectId(data.project_id ?? "");
-        const validIds = STAGE_THEMES.map((s) => s.id) as string[];
-        const cs = (data as { current_stage?: string | null }).current_stage ?? "planning";
-        setCurrentStage((validIds.includes(cs) ? cs : "planning") as StageId);
-        const jr = (data as { journey?: string | null }).journey ?? "new_build";
-        setJourney((VALID_JOURNEY_IDS.includes(jr as JourneyId) ? jr : "new_build") as JourneyId);
-        const np = (data.notification_prefs as { email?: boolean; push?: boolean; sms?: boolean } | null) ?? {};
-        setNotifEmail(np.email ?? true);
-        setNotifPush(np.push ?? true);
-        setNotifSms(np.sms ?? false);
-      }
-      setLoading(false);
+      try {
+        const { data: session, error: sessionError } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות", 10000);
+        if (sessionError) throw sessionError;
+        if (cancelled) return;
+        const uid = session.session?.user?.id;
+        const sessionEmail = session.session?.user?.email ?? "";
+        if (!uid) {
+          navigate("/", { replace: true });
+          return;
+        }
+        const { data, error } = await withTimeout(supabase.from("profiles").select("*").eq("id", uid).maybeSingle(), "טעינת פרופיל", 10000);
+        if (error || !data) throw error ?? new Error("לא נמצא פרופיל");
+        if (cancelled) return;
+        if (data) {
+          setFullName(data.full_name ?? "");
+          setPhone(data.phone ?? "");
+          setEmail(sessionEmail);
+          setOriginalEmail(sessionEmail);
+          setRegionSlug(data.region ?? "");
+          setCity(data.city ?? "");
+          setAddress(data.address ?? "");
+          setProjectId(data.project_id ?? "");
+          const validIds = STAGE_THEMES.map((s) => s.id) as string[];
+          const cs = (data as { current_stage?: string | null }).current_stage ?? "planning";
+          setCurrentStage((validIds.includes(cs) ? cs : "planning") as StageId);
+          const jr = (data as { journey?: string | null }).journey ?? "new_build";
+          setJourney((VALID_JOURNEY_IDS.includes(jr as JourneyId) ? jr : "new_build") as JourneyId);
+          const np = (data.notification_prefs as { email?: boolean; push?: boolean; sms?: boolean } | null) ?? {};
+          setNotifEmail(np.email ?? true);
+          setNotifPush(np.push ?? true);
+          setNotifSms(np.sms ?? false);
+        }
+      } catch (err) {
+        console.warn("[resident-profile] load failed", err);
+        if (!cancelled) setLoadError(true);
+      } finally { if (!cancelled) setLoading(false); }
     })();
-  }, [navigate]);
+    return () => { cancelled = true; };
+  }, [navigate, loadAttempt]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || loading || loadError) return;
     const parsed = profileSchema.safeParse({
       full_name: fullName,
       phone,
@@ -105,7 +120,7 @@ export default function ResidentProfileEdit() {
       const uid = session.session?.user?.id;
       if (!uid) throw new Error("לא מחובר");
 
-      const { error: profErr } = await supabase
+      const { data: saved, error: profErr } = await withTimeout(supabase
         .from("profiles")
         .update({
           full_name: fullName.trim(),
@@ -118,8 +133,8 @@ export default function ResidentProfileEdit() {
           journey,
           notification_prefs: { email: notifEmail, push: notifPush, sms: notifSms },
         })
-        .eq("id", uid);
-      if (profErr) throw profErr;
+        .eq("id", uid).select("id").single(), "שמירת פרופיל", 15000);
+      if (profErr || saved?.id !== uid) throw profErr ?? new Error("לא התקבל אישור לשמירה");
 
       // Optional email change — Supabase will send a verification mail
       if (email.trim().toLowerCase() !== originalEmail.toLowerCase()) {
@@ -150,6 +165,10 @@ export default function ResidentProfileEdit() {
   const currentRegion = regions.find((r) => r.slug === regionSlug);
   const cityOptions = currentRegion ? citiesByRegion(currentRegion.id) : [];
   const allCityNames = cities.map((c) => c.name_he).sort();
+
+  if (loadError) {
+    return <MobileShell><BackHeader title="עריכת פרופיל" /><div dir="rtl" className="p-8 text-center space-y-3"><h2 className="text-lg font-bold">לא הצלחנו לטעון את הפרופיל</h2><p className="text-sm text-muted-foreground">הנתונים הקיימים לא שונו. בדקו את החיבור ונסו שוב.</p><Button onClick={() => setLoadAttempt(n => n + 1)}>ניסיון נוסף</Button></div></MobileShell>;
+  }
 
   if (loading) {
     return (

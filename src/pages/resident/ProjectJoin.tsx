@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "@/store/AppStore";
 import { acceptInvitationToken } from "@/lib/projectClient";
+import { setPendingReturnUrl } from "@/lib/returnUrl";
+import { withTimeout } from "@/lib/safeAsync";
 import { Users, Check, AlertCircle } from "lucide-react";
 
 export default function ProjectJoin() {
@@ -14,14 +16,15 @@ export default function ProjectJoin() {
   useEffect(() => {
     if (!authReady) return;
     if (!user) {
-      // preserve intended target through the auth flow
-      try { sessionStorage.setItem("gb:pm:pendingInvite", token || ""); } catch { /* The next URL also preserves the invite if storage is unavailable. */ }
-      navigate(`/auth?next=${encodeURIComponent(`/project/join/${token || ""}`)}`, { replace: true });
+      const target = `/project/join/${token || ""}`;
+      setPendingReturnUrl(target);
+      navigate(`/auth/resident?returnUrl=${encodeURIComponent(target)}`, { replace: true });
       return;
     }
-    if (!token || status !== "idle") return;
+    if (status !== "idle") return;
+    if (!token) { setStatus("error"); setError("קישור ההזמנה לא קיים"); return; }
     setStatus("working");
-    acceptInvitationToken(token)
+    withTimeout(acceptInvitationToken(token), "הצטרפות לפרויקט", 10000)
       .then(() => {
         setStatus("done");
         setTimeout(() => navigate("/resident/project-management", { replace: true }), 900);
@@ -31,7 +34,9 @@ export default function ProjectJoin() {
         const msg = String(e?.message || e);
         if (msg.includes("expired")) setError("קישור ההזמנה פג תוקף");
         else if (msg.includes("not_found")) setError("קישור ההזמנה לא קיים");
-        else setError("לא הצלחנו לצרף אותך לפרויקט");
+        else if (msg.includes("identity_mismatch")) setError("ההזמנה מיועדת לחשבון אחר");
+        else if (msg.includes("not_authorized")) setError("יש להתחבר עם חשבון דייר");
+        else setError("לא הצלחנו לצרף אותך לפרויקט. בדקו את החיבור ונסו שוב.");
       });
   }, [authReady, user, token, status, navigate]);
 
@@ -52,12 +57,15 @@ export default function ProjectJoin() {
           {status === "error" ? error : status === "done" ? "מעביר אותך לניהול הפרויקט..." : "רק רגע"}
         </p>
         {status === "error" && (
+          <div className="space-y-2">
+          <button onClick={() => { setError(""); setStatus("idle"); }} className="mt-5 w-full py-3 rounded-xl border border-[#0E6B5A] text-[#0E6B5A] font-bold text-[13.5px]">ניסיון נוסף</button>
           <button
             onClick={() => navigate("/resident")}
             className="mt-5 w-full py-3 rounded-xl bg-[#0E6B5A] text-white font-bold text-[13.5px]"
           >
             חזרה לדף הבית
           </button>
+          </div>
         )}
       </div>
     </div>

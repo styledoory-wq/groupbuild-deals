@@ -161,7 +161,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
       resolvedRole === "resident" &&
       (profile as { onboarding_completed?: boolean } | null)?.onboarding_completed
     ) {
-      navigate("/supplier/onboarding");
+      navigate("/onboarding?conflict=resident-vs-supplier");
       return;
     }
 
@@ -193,7 +193,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
       return;
     }
 
-    const returnUrl = searchParams.get("returnUrl") ?? searchParams.get("redirect") ?? searchParams.get("return");
+    const returnUrl = searchParams.get("returnUrl") ?? searchParams.get("redirect") ?? searchParams.get("return") ?? searchParams.get("next");
     const storedReturn = consumePendingReturnUrl();
     const target = (returnUrl && isSafeReturnUrl(returnUrl)) ? returnUrl : storedReturn;
     if (target) { navigate(target, { replace: true }); return; }
@@ -503,7 +503,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
             type="button"
             onClick={() => {
               const stored = peekPendingReturnUrl();
-              const q = searchParams.get("returnUrl") ?? searchParams.get("redirect") ?? searchParams.get("return");
+              const q = searchParams.get("returnUrl") ?? searchParams.get("redirect") ?? searchParams.get("return") ?? searchParams.get("next");
               const target = (q && isSafeReturnUrl(q)) ? q : stored;
               if (target) { navigate(target); return; }
               if (window.history.length > 1) {
