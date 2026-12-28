@@ -14,7 +14,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(Promise.all([self.clients.claim(), self.registration.navigationPreload?.enable().catch(() => {})]));
 });
 
 // ---- Push handler ----
@@ -122,6 +122,15 @@ async function trimCache(cacheName, maxItems) {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  // Start the real navigation in parallel with worker wake-up. Do not cache
+  // HTML, user sessions, or API responses; always load the current version.
+  if (req.mode === "navigate" && new URL(req.url).origin === self.location.origin) {
+    event.respondWith((async () => {
+      const preloaded = await Promise.resolve(event.preloadResponse).catch(() => undefined);
+      return preloaded || fetch(req);
+    })());
+    return;
+  }
   // Only static public artwork; no user documents or API requests.
   if (isPublicArtwork(req.url)) {
     const cached = caches.open(CATALOG_CACHE).then(cache => cache.match(req)).catch(() => undefined);
