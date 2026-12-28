@@ -63,7 +63,7 @@ export default function Gateway() {
         }}
       >
         <div className="flex justify-end"><LanguageSelect compact /></div>
-        <div className="pt-4 pb-2 flex flex-col items-center text-center animate-fade-up">
+        <div className="pt-4 pb-2 flex flex-col items-center text-center">
           <BrandMark className="h-24 w-auto" />
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold leading-tight tracking-tight text-[#0B1220]">
             {tr("ברוכים הבאים ל־GroupBuild")}
@@ -75,14 +75,14 @@ export default function Gateway() {
         </div>
 
         {/* Global public search — SEO + user acquisition */}
-        <div className="mt-4 mb-2 animate-fade-up relative z-30">
+        <div className="mt-4 mb-2 relative z-30">
           <GlobalSearchBar variant="hero" />
           <p className="mt-2 text-center text-[11.5px] text-[#6B7280]">
             {tr("מנוע חיפוש חופשי — קטגוריות, ספקים וערים. אין צורך בהרשמה.")}
           </p>
         </div>
 
-        <div className="flex-1 flex flex-col justify-center py-10 gap-4 animate-fade-up">
+        <div className="flex-1 flex flex-col justify-center py-10 gap-4">
           <GatewayCard
             to="/residents"
             title={tr("אני דייר / ועד בית")}
