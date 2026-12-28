@@ -10,7 +10,7 @@ const SPLASH_SHOWN_KEY = "gb:splash-shown";
  */
 export function SplashScreen({ ready, minDurationMs = 480 }: { ready: boolean; minDurationMs?: number }) {
   const alreadyShown = useRef<boolean>(
-    typeof window !== "undefined" && sessionStorage.getItem(SPLASH_SHOWN_KEY) === "1",
+    (() => { try { return typeof window !== "undefined" && sessionStorage.getItem(SPLASH_SHOWN_KEY) === "1"; } catch { return false; } })(),
   );
 
   const [minElapsed, setMinElapsed] = useState(alreadyShown.current);

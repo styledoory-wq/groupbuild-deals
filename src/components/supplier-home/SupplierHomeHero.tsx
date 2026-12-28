@@ -1,6 +1,7 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { BriefcaseBusiness } from "lucide-react";
+import { LandingArtwork } from "@/components/marketing/LandingArtwork";
 import { LandingPhotoHeader } from "@/components/marketing/LandingPhotoHeader";
 import "@/styles/landing-photo.css";
 
@@ -12,8 +13,8 @@ export function SupplierHomeHero({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="gb-photo-landing gb-photo-landing--business" dir={localeDir}>
       <div className="gb-photo-scene">
-        <img className="gb-photo-backdrop" src="/marketing/supplier-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
-        <div className="gb-photo-models" aria-hidden="true"><img className="gb-photo-model gb-photo-model--business" src="/assets/catalog-approved/business-floating.webp" alt="" width="480" height="480" /></div>
+        <LandingArtwork className="gb-photo-backdrop" src="/marketing/supplier-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
+        <div className="gb-photo-models" aria-hidden="true"><LandingArtwork className="gb-photo-model gb-photo-model--business" src="/assets/catalog-approved/business-floating.webp" fetchPriority="high" alt="" width="480" height="480" /></div>
         <LandingPhotoHeader signedIn={signedIn} role="supplier" onIntent={setSupplierIntent} />
       </div>
       <div className="gb-photo-intro">

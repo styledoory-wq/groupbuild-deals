@@ -2,7 +2,9 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { GlobalSearchBar } from "@/components/public/GlobalSearchBar";
+import { LandingArtwork } from "@/components/marketing/LandingArtwork";
 import { LandingPhotoHeader } from "@/components/marketing/LandingPhotoHeader";
+import { preloadRoute } from "@/lib/routePreload";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 import "@/styles/landing-photo.css";
 
@@ -20,10 +22,10 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="gb-photo-landing" dir={localeDir}>
       <div className="gb-photo-scene">
-        <img className="gb-photo-backdrop" src="/marketing/resident-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
+        <LandingArtwork className="gb-photo-backdrop" src="/marketing/resident-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
         <div className="gb-photo-models" aria-hidden="true">
-          <img className="gb-photo-model gb-photo-model--finished" src="/assets/catalog-approved/house-floating.webp" alt="" width="480" height="480" />
-          <img className="gb-photo-model gb-photo-model--build" src={PROJECT_ARTWORK.new} alt="" width="480" height="480" />
+          <LandingArtwork className="gb-photo-model gb-photo-model--finished" src="/assets/catalog-approved/house-floating.webp" alt="" width="480" height="480" />
+          <LandingArtwork className="gb-photo-model gb-photo-model--build" src={PROJECT_ARTWORK.new} fetchPriority="high" alt="" width="480" height="480" />
         </div>
         <LandingPhotoHeader signedIn={signedIn} role="resident" onIntent={setResidentIntent} />
       </div>
@@ -36,8 +38,8 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         <h2>{tr("מה הפרויקט שלכם?")}</h2>
         <div className="gb-photo-project-grid">
           {projects.map(p => (
-            <Link key={p.id} to="/categories" onClick={() => { try { localStorage.setItem("gb:projectType", p.id); } catch { /* unavailable storage */ } }} className="gb-photo-project">
-              <img src={PROJECT_ARTWORK[p.id]} alt="" width={480} height={480} decoding="async" />
+            <Link key={p.id} to="/categories" onPointerDown={() => preloadRoute("/categories")} onFocus={() => preloadRoute("/categories")} onMouseEnter={() => preloadRoute("/categories")} onClick={() => { try { localStorage.setItem("gb:projectType", p.id); } catch { /* unavailable storage */ } }} className="gb-photo-project">
+              <LandingArtwork src={PROJECT_ARTWORK[p.id]} alt="" width={480} height={480} decoding="async" />
               <strong>{tr(p.title)}<ChevronLeft size={16} aria-hidden="true" /></strong>
             </Link>
           ))}

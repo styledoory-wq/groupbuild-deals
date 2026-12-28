@@ -33,7 +33,7 @@ export default function Gateway() {
 
   // Logged-in users redirect — keep a soft shell instead of a blank wait.
   if (user) {
-    return <div style={{ minHeight: "100dvh", background: "var(--page-bg)" }} aria-hidden />;
+    return <div role="status" className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 text-[#153e30]" style={{background:"var(--page-bg)"}}><span className="h-6 w-6 animate-spin rounded-full border-2 border-[#dce4db] border-t-[#31594b]" aria-hidden="true"/><span className="text-sm">{tr("טוען…")}</span></div>;
   }
   // Guests (and still-checking auth) see the chooser immediately.
 
