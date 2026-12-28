@@ -1,3 +1,4 @@
+import { ResidentMotionScene } from "./ResidentMotion";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 
@@ -15,7 +16,10 @@ export function WhatIsSection() {
             <li>{tr("ניהול הפרויקט, תקציב ומסמכים")}</li>
           </ul>
         </div>
-        <img src={PROJECT_ARTWORK.reno} alt="" width={480} height={480} loading="lazy" className="w-full max-h-44 sm:max-h-64 object-contain mt-3 sm:mt-0" />
+        <div className="gb-motion-renovation-art" aria-hidden="true">
+          <img src={PROJECT_ARTWORK.reno} alt="" width={480} height={480} loading="lazy" />
+          <ResidentMotionScene scene="renovation" />
+        </div>
       </div>
     </section>
   );

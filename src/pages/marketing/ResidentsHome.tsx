@@ -12,6 +12,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
 import { HomeDealSkeletonList } from "@/components/ui/HomeDealSkeleton";
 import { LandingSafeTop } from "@/components/marketing/LandingSafeTop";
+import { ResidentMotionProvider } from "@/components/resident-home/ResidentMotion";
 import { ResidentHomeHero } from "@/components/resident-home/ResidentHomeHero";
 import { WhatIsSection } from "@/components/resident-home/WhatIsSection";
 import { HowItWorksSection } from "@/components/resident-home/HowItWorksSection";
@@ -59,10 +60,11 @@ export default function ResidentsHome() {
         className="relative w-full max-w-[1200px] flex flex-col"
         style={{ paddingBottom: IS_WEB_BUILD ? "calc(env(safe-area-inset-bottom) + 24px)" : "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
-        <ResidentHomeHero signedIn={signedIn} />
-
-        <WhatIsSection />
-        <HowItWorksSection />
+        <ResidentMotionProvider>
+          <ResidentHomeHero signedIn={signedIn} />
+          <WhatIsSection />
+          <HowItWorksSection />
+        </ResidentMotionProvider>
         <BenefitsSection />
         <ResidentHomeCta signedIn={signedIn} />
 

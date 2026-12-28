@@ -1,0 +1,42 @@
+/* Decorative sprite scenes, isolated from layout and navigation. */
+.gb-motion-scene { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; direction:ltr; }
+.gb-motion-person { position:absolute; left:0; bottom:var(--floor,5%); width:var(--h,62px); height:var(--h,62px); transform:translate3d(calc(var(--from,0px) - 50%),0,0); visibility:hidden; }
+.gb-motion-person::before,.gb-motion-person::after { content:""; position:absolute; inset:0; background-repeat:no-repeat; background-size:1200% 100%; background-position:0% 50%; }
+.gb-motion-person::before { background-image:var(--walk); }
+.gb-motion-person::after { background-image:var(--action); opacity:0; }
+.gb-motion-person[data-walk=crew] { --walk:url("/assets/resident-motion/walk-crew.webp"); }
+.gb-motion-person[data-walk=man] { --walk:url("/assets/resident-motion/walk-man.webp"); }
+.gb-motion-person[data-walk=woman] { --walk:url("/assets/resident-motion/walk-woman.webp"); }
+.gb-motion-person[data-action=plan] { --action:url("/assets/resident-motion/action-plan.webp"); --action-duration:1440ms; }
+.gb-motion-person[data-action=paint] { --action:url("/assets/resident-motion/action-paint.webp"); --action-duration:1320ms; }
+.gb-motion-person[data-action=talk-man] { --action:url("/assets/resident-motion/action-talk-man.webp"); --action-duration:1680ms; }
+.gb-motion-person[data-action=talk-woman] { --action:url("/assets/resident-motion/action-talk-woman.webp"); --action-duration:1880ms; }
+.gb-motion-person--worker { --h:clamp(47px,12vw,88px); --floor:4%; }
+.gb-motion-scene--hero .gb-motion-person:not(.gb-motion-person--worker) { --h:clamp(36px,10.6vw,77px); }
+.gb-motion-scene--hero .gb-motion-person--middle { --h:clamp(32px,9.2vw,69px); --floor:7.5%; --action-duration:1930ms; filter:hue-rotate(38deg) saturate(.66); }
+.gb-motion-person--right { --floor:5.5%; }
+.gb-motion-scene--renovation .gb-motion-person { --h:68px; --floor:5%; }
+.gb-motion-scene--neighbors .gb-motion-person { --h:62px; --floor:6%; }
+.gb-motion-scene[data-started=true] .gb-motion-person { visibility:visible; animation:gb-motion-approach var(--duration,4s) linear both; }
+.gb-motion-scene[data-started=true] .gb-motion-person::before { animation:gb-motion-frames 1080ms steps(12,end) infinite,gb-motion-exit 180ms linear var(--duration,4s) both; }
+.gb-motion-scene[data-started=true] .gb-motion-person::after { animation:gb-motion-frames var(--action-duration,1440ms) steps(12,end) var(--duration,4s) infinite,gb-motion-enter 180ms linear var(--duration,4s) both; }
+.gb-motion-scene[data-paused=true] .gb-motion-person,.gb-motion-scene[data-paused=true] .gb-motion-person::before,.gb-motion-scene[data-paused=true] .gb-motion-person::after { animation-play-state:paused; }
+@keyframes gb-motion-approach { from {transform:translate3d(calc(var(--from) - 50%),0,0)} to {transform:translate3d(calc(var(--to) - 50%),0,0)} }
+@keyframes gb-motion-frames { from {background-position:0% 50%} to {background-position:109.0909% 50%} }
+@keyframes gb-motion-exit { from {opacity:1} to {opacity:0} }
+@keyframes gb-motion-enter { from {opacity:0} to {opacity:1} }
+.gb-motion-toggle { position:absolute; z-index:4; bottom:8px; inset-inline-end:12px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #d9ded4; border-radius:50%; background:#fffdf5e8; color:#31594b; }
+.gb-motion-toggle:focus-visible { outline:2px solid #31594b; outline-offset:2px; }
+.gb-motion-renovation-art,.gb-motion-neighbors-art { position:relative; width:min(100%,400px); height:240px; margin:8px auto 0; }
+.gb-motion-renovation-art img,.gb-motion-neighbors-art img { width:100%; height:100%; object-fit:contain; }
+@media(min-width:760px) { .gb-motion-scene--hero { inset-inline:10%; } }
+@media(prefers-reduced-motion:reduce) {
+  .gb-motion-toggle { display:none; }
+  .gb-motion-scene[data-started=true] .gb-motion-person { animation:none; transform:translate3d(calc(var(--to) - 50%),0,0); }
+  .gb-motion-scene[data-started=true] .gb-motion-person::before { animation:none; opacity:0; }
+  .gb-motion-scene[data-started=true] .gb-motion-person::after { animation:none; opacity:1; }
+}
+@media(min-width:640px) {
+  .gb-motion-neighbors-art { height:160px; margin-top:0; }
+  .gb-motion-scene--neighbors .gb-motion-person { --h:46px; }
+}

@@ -1,3 +1,4 @@
+import { ResidentMotionScene, ResidentMotionToggle } from "./ResidentMotion";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
@@ -26,6 +27,8 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
           <LandingArtwork className="gb-photo-model gb-photo-model--finished" src="/assets/catalog-approved/house-floating.webp" alt="" width="480" height="480" />
           <LandingArtwork className="gb-photo-model gb-photo-model--build" src={PROJECT_ARTWORK.new} fetchPriority="high" alt="" width="480" height="480" />
         </div>
+        <ResidentMotionScene scene="hero" />
+        <ResidentMotionToggle />
         <LandingPhotoHeader signedIn={signedIn} role="resident" onIntent={setResidentIntent} />
       </div>
       <div className="gb-photo-intro">
