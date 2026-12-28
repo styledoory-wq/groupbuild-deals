@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Cloud, HardDrive, Loader2, Plus, Search, Smartphone, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -125,10 +125,7 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
       void reload();
     } }
   };
-  const open = async (item: Item) => {
-    const token = ++previewSeq.current;
-    setPreview({ item, token, blob: null, error: false });
-    try {
+  const loadDocumentBlob = useCallback(async (item: Item) => {
       let blob = item.localId ? await withRequestTimeout(readDeviceDocument(ownerId, item.localId), 5000).catch(() => undefined) : undefined;
       if (!blob && item.cloud && item.file_url) {
         await assertOwner();
@@ -137,6 +134,13 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
         blob = data;
       }
       if (!blob) throw new Error("הקובץ אינו זמין");
+      return blob;
+  }, [ownerId, assertOwner]);
+  const open = async (item: Item) => {
+    const token = ++previewSeq.current;
+    setPreview({ item, token, blob: null, error: false });
+    try {
+      const blob = await loadDocumentBlob(item);
       if (token === previewSeq.current && mounted.current) setPreview({ item, token, blob, error: false });
     } catch { if (token === previewSeq.current && mounted.current) setPreview({ item, token, blob: null, error: true }); }
   };
@@ -153,7 +157,7 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
       toast.success("המסמך הוסר");
     } catch { toast.error("לא ניתן למחוק את המסמך"); } finally { void reload(); }
   };
-  const docs = mergeDocuments(cloud, local);
+  const docs = useMemo(() => mergeDocuments(cloud, local), [cloud, local]);
   const searching = !!search.trim();
   const visible = docs.filter(doc => (!folder || folder === "all" || folderForCategory(doc.category) === folder)
     && (!searching || doc.file_name.toLocaleLowerCase("he").includes(search.trim().toLocaleLowerCase("he"))));
@@ -180,7 +184,7 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
     {!folder && !searching ? <>
       <div className="flex items-center justify-between"><h2 className="font-semibold text-[#214536] text-[17px] border-r-[3px] border-[#bd9c5b] pr-2.5">התיקיות שלי</h2></div>
       <DocumentFolderGrid docs={docs} loading={loading} incomplete={incomplete} onOpen={setFolder}/>
-    </> : <DocumentFileList docs={visible} loading={loading} incomplete={incomplete} searching={searching} onOpen={item=>void open(item)} onRemove={item=>void remove(item)} onAdd={showAdd}/>}
+    </> : <DocumentFileList docs={visible} loading={loading} incomplete={incomplete} searching={searching} loadImage={loadDocumentBlob} onOpen={item=>void open(item)} onRemove={item=>void remove(item)} onAdd={showAdd}/>}
 
     {!folder && !searching && <section aria-label="אחסון מסמכים" className="rounded-2xl bg-[#fffdf8] border border-[#dedfd4] p-4 space-y-3 shadow-sm">
       <h2 className="flex gap-2 items-center text-sm font-semibold text-[#31594b]"><HardDrive size={17}/> אחסון מסמכים</h2>

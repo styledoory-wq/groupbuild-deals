@@ -1,9 +1,10 @@
+import { DocumentImageThumbnail } from "./DocumentImageThumbnail";
 import { Camera, CheckCircle2, ChevronLeft, Cloud, FileText, Files, FolderOpen, Image, MoreHorizontal, PencilRuler, SearchX, Smartphone, Trash2 } from "lucide-react";
 import { documentMime, formatDocumentSize, mergeDocuments } from "@/lib/deviceDocuments";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 // One consistent folder material; categories are distinguished by their icons and labels.
-const sage = { tint: "#f7f7f1", border: "#dedfd4", light: "#739582", dark: "#426b56", ink: "#244f3b" };
+const sage = { tint: "#f7f7f1", border: "#dedfd4", light: "#416f57", dark: "#214a37", ink: "#244f3b" };
 export const DOCUMENT_FOLDERS = [
   { value: "plans", label: "תוכניות בנייה", icon: PencilRuler, ...sage },
   { value: "approvals", label: "אישורים", icon: CheckCircle2, ...sage },
@@ -54,8 +55,9 @@ export function DocumentFolderGrid({ docs, loading, incomplete, onOpen }: {
   </section>;
 }
 
-export function DocumentFileList({ docs, loading, incomplete, searching, onOpen, onRemove, onAdd }: {
+export function DocumentFileList({ docs, loading, incomplete, searching, loadImage, onOpen, onRemove, onAdd }: {
   docs: DocumentItem[]; loading: boolean; incomplete?: boolean; searching: boolean;
+  loadImage?: (item: DocumentItem) => Promise<Blob>;
   onOpen: (item: DocumentItem) => void; onRemove: (item: DocumentItem) => void; onAdd: () => void;
 }) {
   if (!docs.length) {
@@ -72,7 +74,7 @@ export function DocumentFileList({ docs, loading, incomplete, searching, onOpen,
       const isImage = mime.startsWith("image/");
       const ext = item.file_name.includes(".") ? item.file_name.split(".").pop()?.toUpperCase().slice(0, 5) : null;
       const Icon = isImage ? Image : FileText;
-      // Visual type artwork only: no background PDF/image downloads or thumbnail cache.
+      // Non-image files retain their type artwork; visible image cards load a private preview.
       const colors = { tint: "#edf1eb", accent: "#527660", ink: "#31594b" };
       return <article key={(item.cloud?"cloud:":"local:")+item.id} className="relative flex flex-col min-w-0 rounded-[19px] bg-[#fffdf8] border border-[#e2ded3] shadow-[0_4px_12px_#273d2910] overflow-hidden">
         <button type="button" onClick={()=>onOpen(item)}
@@ -87,6 +89,7 @@ export function DocumentFileList({ docs, loading, incomplete, searching, onOpen,
               {ext && <span dir="ltr" className="text-[10px] tracking-wider font-bold rounded-[4px] px-1.5 py-0.5 text-white" style={{background:colors.accent}}>{ext}</span>}
               <span className="w-7 h-[2px] rounded-full bg-[#e0e2dd]"/>
             </span>
+            {isImage && loadImage && <DocumentImageThumbnail item={item} loadImage={loadImage}/>}
           </span>
           <span title={item.file_name} dir="auto" className="mt-3 block w-full min-h-[54px] line-clamp-3 break-words [overflow-wrap:anywhere] text-[13px] sm:text-[14px] leading-[18px] font-semibold text-[#24382f]">{item.file_name}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-[#66776c]">
