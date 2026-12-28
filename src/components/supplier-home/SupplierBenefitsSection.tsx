@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Target, Building2, ShieldCheck, TrendingUp } from "lucide-react";
 import { Reveal } from "@/components/resident-home/Reveal";
 
@@ -29,17 +30,18 @@ const BENEFITS = [
 ];
 
 export function SupplierBenefitsSection() {
+  const { t: tr, dir: localeDir } = useLocale();
   return (
     <section className="px-6 mt-9 lg:mt-16">
       <Reveal>
         <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
-          יתרונות
+          {tr("יתרונות")}
         </div>
         <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
-          למה ספקים מצטרפים
+          {tr("למה ספקים מצטרפים")}
         </h2>
         <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-          ארבעה דברים שמרגישים מיד.
+          {tr("ארבעה דברים שמרגישים מיד.")}
         </p>
       </Reveal>
 
@@ -52,8 +54,8 @@ export function SupplierBenefitsSection() {
                 <div className={`h-9 w-9 rounded-[14px] flex items-center justify-center mb-3 ${b.tint}`}>
                   <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </div>
-                <h3 className="text-[14px] font-extrabold text-[#0B1220]">{b.title}</h3>
-                <p className="mt-1.5 text-[12.5px] text-[#5B6573] leading-snug">{b.text}</p>
+                <h3 className="text-[14px] font-extrabold text-[#0B1220]">{tr(b.title)}</h3>
+                <p className="mt-1.5 text-[12.5px] text-[#5B6573] leading-snug">{tr(b.text)}</p>
               </article>
             </Reveal>
           );

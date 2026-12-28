@@ -1,3 +1,5 @@
+import { LanguageSelect } from "@/components/LanguageSelect";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Building2, Briefcase } from "lucide-react";
@@ -17,6 +19,7 @@ import { Seo } from "@/components/seo/Seo";
  * - Logged-in users: auto-redirect to their dashboard (same rules as before).
  */
 export default function Gateway() {
+  const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const { user, authReady, needsOnboarding } = useApp();
 
@@ -36,7 +39,7 @@ export default function Gateway() {
 
   return (
     <div
-      dir="rtl"
+      dir={localeDir}
       className="min-h-[100dvh] w-full flex justify-center text-[#0B1220] relative overflow-hidden"
       style={{ background: "linear-gradient(170deg, #F7F5F0 0%, #EFEAE0 100%)" }}
     >
@@ -59,14 +62,15 @@ export default function Gateway() {
           paddingBottom: "max(env(safe-area-inset-bottom), 24px)",
         }}
       >
+        <div className="flex justify-end"><LanguageSelect compact /></div>
         <div className="pt-4 pb-2 flex flex-col items-center text-center animate-fade-up">
           <BrandMark className="h-24 w-auto" />
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold leading-tight tracking-tight text-[#0B1220]">
-            ברוכים הבאים ל־GroupBuild
+            {tr("ברוכים הבאים ל־GroupBuild")}
           </h1>
           <div className="mt-3 h-[2px] w-10 rounded-full bg-[#0E6B5A]" />
           <p className="mt-3 text-[#5B6472] text-[14px] font-medium leading-relaxed max-w-[24rem]">
-            כוח קנייה קבוצתי שמחבר בין דיירים לספקים איכותיים — וחוסך לכולם.
+            {tr("כוח קנייה קבוצתי שמחבר בין דיירים לספקים איכותיים — וחוסך לכולם.")}
           </p>
         </div>
 
@@ -74,22 +78,22 @@ export default function Gateway() {
         <div className="mt-4 mb-2 animate-fade-up relative z-30">
           <GlobalSearchBar variant="hero" />
           <p className="mt-2 text-center text-[11.5px] text-[#6B7280]">
-            מנוע חיפוש חופשי — קטגוריות, ספקים וערים. אין צורך בהרשמה.
+            {tr("מנוע חיפוש חופשי — קטגוריות, ספקים וערים. אין צורך בהרשמה.")}
           </p>
         </div>
 
         <div className="flex-1 flex flex-col justify-center py-10 gap-4 animate-fade-up">
           <GatewayCard
             to="/residents"
-            title="אני דייר / ועד בית"
-            desc="הצטרפו לעסקאות קבוצתיות, חסכו בשיפוץ ובבנייה ונהלו ועד בית פשוט וחכם."
+            title={tr("אני דייר / ועד בית")}
+            desc={tr("הצטרפו לעסקאות קבוצתיות, חסכו בשיפוץ ובבנייה ונהלו ועד בית פשוט וחכם.")}
             icon={Building2}
             accent="#0E6B5A"
           />
           <GatewayCard
             to="/suppliers"
-            title="אני ספק"
-            desc="קבלו לידים איכותיים, גישה לפרויקטים חדשים ורשת ספקים פרימיום."
+            title={tr("אני ספק")}
+            desc={tr("קבלו לידים איכותיים, גישה לפרויקטים חדשים ורשת ספקים פרימיום.")}
             icon={Briefcase}
             accent="#0A5446"
             variant="dark"
@@ -101,7 +105,7 @@ export default function Gateway() {
             to="/auth"
             className="text-sm text-[#4B5563] hover:text-[#0E6B5A] font-semibold transition-colors underline-offset-4 hover:underline"
           >
-            כבר יש לי חשבון — כניסה
+            {tr("כבר יש לי חשבון — כניסה")}
           </Link>
         </div>
       </div>

@@ -1,0 +1,2710 @@
+{
+  "בית": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "תחומים": {
+    "en": "Services",
+    "ar": "المجالات"
+  },
+  "קטגוריות": {
+    "en": "Categories",
+    "ar": "الفئات"
+  },
+  "עסקאות": {
+    "en": "Deals",
+    "ar": "العروض"
+  },
+  "הפרויקט שלי": {
+    "en": "My project",
+    "ar": "مشروعي"
+  },
+  "פרופיל": {
+    "en": "Profile",
+    "ar": "الملف الشخصي"
+  },
+  "חיפוש": {
+    "en": "Search",
+    "ar": "البحث"
+  },
+  "מסמכים": {
+    "en": "Documents",
+    "ar": "المستندات"
+  },
+  "מועדפים": {
+    "en": "Favorites",
+    "ar": "المفضلة"
+  },
+  "ההצעות שלי": {
+    "en": "My offers",
+    "ar": "عروضي"
+  },
+  "לידים": {
+    "en": "Leads",
+    "ar": "العملاء المحتملون"
+  },
+  "הצעות": {
+    "en": "Offers",
+    "ar": "العروض"
+  },
+  "הכנסות": {
+    "en": "Revenue",
+    "ar": "الإيرادات"
+  },
+  "חשבון": {
+    "en": "Account",
+    "ar": "الحساب"
+  },
+  "ספקים": {
+    "en": "Suppliers",
+    "ar": "الموردون"
+  },
+  "תשלומים": {
+    "en": "Payments",
+    "ar": "المدفوعات"
+  },
+  "נתונים וביצועים": {
+    "en": "Analytics",
+    "ar": "البيانات والأداء"
+  },
+  "דמי הצטרפות": {
+    "en": "Joining fees",
+    "ar": "رسوم الانضمام"
+  },
+  "פרויקטים": {
+    "en": "Projects",
+    "ar": "المشاريع"
+  },
+  "הגדרות": {
+    "en": "Settings",
+    "ar": "الإعدادات"
+  },
+  "יציאה": {
+    "en": "Sign out",
+    "ar": "تسجيل الخروج"
+  },
+  "התנתקת בהצלחה": {
+    "en": "Signed out successfully",
+    "ar": "تم تسجيل الخروج بنجاح"
+  },
+  "ניווט": {
+    "en": "Navigation",
+    "ar": "التنقل"
+  },
+  "ניווט אורח": {
+    "en": "Guest navigation",
+    "ar": "تنقل الزائر"
+  },
+  "שפה": {
+    "en": "Language",
+    "ar": "اللغة"
+  },
+  "שפת תצוגה": {
+    "en": "Display language",
+    "ar": "لغة العرض"
+  },
+  "בחירת שפה": {
+    "en": "Choose language",
+    "ar": "اختر اللغة"
+  },
+  "חלק מהמסכים והתוכן עדיין מוצגים בעברית.": {
+    "en": "Some screens and content are still shown in Hebrew.",
+    "ar": "لا تزال بعض الشاشات والمحتويات معروضة بالعبرية."
+  },
+  "התחברות": {
+    "en": "Sign in",
+    "ar": "تسجيل الدخول"
+  },
+  "הרשמה": {
+    "en": "Sign up",
+    "ar": "إنشاء حساب"
+  },
+  "הרשמה / התחברות": {
+    "en": "Sign up / Sign in",
+    "ar": "إنشاء حساب / دخول"
+  },
+  "האזור האישי": {
+    "en": "My account",
+    "ar": "حسابي"
+  },
+  "סגירת תפריט": {
+    "en": "Close menu",
+    "ar": "إغلاق القائمة"
+  },
+  "פתיחת תפריט": {
+    "en": "Open menu",
+    "ar": "فتح القائمة"
+  },
+  "תפריט ראשי": {
+    "en": "Main menu",
+    "ar": "القائمة الرئيسية"
+  },
+  "תחומים ובעלי מקצוע": {
+    "en": "Services and professionals",
+    "ar": "المجالات والمهنيون"
+  },
+  "מדריכים": {
+    "en": "Guides",
+    "ar": "أدلة إرشادية"
+  },
+  "GroupBuild לעסקים": {
+    "en": "GroupBuild for businesses",
+    "ar": "GroupBuild للأعمال"
+  },
+  "GroupBuild לדיירים": {
+    "en": "GroupBuild for residents",
+    "ar": "GroupBuild للسكان"
+  },
+  "עזרה ותמיכה": {
+    "en": "Help and support",
+    "ar": "المساعدة والدعم"
+  },
+  "בנייה חדשה": {
+    "en": "New construction",
+    "ar": "بناء جديد"
+  },
+  "שיפוץ": {
+    "en": "Renovation",
+    "ar": "ترميم وتجديد"
+  },
+  "בניין משותף": {
+    "en": "Shared building",
+    "ar": "مبنى مشترك"
+  },
+  "הכל לבניית בית חדש": {
+    "en": "Everything for a new home",
+    "ar": "كل ما يلزم لبناء منزل جديد"
+  },
+  "שדרוג ושיפוץ הבית": {
+    "en": "Upgrade and renovate your home",
+    "ar": "تجديد وتطوير المنزل"
+  },
+  "ועד בית ואחזקה": {
+    "en": "Building committee and maintenance",
+    "ar": "لجنة المبنى والصيانة"
+  },
+  "בונים ומשפצים.": {
+    "en": "Build and renovate.",
+    "ar": "نبني ونجدّد."
+  },
+  "מתקדמים ביחד.": {
+    "en": "Move forward together.",
+    "ar": "نتقدّم معًا."
+  },
+  "בעלי מקצוע לכל שלב, כוח קנייה ומסמכי הפרויקט – במקום אחד.": {
+    "en": "Professionals for every stage, group buying and project documents — in one place.",
+    "ar": "مهنيون لكل مرحلة، وقوة شراء مشتركة ومستندات المشروع — في مكان واحد."
+  },
+  "חפשו בעלי מקצוע, מוצרים ושירותים": {
+    "en": "Find professionals, products and services",
+    "ar": "ابحث عن مهنيين ومنتجات وخدمات"
+  },
+  "מה הפרויקט שלכם?": {
+    "en": "What is your project?",
+    "ar": "ما هو مشروعكم؟"
+  },
+  "הכוח של ביחד": {
+    "en": "The power of together",
+    "ar": "قوة العمل معًا"
+  },
+  "יותר אנשים. יותר כוח קנייה.": {
+    "en": "More people. More buying power.",
+    "ar": "المزيد من الأشخاص. قوة شرائية أكبر."
+  },
+  "יותר פרויקטים.": {
+    "en": "More projects.",
+    "ar": "مشاريع أكثر."
+  },
+  "יותר הזדמנויות.": {
+    "en": "More opportunities.",
+    "ar": "فرص أكثر."
+  },
+  "הציגו את העסק, קבלו פניות מלקוחות ופרסמו הצעות אישיות וקבוצתיות.": {
+    "en": "Showcase your business, receive customer inquiries and publish individual and group offers.",
+    "ar": "اعرضوا أعمالكم، واستقبلوا استفسارات العملاء وانشروا عروضًا فردية وجماعية."
+  },
+  "כניסה למרחב הספק": {
+    "en": "Supplier workspace",
+    "ar": "مساحة المورد"
+  },
+  "הצטרפות לעסקים": {
+    "en": "Join as a business",
+    "ar": "انضم كصاحب عمل"
+  },
+  "כבר רשומים? התחברות": {
+    "en": "Already registered? Sign in",
+    "ar": "مسجل بالفعل؟ تسجيل الدخول"
+  },
+  "מה זה GroupBuild?": {
+    "en": "What is GroupBuild?",
+    "ar": "ما هو GroupBuild؟"
+  },
+  "מקום אחד לכל מה שצריך לבנייה או לשיפוץ, משלב החיפוש ועד קבלת הצעות מחיר. אפשר לפנות לספק גם לבד, או להתאגד עם דיירים נוספים כדי להשיג מחיר קבוצתי.": {
+    "en": "Everything you need to build or renovate, from finding professionals to receiving quotes. Contact a supplier individually or join other residents for group pricing.",
+    "ar": "كل ما تحتاجه للبناء أو التجديد، من البحث وحتى استلام عروض الأسعار. تواصل مع المورد بمفردك أو انضم إلى سكان آخرين للحصول على سعر جماعي."
+  },
+  "חיפוש ספקים לפי תחום ואזור": {
+    "en": "Find suppliers by service and area",
+    "ar": "ابحث عن الموردين حسب المجال والمنطقة"
+  },
+  "בקשות מחיר אישיות או קבוצתיות": {
+    "en": "Individual or group quote requests",
+    "ar": "طلبات أسعار فردية أو جماعية"
+  },
+  "ניהול הפרויקט, תקציב ומסמכים": {
+    "en": "Manage your project, budget and documents",
+    "ar": "إدارة المشروع والميزانية والمستندات"
+  },
+  "בוחרים את מה שצריך": {
+    "en": "Choose what you need",
+    "ar": "اختاروا ما تحتاجونه"
+  },
+  "מגדירים את הפרויקט או השירות ומחפשים ספקים מתאימים.": {
+    "en": "Define your project or service and find suitable suppliers.",
+    "ar": "حددوا المشروع أو الخدمة وابحثوا عن الموردين المناسبين."
+  },
+  "מקבלים ומשווים הצעות": {
+    "en": "Receive and compare quotes",
+    "ar": "استلموا وقارنوا عروض الأسعار"
+  },
+  "בוחרים הצעה לפי הצורך, התנאים והמחיר.": {
+    "en": "Choose an offer based on your needs, terms and price.",
+    "ar": "اختاروا العرض حسب احتياجاتكم وشروطه وسعره."
+  },
+  "חוסכים יחד": {
+    "en": "Save together",
+    "ar": "وفّروا معًا"
+  },
+  "מצרפים שכנים או חברים ויכולים לקבל מחיר קבוצתי.": {
+    "en": "Invite neighbors or friends to get group pricing.",
+    "ar": "ادعوا الجيران أو الأصدقاء للحصول على سعر جماعي."
+  },
+  "איך זה עובד?": {
+    "en": "How does it work?",
+    "ar": "كيف يعمل؟"
+  },
+  "ספקים ותחומים": {
+    "en": "Suppliers and services",
+    "ar": "الموردون والمجالات"
+  },
+  "כל אנשי המקצוע במקום אחד.": {
+    "en": "All professionals in one place.",
+    "ar": "جميع المهنيين في مكان واحد."
+  },
+  "כוח מיקוח": {
+    "en": "Buying power",
+    "ar": "قوة التفاوض"
+  },
+  "ביקוש משותף עשוי להוזיל את המחיר.": {
+    "en": "Combined demand may lower the price.",
+    "ar": "قد يؤدي الطلب المشترك إلى خفض السعر."
+  },
+  "ניהול תקציב": {
+    "en": "Manage budget",
+    "ar": "إدارة الميزانية"
+  },
+  "מעקב אחר הוצאות ושלבי העבודה.": {
+    "en": "Track expenses and work stages.",
+    "ar": "تابعوا النفقات ومراحل العمل."
+  },
+  "שקיפות": {
+    "en": "Transparency",
+    "ar": "الشفافية"
+  },
+  "תנאים, הצעות והתקדמות הקבוצה.": {
+    "en": "Terms, offers and group progress.",
+    "ar": "الشروط والعروض وتقدّم المجموعة."
+  },
+  "כלים שעושים סדר בפרויקט": {
+    "en": "Tools to keep your project organized",
+    "ar": "أدوات لتنظيم مشروعكم"
+  },
+  "מוכנים להתחיל לחסוך?": {
+    "en": "Ready to start saving?",
+    "ar": "هل أنتم مستعدون للتوفير؟"
+  },
+  "עברו לאזור האישי או מצאו את הקבוצה של הפרויקט שלכם.": {
+    "en": "Open your account or find your project group.",
+    "ar": "انتقلوا إلى حسابكم أو ابحثوا عن مجموعة مشروعكم."
+  },
+  "הירשמו כדייר או מצאו את הקבוצה של הפרויקט שלכם.": {
+    "en": "Register as a resident or find your project group.",
+    "ar": "سجلوا كسكان أو ابحثوا عن مجموعة مشروعكم."
+  },
+  "לאזור האישי": {
+    "en": "My account",
+    "ar": "حسابي"
+  },
+  "הירשם / התחבר כדייר": {
+    "en": "Register / Sign in as a resident",
+    "ar": "إنشاء حساب / دخول للسكان"
+  },
+  "מצא את הקבוצה שלך": {
+    "en": "Find your group",
+    "ar": "ابحث عن مجموعتك"
+  },
+  "אפשר גם לחפש ספק מיד למעלה — בלי הרשמה": {
+    "en": "You can also search for suppliers above without registering.",
+    "ar": "يمكنكم أيضًا البحث عن مورد في الأعلى دون تسجيل."
+  },
+  "למה זה משתלם לספקים": {
+    "en": "Why suppliers benefit",
+    "ar": "لماذا يستفيد الموردون"
+  },
+  "מה זה GroupBuild בשבילכם?": {
+    "en": "What does GroupBuild offer you?",
+    "ar": "ماذا يقدم لكم GroupBuild؟"
+  },
+  "לקוחות יכולים לפנות אליכם ישירות או להתאגד לרכישה קבוצתית. אתם בוחרים את תחומי השירות, אזורי הפעילות וההצעות שלכם.": {
+    "en": "Customers can contact you directly or form buying groups. Choose the services, areas and offers you provide.",
+    "ar": "يمكن للعملاء التواصل معكم مباشرة أو تشكيل مجموعات شراء. اختاروا خدماتكم ومناطق عملكم وعروضكم."
+  },
+  "דיירים וועדים בפרויקטים אמיתיים": {
+    "en": "Residents and building committees in real projects",
+    "ar": "سكان ولجان مبانٍ في مشاريع حقيقية"
+  },
+  "ביקוש משותף לקטגוריה שלכם": {
+    "en": "Combined demand for your services",
+    "ar": "طلب مشترك على خدماتكم"
+  },
+  "לידים חמים עם כוונת רכישה": {
+    "en": "Qualified leads ready to buy",
+    "ar": "عملاء محتملون لديهم نية الشراء"
+  },
+  "פניות לפי תחום ואזור פעילות": {
+    "en": "Inquiries by service and area",
+    "ar": "استفسارات حسب المجال ومنطقة العمل"
+  },
+  "נרשמים ומאשרים פרופיל": {
+    "en": "Register and verify your profile",
+    "ar": "سجّلوا وأكّدوا ملفكم الشخصي"
+  },
+  "פרטי העסק, תחומים ואזורי פעילות — תוך דקות.": {
+    "en": "Business details, services and areas — in minutes.",
+    "ar": "تفاصيل العمل والخدمات ومناطق النشاط خلال دقائق."
+  },
+  "מפרסמים הצעה": {
+    "en": "Publish an offer",
+    "ar": "انشروا عرضًا"
+  },
+  "הצעה קבוצתית ברורה לדיירים בפרויקטים רלוונטיים.": {
+    "en": "A clear group offer for residents in relevant projects.",
+    "ar": "عرض جماعي واضح للسكان في المشاريع ذات الصلة."
+  },
+  "מקבלים לידים וסוגרים": {
+    "en": "Get leads and close deals",
+    "ar": "استقبلوا العملاء وأتمّوا الصفقات"
+  },
+  "פניות מגיעות אליכם — עם מעקב סטטוס וקשר ישיר.": {
+    "en": "Receive inquiries with status tracking and direct contact.",
+    "ar": "تصلكم الاستفسارات مع متابعة الحالة والتواصل المباشر."
+  },
+  "3 צעדים": {
+    "en": "3 steps",
+    "ar": "3 خطوات"
+  },
+  "איך זה עובד לספקים?": {
+    "en": "How does it work for suppliers?",
+    "ar": "كيف يعمل للموردين؟"
+  },
+  "פשוט, מהיר, בלי סיבוכים.": {
+    "en": "Simple, fast and straightforward.",
+    "ar": "بسيط وسريع دون تعقيد."
+  },
+  "לידים איכותיים": {
+    "en": "Quality leads",
+    "ar": "عملاء محتملون مؤهلون"
+  },
+  "פניות מדיירים עם כוונת רכישה — לא לידים קרים.": {
+    "en": "Inquiries from residents looking to buy — not cold leads.",
+    "ar": "استفسارات من سكان يرغبون في الشراء، وليست اتصالات عشوائية."
+  },
+  "פרויקטים בהיקף": {
+    "en": "Larger projects",
+    "ar": "مشاريع واسعة النطاق"
+  },
+  "ועדי בית ושכונות חדשות עם ביקוש מרוכז.": {
+    "en": "Building committees and new neighborhoods with concentrated demand.",
+    "ar": "لجان مبانٍ وأحياء جديدة ذات طلب مركّز."
+  },
+  "רשת מאומתת": {
+    "en": "Verified network",
+    "ar": "شبكة موثّقة"
+  },
+  "פרופיל מקצועי שמציג אתכם באמון מול דיירים.": {
+    "en": "A professional profile that helps build trust with residents.",
+    "ar": "ملف مهني يساعدكم على بناء الثقة مع السكان."
+  },
+  "יותר עבודה": {
+    "en": "More business",
+    "ar": "أعمال أكثر"
+  },
+  "חשיפה מתמשכת להצעות שלכם בלי קמפיינים יקרים.": {
+    "en": "Ongoing visibility for your offers without expensive campaigns.",
+    "ar": "عرض مستمر لعروضكم دون حملات مكلفة."
+  },
+  "יתרונות": {
+    "en": "Benefits",
+    "ar": "المزايا"
+  },
+  "למה ספקים מצטרפים": {
+    "en": "Why suppliers join",
+    "ar": "لماذا ينضم الموردون"
+  },
+  "ארבעה דברים שמרגישים מיד.": {
+    "en": "Four benefits you can see right away.",
+    "ar": "أربع فوائد تلمسونها فورًا."
+  },
+  "מוכנים לקבל לידים?": {
+    "en": "Ready to receive leads?",
+    "ar": "هل أنتم مستعدون لاستقبال العملاء؟"
+  },
+  "עברו למרחב הספק — פרסמו הצעה והתחילו לקבל פניות.": {
+    "en": "Go to your supplier workspace, publish an offer and start receiving inquiries.",
+    "ar": "انتقلوا إلى مساحة المورد، وانشروا عرضًا وابدأوا باستقبال الاستفسارات."
+  },
+  "ההרשמה חינם. תוך דקות בונים פרופיל ומתחילים לקבל פניות.": {
+    "en": "Registration is free. Build your profile in minutes and start receiving inquiries.",
+    "ar": "التسجيل مجاني. أنشئوا ملفكم خلال دقائق وابدأوا باستقبال الاستفسارات."
+  },
+  "לאזור הספק": {
+    "en": "Supplier workspace",
+    "ar": "مساحة المورد"
+  },
+  "הצטרף כספק": {
+    "en": "Join as a supplier",
+    "ar": "انضم كمورد"
+  },
+  "כבר רשום? התחבר": {
+    "en": "Already registered? Sign in",
+    "ar": "مسجل بالفعل؟ سجّل الدخول"
+  },
+  "רשת ספקים מאומתת · לידים מפרויקטים אמיתיים": {
+    "en": "Verified suppliers · Leads from real projects",
+    "ar": "موردون موثّقون · عملاء من مشاريع حقيقية"
+  },
+  "מבצעים לחברי הקהילה": {
+    "en": "Community deals",
+    "ar": "عروض المجتمع"
+  },
+  "צפה בהכל": {
+    "en": "View all",
+    "ar": "عرض الكل"
+  },
+  "מדריכי בנייה ושיפוצים של GroupBuild": {
+    "en": "GroupBuild construction and renovation guides",
+    "ar": "أدلة GroupBuild للبناء والتجديد"
+  },
+  "מרחב עסקי שנותן יותר": {
+    "en": "A business workspace that offers more",
+    "ar": "مساحة عمل تقدم المزيد"
+  },
+  "דף העסק שלכם": {
+    "en": "Your business page",
+    "ar": "صفحة أعمالكم"
+  },
+  "הציגו את התמחות העסק, העבודות ואזורי הפעילות שלכם.": {
+    "en": "Showcase your expertise, work and service areas.",
+    "ar": "اعرضوا تخصصكم وأعمالكم ومناطق نشاطكم."
+  },
+  "ניהול דף העסק": {
+    "en": "Manage business page",
+    "ar": "إدارة صفحة الأعمال"
+  },
+  "הצעות וכלי שיווק": {
+    "en": "Offers and marketing tools",
+    "ar": "العروض وأدوات التسويق"
+  },
+  "פרסמו הצעות אישיות וקבוצתיות ונהלו אותן במקום אחד.": {
+    "en": "Publish individual and group offers and manage them in one place.",
+    "ar": "انشروا عروضًا فردية وجماعية وأديروها في مكان واحد."
+  },
+  "ניהול הצעות": {
+    "en": "Manage offers",
+    "ar": "إدارة العروض"
+  },
+  "פניות ולקוחות": {
+    "en": "Inquiries and customers",
+    "ar": "الاستفسارات والعملاء"
+  },
+  "עקבו אחר פניות והתקדמות מול לקוחות.": {
+    "en": "Track inquiries and progress with customers.",
+    "ar": "تابعوا الاستفسارات والتقدّم مع العملاء."
+  },
+  "למרכז הפניות": {
+    "en": "Inquiry center",
+    "ar": "مركز الاستفسارات"
+  },
+  "קטגוריות מובילות": {
+    "en": "Popular categories",
+    "ar": "الفئات الرائجة"
+  },
+  "הצג הכל": {
+    "en": "View all",
+    "ar": "عرض الكل"
+  },
+  "מחפש…": {
+    "en": "Searching…",
+    "ar": "جارٍ البحث…"
+  },
+  "לא נמצאו תוצאות": {
+    "en": "No results found",
+    "ar": "لم يتم العثور على نتائج"
+  },
+  "הספירות לא התעדכנו. הקטגוריות עדיין זמינות.": {
+    "en": "Counts could not refresh. Categories are still available.",
+    "ar": "تعذر تحديث الأعداد. لا تزال الفئات متاحة."
+  },
+  "נסה שוב": {
+    "en": "Try again",
+    "ar": "حاول مجددًا"
+  },
+  "בקרוב": {
+    "en": "Coming soon",
+    "ar": "قريبًا"
+  },
+  "מענה כולל לפרויקט שלך": {
+    "en": "A complete solution for your project",
+    "ar": "حل متكامل لمشروعك"
+  },
+  "בקרוב · מענה כולל לפרויקט שלך": {
+    "en": "Coming soon · Complete project solution",
+    "ar": "قريبًا · حل متكامل لمشروعك"
+  },
+  "...חפש שירות, ספק או מוצר": {
+    "en": "Search services, suppliers or products…",
+    "ar": "ابحث عن خدمة أو مورد أو منتج…"
+  },
+  "נקה": {
+    "en": "Clear",
+    "ar": "مسح"
+  },
+  "חזרה": {
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "חזרה לתחומים": {
+    "en": "Back to categories",
+    "ar": "العودة إلى المجالات"
+  },
+  "בחר שירות ונציג לך את הספקים המומלצים": {
+    "en": "Choose a service to find suitable suppliers",
+    "ar": "اختر خدمة لعرض الموردين المناسبين"
+  },
+  "שירותים בתחום": {
+    "en": "Services in this category",
+    "ar": "الخدمات في هذا المجال"
+  },
+  "טוען…": {
+    "en": "Loading…",
+    "ar": "جارٍ التحميل…"
+  },
+  "טוען שירותים…": {
+    "en": "Loading services…",
+    "ar": "جارٍ تحميل الخدمات…"
+  },
+  "טוען ספקים…": {
+    "en": "Loading suppliers…",
+    "ar": "جارٍ تحميل الموردين…"
+  },
+  "לא ניתן לטעון את התחום כרגע.": {
+    "en": "This category could not be loaded right now.",
+    "ar": "تعذر تحميل هذا المجال حاليًا."
+  },
+  "שירותים יתווספו בקרוב בשלב זה": {
+    "en": "Services will be added to this stage soon.",
+    "ar": "ستضاف خدمات لهذه المرحلة قريبًا."
+  },
+  "לא זמין כרגע": {
+    "en": "Currently unavailable",
+    "ar": "غير متاح حاليًا"
+  },
+  "הספקים אינם זמינים כרגע": {
+    "en": "Suppliers are currently unavailable",
+    "ar": "الموردون غير متاحين حاليًا"
+  },
+  "כל הארץ": {
+    "en": "Nationwide",
+    "ar": "جميع أنحاء البلاد"
+  },
+  "תחומי משנה": {
+    "en": "Subcategories",
+    "ar": "الفئات الفرعية"
+  },
+  "מדריך בתחום": {
+    "en": "Category guide",
+    "ar": "دليل المجال"
+  },
+  "כדאי לדעת בשלב הזה": {
+    "en": "Helpful at this stage",
+    "ar": "معلومات مفيدة في هذه المرحلة"
+  },
+  "חיפושים פופולריים": {
+    "en": "Popular searches",
+    "ar": "عمليات البحث الشائعة"
+  },
+  "נסה מילה אחרת או קרובה": {
+    "en": "Try another or similar word",
+    "ar": "جرّب كلمة أخرى أو مشابهة"
+  },
+  "חיפוש באתר": {
+    "en": "Search the site",
+    "ar": "البحث في الموقع"
+  },
+  "חיפוש...": {
+    "en": "Search…",
+    "ar": "بحث…"
+  },
+  "חפש": {
+    "en": "Search",
+    "ar": "ابحث"
+  },
+  "התראות": {
+    "en": "Notifications",
+    "ar": "الإشعارات"
+  },
+  "עריכת פרופיל": {
+    "en": "Edit profile",
+    "ar": "تعديل الملف الشخصي"
+  },
+  "ניהול ועד הבית": {
+    "en": "Manage building committee",
+    "ar": "إدارة لجنة المبنى"
+  },
+  "בקשת הרשאת ועד בית": {
+    "en": "Request committee access",
+    "ar": "طلب صلاحية لجنة المبنى"
+  },
+  "הפיקדונות שלי": {
+    "en": "My deposits",
+    "ar": "ودائعي"
+  },
+  "הקרדיטים שלי": {
+    "en": "My credits",
+    "ar": "رصيدي"
+  },
+  "ההטבה שלי": {
+    "en": "My benefits",
+    "ar": "مزاياي"
+  },
+  "המסמכים שלי": {
+    "en": "My documents",
+    "ar": "مستنداتي"
+  },
+  "מדיניות פרטיות": {
+    "en": "Privacy policy",
+    "ar": "سياسة الخصوصية"
+  },
+  "לא הצלחנו לטעון את הפרופיל": {
+    "en": "Unable to load profile",
+    "ar": "تعذر تحميل الملف الشخصي"
+  },
+  "ייתכן שהחיבור לרשת נקטע. אפשר לנסות שוב.": {
+    "en": "The connection may have been interrupted. Please try again.",
+    "ar": "ربما انقطع الاتصال بالشبكة. حاول مجددًا."
+  },
+  "טוען את הפרופיל...": {
+    "en": "Loading profile…",
+    "ar": "جارٍ تحميل الملف الشخصي…"
+  },
+  "אין פרופיל להצגה": {
+    "en": "No profile to display",
+    "ar": "لا يوجد ملف شخصي للعرض"
+  },
+  "התחברו כדי לצפות בפרטים האישיים שלכם.": {
+    "en": "Sign in to view your personal details.",
+    "ar": "سجّلوا الدخول لعرض بياناتكم الشخصية."
+  },
+  "התמונה עודכנה": {
+    "en": "Photo updated",
+    "ar": "تم تحديث الصورة"
+  },
+  "שגיאה בהעלאת תמונה": {
+    "en": "Photo upload failed",
+    "ar": "فشل تحميل الصورة"
+  },
+  "פרופיל העסק": {
+    "en": "Business profile",
+    "ar": "الملف التجاري"
+  },
+  "פרטים, תחומים, אזורים ומיתוג": {
+    "en": "Details, services, areas and branding",
+    "ar": "التفاصيل والمجالات والمناطق والهوية"
+  },
+  "מנוי וחיובים": {
+    "en": "Subscription and billing",
+    "ar": "الاشتراك والفواتير"
+  },
+  "תכנית, חשבוניות, אמצעי תשלום": {
+    "en": "Plan, invoices and payment methods",
+    "ar": "الخطة والفواتير وطرق الدفع"
+  },
+  "שפה, אזור פעילות, פרטיות": {
+    "en": "Language, service area and privacy",
+    "ar": "اللغة ومنطقة العمل والخصوصية"
+  },
+  "תמיכה": {
+    "en": "Support",
+    "ar": "الدعم"
+  },
+  "מרכז עזרה, צור קשר": {
+    "en": "Help center, contact us",
+    "ar": "مركز المساعدة، اتصل بنا"
+  },
+  "החשבון שלי": {
+    "en": "My account",
+    "ar": "حسابي"
+  },
+  "ניהול העסק והגדרות": {
+    "en": "Business management and settings",
+    "ar": "إدارة الأعمال والإعدادات"
+  },
+  "ספק": {
+    "en": "Supplier",
+    "ar": "مورد"
+  },
+  "דייר": {
+    "en": "Resident",
+    "ar": "ساكن"
+  },
+  "מאושר": {
+    "en": "Approved",
+    "ar": "معتمد"
+  },
+  "נדחה": {
+    "en": "Rejected",
+    "ar": "مرفوض"
+  },
+  "ממתין לאישור": {
+    "en": "Pending approval",
+    "ar": "بانتظار الموافقة"
+  },
+  "עריכה": {
+    "en": "Edit",
+    "ar": "تعديل"
+  },
+  "השלמת פרופיל": {
+    "en": "Complete your profile",
+    "ar": "إكمال الملف الشخصي"
+  },
+  "לא זמין": {
+    "en": "Unavailable",
+    "ar": "غير متاح"
+  },
+  "רעיון ותכנון": {
+    "en": "Concept and planning",
+    "ar": "الفكرة والتخطيط"
+  },
+  "תכנון ורישוי": {
+    "en": "Planning and permits",
+    "ar": "التخطيط والتراخيص"
+  },
+  "עבודות הכנה": {
+    "en": "Site preparation",
+    "ar": "أعمال التحضير"
+  },
+  "שלד ובנייה": {
+    "en": "Structure and construction",
+    "ar": "الهيكل والبناء"
+  },
+  "מעטפת ואיטום": {
+    "en": "Envelope and waterproofing",
+    "ar": "غلاف المبنى والعزل"
+  },
+  "מערכות הבית": {
+    "en": "Home systems",
+    "ar": "أنظمة المنزل"
+  },
+  "גמרים ועיצוב פנים": {
+    "en": "Finishes and interior design",
+    "ar": "التشطيبات والتصميم الداخلي"
+  },
+  "פיתוח חוץ": {
+    "en": "Outdoor development",
+    "ar": "تطوير المساحات الخارجية"
+  },
+  "מסירה ואכלוס": {
+    "en": "Handover and occupancy",
+    "ar": "التسليم والسكن"
+  },
+  "קבלן מפתח": {
+    "en": "Turnkey contractor",
+    "ar": "مقاول تسليم مفتاح"
+  },
+  "תכנון ועיצוב": {
+    "en": "Planning and design",
+    "ar": "التخطيط والتصميم"
+  },
+  "הריסה והכנה": {
+    "en": "Demolition and preparation",
+    "ar": "الهدم والتحضير"
+  },
+  "מטבח ואמבטיה": {
+    "en": "Kitchen and bathroom",
+    "ar": "المطبخ والحمّام"
+  },
+  "חשמל ותקשורת": {
+    "en": "Electrical and communications",
+    "ar": "الكهرباء والاتصالات"
+  },
+  "אינסטלציה": {
+    "en": "Plumbing",
+    "ar": "السباكة"
+  },
+  "מיזוג ואוורור": {
+    "en": "Air conditioning and ventilation",
+    "ar": "التكييف والتهوية"
+  },
+  "צבע, גבס וטיח": {
+    "en": "Painting, drywall and plaster",
+    "ar": "الدهان والجبس واللياسة"
+  },
+  "ריצוף ודלתות": {
+    "en": "Flooring and doors",
+    "ar": "الأرضيات والأبواب"
+  },
+  "גמרים והרכבות": {
+    "en": "Finishes and installations",
+    "ar": "التشطيبات والتركيبات"
+  },
+  "דלתות וחלונות": {
+    "en": "Doors and windows",
+    "ar": "الأبواب والنوافذ"
+  },
+  "ניהול ואחזקה": {
+    "en": "Management and maintenance",
+    "ar": "الإدارة والصيانة"
+  },
+  "ניקיון": {
+    "en": "Cleaning",
+    "ar": "التنظيف"
+  },
+  "גינון משותף": {
+    "en": "Shared landscaping",
+    "ar": "تنسيق الحدائق المشتركة"
+  },
+  "מעליות": {
+    "en": "Elevators",
+    "ar": "المصاعد"
+  },
+  "חשמל משותף": {
+    "en": "Shared electrical systems",
+    "ar": "كهرباء المبنى المشتركة"
+  },
+  "מצלמות ואבטחה": {
+    "en": "Cameras and security",
+    "ar": "الكاميرات والأمن"
+  },
+  "דלתות וכניסות": {
+    "en": "Doors and entrances",
+    "ar": "الأبواب والمداخل"
+  },
+  "שיפוץ חזית": {
+    "en": "Facade renovation",
+    "ar": "تجديد الواجهة"
+  },
+  "סולארי ואנרגיה": {
+    "en": "Solar and energy",
+    "ar": "الطاقة الشمسية والطاقة"
+  },
+  "שירותים נוספים": {
+    "en": "Additional services",
+    "ar": "خدمات إضافية"
+  },
+  "אחזקה": {
+    "en": "Maintenance",
+    "ar": "الصيانة"
+  },
+  "אחזקה שוטפת": {
+    "en": "Routine maintenance",
+    "ar": "الصيانة الدورية"
+  },
+  "תיקוני מערכות": {
+    "en": "System repairs",
+    "ar": "إصلاح الأنظمة"
+  },
+  "עבודות בניין": {
+    "en": "Building work",
+    "ar": "أعمال البناء"
+  },
+  "פיתוח ובנייה": {
+    "en": "Development and construction",
+    "ar": "التطوير والبناء"
+  },
+  "גינון והשקיה": {
+    "en": "Landscaping and irrigation",
+    "ar": "تنسيق الحدائق والري"
+  },
+  "בריכות ומים": {
+    "en": "Pools and water",
+    "ar": "المسابح والمياه"
+  },
+  "ריצוף": {
+    "en": "Flooring",
+    "ar": "الأرضيات"
+  },
+  "פרקט": {
+    "en": "Parquet",
+    "ar": "الباركيه"
+  },
+  "חיפויי קיר": {
+    "en": "Wall coverings",
+    "ar": "كسوة الجدران"
+  },
+  "מטבחים": {
+    "en": "Kitchens",
+    "ar": "المطابخ"
+  },
+  "ארונות": {
+    "en": "Closets",
+    "ar": "الخزائن"
+  },
+  "אמבטיה": {
+    "en": "Bathroom",
+    "ar": "الحمّام"
+  },
+  "נגרות": {
+    "en": "Carpentry",
+    "ar": "النجارة"
+  },
+  "דלתות": {
+    "en": "Doors",
+    "ar": "الأبواب"
+  },
+  "דלתות פנים": {
+    "en": "Interior doors",
+    "ar": "الأبواب الداخلية"
+  },
+  "דלת כניסה": {
+    "en": "Entrance doors",
+    "ar": "أبواب المدخل"
+  },
+  "דלת פלדה/רב־בריח": {
+    "en": "Steel security doors",
+    "ar": "أبواب أمان فولاذية"
+  },
+  "דלתות אש": {
+    "en": "Fire doors",
+    "ar": "أبواب مقاومة للحريق"
+  },
+  "תאורה וטקסטיל": {
+    "en": "Lighting and textiles",
+    "ar": "الإضاءة والمنسوجات"
+  },
+  "טפטים וחיפויי קיר": {
+    "en": "Wallpaper and wall coverings",
+    "ar": "ورق الجدران والكسوة"
+  },
+  "אדריכלות": {
+    "en": "Architecture",
+    "ar": "الهندسة المعمارية"
+  },
+  "עיצוב פנים": {
+    "en": "Interior design",
+    "ar": "التصميم الداخلي"
+  },
+  "מהנדסים": {
+    "en": "Engineers",
+    "ar": "المهندسون"
+  },
+  "יועצים מקצועיים": {
+    "en": "Professional consultants",
+    "ar": "المستشارون المهنيون"
+  },
+  "הנדסה ויעוץ": {
+    "en": "Engineering and consulting",
+    "ar": "الهندسة والاستشارات"
+  },
+  "רישוי ופיקוח": {
+    "en": "Permits and supervision",
+    "ar": "التراخيص والإشراف"
+  },
+  "בדיקות ושמאות": {
+    "en": "Inspections and appraisal",
+    "ar": "الفحوص والتقييم"
+  },
+  "חומרי בניין וציוד": {
+    "en": "Building materials and equipment",
+    "ar": "مواد البناء والمعدات"
+  },
+  "אחזקה ושירותי בניין": {
+    "en": "Maintenance and building services",
+    "ar": "الصيانة وخدمات المباني"
+  },
+  "פיתוח חוץ וגינון": {
+    "en": "Outdoor development and landscaping",
+    "ar": "التطوير الخارجي وتنسيق الحدائق"
+  },
+  "בנייה ושלד": {
+    "en": "Construction and structure",
+    "ar": "البناء والهيكل"
+  },
+  "אדריכלות מגורים": {
+    "en": "Residential architecture",
+    "ar": "هندسة معمارية سكنية"
+  },
+  "אדריכלות מסחרית": {
+    "en": "Commercial architecture",
+    "ar": "هندسة معمارية تجارية"
+  },
+  "אדריכלות שיפוצים": {
+    "en": "Renovation architecture",
+    "ar": "هندسة معمارية للتجديد"
+  },
+  "אדריכלות נוף": {
+    "en": "Landscape architecture",
+    "ar": "هندسة المناظر الطبيعية"
+  },
+  "עיצוב פנים מלא": {
+    "en": "Full interior design",
+    "ar": "تصميم داخلي متكامل"
+  },
+  "ייעוץ עיצוב": {
+    "en": "Design consultation",
+    "ar": "استشارات التصميم"
+  },
+  "הום סטיילינג": {
+    "en": "Home styling",
+    "ar": "تنسيق المنزل"
+  },
+  "הדמיות 3D": {
+    "en": "3D visualizations",
+    "ar": "تصورات ثلاثية الأبعاد"
+  },
+  "מהנדס מבנים": {
+    "en": "Structural engineer",
+    "ar": "مهندس إنشائي"
+  },
+  "מהנדס אזרחי": {
+    "en": "Civil engineer",
+    "ar": "مهندس مدني"
+  },
+  "מהנדס חשמל": {
+    "en": "Electrical engineer",
+    "ar": "مهندس كهرباء"
+  },
+  "מהנדס מיזוג/אינסטלציה": {
+    "en": "HVAC/plumbing engineer",
+    "ar": "مهندس تكييف وسباكة"
+  },
+  "יועץ קרקע": {
+    "en": "Soil consultant",
+    "ar": "استشاري تربة"
+  },
+  "יועץ בטיחות": {
+    "en": "Safety consultant",
+    "ar": "استشاري سلامة"
+  },
+  "יועץ נגישות": {
+    "en": "Accessibility consultant",
+    "ar": "استشاري إتاحة"
+  },
+  "יועץ אקוסטיקה": {
+    "en": "Acoustic consultant",
+    "ar": "استشاري صوتيات"
+  },
+  "יועץ תרמי/אנרגיה": {
+    "en": "Thermal and energy consultant",
+    "ar": "استشاري الحرارة والطاقة"
+  },
+  "יועץ גז": {
+    "en": "Gas consultant",
+    "ar": "استشاري غاز"
+  },
+  "יועץ בנייה ירוקה": {
+    "en": "Green building consultant",
+    "ar": "استشاري بناء أخضر"
+  },
+  "יועץ בטיחות אש": {
+    "en": "Fire safety consultant",
+    "ar": "استشاري سلامة من الحريق"
+  },
+  "מודדים": {
+    "en": "Surveyors",
+    "ar": "مسّاحون"
+  },
+  "מדידה קדסטרית": {
+    "en": "Cadastral survey",
+    "ar": "مسح عقاري"
+  },
+  "מדידה טופוגרפיה": {
+    "en": "Topographic survey",
+    "ar": "مسح طبوغرافي"
+  },
+  "מדידה טופוגרפית": {
+    "en": "Topographic survey",
+    "ar": "مسح طبوغرافي"
+  },
+  "היתרי בנייה": {
+    "en": "Building permits",
+    "ar": "تراخيص البناء"
+  },
+  "היתר בנייה חדש": {
+    "en": "New building permit",
+    "ar": "ترخيص بناء جديد"
+  },
+  "היתר תוספת/הרחבה": {
+    "en": "Addition or extension permit",
+    "ar": "ترخيص إضافة أو توسعة"
+  },
+  "הסדרות טאבו וגושים": {
+    "en": "Land registry arrangements",
+    "ar": "تنظيم السجل العقاري"
+  },
+  "פיקוח בנייה": {
+    "en": "Construction supervision",
+    "ar": "الإشراف على البناء"
+  },
+  "פיקוח בנייה חדשה": {
+    "en": "New construction supervision",
+    "ar": "الإشراف على البناء الجديد"
+  },
+  "פיקוח שיפוצים": {
+    "en": "Renovation supervision",
+    "ar": "الإشراف على التجديد"
+  },
+  "בקרת איכות": {
+    "en": "Quality control",
+    "ar": "مراقبة الجودة"
+  },
+  "בדק בית": {
+    "en": "Home inspection",
+    "ar": "فحص المنزل"
+  },
+  "בדק בית לפני רכישה": {
+    "en": "Pre-purchase inspection",
+    "ar": "فحص قبل الشراء"
+  },
+  "בדק בית מסירת דירה": {
+    "en": "Handover inspection",
+    "ar": "فحص عند تسليم الشقة"
+  },
+  "בדיקת תרמוגרפיה": {
+    "en": "Thermal imaging inspection",
+    "ar": "فحص التصوير الحراري"
+  },
+  "בדיקת רטיבות/עובש": {
+    "en": "Damp and mold inspection",
+    "ar": "فحص الرطوبة والعفن"
+  },
+  "שמאות": {
+    "en": "Appraisal",
+    "ar": "التقييم"
+  },
+  "שמאי מקרקעין": {
+    "en": "Property appraiser",
+    "ar": "مقيّم عقاري"
+  },
+  "שמאי נזקים/ביטוח": {
+    "en": "Damage and insurance appraiser",
+    "ar": "مقيّم الأضرار والتأمين"
+  },
+  "קבלנות": {
+    "en": "Contracting",
+    "ar": "المقاولات"
+  },
+  "שלד ובטון": {
+    "en": "Structure and concrete",
+    "ar": "الهيكل والخرسانة"
+  },
+  "ציוד כבד ותשתיות": {
+    "en": "Heavy equipment and infrastructure",
+    "ar": "المعدات الثقيلة والبنية التحتية"
+  },
+  "קבלנים ראשיים": {
+    "en": "General contractors",
+    "ar": "المقاولون الرئيسيون"
+  },
+  "קבלן ראשי": {
+    "en": "General contractor",
+    "ar": "مقاول رئيسي"
+  },
+  "קבלן שיפוצים": {
+    "en": "Renovation contractor",
+    "ar": "مقاول تجديد"
+  },
+  "קבלן תמ״א 38": {
+    "en": "TAMA 38 contractor",
+    "ar": "مقاول مشروع تاما 38"
+  },
+  "הריסות ופינוי": {
+    "en": "Demolition and clearing",
+    "ar": "الهدم والإخلاء"
+  },
+  "שלד": {
+    "en": "Structural work",
+    "ar": "أعمال الهيكل"
+  },
+  "יציקת בטון": {
+    "en": "Concrete pouring",
+    "ar": "صب الخرسانة"
+  },
+  "טפסנות": {
+    "en": "Formwork",
+    "ar": "قوالب الخرسانة"
+  },
+  "ברזלנות": {
+    "en": "Rebar work",
+    "ar": "تسليح الحديد"
+  },
+  "יסודות": {
+    "en": "Foundations",
+    "ar": "الأساسات"
+  },
+  "ממ״דים": {
+    "en": "Protected rooms",
+    "ar": "الغرف المحصنة"
+  },
+  "קונסטרוקציית פלדה": {
+    "en": "Steel structures",
+    "ar": "هياكل فولاذية"
+  },
+  "בנייה טרומית": {
+    "en": "Prefabricated construction",
+    "ar": "البناء الجاهز"
+  },
+  "בנייה קלה": {
+    "en": "Lightweight construction",
+    "ar": "البناء الخفيف"
+  },
+  "מעטפת": {
+    "en": "Building envelope",
+    "ar": "غلاف المبنى"
+  },
+  "איטום גגות/קירות": {
+    "en": "Roof and wall waterproofing",
+    "ar": "عزل الأسطح والجدران"
+  },
+  "גגות ורעפים": {
+    "en": "Roofs and tiles",
+    "ar": "الأسطح والقرميد"
+  },
+  "בידוד תרמי/אקוסטי": {
+    "en": "Thermal and acoustic insulation",
+    "ar": "العزل الحراري والصوتي"
+  },
+  "חיפוי חזיתות": {
+    "en": "Facade cladding",
+    "ar": "كسوة الواجهات"
+  },
+  "פיגומים": {
+    "en": "Scaffolding",
+    "ar": "السقالات"
+  },
+  "ציוד ותשתיות": {
+    "en": "Equipment and infrastructure",
+    "ar": "المعدات والبنية التحتية"
+  },
+  "מנופים": {
+    "en": "Cranes",
+    "ar": "الرافعات"
+  },
+  "חפירות ועפר": {
+    "en": "Excavation and earthworks",
+    "ar": "الحفريات والأعمال الترابية"
+  },
+  "קידוחים": {
+    "en": "Drilling",
+    "ar": "الحفر"
+  },
+  "הובלת חומרים כבדים": {
+    "en": "Heavy materials transport",
+    "ar": "نقل المواد الثقيلة"
+  },
+  "אינסטלציה ומים": {
+    "en": "Plumbing and water",
+    "ar": "السباكة والمياه"
+  },
+  "מיזוג וחימום": {
+    "en": "Air conditioning and heating",
+    "ar": "التكييف والتدفئة"
+  },
+  "אנרגיה סולארית": {
+    "en": "Solar energy",
+    "ar": "الطاقة الشمسية"
+  },
+  "ביטחון ובטיחות": {
+    "en": "Security and safety",
+    "ar": "الأمن والسلامة"
+  },
+  "בית חכם": {
+    "en": "Smart home",
+    "ar": "المنزل الذكي"
+  },
+  "חשמל": {
+    "en": "Electrical work",
+    "ar": "أعمال الكهرباء"
+  },
+  "התקנת חשמל": {
+    "en": "Electrical installation",
+    "ar": "تركيبات كهربائية"
+  },
+  "שדרוג לוח חשמל": {
+    "en": "Electrical panel upgrade",
+    "ar": "تحديث لوحة الكهرباء"
+  },
+  "עמדות טעינה לרכב": {
+    "en": "EV charging stations",
+    "ar": "محطات شحن السيارات"
+  },
+  "חשמלאי חירום 24/7": {
+    "en": "24/7 emergency electrician",
+    "ar": "كهربائي طوارئ على مدار الساعة"
+  },
+  "תקשורת ורשתות": {
+    "en": "Communications and networks",
+    "ar": "الاتصالات والشبكات"
+  },
+  "תשתיות רשת/סיב": {
+    "en": "Network and fiber infrastructure",
+    "ar": "البنية التحتية للشبكات والألياف"
+  },
+  "אינטרקום": {
+    "en": "Intercom",
+    "ar": "الاتصال الداخلي"
+  },
+  "טלוויזיה/לוויין": {
+    "en": "TV and satellite",
+    "ar": "التلفزيون والأقمار الصناعية"
+  },
+  "התקנת אינסטלציה": {
+    "en": "Plumbing installation",
+    "ar": "تركيب السباكة"
+  },
+  "תיקוני אינסטלציה": {
+    "en": "Plumbing repairs",
+    "ar": "إصلاح السباكة"
+  },
+  "אינסטלטור חירום": {
+    "en": "Emergency plumber",
+    "ar": "سباك طوارئ"
+  },
+  "פתיחת סתימות": {
+    "en": "Drain unblocking",
+    "ar": "تسليك المجاري"
+  },
+  "התקנת גז": {
+    "en": "Gas installation",
+    "ar": "تركيب الغاز"
+  },
+  "מיזוג אוויר": {
+    "en": "Air conditioning",
+    "ar": "تكييف الهواء"
+  },
+  "מזגן עילי/מפוצל": {
+    "en": "Split air conditioner",
+    "ar": "مكيف هواء منفصل"
+  },
+  "מיזוג מרכזי": {
+    "en": "Central air conditioning",
+    "ar": "التكييف المركزي"
+  },
+  "מיזוג VRF": {
+    "en": "VRF air conditioning",
+    "ar": "تكييف VRF"
+  },
+  "שירות ותחזוקת מזגנים": {
+    "en": "AC service and maintenance",
+    "ar": "خدمة وصيانة المكيفات"
+  },
+  "חימום תת־רצפתי": {
+    "en": "Underfloor heating",
+    "ar": "تدفئة تحت الأرضية"
+  },
+  "מערכות סולאריות": {
+    "en": "Solar systems",
+    "ar": "أنظمة الطاقة الشمسية"
+  },
+  "מערכת פוטו־וולטאית": {
+    "en": "Photovoltaic system",
+    "ar": "نظام كهروضوئي"
+  },
+  "דוד שמש": {
+    "en": "Solar water heater",
+    "ar": "سخان مياه شمسي"
+  },
+  "משאבת חום": {
+    "en": "Heat pump",
+    "ar": "مضخة حرارية"
+  },
+  "סוללות אגירה": {
+    "en": "Storage batteries",
+    "ar": "بطاريات التخزين"
+  },
+  "מערכות ביטחון": {
+    "en": "Security systems",
+    "ar": "أنظمة الأمن"
+  },
+  "מצלמות אבטחה": {
+    "en": "Security cameras",
+    "ar": "كاميرات المراقبة"
+  },
+  "אזעקות": {
+    "en": "Alarms",
+    "ar": "أنظمة الإنذار"
+  },
+  "גילוי אש/עשן": {
+    "en": "Fire and smoke detection",
+    "ar": "كشف الحريق والدخان"
+  },
+  "ספרינקלרים": {
+    "en": "Sprinklers",
+    "ar": "رشاشات إطفاء الحريق"
+  },
+  "בקרת כניסה": {
+    "en": "Access control",
+    "ar": "التحكم بالدخول"
+  },
+  "תכנון והתקנת בית חכם": {
+    "en": "Smart home design and installation",
+    "ar": "تصميم وتركيب المنزل الذكي"
+  },
+  "תאורה חכמה": {
+    "en": "Smart lighting",
+    "ar": "إضاءة ذكية"
+  },
+  "תריסים חשמליים חכמים": {
+    "en": "Smart electric shutters",
+    "ar": "ستائر كهربائية ذكية"
+  },
+  "שליטה קולית": {
+    "en": "Voice control",
+    "ar": "التحكم الصوتي"
+  },
+  "ריצוף וחיפוי": {
+    "en": "Flooring and cladding",
+    "ar": "الأرضيات والكسوة"
+  },
+  "קירות וצבע": {
+    "en": "Walls and painting",
+    "ar": "الجدران والدهان"
+  },
+  "מטבחים וארונות": {
+    "en": "Kitchens and cabinets",
+    "ar": "المطابخ والخزائن"
+  },
+  "אמבטיה ושירותים": {
+    "en": "Bathrooms and toilets",
+    "ar": "الحمامات والمراحيض"
+  },
+  "נגרות ומוצרים": {
+    "en": "Carpentry and products",
+    "ar": "النجارة والمنتجات"
+  },
+  "גרניט פורצלן": {
+    "en": "Porcelain tiles",
+    "ar": "بلاط البورسلان"
+  },
+  "קרמיקה": {
+    "en": "Ceramic tiles",
+    "ar": "بلاط السيراميك"
+  },
+  "פרקט עץ/למינציה": {
+    "en": "Wood and laminate flooring",
+    "ar": "أرضيات خشبية ولامينيت"
+  },
+  "שיש ואבן טבעית": {
+    "en": "Marble and natural stone",
+    "ar": "الرخام والحجر الطبيعي"
+  },
+  "PVC/ויניל": {
+    "en": "PVC and vinyl",
+    "ar": "بي في سي وفينيل"
+  },
+  "אפוקסי מיקרו־טופינג": {
+    "en": "Epoxy and microtopping",
+    "ar": "إيبوكسي وميكروتوبينغ"
+  },
+  "ליטוש וחידוש רצפה": {
+    "en": "Floor polishing and restoration",
+    "ar": "تلميع وتجديد الأرضيات"
+  },
+  "אריחי קיר": {
+    "en": "Wall tiles",
+    "ar": "بلاط الجدران"
+  },
+  "חיפוי אבן": {
+    "en": "Stone cladding",
+    "ar": "كسوة حجرية"
+  },
+  "חיפוי עץ": {
+    "en": "Wood cladding",
+    "ar": "كسوة خشبية"
+  },
+  "פאנלים תלת־מימד": {
+    "en": "3D panels",
+    "ar": "ألواح ثلاثية الأبعاد"
+  },
+  "צבע וטיח": {
+    "en": "Paint and plaster",
+    "ar": "الدهان واللياسة"
+  },
+  "צביעת פנים": {
+    "en": "Interior painting",
+    "ar": "الدهان الداخلي"
+  },
+  "צביעת חוץ": {
+    "en": "Exterior painting",
+    "ar": "الدهان الخارجي"
+  },
+  "טיח דקורטיבי": {
+    "en": "Decorative plaster",
+    "ar": "لياسة زخرفية"
+  },
+  "טפטים": {
+    "en": "Wallpaper",
+    "ar": "ورق الجدران"
+  },
+  "גבס ובנייה קלה": {
+    "en": "Drywall and lightweight construction",
+    "ar": "الجبس والبناء الخفيف"
+  },
+  "קירות גבס": {
+    "en": "Drywall partitions",
+    "ar": "جدران جبسية"
+  },
+  "תקרות גבס": {
+    "en": "Drywall ceilings",
+    "ar": "أسقف جبسية"
+  },
+  "תקרות אקוסטיות": {
+    "en": "Acoustic ceilings",
+    "ar": "أسقف عازلة للصوت"
+  },
+  "מטבח בהזמנה אישית": {
+    "en": "Custom kitchen",
+    "ar": "مطبخ حسب الطلب"
+  },
+  "מטבח מודולרי": {
+    "en": "Modular kitchen",
+    "ar": "مطبخ معياري"
+  },
+  "משטחי עבודה/קוריאן": {
+    "en": "Worktops and Corian",
+    "ar": "أسطح العمل وكوريان"
+  },
+  "שיפוץ מטבח": {
+    "en": "Kitchen renovation",
+    "ar": "تجديد المطبخ"
+  },
+  "ארון וורדרוב": {
+    "en": "Wardrobe",
+    "ar": "خزانة ملابس"
+  },
+  "ארונות הזזה": {
+    "en": "Sliding wardrobes",
+    "ar": "خزائن بأبواب منزلقة"
+  },
+  "ארונות קיר": {
+    "en": "Built-in wardrobes",
+    "ar": "خزائن جدارية"
+  },
+  "ארונות אמבט": {
+    "en": "Bathroom cabinets",
+    "ar": "خزائن الحمام"
+  },
+  "מקלחונים": {
+    "en": "Shower enclosures",
+    "ar": "مقصورات الاستحمام"
+  },
+  "כלים סניטריים": {
+    "en": "Sanitary fixtures",
+    "ar": "أدوات صحية"
+  },
+  "ג׳קוזי ואמבט": {
+    "en": "Jacuzzi and bathtub",
+    "ar": "جاكوزي وحوض استحمام"
+  },
+  "שיפוץ אמבטיה": {
+    "en": "Bathroom renovation",
+    "ar": "تجديد الحمام"
+  },
+  "חלונות ואלומיניום": {
+    "en": "Windows and aluminum",
+    "ar": "النوافذ والألمنيوم"
+  },
+  "חלונות אלומיניום": {
+    "en": "Aluminum windows",
+    "ar": "نوافذ ألمنيوم"
+  },
+  "חלונות PVC": {
+    "en": "PVC windows",
+    "ar": "نوافذ بي في سي"
+  },
+  "תריסים": {
+    "en": "Shutters",
+    "ar": "مصاريع النوافذ"
+  },
+  "רשתות נגד יתושים": {
+    "en": "Mosquito screens",
+    "ar": "شبك ضد البعوض"
+  },
+  "זכוכית ומראות": {
+    "en": "Glass and mirrors",
+    "ar": "الزجاج والمرايا"
+  },
+  "נגרות מותאמת אישית": {
+    "en": "Custom carpentry",
+    "ar": "نجارة حسب الطلب"
+  },
+  "מדרגות עץ": {
+    "en": "Wooden stairs",
+    "ar": "درج خشبي"
+  },
+  "יחידות טלוויזיה/סלון": {
+    "en": "TV and living room units",
+    "ar": "وحدات التلفزيون وغرفة المعيشة"
+  },
+  "גופי תאורה": {
+    "en": "Light fixtures",
+    "ar": "وحدات الإضاءة"
+  },
+  "וילונות": {
+    "en": "Curtains",
+    "ar": "الستائر"
+  },
+  "שטיחים": {
+    "en": "Rugs",
+    "ar": "السجاد"
+  },
+  "פיתוח חוץ ופרגולות": {
+    "en": "Outdoor development and pergolas",
+    "ar": "تطوير المساحات الخارجية والبرجولات"
+  },
+  "גדרות ושערים": {
+    "en": "Fences and gates",
+    "ar": "الأسوار والبوابات"
+  },
+  "גינון": {
+    "en": "Landscaping",
+    "ar": "تنسيق الحدائق"
+  },
+  "תכנון גינה": {
+    "en": "Garden design",
+    "ar": "تصميم الحدائق"
+  },
+  "שתילה וגינון": {
+    "en": "Planting and landscaping",
+    "ar": "الزراعة وتنسيق الحدائق"
+  },
+  "מערכות השקיה": {
+    "en": "Irrigation systems",
+    "ar": "أنظمة الري"
+  },
+  "דשא סינטטי": {
+    "en": "Artificial grass",
+    "ar": "عشب اصطناعي"
+  },
+  "תחזוקת גינה": {
+    "en": "Garden maintenance",
+    "ar": "صيانة الحدائق"
+  },
+  "פרגולות": {
+    "en": "Pergolas",
+    "ar": "البرجولات"
+  },
+  "דקים": {
+    "en": "Decking",
+    "ar": "الأرضيات الخشبية الخارجية"
+  },
+  "ריצוף חוץ/משטחים": {
+    "en": "Outdoor paving and surfaces",
+    "ar": "الأرضيات والأسطح الخارجية"
+  },
+  "ברביקיו/מטבח חוץ": {
+    "en": "Barbecue and outdoor kitchen",
+    "ar": "شوايات ومطابخ خارجية"
+  },
+  "סככות רכב": {
+    "en": "Carports",
+    "ar": "مظلات السيارات"
+  },
+  "תאורת גן": {
+    "en": "Garden lighting",
+    "ar": "إضاءة الحدائق"
+  },
+  "בריכות": {
+    "en": "Swimming pools",
+    "ar": "المسابح"
+  },
+  "בניית בריכה": {
+    "en": "Pool construction",
+    "ar": "بناء المسابح"
+  },
+  "תחזוקת בריכה": {
+    "en": "Pool maintenance",
+    "ar": "صيانة المسابح"
+  },
+  "מזרקות ומים נוי": {
+    "en": "Fountains and water features",
+    "ar": "النوافير والعناصر المائية"
+  },
+  "גדרות מתכת": {
+    "en": "Metal fences",
+    "ar": "أسوار معدنية"
+  },
+  "גדרות עץ": {
+    "en": "Wood fences",
+    "ar": "أسوار خشبية"
+  },
+  "שערים אוטומטיים": {
+    "en": "Automatic gates",
+    "ar": "بوابات أوتوماتيكية"
+  },
+  "ניקיון ותברואה": {
+    "en": "Cleaning and sanitation",
+    "ar": "التنظيف والصرف الصحي"
+  },
+  "אחזקת מבנה": {
+    "en": "Building maintenance",
+    "ar": "صيانة المبنى"
+  },
+  "שירותים לדייר/ועד": {
+    "en": "Resident and committee services",
+    "ar": "خدمات السكان ولجنة المبنى"
+  },
+  "ניקיון לאחר שיפוץ": {
+    "en": "Post-renovation cleaning",
+    "ar": "تنظيف بعد التجديد"
+  },
+  "ניקוי חזיתות/סנפלינג": {
+    "en": "Facade and rope-access cleaning",
+    "ar": "تنظيف الواجهات باستخدام الحبال"
+  },
+  "פוליש ותחזוקת רצפות": {
+    "en": "Floor polishing and maintenance",
+    "ar": "تلميع وصيانة الأرضيات"
+  },
+  "ניקוי מיכלי מים": {
+    "en": "Water tank cleaning",
+    "ar": "تنظيف خزانات المياه"
+  },
+  "הדברה": {
+    "en": "Pest control",
+    "ar": "مكافحة الآفات"
+  },
+  "פינוי פסולת/גזם": {
+    "en": "Waste and green waste removal",
+    "ar": "إزالة النفايات ومخلفات الحدائق"
+  },
+  "אחזקת מערכות": {
+    "en": "System maintenance",
+    "ar": "صيانة الأنظمة"
+  },
+  "אחזקת מעליות": {
+    "en": "Elevator maintenance",
+    "ar": "صيانة المصاعد"
+  },
+  "אחזקת מיזוג": {
+    "en": "AC maintenance",
+    "ar": "صيانة التكييف"
+  },
+  "אחזקת חשמל": {
+    "en": "Electrical maintenance",
+    "ar": "صيانة الكهرباء"
+  },
+  "אחזקת אינסטלציה": {
+    "en": "Plumbing maintenance",
+    "ar": "صيانة السباكة"
+  },
+  "איטום ותיקוני רטיבות": {
+    "en": "Waterproofing and damp repairs",
+    "ar": "العزل وإصلاح الرطوبة"
+  },
+  "צביעת מבנים/חדרי מדרגות": {
+    "en": "Building and stairwell painting",
+    "ar": "دهان المباني والسلالم"
+  },
+  "אחזקת בית חכם": {
+    "en": "Smart home maintenance",
+    "ar": "صيانة المنزل الذكي"
+  },
+  "שירותים לדייר וועד": {
+    "en": "Resident and committee services",
+    "ar": "خدمات السكان ولجنة المبنى"
+  },
+  "ניהול ועד בית": {
+    "en": "Building committee management",
+    "ar": "إدارة لجنة المبنى"
+  },
+  "הובלות ואריזה": {
+    "en": "Moving and packing",
+    "ar": "النقل والتغليف"
+  },
+  "מנעולנים": {
+    "en": "Locksmiths",
+    "ar": "فنيو الأقفال"
+  },
+  "הנדימן/תיקונים כלליים": {
+    "en": "Handyman and general repairs",
+    "ar": "صيانة وإصلاحات عامة"
+  },
+  "חומרי בניין": {
+    "en": "Building materials",
+    "ar": "مواد البناء"
+  },
+  "כלי עבודה וציוד": {
+    "en": "Tools and equipment",
+    "ar": "الأدوات والمعدات"
+  },
+  "השכרת ציוד": {
+    "en": "Equipment rental",
+    "ar": "تأجير المعدات"
+  },
+  "מלט ובטון": {
+    "en": "Cement and concrete",
+    "ar": "الإسمنت والخرسانة"
+  },
+  "ברזל וקונסטרוקציה": {
+    "en": "Steel and structures",
+    "ar": "الحديد والهياكل"
+  },
+  "עץ ולוחות": {
+    "en": "Wood and boards",
+    "ar": "الأخشاب والألواح"
+  },
+  "קרמיקה וחיפויים": {
+    "en": "Ceramics and cladding",
+    "ar": "السيراميك والكسوة"
+  },
+  "צבע וחומרי גמר": {
+    "en": "Paint and finishing materials",
+    "ar": "الدهان ومواد التشطيب"
+  },
+  "חומרי אינסטלציה": {
+    "en": "Plumbing supplies",
+    "ar": "مواد السباكة"
+  },
+  "חומרי חשמל": {
+    "en": "Electrical supplies",
+    "ar": "مواد الكهرباء"
+  },
+  "חומרי איטום": {
+    "en": "Waterproofing materials",
+    "ar": "مواد العزل"
+  },
+  "גבס ופרופילים": {
+    "en": "Drywall and profiles",
+    "ar": "الجبس والمقاطع المعدنية"
+  },
+  "כלי עבודה": {
+    "en": "Tools",
+    "ar": "أدوات العمل"
+  },
+  "כלי עבודה חשמליים": {
+    "en": "Power tools",
+    "ar": "أدوات كهربائية"
+  },
+  "כלי עבודה ידניים": {
+    "en": "Hand tools",
+    "ar": "أدوات يدوية"
+  },
+  "ציוד בטיחות": {
+    "en": "Safety equipment",
+    "ar": "معدات السلامة"
+  },
+  "השכרת מנופים": {
+    "en": "Crane rental",
+    "ar": "تأجير الرافعات"
+  },
+  "השכרת פיגומים": {
+    "en": "Scaffolding rental",
+    "ar": "تأجير السقالات"
+  },
+  "השכרת גנרטורים": {
+    "en": "Generator rental",
+    "ar": "تأجير المولدات"
+  },
+  "השכרת מכולות פסולת": {
+    "en": "Waste container rental",
+    "ar": "تأجير حاويات النفايات"
+  },
+  "אני דייר": {
+    "en": "I'm a resident",
+    "ar": "أنا ساكن"
+  },
+  "אני ספק": {
+    "en": "I'm a supplier",
+    "ar": "أنا مورد"
+  },
+  "ברוכים הבאים ל־GroupBuild": {
+    "en": "Welcome to GroupBuild",
+    "ar": "مرحبًا بكم في GroupBuild"
+  },
+  "כוח קנייה קבוצתי שמחבר בין דיירים לספקים איכותיים — וחוסך לכולם.": {
+    "en": "Group buying power connects residents with quality suppliers and helps everyone save.",
+    "ar": "قوة الشراء الجماعي تربط السكان بالموردين المتميزين وتساعد الجميع على التوفير."
+  },
+  "מנוע חיפוש חופשי — קטגוריות, ספקים וערים. אין צורך בהרשמה.": {
+    "en": "Search categories, suppliers and cities without registering.",
+    "ar": "ابحثوا عن الفئات والموردين والمدن دون تسجيل."
+  },
+  "אני דייר / ועד בית": {
+    "en": "I'm a resident / building committee",
+    "ar": "أنا ساكن / لجنة المبنى"
+  },
+  "הצטרפו לעסקאות קבוצתיות, חסכו בשיפוץ ובבנייה ונהלו ועד בית פשוט וחכם.": {
+    "en": "Join group deals, save on construction and renovation, and manage your building.",
+    "ar": "انضموا للعروض الجماعية ووفّروا في البناء والتجديد وأديروا مبناكم بسهولة."
+  },
+  "קבלו לידים איכותיים, גישה לפרויקטים חדשים ורשת ספקים פרימיום.": {
+    "en": "Get quality leads, access to new projects and a premium supplier network.",
+    "ar": "احصلوا على عملاء محتملين مؤهلين والوصول إلى مشاريع جديدة وشبكة موردين متميزة."
+  },
+  "כבר יש לי חשבון — כניסה": {
+    "en": "I already have an account — Sign in",
+    "ar": "لدي حساب بالفعل — تسجيل الدخول"
+  },
+  "התחברות לחשבון ספק": {
+    "en": "Sign in to your supplier account",
+    "ar": "تسجيل الدخول إلى حساب المورد"
+  },
+  "פותחים חשבון ספק": {
+    "en": "Create a supplier account",
+    "ar": "إنشاء حساب مورد"
+  },
+  "התחברות לחשבון דייר": {
+    "en": "Sign in to your resident account",
+    "ar": "تسجيل الدخول إلى حساب الساكن"
+  },
+  "פותחים חשבון דייר": {
+    "en": "Create a resident account",
+    "ar": "إنشاء حساب ساكن"
+  },
+  "מתחברים לעסקאות טובות יותר": {
+    "en": "Sign in for better deals",
+    "ar": "سجّلوا الدخول للحصول على عروض أفضل"
+  },
+  "בואו נצא לדרך": {
+    "en": "Let's get started",
+    "ar": "لنبدأ"
+  },
+  "הצטרף ל-GroupBuild וקבל פניות מפרויקטים ודיירים שמחפשים ספקים אמינים": {
+    "en": "Join GroupBuild to receive inquiries from projects and residents looking for reliable suppliers.",
+    "ar": "انضم إلى GroupBuild لاستقبال استفسارات المشاريع والسكان الباحثين عن موردين موثوقين."
+  },
+  "מצא הצעות משתלמות וחסוך יחד עם דיירים נוספים": {
+    "en": "Find great offers and save with other residents.",
+    "ar": "اعثر على عروض مناسبة ووفّر مع سكان آخرين."
+  },
+  "דיירים וספקים מתחברים לפלטפורמה אחת ויוצרים כוח קנייה שחוסך כסף לכולם": {
+    "en": "Residents and suppliers connect on one platform, creating buying power that helps everyone save.",
+    "ar": "يتواصل السكان والموردون عبر منصة واحدة لتحقيق قوة شرائية تساعد الجميع على التوفير."
+  },
+  "פתחו חשבון בדקות ספורות והצטרפו לכוח הקנייה של הפרויקט שלכם": {
+    "en": "Create an account in minutes and join your project's buying power.",
+    "ar": "أنشئوا حسابًا خلال دقائق وانضموا إلى قوة الشراء في مشروعكم."
+  },
+  "כתובת מייל": {
+    "en": "Email address",
+    "ar": "البريد الإلكتروني"
+  },
+  "סיסמה": {
+    "en": "Password",
+    "ar": "كلمة المرور"
+  },
+  "הסתר סיסמה": {
+    "en": "Hide password",
+    "ar": "إخفاء كلمة المرور"
+  },
+  "הצג סיסמה": {
+    "en": "Show password",
+    "ar": "إظهار كلمة المرور"
+  },
+  "שכחתי סיסמה ›": {
+    "en": "Forgot password?",
+    "ar": "نسيت كلمة المرور؟"
+  },
+  "בחר סוג חשבון": {
+    "en": "Choose account type",
+    "ar": "اختر نوع الحساب"
+  },
+  "שם מלא": {
+    "en": "Full name",
+    "ar": "الاسم الكامل"
+  },
+  "עיר": {
+    "en": "City",
+    "ar": "المدينة"
+  },
+  "פרויקט (אופציונלי)": {
+    "en": "Project (optional)",
+    "ar": "المشروع (اختياري)"
+  },
+  "שם העסק": {
+    "en": "Business name",
+    "ar": "اسم النشاط التجاري"
+  },
+  "טלפון ליצירת קשר": {
+    "en": "Contact phone",
+    "ar": "رقم هاتف للتواصل"
+  },
+  "קוד הפניה (אופציונלי)": {
+    "en": "Referral code (optional)",
+    "ar": "رمز الإحالة (اختياري)"
+  },
+  "מתחבר…": {
+    "en": "Signing in…",
+    "ar": "جارٍ تسجيل الدخول…"
+  },
+  "המשך לחשבון שלי": {
+    "en": "Continue to my account",
+    "ar": "المتابعة إلى حسابي"
+  },
+  "נרשם…": {
+    "en": "Creating account…",
+    "ar": "جارٍ إنشاء الحساب…"
+  },
+  "פתחו את החשבון": {
+    "en": "Create account",
+    "ar": "إنشاء الحساب"
+  },
+  "חשבון ספק": {
+    "en": "Supplier account",
+    "ar": "حساب المورد"
+  },
+  "חשבון דייר": {
+    "en": "Resident account",
+    "ar": "حساب الساكن"
+  },
+  "הצטרפו לעסקאות": {
+    "en": "Join deals",
+    "ar": "انضموا إلى العروض"
+  },
+  "צרו הצעות": {
+    "en": "Create offers",
+    "ar": "أنشئوا عروضًا"
+  },
+  "יש להזין כתובת אימייל": {
+    "en": "Enter an email address",
+    "ar": "أدخل عنوان البريد الإلكتروني"
+  },
+  "סיסמה חייבת להיות באורך של 6 תווים לפחות": {
+    "en": "Password must be at least 6 characters",
+    "ar": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل"
+  },
+  "יש להזין שם מלא": {
+    "en": "Enter your full name",
+    "ar": "أدخل اسمك الكامل"
+  },
+  "יש להזין עיר": {
+    "en": "Enter a city",
+    "ar": "أدخل المدينة"
+  },
+  "יש להזין שם עסק": {
+    "en": "Enter a business name",
+    "ar": "أدخل اسم النشاط التجاري"
+  },
+  "יש להזין מספר טלפון תקין (לפחות 9 ספרות)": {
+    "en": "Enter a valid phone number (at least 9 digits)",
+    "ar": "أدخل رقم هاتف صالحًا (9 أرقام على الأقل)"
+  },
+  "יש לאשר את תנאי השימוש כדי להמשיך": {
+    "en": "Accept the terms of use to continue",
+    "ar": "وافق على شروط الاستخدام للمتابعة"
+  },
+  "משתמש כבר רשום במערכת. נסה להתחבר או לאפס סיסמה.": {
+    "en": "This user is already registered. Sign in or reset your password.",
+    "ar": "هذا المستخدم مسجل بالفعل. سجّل الدخول أو أعد تعيين كلمة المرور."
+  },
+  "נרשמת בהצלחה!": {
+    "en": "Registration successful!",
+    "ar": "تم التسجيل بنجاح!"
+  },
+  "נרשמתם בהצלחה! שלחנו לך מייל אישור — בדוק את תיבת הדואר שלך": {
+    "en": "Registration successful! Check your email for a confirmation message.",
+    "ar": "تم التسجيل بنجاح! تحقق من بريدك الإلكتروني لتأكيد الحساب."
+  },
+  "ההתחברות עם Google נכשלה": {
+    "en": "Google sign-in failed",
+    "ar": "فشل تسجيل الدخول بواسطة Google"
+  },
+  "ההתחברות עם Apple נכשלה": {
+    "en": "Apple sign-in failed",
+    "ar": "فشل تسجيل الدخول بواسطة Apple"
+  },
+  "הזינו אימייל ואז לחצו 'שכחתי סיסמה'": {
+    "en": "Enter your email, then select Forgot password.",
+    "ar": "أدخل بريدك الإلكتروني ثم اختر نسيت كلمة المرور."
+  },
+  "שלחנו אליכם קישור לאיפוס סיסמה במייל": {
+    "en": "We emailed you a password reset link.",
+    "ar": "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني."
+  },
+  "טלפון": {
+    "en": "Phone",
+    "ar": "الهاتف"
+  },
+  "אימייל": {
+    "en": "Email",
+    "ar": "البريد الإلكتروني"
+  },
+  "דירה": {
+    "en": "Apartment",
+    "ar": "الشقة"
+  },
+  "העלאת תמונת פרופיל": {
+    "en": "Upload profile photo",
+    "ar": "تحميل صورة الملف الشخصي"
+  },
+  "שגיאה בטעינה": {
+    "en": "Loading error",
+    "ar": "خطأ في التحميل"
+  },
+  "אזור ייעודי": {
+    "en": "Selected area",
+    "ar": "منطقة محددة"
+  },
+  "התנתקות": {
+    "en": "Sign out",
+    "ar": "تسجيل الخروج"
+  },
+  "מחיקת חשבון": {
+    "en": "Delete account",
+    "ar": "حذف الحساب"
+  },
+  "שלום": {
+    "en": "Hello",
+    "ar": "مرحبًا"
+  },
+  "שלום,": {
+    "en": "Hello,",
+    "ar": "مرحبًا،"
+  },
+  "פתיחת בקשה חדשה": {
+    "en": "New request",
+    "ar": "طلب جديد"
+  },
+  "פתיחת בקשה": {
+    "en": "New request",
+    "ar": "طلب جديد"
+  },
+  "מה זו בקשה חדשה?": {
+    "en": "What is a new request?",
+    "ar": "ما هو الطلب الجديد؟"
+  },
+  "פעולות מהירות": {
+    "en": "Quick actions",
+    "ar": "إجراءات سريعة"
+  },
+  "הבקשות שלי": {
+    "en": "My requests",
+    "ar": "طلباتي"
+  },
+  "מתקדמים וחוסכים": {
+    "en": "Make progress and save",
+    "ar": "نتقدّم ونوفّر"
+  },
+  "מציאת בעלי מקצוע": {
+    "en": "Find professionals",
+    "ar": "البحث عن مهنيين"
+  },
+  "חיפוש לפי תחום ושירות": {
+    "en": "Search by category and service",
+    "ar": "البحث حسب المجال والخدمة"
+  },
+  "עסקאות והטבות": {
+    "en": "Deals and benefits",
+    "ar": "العروض والمزايا"
+  },
+  "מבצעים ורכישות קבוצתיות": {
+    "en": "Deals and group purchases",
+    "ar": "العروض والمشتريات الجماعية"
+  },
+  "קיצורי דרך נוספים": {
+    "en": "More shortcuts",
+    "ar": "اختصارات إضافية"
+  },
+  "חיסכון ופעילות": {
+    "en": "Savings and activity",
+    "ar": "التوفير والنشاط"
+  },
+  "הצעות שלי": {
+    "en": "My offers",
+    "ar": "عروضي"
+  },
+  "פעילות": {
+    "en": "Activity",
+    "ar": "النشاط"
+  },
+  "הצטרפו": {
+    "en": "Join",
+    "ar": "انضموا"
+  },
+  "חיסכון": {
+    "en": "Savings",
+    "ar": "التوفير"
+  },
+  "בשבילך עכשיו": {
+    "en": "For you now",
+    "ar": "لك الآن"
+  },
+  "הצעות חמות באזורך": {
+    "en": "Hot offers in your area",
+    "ar": "عروض مميزة في منطقتك"
+  },
+  "טוען הצעות": {
+    "en": "Loading offers",
+    "ar": "جارٍ تحميل العروض"
+  },
+  "סיכום הפרויקט והתקציב": {
+    "en": "Project and budget overview",
+    "ar": "ملخص المشروع والميزانية"
+  },
+  "טוען את הפרויקט…": {
+    "en": "Loading project…",
+    "ar": "جارٍ تحميل المشروع…"
+  },
+  "לא הצלחנו לטעון את הפרויקט": {
+    "en": "Unable to load the project",
+    "ar": "تعذر تحميل المشروع"
+  },
+  "מתחילים את הפרויקט שלך": {
+    "en": "Start your project",
+    "ar": "ابدأ مشروعك"
+  },
+  "מביא את הנתונים מהחשבון שלך": {
+    "en": "Getting your account data",
+    "ar": "جارٍ جلب بيانات حسابك"
+  },
+  "אפשר לנסות שוב בלי לאבד נתונים.": {
+    "en": "Try again without losing data.",
+    "ar": "يمكنك المحاولة مجددًا دون فقد البيانات."
+  },
+  "הגדרת הפרויקט תאפשר לעקוב אחר השלבים, המשימות והמסמכים.": {
+    "en": "Set up your project to track stages, tasks and documents.",
+    "ar": "أعدّ مشروعك لمتابعة المراحل والمهام والمستندات."
+  },
+  "הגדרת הפרויקט": {
+    "en": "Set up project",
+    "ar": "إعداد المشروع"
+  },
+  "טוען את נתוני התקציב…": {
+    "en": "Loading budget…",
+    "ar": "جارٍ تحميل الميزانية…"
+  },
+  "נתוני התקציב אינם זמינים כרגע.": {
+    "en": "Budget data is currently unavailable.",
+    "ar": "بيانات الميزانية غير متاحة حاليًا."
+  },
+  "לאחר הגדרת הפרויקט אפשר לתכנן את התקציב ולעקוב אחר ההוצאות.": {
+    "en": "After setting up your project, plan your budget and track expenses.",
+    "ar": "بعد إعداد مشروعك يمكنك تخطيط الميزانية ومتابعة النفقات."
+  },
+  "פרויקט פעיל": {
+    "en": "Active project",
+    "ar": "مشروع نشط"
+  },
+  "בהגדרה": {
+    "en": "Setting up",
+    "ar": "قيد الإعداد"
+  },
+  "התקדמות הפרויקט": {
+    "en": "Project progress",
+    "ar": "تقدم المشروع"
+  },
+  "תאריך יעד": {
+    "en": "Target date",
+    "ar": "التاريخ المستهدف"
+  },
+  "משימות שהושלמו": {
+    "en": "Completed tasks",
+    "ar": "المهام المكتملة"
+  },
+  "חריגה מהתקציב": {
+    "en": "Over budget",
+    "ar": "تجاوز الميزانية"
+  },
+  "יתרה בתקציב": {
+    "en": "Remaining budget",
+    "ar": "الميزانية المتبقية"
+  },
+  "ניצול התקציב": {
+    "en": "Budget usage",
+    "ar": "استخدام الميزانية"
+  },
+  "הוצאות": {
+    "en": "Expenses",
+    "ar": "النفقات"
+  },
+  "תקציב כולל": {
+    "en": "Total budget",
+    "ar": "الميزانية الإجمالية"
+  },
+  "עדיין לא הוגדר תקציב לפרויקט.": {
+    "en": "No project budget has been set yet.",
+    "ar": "لم تُحدّد ميزانية المشروع بعد."
+  },
+  "ניהול פרויקט": {
+    "en": "Manage project",
+    "ar": "إدارة المشروع"
+  },
+  "התקציב שלי": {
+    "en": "My budget",
+    "ar": "ميزانيتي"
+  },
+  "מסמכים שלי": {
+    "en": "My documents",
+    "ar": "مستنداتي"
+  },
+  "שלב נוכחי": {
+    "en": "Current stage",
+    "ar": "المرحلة الحالية"
+  },
+  "הזמן בעל מקצוע": {
+    "en": "Invite a professional",
+    "ar": "ادعُ مهنيًا"
+  },
+  "עכשיו": {
+    "en": "Now",
+    "ar": "الآن"
+  },
+  "השרת לא הגיב בזמן. נסו להתחבר מחדש.": {
+    "en": "The server timed out. Please sign in again.",
+    "ar": "لم يستجب الخادم في الوقت المحدد. سجّلوا الدخول مجددًا."
+  },
+  "בדיקת התחברות": {
+    "en": "Checking sign-in",
+    "ar": "التحقق من تسجيل الدخول"
+  },
+  "טעינת פרופיל": {
+    "en": "Loading profile",
+    "ar": "جارٍ تحميل الملف الشخصي"
+  },
+  "הצעה": {
+    "en": "Offer",
+    "ar": "عرض"
+  },
+  "מימוש חדש": {
+    "en": "New redemption",
+    "ar": "استخدام جديد"
+  },
+  "הצעה נשמרה למועדפים": {
+    "en": "Offer saved to favorites",
+    "ar": "تم حفظ العرض في المفضلة"
+  },
+  "שגיאה בטעינת פרופיל הספק": {
+    "en": "Unable to load supplier profile",
+    "ar": "تعذر تحميل ملف المورد"
+  },
+  "טפל בלידים": {
+    "en": "Manage leads",
+    "ar": "إدارة العملاء المحتملين"
+  },
+  "ענה לפניות": {
+    "en": "Respond to inquiries",
+    "ar": "الرد على الاستفسارات"
+  },
+  "בדוק הצעות מסתיימות": {
+    "en": "Check expiring offers",
+    "ar": "تحقق من العروض المنتهية قريبًا"
+  },
+  "פרסם הצעות": {
+    "en": "Publish offers",
+    "ar": "انشر العروض"
+  },
+  "צור הצעה חדשה": {
+    "en": "Create a new offer",
+    "ar": "أنشئ عرضًا جديدًا"
+  },
+  "טוען את המסך שלך...": {
+    "en": "Loading your dashboard…",
+    "ar": "جارٍ تحميل لوحة التحكم…"
+  },
+  "חזרה למסך התחברות": {
+    "en": "Back to sign-in",
+    "ar": "العودة إلى تسجيل الدخول"
+  },
+  "מרכז הספקים": {
+    "en": "Supplier center",
+    "ar": "مركز الموردين"
+  },
+  "ניהול העסק וההצעות שלך": {
+    "en": "Manage your business and offers",
+    "ar": "إدارة أعمالك وعروضك"
+  },
+  "עריכת דף העסק": {
+    "en": "Edit business page",
+    "ar": "تعديل صفحة الأعمال"
+  },
+  "צפייה בדף הציבורי": {
+    "en": "View public page",
+    "ar": "عرض الصفحة العامة"
+  },
+  "פניות מלקוחות": {
+    "en": "Customer inquiries",
+    "ar": "استفسارات العملاء"
+  },
+  "ביקושים פתוחים": {
+    "en": "Open requests",
+    "ar": "الطلبات المفتوحة"
+  },
+  "הצעות ופרסום": {
+    "en": "Offers and advertising",
+    "ar": "العروض والإعلان"
+  },
+  "פיקדונות": {
+    "en": "Deposits",
+    "ar": "الودائع"
+  },
+  "לידים חדשים": {
+    "en": "New leads",
+    "ar": "عملاء محتملون جدد"
+  },
+  "לקוחות ללא מענה": {
+    "en": "Unanswered inquiries",
+    "ar": "استفسارات لم يتم الرد عليها"
+  },
+  "הצעות לקראת סיום": {
+    "en": "Offers ending soon",
+    "ar": "عروض تنتهي قريبًا"
+  },
+  "הצעות בטיוטה": {
+    "en": "Draft offers",
+    "ar": "مسودات العروض"
+  },
+  "שמירות": {
+    "en": "Saves",
+    "ar": "عمليات الحفظ"
+  },
+  "הצטרפויות": {
+    "en": "Joins",
+    "ar": "عمليات الانضمام"
+  },
+  "יש להתחבר כדי לגשת למסמכים.": {
+    "en": "Sign in to access documents.",
+    "ar": "سجّل الدخول للوصول إلى المستندات."
+  },
+  "יש להתחבר מחדש": {
+    "en": "Sign in again",
+    "ar": "سجّل الدخول مجددًا"
+  },
+  "ניתן לשמור PDF, תמונות ומסמכי Word": {
+    "en": "Save PDFs, images and Word documents",
+    "ar": "يمكن حفظ ملفات PDF والصور ومستندات Word"
+  },
+  "גודל קובץ נתמך: עד 20 MB": {
+    "en": "Maximum file size: 20 MB",
+    "ar": "الحد الأقصى لحجم الملف: 20 ميغابايت"
+  },
+  "המסמך נשמר": {
+    "en": "Document saved",
+    "ar": "تم حفظ المستند"
+  },
+  "המסמך נשמר בענן; הסנכרון המקומי לא הושלם": {
+    "en": "Saved to cloud; local sync incomplete",
+    "ar": "تم الحفظ في السحابة؛ لم تكتمل المزامنة المحلية"
+  },
+  "נשמר במכשיר, אך השמירה בענן נכשלה": {
+    "en": "Saved on device, but cloud save failed",
+    "ar": "تم الحفظ على الجهاز، لكن الحفظ السحابي فشل"
+  },
+  "לא ניתן לשמור את המסמך": {
+    "en": "Unable to save document",
+    "ar": "تعذر حفظ المستند"
+  },
+  "הקובץ אינו זמין": {
+    "en": "File unavailable",
+    "ar": "الملف غير متاح"
+  },
+  "המסמך יוסר מהרשימה בענן וגם מהמכשיר.": {
+    "en": "The document will be removed from the cloud list and your device.",
+    "ar": "سيُزال المستند من قائمة السحابة والجهاز."
+  },
+  "המסמך יוסר מהרשימה בענן.": {
+    "en": "The document will be removed from the cloud list.",
+    "ar": "سيُزال المستند من قائمة السحابة."
+  },
+  "העותק המקומי יימחק מהמכשיר.": {
+    "en": "The local copy will be deleted from this device.",
+    "ar": "ستُحذف النسخة المحلية من الجهاز."
+  },
+  "מחיקת מסמך": {
+    "en": "Delete document",
+    "ar": "حذف المستند"
+  },
+  "מחיקה": {
+    "en": "Delete",
+    "ar": "حذف"
+  },
+  "המסמך הוסר": {
+    "en": "Document removed",
+    "ar": "تمت إزالة المستند"
+  },
+  "לא ניתן למחוק את המסמך": {
+    "en": "Unable to delete document",
+    "ar": "تعذر حذف المستند"
+  },
+  "חזרה לתיקיות": {
+    "en": "Back to folders",
+    "ar": "العودة إلى المجلدات"
+  },
+  "חיפוש מסמכים": {
+    "en": "Search documents",
+    "ar": "البحث عن مستندات"
+  },
+  "חיפוש בתיקייה": {
+    "en": "Search this folder",
+    "ar": "البحث في المجلد"
+  },
+  "חיפוש מסמך…": {
+    "en": "Search documents…",
+    "ar": "البحث عن مستند…"
+  },
+  "ניקוי חיפוש": {
+    "en": "Clear search",
+    "ar": "مسح البحث"
+  },
+  "אחסון מסמכים": {
+    "en": "Document storage",
+    "ar": "تخزين المستندات"
+  },
+  "אחסון במכשיר": {
+    "en": "On-device storage",
+    "ar": "التخزين على الجهاز"
+  },
+  "במכשיר": {
+    "en": "On device",
+    "ar": "على الجهاز"
+  },
+  "בענן": {
+    "en": "In cloud",
+    "ar": "في السحابة"
+  },
+  "בשניהם": {
+    "en": "Both",
+    "ar": "كلاهما"
+  },
+  "זמין במכשיר ובדפדפן הזה בלבד, ללא העלאה לענן. מומלץ לייצא גיבוי לקבצים.": {
+    "en": "Available only in this device and browser, without cloud upload. Export a backup if needed.",
+    "ar": "متاح على هذا الجهاز والمتصفح فقط دون رفع إلى السحابة. يُنصح بتصدير نسخة احتياطية."
+  },
+  "גישה בחשבון ממכשירים נוספים; הקובץ נטען רק בפתיחה.": {
+    "en": "Access from other devices through your account; the file loads only when opened.",
+    "ar": "الوصول من أجهزة أخرى عبر الحساب؛ يُحمّل الملف عند فتحه فقط."
+  },
+  "עותק בענן ועותק מקומי באותו מכשיר ודפדפן.": {
+    "en": "A cloud copy and a local copy on this device and browser.",
+    "ar": "نسخة سحابية ونسخة محلية على هذا الجهاز والمتصفح."
+  },
+  "שומר…": {
+    "en": "Saving…",
+    "ar": "جارٍ الحفظ…"
+  },
+  "בחירת קובץ": {
+    "en": "Choose file",
+    "ar": "اختر ملفًا"
+  },
+  "תוכניות בנייה": {
+    "en": "Building plans",
+    "ar": "مخططات البناء"
+  },
+  "אישורים": {
+    "en": "Approvals",
+    "ar": "الموافقات"
+  },
+  "חוזים": {
+    "en": "Contracts",
+    "ar": "العقود"
+  },
+  "תמונות": {
+    "en": "Photos",
+    "ar": "الصور"
+  },
+  "מסמכים כלליים": {
+    "en": "General documents",
+    "ar": "المستندات العامة"
+  },
+  "כל המסמכים": {
+    "en": "All documents",
+    "ar": "جميع المستندات"
+  },
+  "מסמך אחד": {
+    "en": "One document",
+    "ar": "مستند واحد"
+  },
+  "תיקיות מסמכים": {
+    "en": "Document folders",
+    "ar": "مجلدات المستندات"
+  },
+  "טוען מסמכים…": {
+    "en": "Loading documents…",
+    "ar": "جارٍ تحميل المستندات…"
+  },
+  "לא ניתן להציג את כל המסמכים כרגע": {
+    "en": "Unable to show all documents right now",
+    "ar": "تعذر عرض جميع المستندات حاليًا"
+  },
+  "לא נמצאו מסמכים": {
+    "en": "No documents found",
+    "ar": "لم يتم العثور على مستندات"
+  },
+  "התיקייה ריקה": {
+    "en": "Folder is empty",
+    "ar": "المجلد فارغ"
+  },
+  "מסמכים בתיקייה": {
+    "en": "Documents in folder",
+    "ar": "المستندات في المجلد"
+  },
+  "פעולות למסמך": {
+    "en": "Document actions",
+    "ar": "إجراءات المستند"
+  },
+  "פתיחת מסמך": {
+    "en": "Open document",
+    "ar": "فتح المستند"
+  },
+  "הוספת מסמך": {
+    "en": "Add document",
+    "ar": "إضافة مستند"
+  },
+  "סוג המסמך": {
+    "en": "Document type",
+    "ar": "نوع المستند"
+  },
+  "איפה לשמור?": {
+    "en": "Where to save?",
+    "ar": "أين تريد الحفظ؟"
+  },
+  "חדש": {
+    "en": "New",
+    "ar": "جديد"
+  },
+  "סגור": {
+    "en": "Close",
+    "ar": "إغلاق"
+  },
+  "כלים לעסק": {
+    "en": "Business tools",
+    "ar": "أدوات الأعمال"
+  },
+  "חשמלאי": {
+    "en": "Electrician",
+    "ar": "كهربائي"
+  },
+  "מזגן": {
+    "en": "Air conditioner",
+    "ar": "مكيف هواء"
+  },
+  "סולארי": {
+    "en": "Solar",
+    "ar": "طاقة شمسية"
+  },
+  "פרגולה": {
+    "en": "Pergola",
+    "ar": "برجولا"
+  },
+  "חפש בעברית: \"חשמלאי בצפת\", \"דלתות פנים\", \"מטבחים\"...": {
+    "en": "Search professionals, products or services…",
+    "ar": "ابحث عن مهنيين ومنتجات وخدمات…"
+  },
+  "הגדרת תקציב": {
+    "en": "Set budget",
+    "ar": "إعداد الميزانية"
+  },
+  "הוספת מסמך לתיקייה": {
+    "en": "Add a document to folder",
+    "ar": "إضافة مستند إلى المجلد"
+  }
+}

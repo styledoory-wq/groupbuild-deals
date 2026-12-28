@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Search, X } from "lucide-react";
 
 /**
@@ -14,20 +15,21 @@ export function PremiumSearchField({
   placeholder?: string;
   "aria-label"?: string;
 }) {
+  const { t: tr, dir: localeDir } = useLocale();
   return (
     <label className="gb-search">
       <Search size={18} strokeWidth={1.8} aria-hidden />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        dir="rtl"
+        placeholder={tr(placeholder)}
+        aria-label={tr(ariaLabel)}
+        dir={localeDir}
       />
       {value ? (
         <button
           type="button"
-          aria-label="נקה"
+          aria-label={tr("נקה")}
           onClick={() => onChange("")}
           className="shrink-0 text-[#657278] active:opacity-70"
         >

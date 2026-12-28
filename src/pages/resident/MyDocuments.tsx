@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Cloud, HardDrive, Loader2, Plus, Search, Smartphone, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -19,14 +20,16 @@ type Destination = "device" | "cloud" | "both";
 const chip = (active: boolean) => "rounded-full border px-3 py-2 text-xs font-medium " + (active ? "border-[#31594b] bg-[#31594b] text-white" : "border-[#dedbd1] bg-white text-[#42574c]");
 
 export default function MyDocuments() {
+  const { t: tr, dir: localeDir } = useLocale();
   const { user, authReady } = useApp();
   return <MobileShell>
-    {authReady && user ? <DocumentLibrary key={user.id} ownerId={user.id}/> : <p className="p-8 text-center">{authReady ? "יש להתחבר כדי לגשת למסמכים." : "טוען…"}</p>}
+    {authReady && user ? <DocumentLibrary key={user.id} ownerId={user.id}/> : <p className="p-8 text-center">{authReady ? tr("יש להתחבר כדי לגשת למסמכים.") : tr("טוען…")}</p>}
     <BottomNav role="resident" />
   </MobileShell>;
 }
 
 function DocumentLibrary({ ownerId }: { ownerId: string }) {
+  const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const confirm = useConfirm();
   const input = useRef<HTMLInputElement>(null);
@@ -88,8 +91,8 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
     event.target.value = "";
     if (!file || busy) return;
     const mime = documentMime(file.name);
-    if (!mime) { toast.error("ניתן לשמור PDF, תמונות ומסמכי Word"); return; }
-    if (!file.size || file.size > FILE_LIMIT) { toast.error("גודל קובץ נתמך: עד 20 MB"); return; }
+    if (!mime) { toast.error(tr("ניתן לשמור PDF, תמונות ומסמכי Word")); return; }
+    if (!file.size || file.size > FILE_LIMIT) { toast.error(tr("גודל קובץ נתמך: עד 20 MB")); return; }
     setBusy(true);
     const doc: DocumentRow = { id: crypto.randomUUID(), file_name: file.name, file_size: file.size, category, created_at: new Date().toISOString() };
     let cloudId: string | undefined;
@@ -112,7 +115,7 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
       if (destination === "both" && cloudId) {
         await putDeviceDocument(ownerId, doc, file, cloudId);
       }
-      toast.success("המסמך נשמר");
+      toast.success(tr("המסמך נשמר"));
     } catch (e) {
       toast.error(cloudSaved ? "המסמך נשמר בענן; הסנכרון המקומי לא הושלם" : localSaved ? "נשמר במכשיר, אך השמירה בענן נכשלה" : e instanceof Error ? e.message : "לא ניתן לשמור את המסמך");
     } finally { if (mounted.current) {
@@ -154,8 +157,8 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
         if (error) throw error;
       }
       if (item.localId) await removeDeviceDocument(ownerId, item.localId);
-      toast.success("המסמך הוסר");
-    } catch { toast.error("לא ניתן למחוק את המסמך"); } finally { void reload(); }
+      toast.success(tr("המסמך הוסר"));
+    } catch { toast.error(tr("לא ניתן למחוק את המסמך")); } finally { void reload(); }
   };
   const docs = useMemo(() => mergeDocuments(cloud, local), [cloud, local]);
   const searching = !!search.trim();
@@ -164,51 +167,51 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
   const localUsage = local.reduce((n,d) => n + d.file_size, 0);
   const cloudUsage = cloud.reduce((n,d) => n + (d.file_size || 0), 0);
   const incomplete = cloudError || localError;
-  return <div dir="rtl" className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 lg:px-6 pt-4 lg:pt-7 pb-8 space-y-4 lg:space-y-5">
+  return <div dir={localeDir} className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 lg:px-6 pt-4 lg:pt-7 pb-8 space-y-4 lg:space-y-5">
     <header className="flex items-center gap-2.5 rounded-[20px] px-3 py-4 border border-[#b8a16d]/60 bg-gradient-to-br from-[#315b47] to-[#193e2e] shadow-[0_5px_14px_#244a3a20] sm:px-5">
-      <button onClick={() => folder ? setFolder("", true) : navigate(-1)} aria-label={folder ? "חזרה לתיקיות" : "חזרה"} className="shrink-0 rounded-full border border-white/25 bg-white/10 w-9 h-9 grid place-items-center text-white"><ArrowRight size={20}/></button>
+      <button onClick={() => folder ? setFolder("", true) : navigate(-1)} aria-label={folder ? tr("חזרה לתיקיות") : tr("חזרה")} className="shrink-0 rounded-full border border-white/25 bg-white/10 w-9 h-9 grid place-items-center text-white"><ArrowRight size={20}/></button>
       <div className="min-w-0 flex-1">
-        <h1 className="text-[20px] sm:text-[22px] font-bold leading-tight text-[#fffdf5]">{folder ? folderLabel(folder) : "המסמכים שלי"}</h1>
-        <p className="text-xs text-[#e1e8df] mt-1">{loading && !docs.length ? "טוען…" : fileCount(folder ? visible.length : docs.length)}</p>
+        <h1 className="text-[20px] sm:text-[22px] font-bold leading-tight text-[#fffdf5]">{folder ? tr(folderLabel(folder)) : tr("המסמכים שלי")}</h1>
+        <p className="text-xs text-[#e1e8df] mt-1">{loading && !docs.length ? tr("טוען…") : (folder ? visible.length : docs.length) === 1 ? tr("מסמך אחד") : `${folder ? visible.length : docs.length} ${tr("מסמכים")}`}</p>
       </div>
-      <button onClick={showAdd} className="shrink-0 flex items-center gap-1 rounded-xl bg-[#f1e8d3] text-[#234b39] text-sm font-semibold min-h-11 px-3 shadow-[0_2px_5px_#142e2440]"><Plus size={19}/> חדש</button>
+      <button onClick={showAdd} className="shrink-0 flex items-center gap-1 rounded-xl bg-[#f1e8d3] text-[#234b39] text-sm font-semibold min-h-11 px-3 shadow-[0_2px_5px_#142e2440]"><Plus size={19}/> {tr("חדש")}</button>
     </header>
 
     <div className="flex items-center gap-2.5 bg-[#fffdf8] border border-[#e2ded3] rounded-xl px-3.5 min-h-12 shadow-sm">
       <Search size={19} strokeWidth={1.7} className="text-[#748075] shrink-0"/>
-      <input aria-label="חיפוש מסמכים" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder={folder ? "חיפוש בתיקייה" : "חיפוש מסמך…"} className="w-full min-w-0 bg-transparent outline-none text-sm py-3 placeholder:text-[#8a9188] [&::-webkit-search-cancel-button]:appearance-none"/>
-      {search && <button onClick={()=>setSearch("")} aria-label="ניקוי חיפוש" className="p-1 text-[#748075]"><X size={16}/></button>}
+      <input aria-label={tr("חיפוש מסמכים")} type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder={folder ? tr("חיפוש בתיקייה") : tr("חיפוש מסמך…")} className="w-full min-w-0 bg-transparent outline-none text-sm py-3 placeholder:text-[#8a9188] [&::-webkit-search-cancel-button]:appearance-none"/>
+      {search && <button onClick={()=>setSearch("")} aria-label={tr("ניקוי חיפוש")} className="p-1 text-[#748075]"><X size={16}/></button>}
     </div>
 
-    {incomplete && <div className="rounded-xl border border-[#e2ded3] p-3 text-sm flex justify-between gap-2"><span>{cloudError?"מסמכי הענן אינם זמינים כרגע. ":""}{localError?"האחסון במכשיר אינו זמין.":""}</span><button className="underline shrink-0" onClick={()=>void reload()}>נסה שוב</button></div>}
+    {incomplete && <div className="rounded-xl border border-[#e2ded3] p-3 text-sm flex justify-between gap-2"><span>{cloudError?"מסמכי הענן אינם זמינים כרגע. ":""}{localError?"האחסון במכשיר אינו זמין.":""}</span><button className="underline shrink-0" onClick={()=>void reload()}>{tr("נסה שוב")}</button></div>}
     {!folder && !searching ? <>
       <div className="flex items-center justify-between"><h2 className="font-semibold text-[#214536] text-[17px] border-r-[3px] border-[#bd9c5b] pr-2.5">התיקיות שלי</h2></div>
       <DocumentFolderGrid docs={docs} loading={loading} incomplete={incomplete} onOpen={setFolder}/>
     </> : <DocumentFileList docs={visible} loading={loading} incomplete={incomplete} searching={searching} loadImage={loadDocumentBlob} onOpen={item=>void open(item)} onRemove={item=>void remove(item)} onAdd={showAdd}/>}
 
-    {!folder && !searching && <section aria-label="אחסון מסמכים" className="rounded-2xl bg-[#fffdf8] border border-[#dedfd4] p-4 space-y-3 shadow-sm">
-      <h2 className="flex gap-2 items-center text-sm font-semibold text-[#31594b]"><HardDrive size={17}/> אחסון מסמכים</h2>
-      <div className="flex items-center justify-between text-xs text-[#657568]"><span className="inline-flex gap-2 items-center"><Smartphone size={15}/> במכשיר</span><span dir="ltr" className="font-medium">{localError ? "—" : formatDocumentSize(localUsage)+" / 100 MB"}</span></div>
-      <div className="h-1.5 bg-[#e4e4db] rounded-full overflow-hidden" role="progressbar" aria-label="אחסון במכשיר" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(localUsage/DEVICE_LIMIT*100))}><div className="h-full rounded-full bg-[#527660]" style={{width:Math.min(100,localUsage/DEVICE_LIMIT*100)+"%"}}/></div>
-      <div className="flex items-center justify-between text-xs text-[#657568] border-t border-[#e9e8df] pt-2.5"><span className="inline-flex gap-2 items-center"><Cloud size={16}/> בענן</span><span dir="ltr" className="font-medium">{cloudError ? "—" : formatDocumentSize(cloudUsage)}</span></div>
+    {!folder && !searching && <section aria-label={tr("אחסון מסמכים")} className="rounded-2xl bg-[#fffdf8] border border-[#dedfd4] p-4 space-y-3 shadow-sm">
+      <h2 className="flex gap-2 items-center text-sm font-semibold text-[#31594b]"><HardDrive size={17}/> {tr("אחסון מסמכים")}</h2>
+      <div className="flex items-center justify-between text-xs text-[#657568]"><span className="inline-flex gap-2 items-center"><Smartphone size={15}/> {tr("במכשיר")}</span><span dir="ltr" className="font-medium">{localError ? "—" : formatDocumentSize(localUsage)+" / 100 MB"}</span></div>
+      <div className="h-1.5 bg-[#e4e4db] rounded-full overflow-hidden" role="progressbar" aria-label={tr("אחסון במכשיר")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(localUsage/DEVICE_LIMIT*100))}><div className="h-full rounded-full bg-[#527660]" style={{width:Math.min(100,localUsage/DEVICE_LIMIT*100)+"%"}}/></div>
+      <div className="flex items-center justify-between text-xs text-[#657568] border-t border-[#e9e8df] pt-2.5"><span className="inline-flex gap-2 items-center"><Cloud size={16}/> {tr("בענן")}</span><span dir="ltr" className="font-medium">{cloudError ? "—" : formatDocumentSize(cloudUsage)}</span></div>
     </section>}
 
     <Dialog.Root open={addOpen} onOpenChange={next => { if (!busy) setAddOpen(next); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[140] bg-black/35"/>
-        <Dialog.Content dir="rtl" className="fixed z-[150] inset-x-0 bottom-0 max-h-[90dvh] overflow-auto bg-[#fffdf8] rounded-t-[24px] p-5 pb-[max(24px,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[min(440px,calc(100vw-32px))] sm:rounded-[24px] space-y-4">
-          <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-bold text-lg text-[#193e32]">הוספת מסמך</Dialog.Title><Dialog.Close disabled={busy} aria-label="סגירה" className="p-2 rounded-full text-[#657568]"><X size={21}/></Dialog.Close></div>
+        <Dialog.Content dir={localeDir} className="fixed z-[150] inset-x-0 bottom-0 max-h-[90dvh] overflow-auto bg-[#fffdf8] rounded-t-[24px] p-5 pb-[max(24px,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[min(440px,calc(100vw-32px))] sm:rounded-[24px] space-y-4">
+          <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-bold text-lg text-[#193e32]">{tr("הוספת מסמך")}</Dialog.Title><Dialog.Close disabled={busy} aria-label="סגירה" className="p-2 rounded-full text-[#657568]"><X size={21}/></Dialog.Close></div>
           <Dialog.Description className="sr-only">בחירת תיקייה ומקום שמירה למסמך חדש</Dialog.Description>
           <div className="space-y-2">
             <label className="block text-sm font-medium text-[#31594b]" htmlFor="doc-category">תיקייה</label>
-            <select id="doc-category" disabled={busy} className="w-full rounded-xl border border-[#e2ded3] bg-white p-3 text-sm" value={category} onChange={e=>setCategory(e.target.value)}>{DOCUMENT_FOLDERS.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}</select>
+            <select id="doc-category" disabled={busy} className="w-full rounded-xl border border-[#e2ded3] bg-white p-3 text-sm" value={category} onChange={e=>setCategory(e.target.value)}>{DOCUMENT_FOLDERS.map(c=><option key={c.value} value={c.value}>{tr(c.label)}</option>)}</select>
           </div>
-          <div className="space-y-2"><p className="text-sm font-medium text-[#31594b]">איפה לשמור?</p>
+          <div className="space-y-2"><p className="text-sm font-medium text-[#31594b]">{tr("איפה לשמור?")}</p>
             <div className="grid grid-cols-3 gap-2">{([["device","במכשיר"],["cloud","בענן"],["both","בשניהם"]] as const).map(([value,label])=><button disabled={busy} key={value} aria-pressed={destination===value} className={chip(destination===value)} onClick={()=>setDestination(value)}>{label}</button>)}</div>
-            <p className="text-xs text-muted-foreground leading-relaxed">{destination==="device" ? "זמין במכשיר ובדפדפן הזה בלבד, ללא העלאה לענן. מומלץ לייצא גיבוי לקבצים." : destination==="cloud" ? "גישה בחשבון ממכשירים נוספים; הקובץ נטען רק בפתיחה." : "עותק בענן ועותק מקומי באותו מכשיר ודפדפן."}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">{destination==="device" ? tr("זמין במכשיר ובדפדפן הזה בלבד, ללא העלאה לענן. מומלץ לייצא גיבוי לקבצים.") : destination==="cloud" ? tr("גישה בחשבון ממכשירים נוספים; הקובץ נטען רק בפתיחה.") : tr("עותק בענן ועותק מקומי באותו מכשיר ודפדפן.")}</p>
           </div>
           <input ref={input} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" onChange={handleUpload} hidden/>
-          <button disabled={busy} onClick={()=>input.current?.click()} className="w-full rounded-xl bg-[#31594b] text-white font-semibold p-3 flex gap-2 items-center justify-center disabled:opacity-60">{busy?<Loader2 className="animate-spin" size={18}/>:<Plus size={18}/>} {busy?"שומר…":"בחירת קובץ"}</button>
+          <button disabled={busy} onClick={()=>input.current?.click()} className="w-full rounded-xl bg-[#31594b] text-white font-semibold p-3 flex gap-2 items-center justify-center disabled:opacity-60">{busy?<Loader2 className="animate-spin" size={18}/>:<Plus size={18}/>} {busy?tr("שומר…"):tr("בחירת קובץ")}</button>
           <p className="text-[11px] text-center text-[#758076]">PDF, Word ותמונות · עד 20 MB לקובץ</p>
         </Dialog.Content>
       </Dialog.Portal>

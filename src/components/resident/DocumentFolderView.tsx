@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { DocumentImageThumbnail } from "./DocumentImageThumbnail";
 import { Camera, CheckCircle2, ChevronLeft, Cloud, FileText, Files, FolderOpen, Image, MoreHorizontal, PencilRuler, SearchX, Smartphone, Trash2 } from "lucide-react";
 import { documentMime, formatDocumentSize, mergeDocuments } from "@/lib/deviceDocuments";
@@ -27,11 +28,12 @@ export function fileCount(count: number) {
 export function DocumentFolderGrid({ docs, loading, incomplete, onOpen }: {
   docs: DocumentItem[]; loading: boolean; incomplete?: boolean; onOpen: (folder: string) => void;
 }) {
-  return <section aria-label="תיקיות מסמכים" className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+  const { t: tr, dir: localeDir } = useLocale();
+  return <section aria-label={tr("תיקיות מסמכים")} className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
     {[...DOCUMENT_FOLDERS, ALL_FOLDER].map(folder => {
       const count = folder.value === "all" ? docs.length : docs.filter(doc => folderForCategory(doc.category) === folder.value).length;
       const Icon = folder.icon;
-      const countText = loading && !count ? "טוען…" : incomplete && !count ? "לא זמין כרגע" : fileCount(count);
+      const countText = loading && !count ? tr("טוען…") : incomplete && !count ? tr("לא זמין כרגע") : count === 1 ? tr("מסמך אחד") : `${count} ${tr("מסמכים")}`;
       return <button key={folder.value} type="button" onClick={() => onOpen(folder.value)}
         className="group relative min-h-[139px] sm:min-h-[158px] lg:min-h-[170px] rounded-[20px] border px-4 pt-3.5 pb-3 lg:px-5 lg:pt-5 text-right flex flex-col items-start transition-[transform,box-shadow] active:scale-[0.98] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#31594b] focus-visible:ring-offset-2 overflow-hidden"
         style={{
@@ -47,7 +49,7 @@ export function DocumentFolderGrid({ docs, loading, incomplete, onOpen }: {
           <span className="absolute inset-x-2 top-[20px] h-px bg-white/30 rounded-full"/>
           <Icon size={25} strokeWidth={1.7} className="relative mt-[15px]" style={{color:"#fffdf8", filter: "drop-shadow(0 1px 1px #00000014)"}}/>
         </span>
-        <span className="text-[15px] sm:text-base leading-tight font-semibold" style={{color:folder.ink}}>{folder.label}</span>
+        <span className="text-[15px] sm:text-base leading-tight font-semibold" style={{color:folder.ink}}>{tr(folder.label)}</span>
         <span className="text-[12px] mt-1" style={{color:"#63756a"}}>{countText}</span>
         <ChevronLeft size={17} strokeWidth={1.7} className="absolute left-3 bottom-4" style={{color:folder.ink, opacity:.65}} aria-hidden="true"/>
       </button>;
@@ -60,15 +62,16 @@ export function DocumentFileList({ docs, loading, incomplete, searching, loadIma
   loadImage?: (item: DocumentItem) => Promise<Blob>;
   onOpen: (item: DocumentItem) => void; onRemove: (item: DocumentItem) => void; onAdd: () => void;
 }) {
+  const { t: tr, dir: localeDir } = useLocale();
   if (!docs.length) {
     const Icon = searching ? SearchX : FolderOpen;
     return <div className="rounded-[20px] bg-[#fffdf8] border border-dashed border-[#d9dcd1] p-8 text-center text-[#6b766c]">
       <Icon className="mx-auto mb-3 text-[#819787]" size={38} strokeWidth={1.4}/>
-      <p className="font-medium">{loading ? "טוען מסמכים…" : incomplete ? "לא ניתן להציג את כל המסמכים כרגע" : searching ? "לא נמצאו מסמכים" : "התיקייה ריקה"}</p>
-      {!loading && !incomplete && !searching && <button onClick={onAdd} className="mt-3 text-[#31594b] text-sm font-semibold underline underline-offset-4">הוספת מסמך לתיקייה</button>}
+      <p className="font-medium">{loading ? tr("טוען מסמכים…") : incomplete ? tr("לא ניתן להציג את כל המסמכים כרגע") : searching ? tr("לא נמצאו מסמכים") : tr("התיקייה ריקה")}</p>
+      {!loading && !incomplete && !searching && <button onClick={onAdd} className="mt-3 text-[#31594b] text-sm font-semibold underline underline-offset-4">{tr("הוספת מסמך לתיקייה")}</button>}
     </div>;
   }
-  return <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="מסמכים בתיקייה">
+  return <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" aria-label={tr("מסמכים בתיקייה")}>
     {docs.map(item => {
       const mime = documentMime(item.file_name);
       const isImage = mime.startsWith("image/");
@@ -94,17 +97,17 @@ export function DocumentFileList({ docs, loading, incomplete, searching, loadIma
           <span title={item.file_name} dir="auto" className="mt-3 block w-full min-h-[54px] line-clamp-3 break-words [overflow-wrap:anywhere] text-[13px] sm:text-[14px] leading-[18px] font-semibold text-[#24382f]">{item.file_name}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-[#66776c]">
             {item.file_size != null && <span dir="ltr">{formatDocumentSize(item.file_size)}</span>}
-            {item.cloud && <span className="inline-flex gap-1 items-center"><Cloud size={13}/> בענן</span>}
-            {item.localId && <span className="inline-flex gap-1 items-center"><Smartphone size={13}/> במכשיר</span>}
+            {item.cloud && <span className="inline-flex gap-1 items-center"><Cloud size={13}/> {tr("בענן")}</span>}
+            {item.localId && <span className="inline-flex gap-1 items-center"><Smartphone size={13}/> {tr("במכשיר")}</span>}
           </span>
-          <span className="w-full border-t border-[#edece3] mt-auto pt-2.5 flex items-center justify-between text-[12px] font-semibold text-[#31594b]"><span>פתיחת מסמך</span><ChevronLeft size={15} strokeWidth={1.8}/></span>
+          <span className="w-full border-t border-[#edece3] mt-auto pt-2.5 flex items-center justify-between text-[12px] font-semibold text-[#31594b]"><span>{tr("פתיחת מסמך")}</span><ChevronLeft size={15} strokeWidth={1.8}/></span>
         </button>
-        <DropdownMenu dir="rtl">
+        <DropdownMenu dir={localeDir}>
           <DropdownMenuTrigger asChild>
-            <button type="button" aria-label={"פעולות למסמך " + item.file_name} title="פעולות למסמך" className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#fffdf8]/95 shadow-sm border border-[#e3e3d8] grid place-items-center text-[#31594b]"><MoreHorizontal size={19}/></button>
+            <button type="button" aria-label={tr("פעולות למסמך") + " " + item.file_name} title={tr("פעולות למסמך")} className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#fffdf8]/95 shadow-sm border border-[#e3e3d8] grid place-items-center text-[#31594b]"><MoreHorizontal size={19}/></button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="z-[120] rounded-xl border-[#e2ded3] bg-[#fffdf8] text-right" sideOffset={5}>
-            <DropdownMenuItem onSelect={()=>onRemove(item)} className="text-[#9e5650] gap-2"><Trash2 size={16}/> מחיקת מסמך</DropdownMenuItem>
+            <DropdownMenuItem onSelect={()=>onRemove(item)} className="text-[#9e5650] gap-2"><Trash2 size={16}/> {tr("מחיקת מסמך")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </article>;

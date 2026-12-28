@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { memo, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
@@ -58,6 +59,7 @@ function PremiumFloatingNavImpl({
   items: PremiumNavItem[];
   "aria-label"?: string;
 }) {
+  const { t: tr, dir: localeDir } = useLocale();
   const location = useLocation();
   const cols = Math.min(Math.max(items.length, 3), 5);
   const activeIndex = useMemo(
@@ -67,8 +69,8 @@ function PremiumFloatingNavImpl({
 
   return (
     <nav
-      dir="rtl"
-      aria-label={ariaLabel}
+      dir={localeDir}
+      aria-label={tr(ariaLabel)}
       className="gb-dock lg:hidden [.keyboard-open_&]:translate-y-[120%] [.keyboard-open_&]:pointer-events-none"
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
     >
@@ -93,7 +95,7 @@ function PremiumFloatingNavImpl({
                 </span>
               )}
             </span>
-            <span>{label}</span>
+            <span>{tr(label)}</span>
           </Link>
         );
       })}

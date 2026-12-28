@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Reveal } from "@/components/resident-home/Reveal";
 
 const STEPS = [
@@ -19,17 +20,18 @@ const STEPS = [
 ];
 
 export function SupplierHowItWorksSection() {
+  const { t: tr, dir: localeDir } = useLocale();
   return (
     <section className="px-6 mt-9 lg:mt-16">
       <Reveal>
         <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
-          3 צעדים
+          {tr("3 צעדים")}
         </div>
         <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
-          איך זה עובד לספקים?
+          {tr("איך זה עובד לספקים?")}
         </h2>
         <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-          פשוט, מהיר, בלי סיבוכים.
+          {tr("פשוט, מהיר, בלי סיבוכים.")}
         </p>
       </Reveal>
 
@@ -41,8 +43,8 @@ export function SupplierHowItWorksSection() {
                 {s.n}
               </div>
               <div>
-                <h3 className="text-[15px] font-extrabold text-[#0B1220]">{s.title}</h3>
-                <p className="mt-1 text-[13px] text-[#5B6573] leading-snug">{s.text}</p>
+                <h3 className="text-[15px] font-extrabold text-[#0B1220]">{tr(s.title)}</h3>
+                <p className="mt-1 text-[13px] text-[#5B6573] leading-snug">{tr(s.text)}</p>
               </div>
             </article>
           </Reveal>

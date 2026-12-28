@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
 import { guideForCategory } from "@/lib/guides/guideCatalog";
 import "./nested-catalog.css";
@@ -29,6 +30,7 @@ type DbSupplier = CatalogSupplier;
 const NATIONAL_AREA = "כל הארץ";
 
 export default function CategorySuppliers({ initialCategoryId }: { initialCategoryId?: string } = {}) {
+  const { t: tr, dir: localeDir } = useLocale();
   const { categoryId: routeCategoryId } = useParams();
   const categoryId = initialCategoryId ?? routeCategoryId;
   const navigate = useNavigate();
@@ -190,7 +192,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
     <MobileShell>
       <div
         className="gb-nested-catalog min-h-screen pb-24"
-        dir="rtl"
+        dir={localeDir}
         style={{ background: "var(--page-bg)", fontFamily: "var(--font-family)", color: "var(--text-primary)" }}
       >
         <div
@@ -212,19 +214,19 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               style={{ color: "var(--text-secondary)" }}
             >
               <ArrowRight className="h-3.5 w-3.5" />
-              חזרה לתחומים
+              {tr("חזרה לתחומים")}
             </button>
 
             <div className="gb-category-cover">
               <CatalogArtwork src={headerIcon} alt="" width={640} height={210} sizes="(min-width: 1024px) 400px, 240px" eager />
               <div className="gb-category-cover__copy">
                 <h1>
-                  {activeCategory?.name ?? "ספקים"}
+                  {activeCategory?.name ? tr(activeCategory.name) : tr("ספקים")}
                 </h1>
                 <p>
                   {childCategories.length > 0
-                    ? `${childCategories.length} תחומי משנה`
-                    : loading ? "טוען ספקים…" : loadError ? "הספקים אינם זמינים כרגע" : `${filteredSuppliers.length} ספקים זמינים · ${areaLabel}`}
+                    ? `${childCategories.length} ${tr("תחומי משנה")}`
+                    : loading ? tr("טוען ספקים…") : loadError ? tr("הספקים אינם זמינים כרגע") : `${filteredSuppliers.length} ${tr("ספקים")} · ${tr(areaLabel)}`}
                 </p>
               </div>
             </div>
@@ -255,7 +257,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                         title={c.name}
                         iconSrc={premiumCategoryImage(c.id, c.name)}
                         count={loading || loadError ? undefined : count}
-                        subtitle={loading ? "טוען…" : loadError ? "לא זמין כרגע" : undefined}
+                        subtitle={loading ? tr("טוען…") : loadError ? tr("לא זמין כרגע") : undefined}
                         as="div"
                         eager={i < 6}
                       />
@@ -286,7 +288,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 }
               >
                 <MapPin className="h-3 w-3" />
-                {areaLabel}
+                {tr(areaLabel)}
                 <ChevronDown className={`h-3 w-3 transition-transform duration-180 ${showAreaPicker ? "rotate-180" : ""}`} />
               </button>
             </div>
@@ -350,7 +352,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               </div>
             ) : loadError ? (
               <div className="gb-card !h-auto !py-8 !cursor-default" style={{ pointerEvents: "none" }}>
-                <p className="gb-card-title !text-[14px]">שגיאה בטעינה</p>
+                <p className="gb-card-title !text-[14px]">{tr("שגיאה בטעינה")}</p>
                 <p className="gb-card-subtitle mt-1.5">נסו לרענן את המסך בעוד רגע.</p>
               </div>
             ) : filteredSuppliers.length === 0 ? (

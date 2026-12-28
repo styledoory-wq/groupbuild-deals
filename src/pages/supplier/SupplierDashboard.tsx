@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { withTimeout } from "@/lib/safeAsync";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -83,6 +84,7 @@ function timeAgo(iso: string): string {
 }
 
 export default function SupplierDashboard() {
+  const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const { user, logout } = useApp();
   const [loading, setLoading] = useState(true);
@@ -277,7 +279,7 @@ export default function SupplierDashboard() {
   const handleLogout = async () => {
     try { await supabase.auth.signOut(); } catch (e) { console.warn(e); }
     logout();
-    toast.success("התנתקת בהצלחה");
+    toast.success(tr("התנתקת בהצלחה"));
     navigate("/", { replace: true });
   };
 
@@ -304,7 +306,7 @@ export default function SupplierDashboard() {
     return (
       <MobileShell>
         <div className="min-h-[60vh] flex items-center justify-center" style={{ background: BG }}>
-          <LoadingState label="טוען את המסך שלך..." />
+          <LoadingState label={tr("טוען את המסך שלך...")} />
         </div>
       </MobileShell>
     );
@@ -314,7 +316,7 @@ export default function SupplierDashboard() {
     return (
       <MobileShell>
         <div className="min-h-[60vh] flex items-center justify-center" style={{ background: BG }}>
-          <ErrorState title="שגיאה בטעינה" description={error} onRetry={handleLogout} retryLabel="חזרה למסך התחברות" />
+          <ErrorState title={tr("שגיאה בטעינה")} description={error} onRetry={handleLogout} retryLabel="חזרה למסך התחברות" />
         </div>
       </MobileShell>
     );
@@ -332,7 +334,7 @@ export default function SupplierDashboard() {
         <button
           onClick={() => navigate("/settings/notifications")}
           className="shrink-0 h-11 w-11 rounded-2xl gb-premium-surface border border-[#D9D0C1] shadow-sm flex items-center justify-center relative"
-          aria-label="התראות"
+          aria-label={tr("התראות")}
         >
           <Bell className="h-[18px] w-[18px] text-foreground" strokeWidth={2} />
           {pendingLeads > 0 && (
@@ -342,14 +344,14 @@ export default function SupplierDashboard() {
         <div className="flex items-center gap-3 flex-1 justify-end min-w-0">
           <div className="text-right min-w-0">
             <h1 className="text-[20px] font-bold text-foreground leading-tight tracking-tight truncate">
-              שלום, {firstName}
+              {tr("שלום,")} {firstName}
             </h1>
             <div className="text-[12px] text-muted-foreground mt-0.5 truncate">{businessName}</div>
           </div>
           <button
             onClick={() => navigate("/supplier/account")}
             className="shrink-0 h-11 w-11 rounded-full bg-gradient-to-br from-[#31594B] to-[#537463] text-white font-bold text-[15px] flex items-center justify-center shadow-sm"
-            aria-label="חשבון"
+            aria-label={tr("חשבון")}
           >
             {initial}
           </button>
@@ -389,13 +391,13 @@ export default function SupplierDashboard() {
       <div className="min-h-screen w-full overflow-x-hidden pb-8" style={{ background: BG }}>
         <TopBar />
 
-        <WorkspaceHero className="gb-supplier-dashboard-hero" eyebrow="מרכז הספקים" title={businessName} subtitle="ניהול העסק וההצעות שלך" image="/assets/catalog-approved/business-floating.webp">
+        <WorkspaceHero className="gb-supplier-dashboard-hero" eyebrow="מרכז הספקים" title={businessName} subtitle={tr("ניהול העסק וההצעות שלך")} image="/assets/catalog-approved/business-floating.webp">
           <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-gold-surface inline-flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-[14px]">
             <Plus className="h-4 w-4" /> יצירת הצעה חדשה
           </button>
         </WorkspaceHero>
 
-        <section dir="rtl" className="px-5 mt-5">
+        <section dir={localeDir} className="px-5 mt-5">
           <h2 className="text-base font-bold mb-3">ניהול העסק</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[
@@ -406,7 +408,7 @@ export default function SupplierDashboard() {
               { label: "הצעות ופרסום", icon: Megaphone, path: "/supplier/offers" },
               { label: "פיקדונות", icon: Wallet, path: "/supplier/deposits" },
             ].map(action => <button key={action.path} type="button" onClick={() => navigate(action.path)} className="gb-premium-surface rounded-2xl min-h-[88px] flex flex-col items-start text-right justify-center gap-2 p-3 font-semibold text-sm">
-              <action.icon className="h-5 w-5 text-[#31594B]" aria-hidden="true" />{action.label}
+              <action.icon className="h-5 w-5 text-[#31594B]" aria-hidden="true" />{tr(action.label)}
             </button>)}
           </div>
         </section>
@@ -426,10 +428,10 @@ export default function SupplierDashboard() {
             </div>
 
             <div className="gb-supplier-action-list rounded-2xl bg-[#F5F1EA] border border-[#D9D0C1] divide-y divide-[#D9D0C1]/80 overflow-hidden">
-              {pendingLeads > 0 && <ActionRow label="לידים חדשים" count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />}
-              {unrespondedLeads > 0 && <ActionRow label="לקוחות ללא מענה" count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />}
-              {endingSoonOffers > 0 && <ActionRow label="הצעות לקראת סיום" count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />}
-              {pendingOffers > 0 && <ActionRow label="הצעות בטיוטה" count={pendingOffers} accent="#475569" onClick={() => navigate("/supplier/offers")} />}
+              {pendingLeads > 0 && <ActionRow label={tr("לידים חדשים")} count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />}
+              {unrespondedLeads > 0 && <ActionRow label={tr("לקוחות ללא מענה")} count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />}
+              {endingSoonOffers > 0 && <ActionRow label={tr("הצעות לקראת סיום")} count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />}
+              {pendingOffers > 0 && <ActionRow label={tr("הצעות בטיוטה")} count={pendingOffers} accent="#475569" onClick={() => navigate("/supplier/offers")} />}
             </div>
 
             <button
@@ -515,7 +517,7 @@ export default function SupplierDashboard() {
                 <div key={a.id} className="flex items-center gap-3 px-3 py-3 relative">
                   <div className="text-[10px] text-muted-foreground font-medium shrink-0 w-14 text-left">{timeAgo(a.at)}</div>
                   <div className="flex-1 min-w-0 text-right">
-                    <div className="font-semibold text-[13px] text-foreground truncate">{a.title}</div>
+                    <div className="font-semibold text-[13px] text-foreground truncate">{tr(a.title)}</div>
                     <div className="text-[11px] text-muted-foreground truncate mt-0.5">{a.subtitle}</div>
                   </div>
                   <div
@@ -544,10 +546,10 @@ export default function SupplierDashboard() {
           </div>
           <div className={SUPPLIER.cardPad}>
             <div className="grid grid-cols-4 gap-2">
-              <WeekStat icon={Eye} value={weekStats.favs.toString()} label="שמירות" />
-              <WeekStat icon={Users} value={weekStats.leads.toString()} label="לידים" />
-              <WeekStat icon={Heart} value={weekStats.paid.toString()} label="הצטרפויות" />
-              <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label="פיקדונות" />
+              <WeekStat icon={Eye} value={weekStats.favs.toString()} label={tr("שמירות")} />
+              <WeekStat icon={Users} value={weekStats.leads.toString()} label={tr("לידים")} />
+              <WeekStat icon={Heart} value={weekStats.paid.toString()} label={tr("הצטרפויות")} />
+              <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label={tr("פיקדונות")} />
             </div>
           </div>
         </section>

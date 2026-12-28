@@ -1,3 +1,5 @@
+import { LanguageSelect } from "@/components/LanguageSelect";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -13,6 +15,7 @@ import { resizeToPreset } from "@/lib/imageResize";
 import { ErrorState, EmptyState, LoadingState } from "@/components/ds";
 
 export default function ResidentProfile() {
+  const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const { user, logout, projects } = useApp();
   const project = projects.find((p) => p.id === user?.projectId);
@@ -64,7 +67,7 @@ export default function ResidentProfile() {
 
   const handleLogout = async () => {
     await logout();
-    toast.success("התנתקת בהצלחה");
+    toast.success(tr("התנתקת בהצלחה"));
     navigate("/", { replace: true });
   };
 
@@ -88,9 +91,9 @@ export default function ResidentProfile() {
         sessionStorage.setItem(`avatar:${user.id}`, signed.signedUrl);
         setAvatarUrl(signed.signedUrl);
       }
-      toast.success("התמונה עודכנה");
+      toast.success(tr("התמונה עודכנה"));
     } catch (err) {
-      toast.error("שגיאה בהעלאת תמונה");
+      toast.error(tr("שגיאה בהעלאת תמונה"));
       console.error(err);
     } finally {
       setUploading(false);
@@ -113,7 +116,7 @@ export default function ResidentProfile() {
   ];
 
   const shell = (content: React.ReactNode) => (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
+    <div dir={localeDir} className="min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
       <div
         className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
         style={{ minHeight: "60dvh", paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
@@ -127,28 +130,28 @@ export default function ResidentProfile() {
   if (profileError) {
     return shell(
       <ErrorState
-        title="לא הצלחנו לטעון את הפרופיל"
-        description="ייתכן שהחיבור לרשת נקטע. אפשר לנסות שוב."
+        title={tr("לא הצלחנו לטעון את הפרופיל")}
+        description={tr("ייתכן שהחיבור לרשת נקטע. אפשר לנסות שוב.")}
         onRetry={() => setReloadTick((n) => n + 1)}
       />,
     );
   }
 
   if (profileLoading) {
-    return shell(<LoadingState label="טוען את הפרופיל..." />);
+    return shell(<LoadingState label={tr("טוען את הפרופיל...")} />);
   }
 
   if (!user) {
     return shell(
       <EmptyState
-        title="אין פרופיל להצגה"
-        description="התחברו כדי לצפות בפרטים האישיים שלכם."
+        title={tr("אין פרופיל להצגה")}
+        description={tr("התחברו כדי לצפות בפרטים האישיים שלכם.")}
       />,
     );
   }
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
+    <div dir={localeDir} className="min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
       <div
         className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
@@ -165,12 +168,12 @@ export default function ResidentProfile() {
             </div>
             <label className="absolute bottom-0 left-0 h-11 w-11 rounded-full bg-[var(--brand-primary)] flex items-center justify-center shadow-[0_4px_12px_-4px_rgba(14,107,90,0.5)] cursor-pointer active:scale-95 transition-transform">
               <Camera className="h-4 w-4 text-white" strokeWidth={2.4} />
-              <input type="file" aria-label="העלאת תמונת פרופיל" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
+              <input type="file" aria-label={tr("העלאת תמונת פרופיל")} accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
             </label>
           </div>
           <h1 className="mt-4 text-[24px] font-extrabold text-[var(--text-primary)] tracking-tight">{user?.name}</h1>
           <p className="text-[13px] text-[var(--text-secondary)] mt-1 font-medium">
-            דייר{project ? ` · ${project.name}` : ""}
+            {tr("דייר")}{project ? ` · ${project.name}` : ""}
           </p>
         </section>
 
@@ -179,13 +182,13 @@ export default function ResidentProfile() {
           <div className="px-5">
             <div className="gb-premium-surface rounded-[24px] divide-y divide-[#F7F5F0]">
               {user?.phone && (
-                <InfoRow icon={Phone} label="טלפון" value={user.phone} />
+                <InfoRow icon={Phone} label={tr("טלפון")} value={user.phone} />
               )}
               {user?.email && (
-                <InfoRow icon={Mail} label="אימייל" value={user.email} />
+                <InfoRow icon={Mail} label={tr("אימייל")} value={user.email} />
               )}
               {project && user?.apartment && (
-                <InfoRow icon={Building2} label="דירה" value={String(user.apartment)} />
+                <InfoRow icon={Building2} label={tr("דירה")} value={String(user.apartment)} />
               )}
             </div>
           </div>
@@ -193,6 +196,7 @@ export default function ResidentProfile() {
 
         {/* Actions */}
         <div className="px-5 mt-5 space-y-2">
+          <LanguageSelect />
           {actions.map(({ label, icon: Icon, onClick }) => (
             <button
               key={label}
@@ -203,7 +207,7 @@ export default function ResidentProfile() {
                 <span className="h-10 w-10 rounded-xl gb-premium-icon-well flex items-center justify-center">
                   <Icon className="h-[18px] w-[18px] text-[#31594B]" strokeWidth={2} />
                 </span>
-                <span className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight break-words">{label}</span>
+                <span className="text-[15px] font-bold text-[var(--text-primary)] tracking-tight break-words">{tr(label)}</span>
               </span>
               <ChevronLeft className="h-5 w-5 text-[#9CA3AF]" strokeWidth={2.2} />
             </button>
@@ -214,7 +218,7 @@ export default function ResidentProfile() {
             className="mt-4 w-full h-[56px] rounded-[20px] px-4 flex items-center justify-center gap-2 gb-premium-surface border border-[#FECACA] text-[#DC2626] active:scale-[0.99] transition-transform"
           >
             <LogOut className="h-[18px] w-[18px]" strokeWidth={2.2} />
-            <span className="text-[15px] font-bold tracking-tight">התנתקות</span>
+            <span className="text-[15px] font-bold tracking-tight">{tr("התנתקות")}</span>
           </button>
 
           <button
@@ -222,7 +226,7 @@ export default function ResidentProfile() {
             className="mt-2 w-full h-[48px] rounded-[16px] px-4 flex items-center justify-center gap-2 text-[var(--text-secondary)] active:scale-[0.99] transition-transform"
           >
             <Trash2 className="h-4 w-4" strokeWidth={2} />
-            <span className="text-[13px] font-semibold tracking-tight">מחיקת חשבון</span>
+            <span className="text-[13px] font-semibold tracking-tight">{tr("מחיקת חשבון")}</span>
           </button>
         </div>
       </div>

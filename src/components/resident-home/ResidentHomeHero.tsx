@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { GlobalSearchBar } from "@/components/public/GlobalSearchBar";
@@ -15,8 +16,9 @@ const projects = [
 ] as const;
 
 export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
+  const { t: tr, dir: localeDir } = useLocale();
   return (
-    <section className="gb-photo-landing" dir="rtl">
+    <section className="gb-photo-landing" dir={localeDir}>
       <div className="gb-photo-scene">
         <img className="gb-photo-backdrop" src="/marketing/resident-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
         <div className="gb-photo-models" aria-hidden="true">
@@ -26,22 +28,22 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         <LandingPhotoHeader signedIn={signedIn} role="resident" onIntent={setResidentIntent} />
       </div>
       <div className="gb-photo-intro">
-        <h1>בונים ומשפצים.<br /><span>מתקדמים ביחד.</span></h1>
-        <p>בעלי מקצוע לכל שלב, כוח קנייה ומסמכי הפרויקט – במקום אחד.</p>
-        <div className="gb-photo-search"><GlobalSearchBar variant="landing" placeholder="חפשו בעלי מקצוע, מוצרים ושירותים" /></div>
+        <h1>{tr("בונים ומשפצים.")}<br /><span>{tr("מתקדמים ביחד.")}</span></h1>
+        <p>{tr("בעלי מקצוע לכל שלב, כוח קנייה ומסמכי הפרויקט – במקום אחד.")}</p>
+        <div className="gb-photo-search"><GlobalSearchBar variant="landing" placeholder={tr("חפשו בעלי מקצוע, מוצרים ושירותים")} /></div>
       </div>
       <div className="gb-photo-project-section">
-        <h2>מה הפרויקט שלכם?</h2>
+        <h2>{tr("מה הפרויקט שלכם?")}</h2>
         <div className="gb-photo-project-grid">
           {projects.map(p => (
             <Link key={p.id} to="/categories" onClick={() => { try { localStorage.setItem("gb:projectType", p.id); } catch { /* unavailable storage */ } }} className="gb-photo-project">
               <img src={PROJECT_ARTWORK[p.id]} alt="" width={480} height={480} decoding="async" />
-              <strong>{p.title}<ChevronLeft size={16} aria-hidden="true" /></strong>
+              <strong>{tr(p.title)}<ChevronLeft size={16} aria-hidden="true" /></strong>
             </Link>
           ))}
         </div>
       </div>
-      <div className="gb-photo-together"><div><span>הכוח של ביחד</span></div><h2>יותר אנשים. יותר כוח קנייה.</h2></div>
+      <div className="gb-photo-together"><div><span>{tr("הכוח של ביחד")}</span></div><h2>{tr("יותר אנשים. יותר כוח קנייה.")}</h2></div>
     </section>
   );
 }

@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CatalogArtwork } from "@/components/premium/CatalogArtwork";
 
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+
 type Props = {
   title: string;
   /** Legacy line icon — used only when iconSrc is absent */
@@ -32,11 +34,12 @@ export function CategorySquareCard({
   as = "button",
   eager = false,
 }: Props) {
+  const { t: tr, language } = useLocale();
   const soon = typeof count === "number" && count === 0;
   const Comp: "button" | "div" = as === "button" ? "button" : "div";
   const bottom =
-    subtitle ??
-    (typeof count === "number" ? (soon ? "בקרוב" : `${count} ${countUnit}`) : null);
+    (subtitle ? tr(subtitle) : undefined) ??
+    (typeof count === "number" ? (soon ? tr("בקרוב") : `${new Intl.NumberFormat(language).format(count)} ${tr(countUnit)}`) : null);
 
   return (
     <Comp
@@ -64,7 +67,7 @@ export function CategorySquareCard({
           aria-hidden
         />
       ) : null}
-      <span className="gb-card-title block line-clamp-2">{title}</span>
+      <span className="gb-card-title block line-clamp-2">{tr(title)}</span>
       {bottom ? <span className="gb-card-subtitle block">{bottom}</span> : null}
     </Comp>
   );
