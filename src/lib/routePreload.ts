@@ -27,6 +27,7 @@ const routePreloads: Record<string, PreloadFn> = {
         "/resident/categories": () => Promise.resolve(),
         "/resident/projects": () => import("@/pages/resident/ProjectsList"),
         "/resident/deposits": () => import("@/pages/resident/MyDeposits"),
+        "/resident/project-management": () => import("@/pages/resident/ProjectManagement"),
         "/resident/documents": () => import("@/pages/resident/MyDocuments"),
         "/resident/my-vouchers": () => import("@/pages/resident/MyVouchers"),
         "/resident/notifications": () => import("@/pages/resident/Notifications"),
@@ -64,6 +65,8 @@ const roleRoutes: Record<Role, string[]> = {
     "/resident/my-offers",
     "/resident/profile",
     "/resident/categories",
+    "/resident/project-management",
+    "/resident/documents",
   ],
   supplier: [
     "/supplier",
@@ -83,7 +86,7 @@ export function preloadRoute(to: string) {
 
   const exact = routePreloads[to];
   if (exact) {
-    void exact();
+    void exact().catch(() => {});
     return;
   }
 
@@ -92,7 +95,7 @@ export function preloadRoute(to: string) {
     .sort((a, b) => b.length - a.length)[0];
 
   if (prefix) {
-    void routePreloads[prefix]();
+    void routePreloads[prefix]().catch(() => {});
   }
 }
 
