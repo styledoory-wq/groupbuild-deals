@@ -5,7 +5,7 @@ Owner approved the photo-first green/ivory landing direction for both independen
 - Original Lovable project 6b860cbc-d9e9-429e-b2ee-0ed4e79df143 is published at original commit bf02dc7; agent status out_of_credits. Do not purchase credits or recreate the project.
 - Original database reachable via Lovable query_database, NOT via Supabase management connector. It contains 27 auth users, 26 profiles, 16 suppliers, 332 categories, 18 deals, zero supplier referrals. Supplier status: 11 approved active, 4 inactive drafts, 1 pending active; all linked to user IDs. The staging database is NOT a replacement for this data.
 - Original database already provides both admin_approve_supplier and accept_supplier_terms and both historical onboarding RPC signatures. The 11-argument onboarding contract still has server-side authorization, approval-state and duplicate-submission gaps despite the new client guards. The signup trigger must allowlist public registration roles. These are release blockers; do not assume UI changes repair backend permissions.
-- Original data was only queried; no user records, tokens or personal data exported or modified. A verified recoverable production backup remains mandatory before schema or deployment changes.
+- Original data was only queried; no user records, tokens or personal data exported or modified. Lovable Cloud → Database → Manage → Backups shows a snapshot from 2026-12-28 05:38:30 UTC (07:38:30 Israel). A restore button is available. No restore was attempted on production; snapshot contents, external storage/config coverage and an independent restore rehearsal remain unverified.
 - All six GitHub Actions workflows completed successfully for previous PR #108 head fb0d3c30: quality (includes typecheck, lint, Vitest, web/native web bundles and email-function tests), Cardcom, payment reservation, deposit uniqueness, push dispatch, referral notification. New changes require fresh checks.
 
 ## This iteration
@@ -15,7 +15,7 @@ Owner approved the photo-first green/ivory landing direction for both independen
 - No changes to live original site, domain, billing, or production database. The preview remains design-only.
 
 ## Release gate
-1. Verify a restorable backup/snapshot of original auth, database, storage, and critical service configuration through Lovable Cloud (or authorized equivalent); never copy credentials into the repo.
+1. The daily original database snapshot exists. Verify restore coverage and recovery path for original auth, database, storage, and critical service configuration through Lovable Cloud (or authorized equivalent); never copy credentials into the repo.
 2. Prepare and validate targeted production signup/onboarding security changes on staging, preserve older app compatibility, and test role isolation and approval without real notifications/payments. Admin approval's referral dependencies are still missing in staging.
 3. Smoke-test real resident and supplier flows, including pending approval, consent recording, project data, search and responsive navigation. No production test accounts or charges without a bounded approved test plan.
 4. Merge and deploy PR #108 only after gates are met; verify original URLs and keep rollback to bf02dc7 available. Do not switch the domain to staging.
