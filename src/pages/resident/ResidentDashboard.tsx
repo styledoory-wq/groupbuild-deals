@@ -26,7 +26,7 @@ import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { getStagesLite } from "@/lib/projectStagesLite";
 import { premiumStageImage } from "@/lib/premiumStageIcons";
-import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
+import { PROJECT_ARTWORK, approvedArtwork } from "@/lib/catalogArtwork";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
 import { InviteSupplierSheet } from "@/components/resident/InviteSupplierSheet";
 import { getCreditSummary } from "@/lib/supplierReferral";
@@ -443,7 +443,7 @@ export default function ResidentDashboard() {
         <SectionHeader title={tr("מתקדמים וחוסכים")} />
         <section className="px-4 mt-3 grid grid-cols-2 gap-2.5">
           <DiscoveryLink title={tr("מציאת בעלי מקצוע")} subtitle={tr("חיפוש לפי תחום ושירות")} art={premiumStageImage("planning")} onClick={() => navigate("/resident/categories")} />
-          <DiscoveryLink title={tr("עסקאות והטבות")} subtitle={tr("מבצעים ורכישות קבוצתיות")} art="/assets/catalog-realistic/savings.webp" onClick={() => navigate("/resident/deals")} />
+          <DiscoveryLink title={tr("עסקאות והטבות")} subtitle={tr("מבצעים ורכישות קבוצתיות")} art={approvedArtwork("savings-floating")} onClick={() => navigate("/resident/deals")} />
         </section>
         <section className="px-4 mt-3 flex gap-2 flex-wrap" aria-label={tr("קיצורי דרך נוספים")}>
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/search")}><Search size={17} /> {tr("חיפוש")}</button>
