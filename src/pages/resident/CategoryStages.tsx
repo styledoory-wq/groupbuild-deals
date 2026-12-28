@@ -151,14 +151,6 @@ export default function CategoryStages() {
           >
             <ChevronRight className="h-5 w-5" style={{ color: "var(--text-primary)" }} strokeWidth={2.5} />
           </button>
-          <div className="text-center">
-            <p className="text-[11px] font-bold leading-tight" style={{ color: "var(--text-secondary)" }}>
-              {typeMeta.label}
-            </p>
-            <h1 className="text-[18px] font-extrabold leading-tight" style={{ color: "var(--text-primary)" }}>
-              {stageInfo.title}
-            </h1>
-          </div>
           <button
             type="button"
             onClick={() => navigate("/resident")}
@@ -183,7 +175,7 @@ export default function CategoryStages() {
             <img src={stageIcon} alt="" className="gb-nested-art" width={240} height={174} decoding="async" />
           ) : null}
           <span className="min-w-0 flex-1 text-right">
-            <span className="gb-card-title !text-[16px] !leading-tight block">{stageInfo.title}</span>
+            <h1 className="gb-card-title !text-[22px] !leading-tight block">{stageInfo.title}</h1>
             <span className="gb-card-subtitle block mt-0.5">בחר שירות ונציג לך את הספקים המומלצים</span>
           </span>
         </div>

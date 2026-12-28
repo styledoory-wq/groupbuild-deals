@@ -13,7 +13,7 @@ export function WhatIsSection() {
             מה זה GroupBuild?
           </h2>
           <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-            במקום שכל דייר יתמקח לבד — מתאגדים יחד, ומקבלים מחיר קבוצתי מספקים.
+            מקום אחד לבנייה ולשיפוץ: חיפוש ספקים, הצעות מחיר וניהול פרויקט. אפשר לפנות לספק באופן עצמאי או להתאגד עם השכנים כדי לקבל מחיר קבוצתי.
           </p>
 
           <div
@@ -33,7 +33,7 @@ export function WhatIsSection() {
               </div>
             ))}
             <p className="text-[12px] font-semibold text-white/80 pr-9 pt-1">
-              התאגדות = כוח מיקוח = חיסכון אמיתי
+              כשיש ביקוש משותף, אפשר להשיג תנאים טובים יותר
             </p>
           </div>
         </div>

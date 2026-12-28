@@ -1,5 +1,6 @@
 import categoryArtwork from './catalogArtworkMap.json';
-import { NEW_BUILD_ARTWORK } from './catalogArtwork';
+import { NEW_BUILD_ARTWORK, approvedArtwork } from './catalogArtwork';
+import approved from './approvedCatalogArtwork.json';
 
 /** All production catalog artwork is checked into this repository. */
 const url = (name: string) => `/assets/catalog-realistic/${name}.webp`;
@@ -16,10 +17,12 @@ const stageNames: Record<string, string> = {
 export const STAGE_3D_ICON: Readonly<Record<string, string>> = {
   ...NEW_BUILD_ARTWORK,
   ...Object.fromEntries(Object.entries(stageNames).map(([id, name]) => [id, url(name)])),
+  ...Object.fromEntries(Object.entries(approved.stages).map(([id, name]) => [id, approvedArtwork(name)])),
 };
-export const CATEGORY_3D_ICON: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(categoryArtwork).map(([id, name]) => [id, url(name)]),
-);
+export const CATEGORY_3D_ICON: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(categoryArtwork).map(([id, name]) => [id, url(name)])),
+  ...Object.fromEntries(Object.entries(approved.categories).map(([id, name]) => [id, approvedArtwork(name)])),
+};
 
 // Future catalog records still receive a relevant subject before the next artwork refresh.
 // Exact current category IDs above always take precedence over these label fallbacks.

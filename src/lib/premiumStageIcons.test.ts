@@ -12,9 +12,9 @@ describe("realistic production catalog artwork", () => {
     for (const category of catalog) {
       expect(CATEGORY_3D_ICON[category.id], category.id).toBeTruthy();
       const src = premiumCategoryImage(category.id, category.name);
-      expect(src).toMatch(/^\/assets\/catalog-realistic\/[a-z-]+\.webp$/);
+      expect(src).toMatch(/^\/assets\/catalog-(?:realistic|approved)\/[a-z0-9/-]+\.webp$/);
       expect(existsSync(local(src)), src).toBe(true);
-      expect(existsSync(local(src.replace(".webp", "-320.webp"))), src + " mobile").toBe(true);
+      if (src.startsWith("/assets/catalog-realistic/")) expect(existsSync(local(src.replace(".webp", "-320.webp"))), src + " mobile").toBe(true);
     }
   });
   it("covers the full new-build, renovation and shared-building journeys with distinct subjects", () => {
@@ -23,6 +23,12 @@ describe("realistic production catalog artwork", () => {
       expect(new Set(images).size).toBe(stages.length);
       for (const src of images) expect(existsSync(local(src)), src).toBe(true);
     }
+  });
+  it("keeps approved door images distinct and uses matching artwork for kitchen and bathroom", () => {
+    const doors = ["s-door-interior", "s-door-entrance", "s-door-security", "s-door-fire"].map(id => premiumCategoryImage(id));
+    expect(new Set(doors).size).toBe(doors.length);
+    expect(premiumCategoryImage("sc-kitchen")).toContain("kitchen-floating.webp");
+    expect(premiumCategoryImage("sc-bath")).toContain("bathroom-floating.webp");
   });
   it("keeps neighboring services visually distinguishable", () => {
     for (const ids of [
@@ -40,7 +46,7 @@ describe("realistic production catalog artwork", () => {
       expect(bytes, src).toBeLessThan(160_000);
       total += bytes;
     }
-    expect(total).toBeLessThan(8_000_000);
+    expect(total).toBeLessThan(10_000_000);
   });
   it("uses a relevant label for new records and a stable fallback for unknown values", () => {
     expect(premiumCategoryImage(null, "יועץ נגישות")).toContain("accessibility.webp");
@@ -53,5 +59,6 @@ describe("realistic production catalog artwork", () => {
   it("only emits responsive candidates for checked-in artwork", () => {
     expect(catalogImageSrcSet("/assets/catalog-realistic/kitchen.webp")).toBe("/assets/catalog-realistic/kitchen-320.webp 320w, /assets/catalog-realistic/kitchen.webp 640w");
     expect(catalogImageSrcSet("https://example.com/real-supplier.jpg")).toBeUndefined();
+    expect(catalogImageSrcSet(premiumCategoryImage("s-door-fire"))).toBeUndefined();
   });
 });

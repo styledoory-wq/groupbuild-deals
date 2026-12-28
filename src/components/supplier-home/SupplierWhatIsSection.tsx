@@ -13,7 +13,7 @@ export function SupplierWhatIsSection() {
             מה זה GroupBuild בשבילכם?
           </h2>
           <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-            דיירים מתאגדים לרכישה קבוצתית — ואתם מקבלים ביקוש מרוכז, מוכן לסגירה.
+            לקוחות יכולים לפנות אליכם ישירות או להתאגד לרכישה קבוצתית. אתם בוחרים את תחומי השירות, אזורי הפעילות וההצעות שלכם.
           </p>
 
           <div
@@ -33,7 +33,7 @@ export function SupplierWhatIsSection() {
               </div>
             ))}
             <p className="text-[12px] font-semibold text-white/80 pr-9 pt-1 lg:col-span-3 lg:pr-0 lg:pt-3">
-              פחות שיווק קר · יותר שיחות שנסגרות
+              פניות לפי תחום ואזור פעילות
             </p>
           </div>
         </div>

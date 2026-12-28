@@ -8,7 +8,7 @@ function setSupplierIntent() {
 export function SupplierHomeHero({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="gb-entry-hero gb-entry-hero--supplier" dir="rtl">
-      <img className="gb-entry-hero__image" src="/assets/catalog-realistic/business.webp" alt="" width={640} height={640} {...{fetchpriority: "high"}} decoding="async" />
+      <img className="gb-entry-hero__image" src="/assets/catalog-approved/business-floating.webp" alt="" width={640} height={640} {...{fetchpriority: "high"}} decoding="async" />
       <div className="gb-entry-hero__main">
         <header className="flex items-center justify-between gap-3 mb-10">
           <HeroBrandLockup />
@@ -17,7 +17,7 @@ export function SupplierHomeHero({ signedIn }: { signedIn: boolean }) {
         <div className="gb-entry-hero__headline">
           <span className="gb-entry-hero__eyebrow">GroupBuild לעסקים</span>
           <h1>לידים איכותיים<br /><span>מפרויקטים אמיתיים</span></h1>
-          <p>מחברים את העסק שלכם לקבוצות רכישה, דיירים ופרויקטים מכל הארץ.</p>
+          <p>חיבור לדיירים, ועדי בתים ופרויקטים בתחום הבנייה והשיפוצים. הציגו עבודות, נהלו פניות ופרסמו הצעות במקום אחד.</p>
         </div>
         <div className="mt-7 flex flex-col sm:flex-row gap-3 items-start">
           <Link to={signedIn ? "/supplier" : "/auth/supplier?mode=signup"} onClick={signedIn ? undefined : setSupplierIntent} className="gb-gold-surface inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 font-extrabold text-[15px]"><BriefcaseBusiness className="h-5 w-5" />{signedIn ? "כניסה למרחב הספק" : "הצטרף כספק"}</Link>

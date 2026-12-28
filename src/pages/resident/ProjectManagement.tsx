@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Share2, Pencil, Calendar, Clock, User, Check, TrendingUp,
   Star, ChevronLeft, Sparkles, Zap, X, Plus, Trash2, RefreshCw, ChevronDown, MapPin,
@@ -509,6 +509,7 @@ type SupplierCategoryRow = { supplier_id: string; category_id: string };
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export default function ProjectManagement() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { categories, user } = useApp();
   useProjectCloudSync(user?.id);
@@ -716,7 +717,7 @@ export default function ProjectManagement() {
 
   const [editInfoOpen, setEditInfoOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(() => location.state?.openBudget === true);
 
   // Feature flag — AI cost estimate is admin-controlled and hidden by default.
   const aiEstimateEnabled = useFeatureFlag("aiCostEstimate");

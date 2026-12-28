@@ -1,3 +1,5 @@
+import approved from "./approvedCatalogArtwork.json";
+
 /** Checked-in, offline-capable artwork; independent of the hosting provider. */
 const artwork = (name: string) => `/assets/catalog-realistic/${name}.webp`;
 export const NEW_BUILD_ARTWORK: Readonly<Record<string, string>> = {
@@ -7,6 +9,9 @@ export const NEW_BUILD_ARTWORK: Readonly<Record<string, string>> = {
   finishes: artwork("finishes"), outdoor: artwork("outdoor"),
   handover: artwork("handover"), turnkey: artwork("house"),
 };
+export const approvedArtwork = (name: string) => `/assets/catalog-approved/${name}.webp`;
 export const PROJECT_ARTWORK = {
-  new: artwork("house"), reno: artwork("renovation"), building: artwork("building"),
+  new: approvedArtwork(approved.projects.new),
+  reno: approvedArtwork(approved.projects.reno),
+  building: approvedArtwork(approved.projects.building),
 } as const;

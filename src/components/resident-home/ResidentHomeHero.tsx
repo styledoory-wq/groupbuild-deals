@@ -31,7 +31,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
         <div className="gb-entry-hero__headline">
           <span className="gb-entry-hero__eyebrow">בונים. משפצים. חוסכים יחד.</span>
           <h1>כוח הקנייה של כולם<br /><span>לחיסכון בבית ובבניין</span></h1>
-          <p>רכישה קבוצתית עם השכנים — ספקים, הצעות ופרויקטים במקום אחד.</p>
+          <p>חיפוש בעלי מקצוע, קבלת הצעות מחיר וניהול הפרויקט. אפשר לפנות לספק לבד או להתאגד עם השכנים לרכישה קבוצתית.</p>
         </div>
         <div className="gb-entry-hero__search">
           <GlobalSearchBar variant="hero" placeholder="איזה ספק או שירות אתם מחפשים היום?" />
@@ -39,6 +39,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
             {QUICK_CHIPS.map(c => <Link key={c.label} to={`/search?q=${encodeURIComponent(c.q)}`} className="inline-flex min-h-11 items-center px-4 rounded-full border border-white/30 text-[13px] font-semibold text-white bg-white/10">{c.label}</Link>)}
           </div>
         </div>
+        {!signedIn && <Link to="/auth/resident?mode=signup" onClick={setResidentIntent} className="gb-gold-surface inline-flex min-h-12 items-center justify-center rounded-2xl px-6 py-3 mt-5 font-bold text-[15px]">הצטרפות לדיירים</Link>}
       </div>
       <div className="gb-entry-projects">
         {projects.map(p => (
