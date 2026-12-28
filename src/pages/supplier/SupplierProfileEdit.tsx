@@ -320,6 +320,12 @@ export default function SupplierProfileEdit() {
     );
   }
 
+  const suggestions = [
+    { complete: shortDescription.trim().length >= 30, label: "תיאור קצר שמסביר מה העסק מציע", section: "details" as const },
+    { complete: description.trim().length >= 80, label: "ניסיון, סוגי עבודות ומה מייחד את העסק", section: "details" as const },
+    { complete: !!logoUrl, label: "לוגו מזוהה של העסק", section: "branding" as const },
+    { complete: gallery.length >= 3, label: "לפחות 3 תמונות של עבודות אמיתיות", section: "branding" as const },
+  ];
   return (
     <MobileShell className="bg-[#E4EBE7]">
       <BackHeader title="פרופיל העסק" subtitle="הפרטים שדיירים רואים עליכם" />
@@ -373,6 +379,13 @@ export default function SupplierProfileEdit() {
             </div>
           </div>
 
+          <section className="gb-premium-surface rounded-2xl p-4" aria-label="המלצות לשיפור דף העסק">
+            <h2 className="font-bold text-base">דף עסק שמייצר אמון</h2>
+            <p className="text-sm text-muted-foreground mt-1 mb-3">המלצות לתוכן ולתמונות — לא תנאי לאישור העסק.</p>
+            <div className="space-y-2">{suggestions.map(item => <button key={item.label} type="button" onClick={() => setActiveSection(item.section)} className="flex items-center gap-3 w-full text-right text-sm min-h-10">
+              <span aria-label={item.complete ? "קיים" : "מומלץ להוסיף"} className={item.complete ? "text-[#31594B] font-bold" : "text-muted-foreground"}>{item.complete ? "✓" : "○"}</span><span className="flex-1">{item.label}</span>{!item.complete && <span className="text-[#31594B] font-semibold">עריכה</span>}
+            </button>)}</div>
+          </section>
           {activeSection === "details" && (
             <Section title="פרטי העסק" subtitle="שם, קשר ותיאור שיופיעו בכרטיס">
               <Field label="שם העסק">

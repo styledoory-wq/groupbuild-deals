@@ -1,3 +1,5 @@
+import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
+import { guideForCategory } from "@/lib/guides/guideCatalog";
 import "./nested-catalog.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -270,6 +272,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               </div>
             )}
 
+            <div className="mb-4"><ContextGuideCard guide={activeCategory ? guideForCategory(activeCategoryId) : null} heading="מדריך בתחום" /></div>
             <div className="flex gap-1.5 pb-1">
               <button
                 type="button"

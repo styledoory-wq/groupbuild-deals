@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ChevronRight, ChevronLeft, Check, Home, Building2, Users2, Map, PencilLine, ClipboardList, MapPin, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,6 +50,8 @@ const STEPS = [
 
 export default function CreateDemand() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const requestedCategory = params.get("category");
   const { user, authReady } = useApp();
   const { regions, cities, loading: areasLoading } = useRegions();
   const draft = useRef<Partial<Draft>>(readDraft()).current;
@@ -98,6 +100,12 @@ export default function CreateDemand() {
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, user?.id]);
+
+  useEffect(() => {
+    if (requestedCategory && categories.some(c => c.id === requestedCategory)) {
+      setCategoryId(prev => prev || requestedCategory);
+    }
+  }, [requestedCategory, categories]);
 
   const filteredCities = useMemo(
     () => regionId ? cities.filter((c) => c.region_id === regionId) : cities,

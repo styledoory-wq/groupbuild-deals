@@ -1,3 +1,5 @@
+import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
+import { guideForStage } from "@/lib/guides/guideCatalog";
 import "./nested-catalog.css";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -204,6 +206,7 @@ export default function CategoryStages() {
             ))}
           </div>
         )}
+        <div className="mt-6"><ContextGuideCard guide={guideForStage(resolvedStageKey)} /></div>
       </div>
 
       <BottomNav role="resident" />

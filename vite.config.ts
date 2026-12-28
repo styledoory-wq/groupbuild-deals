@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
 import { componentTagger } from "lovable-tagger";
+import { generateGuides } from "./scripts/generate-guides";
 import { generateEmeraldIcons } from "./scripts/generate-emerald-icons";
 
 /**
@@ -63,6 +64,11 @@ function stripNativeAssetsPlugin(appMode: string): Plugin {
 }
 
 
+function guidePagesPlugin(appMode: string): Plugin {
+  let outDir = "dist";
+  return { name: "guide-pages", apply: "build", configResolved(cfg) { outDir = cfg.build.outDir; }, closeBundle() { if (!["residents", "suppliers"].includes(appMode)) generateGuides(outDir); } };
+}
+
 function heroPreloadPlugin(appMode: string) {
   return {
     name: "hero-preload",
@@ -70,10 +76,10 @@ function heroPreloadPlugin(appMode: string) {
       const mode = appMode.toLowerCase();
       const images =
         mode === "suppliers"
-          ? ["/assets/catalog-realistic/business.webp"]
+          ? ["/assets/catalog-approved/business-floating.webp"]
           : mode === "residents"
-            ? ["/assets/catalog-realistic/house.webp"]
-            : ["/assets/catalog-realistic/house.webp", "/assets/catalog-realistic/business.webp"];
+            ? ["/assets/catalog-approved/new-build-floating.webp"]
+            : ["/assets/catalog-approved/new-build-floating.webp", "/assets/catalog-approved/business-floating.webp"];
 
       const tags = images
         .map(
@@ -106,7 +112,7 @@ export default defineConfig(async ({ mode }) => {
         overlay: false,
       },
     },
-    plugins: [react(), heroPreloadPlugin(appMode), stripNativeAssetsPlugin(appMode), mode === "development" && componentTagger()].filter(Boolean),
+    plugins: [react(), heroPreloadPlugin(appMode), guidePagesPlugin(appMode), stripNativeAssetsPlugin(appMode), mode === "development" && componentTagger()].filter(Boolean),
     build: {
       outDir: profileOutDir,
       emptyOutDir: true,

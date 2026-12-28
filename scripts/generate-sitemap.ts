@@ -2,7 +2,7 @@
 // Pulls dynamic supplier + category slugs from Supabase so every public page
 // is discoverable by search engines.
 
-import { writeFileSync } from "fs";
+import { writeFileSync, readFileSync } from "fs";
 import { resolve } from "path";
 import { createClient } from "@supabase/supabase-js";
 
@@ -21,7 +21,9 @@ interface SitemapEntry {
   priority?: string;
 }
 
+const guideIndex = JSON.parse(readFileSync(resolve(process.cwd(), "src/lib/guides/index.json"), "utf8")) as { guides: Record<string, unknown> };
 const staticEntries: SitemapEntry[] = [
+  ...["index", ...Object.keys(guideIndex.guides)].map((id): SitemapEntry => ({ path: "/guides/" + encodeURIComponent(id) + ".html", changefreq: "monthly", priority: "0.6" })),
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/browse", changefreq: "daily", priority: "0.9" },
   { path: "/deals", changefreq: "daily", priority: "0.9" },

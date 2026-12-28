@@ -1,3 +1,5 @@
+import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
+import { guideForProject } from "@/lib/guides/guideCatalog";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -611,6 +613,7 @@ export default function ResidentDashboard() {
             </div>
           )}
         </div>
+        <div className="mx-5 mt-5"><ContextGuideCard guide={guideForProject(projectSummary)} /></div>
       </div>
       <BottomNav role="resident" />
       <HelpButton role="resident" />

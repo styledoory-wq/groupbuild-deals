@@ -84,6 +84,7 @@ export default function ResidentsHome() {
           )}
         </Reveal>
       </div>
+      <div className="px-5 pb-8 text-center"><Link to="/guides/index.html" className="text-sm font-semibold underline text-[#31594B]">מדריכי בנייה ושיפוצים של GroupBuild</Link></div>
       <BottomNav role="resident" />
     </div>
   );
