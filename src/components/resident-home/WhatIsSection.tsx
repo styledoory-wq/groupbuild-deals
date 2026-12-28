@@ -2,8 +2,7 @@ import { Reveal } from "./Reveal";
 
 export function WhatIsSection() {
   return (
-    <section className="relative z-20 px-4 -mt-[52px] sm:-mt-[64px]">
-      {/* eager: card overlaps the hero and must be sharp on first paint */}
+    <section className="relative px-4 mt-5 sm:mt-7">
       <Reveal eager>
         <div className="gb-premium-surface rounded-[24px] p-5">
           <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
