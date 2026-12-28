@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
 import previews from "@/lib/catalogImagePreviews.json";
+import subcategoryPreviews from "@/lib/catalogSubcategoryPreviews.json";
 import { catalogImageSrcSet, DEFAULT_CATALOG_ICON } from "@/lib/premiumStageIcons";
 
 const inline = previews as Record<string, string>;
-export const catalogPreview = (src: string) => inline[src];
+const nested = subcategoryPreviews as Record<string, string>;
+export const catalogPreview = (src: string) => inline[src] || nested[src];
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet"> & { src: string; eager?: boolean };
 export function CatalogArtwork(props: Props) {
   return <Artwork key={props.src} {...props}/>;
 }
 function Artwork({ src, eager = false, sizes, ...props }: Props) {
-  const preview = inline[src];
+  const preview = catalogPreview(src);
   const [resolved, setResolved] = useState<string | null>(null);
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -23,9 +25,16 @@ function Artwork({ src, eager = false, sizes, ...props }: Props) {
       loader = new Image();
       loader.decoding = "async";
       loader.onload = () => { if (active && loader) setResolved(loader.currentSrc || src); };
-      // Keep the same inlined artwork if the network fails or stalls.
-      loader.onerror = () => {};
       const candidates = catalogImageSrcSet(src);
+      let triedOriginal = false;
+      // A missing responsive variant must not prevent the original from loading.
+      // On a slow or failed connection keep the matching local preview.
+      loader.onerror = () => {
+        if (!active || !loader || !candidates || triedOriginal) return;
+        triedOriginal = true;
+        loader.removeAttribute("srcset");
+        loader.src = src;
+      };
       if (candidates) {
         loader.sizes = sizes || "180px";
         loader.srcset = candidates;
@@ -46,6 +55,9 @@ function Artwork({ src, eager = false, sizes, ...props }: Props) {
       const img = event.currentTarget;
       img.removeAttribute("srcset");
       const fallback = preview || DEFAULT_CATALOG_ICON;
-      if (img.getAttribute("src") !== fallback) img.src = fallback;
+      if (img.getAttribute("src") !== fallback) {
+        img.src = fallback;
+        if (preview) setResolved(null);
+      }
     }}/>;
 }
