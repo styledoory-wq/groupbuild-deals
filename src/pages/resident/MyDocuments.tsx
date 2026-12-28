@@ -62,12 +62,17 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
     setLoading(true);
     const active = () => mounted.current && token === loadSeq.current;
     const cloudTask = async () => {
-      await assertOwner();
-      const pid = await withRequestTimeout(resolveMyProjectId(ownerId));
-      const query = supabase.from("documents").select("id,file_name,file_url,category,file_size,created_at").eq("is_deleted", false).order("created_at", { ascending: false });
-      const { data, error } = await withRequestTimeout(pid ? query.or("project_id.eq." + pid + ",and(user_id.eq." + ownerId + ",project_id.is.null)") : query.eq("user_id", ownerId));
-      if (error) throw error;
-      if (active()) { setCloud(data || []); setCloudError(false); }
+      const rows = await withRequestTimeout((async () => {
+        await assertOwner();
+        if (!active()) return [];
+        const pid = await resolveMyProjectId(ownerId);
+        if (!active()) return [];
+        const query = supabase.from("documents").select("id,file_name,file_url,category,file_size,created_at").eq("is_deleted", false).order("created_at", { ascending: false });
+        const { data, error } = await (pid ? query.or("project_id.eq." + pid + ",and(user_id.eq." + ownerId + ",project_id.is.null)") : query.eq("user_id", ownerId));
+        if (error) throw error;
+        return data || [];
+      })(), 10_000);
+      if (active()) { setCloud(rows); setCloudError(false); }
     };
     const localTask = async () => {
       const data = await withRequestTimeout(listDeviceDocuments(ownerId), 5000);
