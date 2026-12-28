@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { catalogImageSrcSet, DEFAULT_CATALOG_ICON } from "@/lib/premiumStageIcons";
+import { CatalogArtwork } from "@/components/premium/CatalogArtwork";
 
 type Props = {
   title: string;
@@ -45,21 +45,15 @@ export function CategorySquareCard({
       className={cn("gb-category-card", soon && "is-disabled", className)}
     >
       {iconSrc ? (
-        <img
+        <CatalogArtwork
           src={iconSrc}
-          srcSet={catalogImageSrcSet(iconSrc)}
           sizes="(min-width: 1024px) 180px, 120px"
-          onError={(event) => {
-            event.currentTarget.removeAttribute("srcset");
-            if (event.currentTarget.getAttribute("src") !== DEFAULT_CATALOG_ICON) event.currentTarget.src = DEFAULT_CATALOG_ICON;
-          }}
           alt=""
           className="gb-card-icon"
           width={36}
           height={36}
           draggable={false}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
+          eager={eager}
         />
       ) : Icon ? (
         <Icon
