@@ -365,3 +365,35 @@
   .gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-icon { height: 130px; }
   .gb-reference-app .gb-catalog-page { --card-height: 190px; }
 }
+
+/* One continuous photo-to-green hero. Keep artwork and frames on the same material. */
+.gb-reference-app .gb-catalog-page .gb-catalog-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin-inline: calc(-1 * var(--page-padding));
+  padding-inline: var(--page-padding); padding-bottom: 17px;
+  border-radius: 0 0 24px 24px; background: #193e32;
+  border-bottom: 1px solid #c5a36a; margin-bottom: 10px;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-hero .gb-catalog-photo {
+  inset: 0; height: 100%; background:
+    linear-gradient(180deg, rgba(247,244,236,.72) 0%, rgba(29,65,50,.16) 30%, rgba(25,62,50,.92) 84%, #193e32 100%),
+    url('/assets/catalog-realistic/house.webp') center 38% / cover no-repeat;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-hero .gb-catalog-search { height: auto; padding-bottom: 16px; }
+.gb-reference-app .gb-catalog-page .gb-catalog-projects { padding-bottom: 0; }
+.gb-reference-app .gb-catalog-page .gb-catalog-projects .gb-project-circle { box-shadow: 0 3px 10px #15362c30; }
+.gb-reference-app .gb-catalog-page .gb-catalog-section { padding-top: 8px; }
+.gb-reference-app .gb-catalog-page .gb-catalog-stage:not(.gb-catalog-turnkey) .gb-category-card {
+  background: #fffdf8; border: 1px solid #e2ded3;
+  box-shadow: 0 3px 8px #3d403b0c; border-radius: 17px;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-stage:not(.gb-catalog-turnkey) .gb-card-icon {
+  background: transparent; object-fit: contain; padding: 5px 4px 0;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-turnkey .gb-category-card {
+  background: linear-gradient(120deg,#254f40,#193e32); border: 1px solid #c5a36a;
+  box-shadow: 0 3px 9px #233d3020;
+}
+.gb-reference-app .gb-catalog-page .gb-catalog-turnkey .gb-card-icon {
+  background: transparent; padding: 5px; object-fit: contain;
+}
