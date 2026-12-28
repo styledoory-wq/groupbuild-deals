@@ -421,8 +421,9 @@ export default function SupplierProfile() {
             חזרה
           </button>
 
-          <div className={`gb-supplier-profile-identity ${floatCard} px-4 pt-7 pb-5 text-center`}>
-            <div className="flex justify-center mb-4">
+          <div className={`gb-supplier-profile-identity ${floatCard} px-4 pt-4 pb-5 text-center overflow-hidden`}>
+            {gallery[0]?.image_url && <div className="relative h-36 sm:h-52 rounded-2xl overflow-hidden mb-[-28px]"><SmartImg src={gallery[0].image_url} alt={gallery[0].caption ?? "עבודה של העסק"} size="detail" className="w-full h-full object-cover" /></div>}
+            <div className="relative flex justify-center mb-4">
               <div
                 className="rounded-full p-1.5"
                 style={{

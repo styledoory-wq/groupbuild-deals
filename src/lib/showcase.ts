@@ -12,12 +12,6 @@ import kitchenImg from "@/assets/showcase/deal-kitchen.jpg";
 import solarImg from "@/assets/showcase/deal-solar.jpg";
 import flooringImg from "@/assets/showcase/deal-flooring.jpg";
 import acImg from "@/assets/showcase/deal-ac.jpg";
-import {
-  PROJECT_INFO_KEY,
-  BUDGET_KEY,
-  BUDGET_TOTAL_KEY,
-} from "@/lib/projectStore";
-
 const SESSION_KEY = "gb:showcase";
 
 let cached: boolean | null = null;
@@ -43,7 +37,6 @@ export function isShowcase(): boolean {
     on = false;
   }
   cached = on;
-  if (on) seedShowcaseProject();
   return on;
 }
 
@@ -596,7 +589,7 @@ export const SHOWCASE_ANALYTICS = {
 
 /* ------------------------------- resident project ---------------------------- */
 
-const SHOWCASE_PROJECT_INFO = {
+export const SHOWCASE_PROJECT_INFO = {
   name: "שיפוץ דירת 4 חדרים",
   subtitle: "רמת גן · מגדלי הפארק",
   manager: "נועה ברק",
@@ -609,7 +602,7 @@ const SHOWCASE_PROJECT_INFO = {
   standard: "standard",
 };
 
-const SHOWCASE_BUDGET = [
+export const SHOWCASE_BUDGET = [
   { id: "sc-kitchen", label: "מטבח והתקנה", planned: 38000, actual: 34400 },
   { id: "sc-floor", label: "ריצוף וחיפויים", planned: 24000, actual: 21000 },
   { id: "sc-paint", label: "צבע וגמרים", planned: 6000, actual: 5600 },
@@ -625,15 +618,4 @@ export const SHOWCASE_REVIEWS = [
   { id: "sc-rev-4", rating: 4, comment: "תוצאה יפה מאוד, ההתקנה התעכבה ביומיים אבל הכול נפתר יפה.", created_at: agoHours(320), user_id: "sc-u4", reviewer: "יואב שמש" },
   { id: "sc-rev-5", rating: 5, comment: "יחס אישי, הקשיבו לכל בקשה. הבית נראה אחרת לגמרי.", created_at: agoHours(520), user_id: "sc-u5", reviewer: "דנה לוי" },
 ];
-
-/** Seed the local (device-only) project data used by the project screen. */
-export function seedShowcaseProject() {
-  try {
-    localStorage.setItem(PROJECT_INFO_KEY, JSON.stringify(SHOWCASE_PROJECT_INFO));
-    localStorage.setItem(BUDGET_KEY, JSON.stringify(SHOWCASE_BUDGET));
-    localStorage.setItem(BUDGET_TOTAL_KEY, JSON.stringify(320000));
-  } catch {
-    /* ignore */
-  }
-}
 

@@ -15,6 +15,7 @@ import CategorySuppliers from "@/pages/resident/CategorySuppliers";
 import DealsList from "@/pages/resident/DealsList";
 import SearchPage from "@/pages/resident/Search";
 
+const Guides = lazy(() => import("@/pages/public/Guides"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const Onboarding = lazy(() => import("@/pages/Onboarding"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
@@ -63,6 +64,8 @@ export const publicRoutes = (
       path="/home"
       element={IS_SUPPLIERS_BUILD ? <SuppliersHome /> : <ResidentsHome />}
     />
+    {!IS_SUPPLIERS_BUILD && <Route path="/guides" element={<Guides />} />}
+    {!IS_SUPPLIERS_BUILD && <Route path="/guides/:guideId" element={<Guides />} />}
     <Route path="/welcome" element={<Navigate to="/" replace />} />
 
     <Route path="/site" element={<Navigate to="/" replace />} />

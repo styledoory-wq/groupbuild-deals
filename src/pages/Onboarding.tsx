@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Building2, Briefcase, MapPin, UserIcon, Loader2, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { BrandMark } from "@/components/BrandLogo";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { consumePendingReturnUrl } from "@/lib/returnUrl";
+import { withTimeout } from "@/lib/safeAsync";
+import { markPendingSignupNotice, requestPendingSignupNotice } from "@/lib/welcomeMail";
 
 type Role = "resident" | "supplier";
 
@@ -39,34 +41,50 @@ export default function Onboarding() {
   const [city, setCity] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [checkError, setCheckError] = useState(false);
+  const [checkAttempt, setCheckAttempt] = useState(0);
+  const submitting = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
+    setChecking(true);
+    setCheckError(false);
     (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
-      const u = session.user;
-      setUserId(u.id);
-      setEmail(u.email ?? "");
-      const meta = (u.user_metadata ?? {}) as Record<string, string | undefined>;
-      const guess = meta.full_name ?? meta.name ?? "";
-      setDefaultName(guess);
-      setFullName(guess);
-
-      // If already onboarded, bounce out — UNLESS we're showing a conflict banner.
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("onboarding_completed,user_type")
-        .eq("id", u.id)
-        .maybeSingle();
-      const completed = (profile as { onboarding_completed?: boolean } | null)?.onboarding_completed;
-      if (completed && !conflict) {
-        navigate(profile?.user_type === "supplier" ? "/supplier" : "/resident");
-        return;
+      try {
+        const { data: { session }, error: sessionError } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות");
+        if (sessionError) throw sessionError;
+        if (cancelled) return;
+        if (!session) { navigate("/auth"); return; }
+        const u = session.user;
+        const { data: profile, error: profileError } = await withTimeout(supabase
+          .from("profiles")
+          .select("onboarding_completed,user_type")
+          .eq("id", u.id)
+          .maybeSingle(), "טעינת פרופיל");
+        if (profileError) throw profileError;
+        if (cancelled) return;
+        setUserId(u.id);
+        setEmail(u.email ?? "");
+        const meta = (u.user_metadata ?? {}) as Record<string, string | undefined>;
+        const guess = meta.full_name ?? meta.name ?? "";
+        setDefaultName(guess);
+        setFullName((previous) => previous || guess);
+        const completed = (profile as { onboarding_completed?: boolean } | null)?.onboarding_completed;
+        if (completed && !conflict) {
+          navigate(profile?.user_type === "supplier" ? "/supplier" : "/resident");
+          return;
+        }
+      } catch (error) {
+        console.warn("[onboarding] session/profile check failed", error);
+        if (!cancelled) setCheckError(true);
+      } finally {
+        if (!cancelled) setChecking(false);
       }
-      setChecking(false);
     })();
-  }, [navigate, conflict]);
+    return () => { cancelled = true; };
+  }, [navigate, conflict, checkAttempt]);
 
   const clearIntent = () => {
     try { sessionStorage.removeItem("gb_intent"); } catch { /* ignore */ }
@@ -74,19 +92,21 @@ export default function Onboarding() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId) return;
+    if (!userId || submitting.current) return;
     if (!fullName.trim()) { toast.error("יש להזין שם מלא"); return; }
     if (role === "resident" && !city.trim()) { toast.error("יש להזין עיר"); return; }
     if (role === "supplier" && !businessName.trim()) { toast.error("יש להזין שם עסק"); return; }
 
+    if (!termsAccepted) { toast.error("יש לאשר את תנאי השימוש"); return; }
+    submitting.current = true;
     setLoading(true);
     try {
-      const { error: rpcErr } = await supabase.rpc("complete_onboarding" as never, {
+      const { error: rpcErr } = await withTimeout(supabase.rpc("complete_onboarding" as never, {
         _role: role,
         _full_name: fullName.trim(),
         _city: city.trim(),
         _business_name: businessName.trim(),
-      } as never);
+      } as never), "שמירת הרשמה");
       if (rpcErr) throw rpcErr;
 
       supabase.from("profiles").update({
@@ -95,13 +115,8 @@ export default function Onboarding() {
         terms_version: CURRENT_TERMS_VERSION,
       } as never).eq("id", userId).then(() => { /* ignore */ });
 
-      supabase.functions.invoke("notify-admin", {
-        body: {
-          event: role === "supplier" ? "new_supplier" : "new_resident",
-          title: role === "supplier" ? "ספק חדש נרשם" : "דייר חדש נרשם",
-          details: { full_name: fullName, email, city, business_name: businessName, role, via: "google", intent },
-        },
-      }).catch(() => { /* ignore */ });
+      markPendingSignupNotice(userId, role);
+      void requestPendingSignupNotice(userId, role);
 
       setUser({
         id: userId,
@@ -114,18 +129,29 @@ export default function Onboarding() {
 
       clearIntent();
       toast.success("הפרטים נשמרו");
-      navigate(role === "supplier" ? "/supplier" : "/resident");
+      navigate(role === "supplier" ? "/supplier/onboarding" : consumePendingReturnUrl() ?? "/resident");
     } catch (err) {
       console.error("[complete_onboarding] failed:", err);
-      const msg = err instanceof Error ? err.message : "שמירה נכשלה";
-      toast.error("לא הצלחנו לסיים את ההרשמה", {
-        description: msg,
+      toast.error("לא התקבל אישור לסיום ההרשמה", {
+        description: "הפרטים עדיין ממולאים במסך. בדקו את החיבור ונסו שוב.",
       });
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
 
   };
+
+  if (checkError) {
+    return (
+      <div dir="rtl" className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-[var(--page-bg)]">
+        <AlertCircle className="h-8 w-8 text-[#31594B]" />
+        <h1 className="text-lg font-bold">לא הצלחנו לטעון את החשבון</h1>
+        <p className="text-sm text-muted-foreground">בדקו את החיבור ונסו שוב.</p>
+        <Button onClick={() => setCheckAttempt((n) => n + 1)}>ניסיון נוסף</Button>
+      </div>
+    );
+  }
 
   if (checking) {
     return (
@@ -358,9 +384,13 @@ export default function Onboarding() {
             </div>
           )}
 
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} required />
+            <span>קראתי ואני מסכים ל<a href={role === "supplier" ? "/terms/suppliers" : "/terms/residents"} target="_blank" rel="noopener noreferrer" className="text-[#0E6B5A] underline">תנאי השימוש</a></span>
+          </label>
           <Button
             type="submit"
-            disabled={loading}
+            disabled={loading || !termsAccepted}
             className="w-full h-[56px] rounded-[14px] text-[15px] font-bold bg-[#0E6B5A] hover:bg-[#0a5447] text-white shadow-[0_8px_20px_-10px_rgba(14,107,90,0.6)]"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "המשך"}

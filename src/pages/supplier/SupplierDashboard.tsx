@@ -1,8 +1,9 @@
+import { withTimeout } from "@/lib/safeAsync";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus, Users, TrendingUp, Bell, Wallet, Eye,
-  ArrowLeft, Heart, ChevronLeft, Tag,
+  ArrowLeft, Heart, ChevronLeft, Tag, Store, PencilLine, ClipboardList, Megaphone,
 } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -20,8 +21,7 @@ import {
   SUPPLIER_PAGE_BG as BG,
   SUPPLIER_GREEN as GREEN,
   SupplierPendingWorkspace,
-  SupplierGettingStarted,
-} from "@/components/supplier/SupplierWorkspace";
+  } from "@/components/supplier/SupplierWorkspace";
 import { SUPPLIER } from "@/lib/supplierUi";
 import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
 
@@ -101,7 +101,7 @@ export default function SupplierDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    const safety = window.setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
+    const safety = window.setTimeout(() => { if (!cancelled) { cancelled = true; setError("השרת לא הגיב בזמן. נסו להתחבר מחדש."); setLoading(false); } }, 30000);
 
     if (isShowcase()) {
       setDbSupplier(SHOWCASE_SUPPLIER as unknown as DbSupplier);
@@ -118,42 +118,28 @@ export default function SupplierDashboard() {
     }
     (async () => {
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
+        const { data: sessionData, error: sessionError } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות");
+        if (sessionError) throw sessionError;
         const session = sessionData.session;
         if (!session) {
           if (!cancelled) { setLoading(false); navigate("/auth", { replace: true }); }
           return;
         }
         const email = session.user.email ?? "";
-        let supplierRow = await resolveSupplierForUser<DbSupplier>(
+        const supplierRow = await resolveSupplierForUser<DbSupplier>(
           session.user.id, email,
           "id, business_name, approval_status, is_active, user_id, email",
         );
-        if (!supplierRow) {
-          const meta = (session.user.user_metadata ?? {}) as Record<string, string>;
-          const businessName = meta.business_name?.trim() || meta.full_name?.trim() || session.user.email || "ספק חדש";
-          const { data: created, error: insertErr } = await supabase
-            .from("suppliers")
-            .insert({
-              user_id: session.user.id,
-              business_name: businessName,
-              contact_name: meta.full_name ?? null,
-              email: session.user.email ?? null,
-              phone: meta.phone ?? null,
-              approval_status: "pending",
-              is_active: true,
-            })
-            .select("id, business_name, approval_status, is_active, user_id, email")
-            .maybeSingle();
-          if (insertErr) throw insertErr;
-          supplierRow = created as DbSupplier;
+        if (!supplierRow || supplierRow.approval_status === "draft") {
+          if (!cancelled) navigate("/supplier/onboarding", { replace: true });
+          return;
         }
         if (cancelled) return;
         setDbSupplier(supplierRow);
 
         // Load completeness. If incomplete, redirect to onboarding.
         try {
-          const { completeness: comp } = await loadSupplierCompletenessForUser(session.user.id);
+          const { completeness: comp } = await withTimeout(loadSupplierCompletenessForUser(session.user.id), "טעינת פרופיל");
           if (!cancelled) setCompleteness(comp);
           if (!cancelled && !comp.complete) {
             setLoading(false);
@@ -200,19 +186,15 @@ export default function SupplierDashboard() {
           if (!cancelled) setEndingSoonOffers(ending);
           if (!cancelled) setPendingOffers(list.filter((d) => d.status === "pending" || d.status === "draft").length);
 
+          // Direct inquiries exist independently of published deals.
+          const { count: directInquiries } = await supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]);
+          if (!cancelled) setUnrespondedLeads(directInquiries ?? 0);
           if (dealIds.length > 0) {
             // Pending leads (new + unanswered)
-            const [{ count: pending }, { count: unresponded }] = await Promise.all([
-              supabase.from("deal_interests").select("id", { count: "exact", head: true })
-                .in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false)
-                .is("lead_status", null),
-              supabase.from("supplier_inquiries").select("id", { count: "exact", head: true })
-                .eq("supplier_id", supplierRow.id).eq("is_deleted", false)
-                .in("status", ["new", "pending"]),
-            ]);
+            const { count: pending } = await supabase.from("deal_interests").select("id", { count: "exact", head: true })
+                .in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false).is("lead_status", null);
             if (!cancelled) {
               setPendingLeads(pending ?? 0);
-              setUnrespondedLeads(unresponded ?? 0);
             }
 
             // Week activity + stats
@@ -267,8 +249,7 @@ export default function SupplierDashboard() {
             const weekFavs = favs.length;
             const weekLeads = leads.length;
             const weekPaid = paids.length;
-            const views = weekLeads + weekFavs * 2;
-            if (!cancelled) setWeekStats({ leads: weekLeads, favs: views, paid: weekPaid, revenue: weekRevenue });
+            if (!cancelled) setWeekStats({ leads: weekLeads, favs: weekFavs, paid: weekPaid, revenue: weekRevenue });
 
             // Customer savings (total discount across all paid deposits)
             const savings = paids.reduce((s, r) => {
@@ -301,8 +282,9 @@ export default function SupplierDashboard() {
   };
 
   const topDeal = useMemo(() => {
-    if (!myDeals.length) return null;
-    return [...myDeals].sort((a, b) => {
+    const active = myDeals.filter(d => d.status === "active");
+    if (!active.length) return null;
+    return active.sort((a, b) => {
       const ca = counts[a.id] ?? { interests: 0, favorites: 0, paid: 0 };
       const cb = counts[b.id] ?? { interests: 0, favorites: 0, paid: 0 };
       return (cb.interests + cb.paid * 3) - (ca.interests + ca.paid * 3);
@@ -407,18 +389,30 @@ export default function SupplierDashboard() {
       <div className="min-h-screen w-full overflow-x-hidden pb-8" style={{ background: BG }}>
         <TopBar />
 
-        <WorkspaceHero className="gb-supplier-dashboard-hero" eyebrow="מרכז הספקים" title="העסק שלך, צעד קדימה" subtitle="ההצעות, הפניות והביצועים שלך — במקום אחד." image="/assets/catalog-realistic/business.webp">
+        <WorkspaceHero className="gb-supplier-dashboard-hero" eyebrow="מרכז הספקים" title={businessName} subtitle="ניהול העסק וההצעות שלך" image="/assets/catalog-approved/business-floating.webp">
           <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-gold-surface inline-flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-[14px]">
             <Plus className="h-4 w-4" /> יצירת הצעה חדשה
           </button>
         </WorkspaceHero>
 
-        {myDeals.length === 0 && (
-          <SupplierGettingStarted businessName={businessName} />
-        )}
+        <section dir="rtl" className="px-5 mt-5">
+          <h2 className="text-base font-bold mb-3">ניהול העסק</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {[
+              { label: "עריכת דף העסק", icon: PencilLine, path: "/supplier/profile/edit" },
+              ...(dbSupplier.is_active && ["active", "approved"].includes(dbSupplier.approval_status) ? [{ label: "צפייה בדף הציבורי", icon: Store, path: "/suppliers/" + dbSupplier.id }] : []),
+              { label: "פניות מלקוחות", icon: Users, path: "/supplier/leads" },
+              { label: "ביקושים פתוחים", icon: ClipboardList, path: "/supplier/demand-inbox" },
+              { label: "הצעות ופרסום", icon: Megaphone, path: "/supplier/offers" },
+              { label: "פיקדונות", icon: Wallet, path: "/supplier/deposits" },
+            ].map(action => <button key={action.path} type="button" onClick={() => navigate(action.path)} className="gb-premium-surface rounded-2xl min-h-[88px] flex flex-col items-start text-right justify-center gap-2 p-3 font-semibold text-sm">
+              <action.icon className="h-5 w-5 text-[#31594B]" aria-hidden="true" />{action.label}
+            </button>)}
+          </div>
+        </section>
 
         {/* ===== Action Center — rich list on elevated card ===== */}
-        {myDeals.length > 0 && (
+        {actionTotal > 0 && (
         <section className="px-5 mt-5">
           <div className={SUPPLIER.cardPad}>
             <div className="flex items-center justify-between mb-4">
@@ -432,10 +426,10 @@ export default function SupplierDashboard() {
             </div>
 
             <div className="gb-supplier-action-list rounded-2xl bg-[#F5F1EA] border border-[#D9D0C1] divide-y divide-[#D9D0C1]/80 overflow-hidden">
-              <ActionRow label="לידים חדשים" count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />
-              <ActionRow label="לקוחות ללא מענה" count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />
-              <ActionRow label="הצעות לקראת סיום" count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />
-              <ActionRow label="הצעות בטיוטה" count={pendingOffers} accent="#475569" onClick={() => navigate("/supplier/offers")} />
+              {pendingLeads > 0 && <ActionRow label="לידים חדשים" count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />}
+              {unrespondedLeads > 0 && <ActionRow label="לקוחות ללא מענה" count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />}
+              {endingSoonOffers > 0 && <ActionRow label="הצעות לקראת סיום" count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />}
+              {pendingOffers > 0 && <ActionRow label="הצעות בטיוטה" count={pendingOffers} accent="#475569" onClick={() => navigate("/supplier/offers")} />}
             </div>
 
             <button
@@ -492,7 +486,7 @@ export default function SupplierDashboard() {
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="text-left">
-                    <div className="text-[10px] text-muted-foreground">הכנסה צפויה</div>
+                    <div className="text-[10px] text-muted-foreground">שווי פוטנציאלי לפי מתעניינים</div>
                     <div className="font-bold text-[14px] text-foreground">{shortILS(topRevenue)}</div>
                   </div>
                   <button
@@ -550,10 +544,10 @@ export default function SupplierDashboard() {
           </div>
           <div className={SUPPLIER.cardPad}>
             <div className="grid grid-cols-4 gap-2">
-              <WeekStat icon={Eye} value={weekStats.favs.toString()} label="צפיות" />
+              <WeekStat icon={Eye} value={weekStats.favs.toString()} label="שמירות" />
               <WeekStat icon={Users} value={weekStats.leads.toString()} label="לידים" />
               <WeekStat icon={Heart} value={weekStats.paid.toString()} label="הצטרפויות" />
-              <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label="הכנסה" />
+              <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label="פיקדונות" />
             </div>
           </div>
         </section>
@@ -572,17 +566,7 @@ export default function SupplierDashboard() {
           </section>
         )}
 
-        <div className="px-5 mt-5 space-y-2 pb-2">
-          <button onClick={() => navigate("/supplier/offers/new")} className={"w-full " + SUPPLIER.btnInk}>
-            <Plus className="h-4 w-4" strokeWidth={2.6} /> הצעה חדשה
-          </button>
-          <button onClick={() => navigate("/supplier/demand-inbox")} className={"w-full " + SUPPLIER.btnGhost}>
-            <Bell className="h-4 w-4 text-[#31594B]" strokeWidth={2.4} /> ביקושים פתוחים באזור שלך
-          </button>
-          <button onClick={() => navigate("/supplier/deposits")} className={"w-full " + SUPPLIER.btnGhost}>
-            <Wallet className="h-4 w-4 text-[#31594B]" strokeWidth={2.4} /> פיקדונות לאישור
-          </button>
-        </div>
+
       </div>
 
       <BottomNav role="supplier" />

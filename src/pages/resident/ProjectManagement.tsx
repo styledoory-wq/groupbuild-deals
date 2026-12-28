@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Share2, Pencil, Calendar, Clock, User, Check, TrendingUp,
   Star, ChevronLeft, Sparkles, Zap, X, Plus, Trash2, RefreshCw, ChevronDown, MapPin,
@@ -14,18 +14,9 @@ import { ErrorState, LoadingState } from "@/components/ds";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedQuery, getCachedValue } from "@/lib/clientCache";
 import { useFeatureFlag } from "@/lib/featureFlags";
-import {
-  PROJECT_INFO_KEY as PM_INFO_KEY,
-  SCHEDULE_KEY as PM_SCHEDULE_KEY,
-  BUDGET_KEY as PM_BUDGET_KEY,
-  BUDGET_TOTAL_KEY as PM_BUDGET_TOTAL_KEY,
-  CURRENT_IDX_KEY as PM_CURRENT_IDX_KEY,
-  TASKS_KEY as PM_TASKS_KEY,
-  writeProjectProgress,
-  notifyProjectChanged,
-} from "@/lib/projectStore";
-import { useProjectCloudSync, useMyProject } from "@/lib/projectClient";
-import { isShowcase } from "@/lib/showcase";
+import { canEditProject, useProjectData, type ProjectPatch, type ProjectRow } from "@/lib/projectData";
+import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showcase";
+import { toast } from "sonner";
 import { ProjectMembersCard } from "@/components/project/ProjectMembersCard";
 import { ProjectStagesStepper } from "@/components/project/ProjectStagesStepper";
 import { CategoryIcon, StageIcon } from "@/components/ds/CategoryIcon";
@@ -67,13 +58,6 @@ type ProjectInfo = {
 
 type ScheduleItem = { start: string; end: string };
 type BudgetItem = { id: string; label: string; planned: number; actual: number; catId?: string; category?: string; date?: string; note?: string };
-
-const PROJECT_INFO_KEY = PM_INFO_KEY;
-const SCHEDULE_KEY = PM_SCHEDULE_KEY;
-const BUDGET_KEY = PM_BUDGET_KEY;
-const BUDGET_TOTAL_KEY = PM_BUDGET_TOTAL_KEY;
-const CURRENT_IDX_KEY = PM_CURRENT_IDX_KEY;
-const TASKS_KEY = PM_TASKS_KEY;
 
 const DEFAULT_INFO: ProjectInfo = {
   name: "",
@@ -509,97 +493,70 @@ type SupplierCategoryRow = { supplier_id: string; category_id: string };
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export default function ProjectManagement() {
+  const { user } = useApp();
+  return <ProjectManagementWorkspace key={user?.id ?? "signed-out"} />;
+}
+function ProjectManagementWorkspace() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { categories, user } = useApp();
-  useProjectCloudSync(user?.id);
-  const {
-    projectId: activeProjectId,
-    isViewer,
-    loading: projectLoading,
-    error: projectError,
-    retry: retryProjectLoad,
-  } = useMyProject(user?.id);
-
-  // Editable project info — read first so stages can depend on projectType
-  const [info, setInfo] = useState<ProjectInfo>(() => {
-    try {
-      const raw = localStorage.getItem(PROJECT_INFO_KEY);
-      if (raw) return { ...DEFAULT_INFO, ...JSON.parse(raw) };
-    } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    return DEFAULT_INFO;
-  });
-  useEffect(() => {
-    try { localStorage.setItem(PROJECT_INFO_KEY, JSON.stringify(info)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    notifyProjectChanged();
-  }, [info]);
-
-  // Dynamic stages based on project type
+  const demo = isShowcase();
+  const project = useProjectData(demo ? undefined : user?.id, true);
+  const [demoRow, setDemoRow] = useState<ProjectRow>(() => ({
+    project_id: "demo", updated_at: "demo", updated_by: null,
+    info: SHOWCASE_PROJECT_INFO, budget: SHOWCASE_BUDGET, budget_total: 320000,
+    schedule: {}, tasks: {}, progress: {}, current_idx: -1,
+  }));
+  const row = demo ? demoRow : project.row;
+  const activeProjectId = demo ? null : row?.project_id ?? null;
+  const isViewer = !demo && !canEditProject(project.role);
+  const projectLoading = !demo && (!user?.id || project.isPending);
+  const projectError = demo ? null : project.isError ? project.error : !projectLoading && !row ? new Error("project_data_missing") : null;
+  const retryProjectLoad = () => { void project.refetch(); };
+  const info = { ...DEFAULT_INFO, ...(row?.info && typeof row.info === "object" && !Array.isArray(row.info) ? row.info : {}) } as ProjectInfo;
   const stages = useMemo(() => getStagesFor(info.projectType), [info.projectType]);
-
-  // Task completion local state
-  const [completed, setCompleted] = useState<Record<string, boolean>>(() => {
-    try { return JSON.parse(localStorage.getItem(TASKS_KEY) || "{}"); } catch { return {}; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem(TASKS_KEY, JSON.stringify(completed)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    notifyProjectChanged();
-  }, [completed]);
-
-  const toggleTask = (key: string) => setCompleted((p) => ({ ...p, [key]: !p[key] }));
-
-  // Showcase (App Store screenshots): mark the first stages as done so the
-  // progress UI looks realistic. Device-local only, never written to the server.
-  useEffect(() => {
-    if (!isShowcase()) return;
-    setCompleted((prev) => {
-      if (Object.keys(prev).length) return prev;
-      const next: Record<string, boolean> = {};
-      stages.slice(0, 2).forEach((s) => s.tasks.forEach((t) => { next[`${s.key}::${t}`] = true; }));
-      const third = stages[2];
-      if (third) third.tasks.slice(0, Math.ceil(third.tasks.length / 2)).forEach((t) => { next[`${third.key}::${t}`] = true; });
-      return next;
-    });
-  }, [stages]);
-
-  // Auto-advance stage: derive first incomplete stage; allow manual override.
-  const autoIdx = useMemo(() => {
-    for (let i = 0; i < stages.length; i++) {
-      const s = stages[i];
-      if (s.tasks.length === 0) continue;
-      const allDone = s.tasks.every((t) => completed[`${s.key}::${t}`]);
-      if (!allDone) return i;
-    }
-    return stages.length - 1;
-  }, [completed, stages]);
-
-  const [manualIdx, setManualIdx] = useState<number | null>(() => {
-    try {
-      const raw = localStorage.getItem(CURRENT_IDX_KEY);
-      return raw === null ? null : Number(raw);
-    } catch { return null; }
-  });
-  // Clear manual override if user navigates back to the auto stage
-  useEffect(() => {
-    if (manualIdx === autoIdx) {
-      setManualIdx(null);
-      try { localStorage.removeItem(CURRENT_IDX_KEY); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    }
-  }, [manualIdx, autoIdx]);
-  // Clamp manual index if project type changed and it's now out of range
-  useEffect(() => {
-    if (manualIdx !== null && manualIdx >= stages.length) {
-      setManualIdx(null);
-      try { localStorage.removeItem(CURRENT_IDX_KEY); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    }
-  }, [stages.length, manualIdx]);
-
-  const rawIdx = manualIdx ?? autoIdx;
-  const currentIdx = Math.min(Math.max(0, rawIdx), stages.length - 1);
+  const completed = (row?.tasks && typeof row.tasks === "object" && !Array.isArray(row.tasks) ? row.tasks : {}) as Record<string, boolean>;
+  const calculateAutoIdx = (list: Stage[], tasks: Record<string, boolean>) => {
+    const idx = list.findIndex(s => s.tasks.length > 0 && s.tasks.some(t => !tasks[`${s.key}::${t}`]));
+    return idx < 0 ? list.length - 1 : idx;
+  };
+  const autoIdx = calculateAutoIdx(stages, completed);
+  const [viewerStage, setViewerStage] = useState<number | null>(null);
+  const savedProgress = row?.progress && typeof row.progress === "object" && !Array.isArray(row.progress) ? row.progress : {};
+  const storedManual = savedProgress.manualStageIdx;
+  const manualIdx = typeof storedManual === "number" && Number.isInteger(storedManual) && storedManual >= 0 && storedManual < stages.length
+    ? storedManual : row && row.current_idx > 0 && row.current_idx < stages.length ? row.current_idx : null;
+  const currentIdx = Math.min(Math.max(0, (isViewer ? viewerStage : null) ?? manualIdx ?? autoIdx), stages.length - 1);
   const current = stages[currentIdx];
-
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
+  const modalVersion = useRef<string | undefined>(undefined);
+  const save = async (patch: ProjectPatch, version?: string) => {
+    if (isViewer || busy.current || !row) return false;
+    if (demo) { setDemoRow(prev => ({ ...prev, ...patch })); return true; }
+    busy.current = true;
+    setSaving(true);
+    try { await project.save(patch, version); return true; }
+    catch {
+      toast.error("השינוי לא נשמר. ייתכן שהפרויקט עודכן ממכשיר אחר או שהחיבור נקטע. בדקו את הנתונים ונסו שוב.");
+      return false;
+    } finally { busy.current = false; setSaving(false); }
+  };
+  const progressFor = (list: Stage[], tasks: Record<string, boolean>, index: number, manual: number | null = null) => ({
+    tasksDone: list.reduce((n, s) => n + s.tasks.filter(t => tasks[`${s.key}::${t}`]).length, 0),
+    tasksTotal: list.reduce((n, s) => n + s.tasks.length, 0),
+    stageIdx: index, manualStageIdx: manual, stagesCount: list.length, currentStageTitle: list[index]?.title ?? "", updatedAt: Date.now(),
+  });
+  const toggleTask = (key: string) => {
+    const next = { ...completed, [key]: !completed[key] };
+    const index = manualIdx ?? calculateAutoIdx(stages, next);
+    void save({ tasks: next, progress: progressFor(stages, next, index, manualIdx) });
+  };
   const setStage = (i: number) => {
-    setManualIdx(i);
-    try { localStorage.setItem(CURRENT_IDX_KEY, String(i)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
+    if (isViewer) { setViewerStage(i); return; }
+    // Keep the old current_idx sentinel; explicit stage zero is recorded in progress.
+    const manual = i === autoIdx ? null : i;
+    void save({ current_idx: manual ?? 0, progress: progressFor(stages, completed, i, manual) });
   };
 
   // Suppliers
@@ -661,53 +618,9 @@ export default function ProjectManagement() {
     s.tasks.length > 0 && s.tasks.every((t) => completed[`${s.key}::${t}`])
   ).length;
 
-  // Persist a compact progress snapshot so other screens (dashboard) stay in sync.
-  useEffect(() => {
-    writeProjectProgress({
-      tasksDone: overallDone,
-      tasksTotal: overallTotal,
-      stageIdx: currentIdx,
-      stagesCount: stages.length,
-      currentStageTitle: current?.title ?? "",
-      updatedAt: Date.now(),
-    });
-  }, [overallDone, overallTotal, currentIdx, stages.length, current?.title]);
-
-
-  // Schedule per stage
-  const [schedule, setSchedule] = useState<Record<string, ScheduleItem>>(() => {
-    try {
-      const raw = localStorage.getItem(SCHEDULE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    return {};
-  });
-  useEffect(() => {
-    try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-  }, [schedule]);
-
-  // Budget items
-  const [budget, setBudget] = useState<BudgetItem[]>(() => {
-    try {
-      const raw = localStorage.getItem(BUDGET_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    return [];
-  });
-  useEffect(() => {
-    try { localStorage.setItem(BUDGET_KEY, JSON.stringify(budget)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    notifyProjectChanged();
-  }, [budget]);
-
-  // Total budget (single top-level number set by the resident)
-  const [budgetTotal, setBudgetTotal] = useState<number>(() => {
-    try { return Number(localStorage.getItem(BUDGET_TOTAL_KEY) || 0); } catch { return 0; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem(BUDGET_TOTAL_KEY, String(budgetTotal || 0)); } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-    notifyProjectChanged();
-  }, [budgetTotal]);
-
+  const schedule = (row?.schedule && typeof row.schedule === "object" && !Array.isArray(row.schedule) ? row.schedule : {}) as Record<string, ScheduleItem>;
+  const budget = (Array.isArray(row?.budget) ? row.budget : []) as BudgetItem[];
+  const budgetTotal = Number(row?.budget_total || budget.reduce((total, item) => total + (item.planned || 0), 0));
   const budgetUsed = budget.reduce((s, b) => s + (b.actual || 0), 0);
   const groupSavings = info.groupSavings;
   const overPct = budgetUsed > budgetTotal && budgetTotal > 0
@@ -717,6 +630,20 @@ export default function ProjectManagement() {
   const [editInfoOpen, setEditInfoOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [pendingBudget] = useState(() => location.state?.openBudget === true);
+  const openedBudget = useRef(false);
+  useEffect(() => {
+    if (pendingBudget && row && !openedBudget.current) {
+      openedBudget.current = true;
+      modalVersion.current = row.updated_at;
+      setBudgetOpen(true);
+    }
+  }, [pendingBudget, row, isViewer]);
+  const openEditor = (setter: (v: boolean) => void) => {
+    if (isViewer || saving || !row) return;
+    modalVersion.current = row.updated_at;
+    setter(true);
+  };
 
   // Feature flag — AI cost estimate is admin-controlled and hidden by default.
   const aiEstimateEnabled = useFeatureFlag("aiCostEstimate");
@@ -777,6 +704,7 @@ export default function ProjectManagement() {
           </div>
         </div>
 
+        {saving && <div role="status" className="mb-2 text-sm text-muted-foreground">שומר שינויים...</div>}
         {isViewer && (
           <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-900 flex items-center gap-2">
             <Eye className="h-4.5 w-4.5" strokeWidth={1.9} aria-hidden />
@@ -798,7 +726,7 @@ export default function ProjectManagement() {
               הזינו את שם הפרויקט, שם מנהל הפרויקט ותאריך צפי סיום כדי לנהל את הבנייה בצורה מסודרת
             </p>
             <button
-              onClick={() => setEditInfoOpen(true)}
+              disabled={isViewer || saving} onClick={() => openEditor(setEditInfoOpen)}
               className="mt-5 w-full py-3 rounded-2xl text-white text-[14px] font-bold active:scale-[0.98] transition-transform"
               style={{ background: BRAND, fontFamily: URBANIST }}
             >
@@ -808,7 +736,7 @@ export default function ProjectManagement() {
         ) : (
           <div className="gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] relative">
             <button
-              onClick={() => setEditInfoOpen(true)}
+              disabled={isViewer || saving} onClick={() => openEditor(setEditInfoOpen)}
               className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#0E6B5A]/10 flex items-center justify-center active:scale-95"
               aria-label="עריכת פרטי פרויקט"
             >
@@ -860,7 +788,7 @@ export default function ProjectManagement() {
 
         {/* Budget management — persistent primary action */}
         <button
-          onClick={() => setBudgetOpen(true)}
+          disabled={saving} onClick={() => { if (row) { modalVersion.current = row.updated_at; setBudgetOpen(true); } }}
           className="mt-4 w-full gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
         >
           <div
@@ -888,12 +816,12 @@ export default function ProjectManagement() {
         </button>
 
         {/* Project members — shared with partners in realtime */}
-        <ProjectMembersCard
+        {!demo && <ProjectMembersCard
           projectId={activeProjectId}
           projectLoading={projectLoading}
           projectError={projectError}
           onRetryProject={retryProjectLoad}
-        />
+        />}
 
         {/* AI Cost Estimation — hidden by default, admin-controlled feature flag */}
         {aiEstimateEnabled && (
@@ -974,7 +902,7 @@ export default function ProjectManagement() {
             </div>
           </div>
           <button
-            onClick={() => setScheduleOpen(true)}
+            disabled={isViewer || saving} onClick={() => openEditor(setScheduleOpen)}
             className="text-[11px] font-bold text-[#0E6B5A] gb-premium-surface border border-[#0E6B5A]/20 px-2.5 py-1.5 rounded-full whitespace-nowrap active:scale-95"
           >
             <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" strokeWidth={1.9} /> לוח זמנים</span>
@@ -1011,7 +939,7 @@ export default function ProjectManagement() {
                 return (
                   <li key={t}>
                     <button
-                      onClick={() => toggleTask(key)}
+                      disabled={isViewer || saving} onClick={() => toggleTask(key)}
                       className="w-full flex items-center justify-between gap-2 py-2 px-2 rounded-lg hover:gb-premium-surface text-right active:scale-[0.99] transition-all"
                     >
                       <span className={`text-[13px] font-medium ${done ? "text-gray-400 line-through" : "text-gray-800"}`}>
@@ -1131,25 +1059,13 @@ export default function ProjectManagement() {
         <EditInfoModal
           info={info}
           onClose={() => setEditInfoOpen(false)}
-          onSave={(next) => { setInfo(next); setEditInfoOpen(false); }}
-          onAutoSave={(next) => setInfo(next)}
-          onReset={() => {
-            try {
-              localStorage.removeItem(PROJECT_INFO_KEY);
-              localStorage.removeItem(SCHEDULE_KEY);
-              localStorage.removeItem(BUDGET_KEY);
-              localStorage.removeItem(BUDGET_TOTAL_KEY);
-              localStorage.removeItem(CURRENT_IDX_KEY);
-              localStorage.removeItem(TASKS_KEY);
-              localStorage.removeItem("gb:pm:progress");
-            } catch { /* Local storage may be unavailable; retain existing in-memory state or defaults. */ }
-            setInfo(DEFAULT_INFO);
-            setSchedule({});
-            setBudget([]);
-            setBudgetTotal(0);
-            setCompleted({});
-            setManualIdx(null);
-            setEditInfoOpen(false);
+          onSave={async (next) => {
+            const list = getStagesFor(next.projectType);
+            const index = calculateAutoIdx(list, completed);
+            if (await save({ info: next, current_idx: 0, progress: progressFor(list, completed, index) }, modalVersion.current)) setEditInfoOpen(false);
+          }}
+          onReset={async () => {
+            if (await save({ info: {}, schedule: {}, budget: [], budget_total: 0, tasks: {}, current_idx: 0, progress: {} }, modalVersion.current)) setEditInfoOpen(false);
           }}
         />
       )}
@@ -1160,7 +1076,7 @@ export default function ProjectManagement() {
           schedule={schedule}
           stages={stages}
           onClose={() => setScheduleOpen(false)}
-          onSave={(next) => { setSchedule(next); setScheduleOpen(false); }}
+          onSave={async (next) => { if (await save({ schedule: next }, modalVersion.current)) setScheduleOpen(false); }}
         />
       )}
 
@@ -1168,11 +1084,10 @@ export default function ProjectManagement() {
         <BudgetModal
           budget={budget}
           budgetTotal={budgetTotal}
+          readOnly={isViewer}
           onClose={() => setBudgetOpen(false)}
-          onSave={(items, total) => {
-            setBudget(items);
-            setBudgetTotal(total);
-            setBudgetOpen(false);
+          onSave={async (items, total) => {
+            if (await save({ budget: items, budget_total: total }, modalVersion.current)) setBudgetOpen(false);
           }}
         />
       )}
@@ -1205,40 +1120,18 @@ function InfoChip({
 /* ===================== Edit Info Modal ===================== */
 
 function EditInfoModal({
-  info, onClose, onSave, onAutoSave, onReset,
+  info, onClose, onSave, onReset,
 }: {
   info: ProjectInfo;
   onClose: () => void;
   onSave: (info: ProjectInfo) => void;
-  onAutoSave?: (info: ProjectInfo) => void;
   onReset: () => void;
 }) {
   const [form, setForm] = useState<ProjectInfo>({ ...info });
   const [step, setStep] = useState<1 | 2>(info.projectType ? 2 : 1);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-
-  // Auto-save: debounce 700ms, skip first render
-  const firstRun = useMemo(() => ({ v: true }), []);
-  useEffect(() => {
-    if (firstRun.v) { firstRun.v = false; return; }
-    if (!onAutoSave) return;
-    const t = setTimeout(() => {
-      onAutoSave({
-        ...form,
-        name: (form.name || "").trim(),
-        subtitle: (form.subtitle || "").trim(),
-        manager: (form.manager || "").trim(),
-        city: (form.city || "").trim(),
-        address: (form.address || "").trim(),
-      });
-      setSavedAt(Date.now());
-    }, 700);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form]);
-
+  const closeForm = () => { if (JSON.stringify(form) === JSON.stringify(info) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); };
   const set = <K extends keyof ProjectInfo>(k: K, v: ProjectInfo[K]) =>
     setForm((p) => ({ ...p, [k]: v }));
 
@@ -1277,7 +1170,7 @@ function EditInfoModal({
   const title = step === 1 ? "בחירת סוג הפרויקט" : "פרטי הפרויקט";
 
   return (
-    <ModalShell title={title} onClose={onClose}>
+    <ModalShell title={title} onClose={closeForm}>
       {step === 1 ? (
         <div className="space-y-2">
           <p className="text-[12.5px] text-muted-foreground leading-snug mb-2">
@@ -1319,20 +1212,6 @@ function EditInfoModal({
         </div>
       ) : (
         <div className="space-y-4">
-          {/* Auto-save status */}
-          <div className="flex items-center justify-between -mt-1">
-            <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-gray-400">
-              {savedAt ? (
-                <>
-                  <Check className="h-3 w-3 text-[#0E6B5A]" />
-                  <span>נשמר אוטומטית</span>
-                </>
-              ) : (
-                <span>שינויים נשמרים אוטומטית</span>
-              )}
-            </div>
-          </div>
-
           {/* Section: סוג פרויקט (chips) */}
           <SectionTitle>סוג הפרויקט</SectionTitle>
           <div className="flex flex-wrap gap-1.5">
@@ -1587,7 +1466,7 @@ function EditInfoModal({
       )}
       {step === 2 && (
         <>
-          <ModalActions onCancel={onClose} onSave={handleSave} />
+          <ModalActions onCancel={closeForm} onSave={handleSave} />
           <button
             onClick={() => setConfirmReset(true)}
             className="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-[13px] font-bold text-red-600 bg-red-50 border border-red-100 active:scale-[0.98]"
@@ -1671,7 +1550,7 @@ function ScheduleModal({
     setForm((p) => ({ ...p, [key]: { ...p[key], [field]: v } }));
 
   return (
-    <ModalShell title="לוח זמנים — שלבי הפרויקט" onClose={onClose}>
+    <ModalShell title="לוח זמנים — שלבי הפרויקט" onClose={() => { if (JSON.stringify(form) === JSON.stringify(schedule) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); }}>
       <div className="space-y-3">
         {stages.map((s) => (
           <div key={s.key} className="bg-[#FAFAF7] rounded-2xl p-3 border border-border">
@@ -1702,7 +1581,7 @@ function ScheduleModal({
           </div>
         ))}
       </div>
-      <ModalActions onCancel={onClose} onSave={() => onSave(form)} />
+      <ModalActions onCancel={() => { if (JSON.stringify(form) === JSON.stringify(schedule) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); }} onSave={() => onSave(form)} />
     </ModalShell>
   );
 }
@@ -1715,10 +1594,11 @@ const EXPENSE_CATEGORIES = [
 ];
 
 function BudgetModal({
-  budget, budgetTotal, onClose, onSave,
+  budget, budgetTotal, onClose, onSave, readOnly = false,
 }: {
   budget: BudgetItem[];
   budgetTotal: number;
+  readOnly?: boolean;
   onClose: () => void;
   onSave: (items: BudgetItem[], total: number) => void;
 }) {
@@ -1736,29 +1616,28 @@ function BudgetModal({
   const remove = (id: string) => {
     const next = items.filter((it) => it.id !== id);
     setItems(next);
-    onSave(next, totalNum);
   };
 
   const addExpense = (exp: BudgetItem) => {
     const next = [exp, ...items];
     setItems(next);
-    onSave(next, totalNum);
   };
 
   const handleClose = () => {
     onSave(items, totalNum);
   };
+  const closeBudget = () => { if (readOnly || (JSON.stringify(items) === JSON.stringify(budget) && totalNum === budgetTotal) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); };
 
   const fmt = (n: number) => `₪${Math.abs(n).toLocaleString()}`;
 
   return (
-    <ModalShell title="ניהול תקציב" onClose={handleClose}>
+    <ModalShell title="ניהול תקציב" onClose={closeBudget}>
       {/* Summary */}
       <div
         className="rounded-2xl p-4 mb-3 text-white"
         style={{ background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)` }}
       >
-        {editTotal ? (
+        {editTotal && !readOnly ? (
           <div>
             <label className="block text-[11px] font-bold opacity-90 mb-1">תקציב כולל (₪)</label>
             <div className="flex gap-2">
@@ -1781,12 +1660,12 @@ function BudgetModal({
           <>
             <div className="flex items-center justify-between">
               <span className="text-[12px] opacity-90">תקציב כולל</span>
-              <button
+              {!readOnly && <button
                 onClick={() => setEditTotal(true)}
                 className="text-[11px] font-bold bg-white/15 px-2 py-0.5 rounded-full active:scale-95"
               >
                 עריכה
-              </button>
+              </button>}
             </div>
             <div className="text-[24px] font-extrabold tabular-nums leading-tight" style={{ fontFamily: URBANIST }}>
               {fmt(totalNum)}
@@ -1806,20 +1685,20 @@ function BudgetModal({
       </div>
 
       {/* Add expense button */}
-      <button
+      {!readOnly && <button
         onClick={() => setAddOpen(true)}
         className="w-full flex items-center justify-center gap-2 text-[14px] font-extrabold text-white rounded-2xl py-3 mb-3 active:scale-[0.98]"
         style={{ background: BRAND, fontFamily: URBANIST }}
       >
         <Plus className="h-4 w-4" />
         הוסף הוצאה
-      </button>
+      </button>}
 
       {/* Expenses list */}
       {items.length === 0 ? (
         <div className="text-center py-8 text-[13px] text-muted-foreground">
           עדיין לא נוספו הוצאות.
-          <br />לחצו על "הוסף הוצאה" כדי להתחיל.
+          {!readOnly && <span> לחצו על "הוסף הוצאה" כדי להתחיל.</span>}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -1836,13 +1715,13 @@ function BudgetModal({
               <div className="text-[14px] font-extrabold tabular-nums text-[#0A5447] shrink-0">
                 {fmt(it.actual || 0)}
               </div>
-              <button
+              {!readOnly && <button
                 onClick={() => remove(it.id)}
                 className="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center active:scale-95 shrink-0"
                 aria-label="מחיקה"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-              </button>
+              </button>}
             </div>
           ))}
         </div>
@@ -1852,7 +1731,8 @@ function BudgetModal({
         התקציב מתעדכן לפי העסקאות וההוצאות שלך
       </p>
 
-      {addOpen && (
+      {!readOnly && <ModalActions onCancel={closeBudget} onSave={handleClose} />}
+      {!readOnly && addOpen && (
         <AddExpenseSheet
           onClose={() => setAddOpen(false)}
           onAdd={(exp) => { addExpense(exp); setAddOpen(false); }}

@@ -49,9 +49,10 @@ export async function acceptSupplierTerms(): Promise<void> {
     accepted_from: typeof window !== "undefined" ? window.location.pathname : null,
     accepted_at_client: new Date().toISOString(),
   };
-  const { error } = await supabase.rpc("accept_supplier_terms" as never, {
+  const { data, error } = await supabase.rpc("accept_supplier_terms" as never, {
     _version: SUPPLIER_TERMS_VERSION,
     _metadata: metadata,
   } as never);
   if (error) throw error;
+  if (data !== true) throw new Error("לא התקבל אישור שמירת הסכם הספקים. נסו שוב.");
 }

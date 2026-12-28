@@ -1,7 +1,7 @@
 import { useLayoutEffect, useEffect, useState } from "react";
 
 const PAGE_SURFACE = "#E8E3DB";
-const HERO_SURFACE = "#263F34";
+const HERO_SURFACE = "#E8EDE3";
 
 function setMeta(name: string, value: string) {
   const el = document.querySelector(`meta[name="${name}"]`);
@@ -51,7 +51,7 @@ export function LandingSafeTop({ solidAfterY = 72 }: { solidAfterY?: number }) {
     } else {
       paintShell(HERO_SURFACE);
       setMeta("theme-color", HERO_SURFACE);
-      setMeta("apple-mobile-web-app-status-bar-style", "black-translucent");
+      setMeta("apple-mobile-web-app-status-bar-style", "default");
     }
 
     return () => {

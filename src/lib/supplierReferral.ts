@@ -352,8 +352,14 @@ export async function adminApproveSupplier(
     grant?: { ok?: boolean; amount?: number; already_granted?: boolean };
     referral_id?: string;
   };
+  if (result.ok === false) throw new Error("השרת לא אישר את שינוי סטטוס הספק");
+  const { data: supplier, error: verifyError } = await supabase.from("suppliers")
+    .select("approval_status").eq("id", supplierId).single();
+  if (verifyError || supplier?.approval_status !== (approve ? "approved" : "rejected")) {
+    throw new Error("לא התקבל אישור לשינוי סטטוס הספק. רעננו את הנתונים ובדקו את הסטטוס.");
+  }
   if (approve && result?.referral_id && result?.grant?.ok) {
     void notifyReferralRewardIfNeeded(result.referral_id);
   }
-  return { ok: result.ok !== false, grant: result.grant, referral_id: result.referral_id };
+  return { ok: true, grant: result.grant, referral_id: result.referral_id };
 }

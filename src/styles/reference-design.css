@@ -241,3 +241,127 @@
   .gb-supplier-action-list > button { border: 0; border-bottom: 1px solid var(--card-border); }
   .gb-supplier-action-list > button:nth-child(odd) { border-inline-end: 1px solid var(--card-border); }
 }
+
+/* Approved preview sync: category cards share one consistent vertical grid.
+   Scoped to catalog/entry routes; no changes to data, routes or form behavior. */
+.gb-reference-app .gb-nested-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.gb-reference-app .gb-nested-grid > a { display: grid; min-width: 0; height: 100%; }
+.gb-reference-app .gb-nested-grid .gb-category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 158px;
+  height: 100%;
+  padding: 8px 5px 10px;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid #e2dbcd;
+  border-radius: 17px;
+}
+.gb-reference-app .gb-nested-grid .gb-category-card::after { content: none; }
+.gb-reference-app .gb-nested-grid .gb-card-icon {
+  display: block;
+  width: 100%;
+  height: 90px;
+  margin: 0;
+  object-fit: contain;
+  mix-blend-mode: normal;
+  background: transparent;
+  filter: drop-shadow(0 3px 3px #26382e18);
+  border-radius: 0;
+}
+.gb-reference-app .gb-nested-grid .gb-card-title {
+  text-align: center;
+  font-size: 13px;
+  line-height: 18px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.gb-reference-app .gb-nested-grid .gb-card-subtitle {
+  font-size: 11.5px;
+  line-height: 16px;
+  text-align: center;
+  padding: 0;
+  margin-top: auto;
+}
+.gb-reference-app .gb-nested-grid .gb-category-card > span:not(.gb-card-title):not(.gb-card-subtitle) {
+  padding: 0;
+  width: 100%;
+}
+.gb-reference-app .gb-nested-hero {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  min-height: 166px;
+  border-radius: 22px;
+}
+.gb-reference-app .gb-nested-hero .gb-nested-art {
+  width: 45%;
+  height: 156px;
+  max-width: 240px;
+  object-fit: contain;
+  padding: 8px;
+}
+.gb-reference-app .gb-nested-hero > span { padding: 18px 14px; }
+.gb-reference-app .gb-category-cover {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  min-height: 166px;
+  background: var(--active-gradient);
+}
+.gb-reference-app .gb-category-cover > img {
+  width: 46%;
+  height: 156px;
+  object-fit: contain;
+  padding: 8px;
+}
+.gb-reference-app .gb-category-cover__copy {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  padding: 18px 14px;
+  background: none;
+}
+.gb-reference-app .gb-category-cover h1 { font-size: clamp(20px, 3vw, 29px); overflow-wrap: anywhere; }
+.gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-icon {
+  background: transparent;
+  mix-blend-mode: normal;
+  height: 98px;
+  aspect-ratio: auto;
+  object-fit: contain;
+  margin: 0;
+}
+.gb-reference-app .gb-catalog-page { --card-height: 158px; }
+.gb-reference-app .gb-catalog-turnkey.gb-catalog-stage--realistic .gb-card-icon { object-fit: contain; }
+.gb-entry-hero__image[src*="catalog-approved"] { object-fit: contain; object-position: left bottom; opacity: 1; }
+.gb-entry-project img[src*="catalog-approved"], .gb-project-circle img[src*="catalog-approved"] {
+  object-fit: contain;
+  background: #e9e6d9;
+}
+@media (max-width: 359px) {
+  .gb-reference-app .gb-nested-grid { gap: 6px; }
+  .gb-reference-app .gb-nested-grid .gb-card-title { font-size: 12px; }
+  .gb-reference-app .gb-nested-grid .gb-card-icon { height: 76px; }
+  .gb-reference-app .gb-nested-grid .gb-category-card { min-height: 144px; }
+}
+@media (min-width: 760px) {
+  .gb-reference-app .gb-nested-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .gb-reference-app .gb-nested-grid .gb-card-icon { height: 125px; }
+  .gb-reference-app .gb-nested-grid .gb-category-card { min-height: 195px; }
+  .gb-reference-app .gb-nested-grid .gb-card-title { font-size: 15px; }
+  .gb-reference-app .gb-category-cover, .gb-reference-app .gb-nested-hero { min-height: 210px; }
+  .gb-reference-app .gb-category-cover > img, .gb-reference-app .gb-nested-hero .gb-nested-art { height: 210px; }
+  .gb-reference-app .gb-catalog-stage--realistic:not(.gb-catalog-turnkey) .gb-card-icon { height: 130px; }
+  .gb-reference-app .gb-catalog-page { --card-height: 190px; }
+}

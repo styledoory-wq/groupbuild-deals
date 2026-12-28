@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { withTimeout } from "@/lib/safeAsync";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Loader2, Plus, Search, MoreHorizontal, Eye, Pencil, Check, X, Pause, Trash2, Inbox, MapPin,
@@ -70,6 +72,17 @@ const VALID_TABS: TabKey[] = ["all", "active", "pending", "rejected", "new", "dr
 /** A supplier that never finished onboarding. */
 const isDraft = (r: { approval_status: string }) => r.approval_status === "draft";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const PAGE_SIZE = 500;
+async function readAllPages<T>(read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await withTimeout(read(from, from + PAGE_SIZE - 1), "טעינת רשימת ספקים");
+    if (error) throw error;
+    if (!data) throw new Error("לא התקבלו נתונים");
+    rows.push(...data);
+    if (data.length < PAGE_SIZE) return rows;
+  }
+}
 
 export default function AdminDbSuppliers() {
   const navigate = useNavigate();
@@ -77,6 +90,9 @@ export default function AdminDbSuppliers() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const approvalInFlight = useRef(new Set<string>());
+  const askConfirm = useConfirm();
   const [supplierSearch, setSupplierSearch] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
 
@@ -99,59 +115,38 @@ export default function AdminDbSuppliers() {
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
-    const { data, error } = await supabase
-      .from("suppliers")
-      .select("id,business_name,approval_status,is_active,logo_url,serves_all_country,service_areas,contact_name,phone,email,categories,short_description,description,created_at")
-      .order("created_at", { ascending: false });
-    if (error) {
-      toast.error("שגיאה בטעינת ספקים");
-      setRows([]);
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const [base, catRows, regs, cits] = await Promise.all([
+        readAllPages<Row>((from, to) => supabase.from("suppliers")
+          .select("id,business_name,approval_status,is_active,logo_url,serves_all_country,service_areas,contact_name,phone,email,categories,short_description,description,created_at")
+          .eq("is_deleted", false).order("created_at", { ascending: false }).order("id").range(from, to)),
+        readAllPages<{id: string; name: string}>((from, to) => supabase.from("categories").select("id,name").order("id").range(from, to)),
+        readAllPages<{supplier_id: string}>((from, to) => supabase.from("supplier_regions").select("supplier_id").order("supplier_id").order("region_id").range(from, to)),
+        readAllPages<{supplier_id: string}>((from, to) => supabase.from("supplier_cities").select("supplier_id").order("supplier_id").order("city_id").range(from, to)),
+      ]);
+      const catNameById = new Map(catRows.map((c) => [c.id, c.name]));
+      const regionsBySupplier = new Map<string, number>();
+      for (const r of regs) regionsBySupplier.set(r.supplier_id, (regionsBySupplier.get(r.supplier_id) ?? 0) + 1);
+      const citiesBySupplier = new Map<string, number>();
+      for (const c of cits) citiesBySupplier.set(c.supplier_id, (citiesBySupplier.get(c.supplier_id) ?? 0) + 1);
+      setRows(base.map((r) => ({
+        ...r,
+        category_name: (r.categories ?? []).map((cid) => catNameById.get(cid)).find(Boolean) ?? null,
+        completeness: computeCompleteness({
+          business_name: r.business_name, contact_name: r.contact_name, logo_url: r.logo_url,
+          phone: r.phone, email: r.email, categories: r.categories, serves_all_country: r.serves_all_country,
+          regionsCount: regionsBySupplier.get(r.id) ?? 0, citiesCount: citiesBySupplier.get(r.id) ?? 0,
+          short_description: r.short_description, description: r.description,
+        }),
+      })));
+    } catch (error) {
+      console.error("[admin suppliers] load failed", error);
+      setLoadError(true);
+    } finally {
       setLoading(false);
-      return;
     }
-    const base = (data as Row[]) ?? [];
-
-    // Resolve category names directly from the catalog table so archived /
-    // inactive categories still display a name instead of "ללא תחום".
-    const allCatIds = [...new Set(base.flatMap((r) => r.categories ?? []))];
-    const { data: catRows } = allCatIds.length
-      ? await supabase.from("categories").select("id,name").in("id", allCatIds)
-      : { data: [] as { id: string; name: string }[] };
-    const catNameById = new Map((catRows ?? []).map((c) => [c.id, c.name]));
-
-    const [{ data: regs }, { data: cits }] = await Promise.all([
-      supabase.from("supplier_regions").select("supplier_id"),
-      supabase.from("supplier_cities").select("supplier_id"),
-
-    ]);
-    const regionsBySupplier = new Map<string, number>();
-    (regs ?? []).forEach((r: { supplier_id: string }) => {
-      regionsBySupplier.set(r.supplier_id, (regionsBySupplier.get(r.supplier_id) ?? 0) + 1);
-    });
-    const citiesBySupplier = new Map<string, number>();
-    (cits ?? []).forEach((c: { supplier_id: string }) => {
-      citiesBySupplier.set(c.supplier_id, (citiesBySupplier.get(c.supplier_id) ?? 0) + 1);
-    });
-
-    setRows(base.map((r) => ({
-      ...r,
-      category_name:
-        (r.categories ?? []).map((cid) => catNameById.get(cid)).find(Boolean) ?? null,
-      completeness: computeCompleteness({
-        business_name: r.business_name,
-        contact_name: r.contact_name,
-        logo_url: r.logo_url,
-        phone: r.phone,
-        email: r.email,
-        categories: r.categories,
-        serves_all_country: r.serves_all_country,
-        regionsCount: regionsBySupplier.get(r.id) ?? 0,
-        citiesCount: citiesBySupplier.get(r.id) ?? 0,
-        short_description: r.short_description,
-        description: r.description,
-      }),
-    })));
-    setLoading(false);
   };
 
   useEffect(() => { load(); }, []);
@@ -204,32 +199,44 @@ export default function AdminDbSuppliers() {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 
-  const doApprove = async (r: Row) => {
-    const prev = { approval_status: r.approval_status, is_active: r.is_active };
-    patchRow(r.id, { approval_status: "approved", is_active: true });
+  const changeApproval = async (r: Row, approve: boolean) => {
+    if (approvalInFlight.current.has(r.id)) return;
+    if (approve && isDraft(r)) {
+      toast.error("ההרשמה עדיין בטיוטה. יש להשלים את פרטי הספק לפני אישור.");
+      return;
+    }
+    if (approve && r.approval_status === "approved") return;
+    if (!approve && r.approval_status === "rejected") return;
+    approvalInFlight.current.add(r.id);
     try {
+      if (approve && r.completeness && !r.completeness.complete) {
+        const ok = await askConfirm({
+          title: "לספק חסרים פרטים",
+          description: r.completeness.missing.join(", ") + " — לאשר בכל זאת?",
+          confirmLabel: "אשר בכל זאת",
+        });
+        if (!ok) return;
+      }
       const { adminApproveSupplier } = await import("@/lib/supplierReferral");
-      await adminApproveSupplier(r.id, true);
-      supabase.functions.invoke("send-email", { body: { type: "supplier_approved", supplier_id: r.id } })
-        .catch(() => {});
-      toast.success(`${r.business_name} אושר`);
+      await withTimeout(adminApproveSupplier(r.id, approve), "עדכון סטטוס ספק");
+      toast.success(approve ? `${r.business_name} אושר` : `${r.business_name} נדחה`);
+      if (approve) {
+        try {
+          const { data, error } = await withTimeout(supabase.functions.invoke("send-email", { body: { type: "supplier_approved", supplier_id: r.id } }), "שליחת הודעת אישור");
+          if (error || data?.success !== true) throw error ?? new Error("שליחה נכשלה");
+        } catch {
+          toast.warning("הספק אושר, אך לא התקבל אישור לשליחת הודעת המייל");
+        }
+      }
     } catch {
-      patchRow(r.id, prev);
-      toast.error("אישור נכשל");
+      toast.error("לא התקבל אישור לעדכון הסטטוס. הרשימה תיטען מחדש.");
+    } finally {
+      await load();
+      approvalInFlight.current.delete(r.id);
     }
   };
-  const doReject = async (r: Row) => {
-    const prev = { approval_status: r.approval_status };
-    patchRow(r.id, { approval_status: "rejected" });
-    try {
-      const { adminApproveSupplier } = await import("@/lib/supplierReferral");
-      await adminApproveSupplier(r.id, false);
-      toast.success(`${r.business_name} נדחה`);
-    } catch {
-      patchRow(r.id, prev);
-      toast.error("דחייה נכשלה");
-    }
-  };
+  const doApprove = (r: Row) => changeApproval(r, true);
+  const doReject = (r: Row) => changeApproval(r, false);
   const doSuspend = async (r: Row) => {
     const prev = { is_active: r.is_active };
     patchRow(r.id, { is_active: !r.is_active });
@@ -344,6 +351,11 @@ export default function AdminDbSuppliers() {
           {loading ? (
             <div className="min-h-[40vh] flex items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : loadError ? (
+            <div className="mt-8 text-center space-y-3" role="alert">
+              <p>לא הצלחנו לטעון את רשימת הספקים. הנתונים לא נמחקו.</p>
+              <Button variant="outline" onClick={load}>ניסיון נוסף</Button>
             </div>
           ) : filteredRows.length === 0 ? (
             <EmptyState
@@ -493,7 +505,9 @@ function SupplierTile({
     null;
   const areaLabel = isNational ? "כל הארץ" : row.service_areas?.[0] ?? "—";
 
-  const statusPill = isRejected
+  const statusPill = isDraft(row)
+    ? { label: "הרשמה לא הושלמה", cls: "bg-neutral-100 text-neutral-600", dot: "bg-neutral-400" }
+    : isRejected
     ? { label: "נדחה", cls: "bg-red-50 text-red-700", dot: "bg-red-500" }
     : isPending
       ? { label: "ממתין", cls: "bg-amber-50 text-amber-700", dot: "bg-amber-500" }
@@ -525,6 +539,7 @@ function SupplierTile({
             onDelete={onDelete}
             isActive={row.is_active}
             isRejected={isRejected}
+            isDraftRow={isDraft(row)}
           />
         </div>
 
@@ -603,7 +618,9 @@ function SupplierRow({
     ? created.toLocaleDateString("he-IL", { day: "2-digit", month: "short", year: "2-digit" })
     : "—";
 
-  const statusPill = isRejected
+  const statusPill = isDraft(row)
+    ? { label: "הרשמה לא הושלמה", cls: "bg-neutral-100 text-neutral-600", dot: "bg-neutral-400" }
+    : isRejected
     ? { label: "נדחה", cls: "bg-red-50 text-red-700", dot: "bg-red-500" }
     : isPending
       ? { label: "ממתין", cls: "bg-amber-50 text-amber-700", dot: "bg-amber-500" }
@@ -691,6 +708,7 @@ function SupplierRow({
                 onDelete={onDelete}
                 isActive={row.is_active}
                 isRejected={isRejected}
+            isDraftRow={isDraft(row)}
               />
             </div>
           ) : (
@@ -703,6 +721,7 @@ function SupplierRow({
               onDelete={onDelete}
               isActive={row.is_active}
               isRejected={isRejected}
+            isDraftRow={isDraft(row)}
             />
           )}
         </div>
@@ -714,10 +733,10 @@ function SupplierRow({
 
 
 function RowMenu({
-  onOpen, onEdit, onApprove, onReject, onToggleActive, onDelete, isActive, isRejected,
+  onOpen, onEdit, onApprove, onReject, onToggleActive, onDelete, isActive, isRejected, isDraftRow,
 }: {
   onOpen: () => void; onEdit: () => void; onApprove: () => void; onReject: () => void;
-  onToggleActive: () => void; onDelete: () => void; isActive: boolean; isRejected: boolean;
+  onToggleActive: () => void; onDelete: () => void; isActive: boolean; isRejected: boolean; isDraftRow: boolean;
 }) {
   return (
     <DropdownMenu>
@@ -737,7 +756,7 @@ function RowMenu({
           <Pencil className="h-4 w-4 me-2" /> עריכה
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {isRejected ? (
+        {isDraftRow ? null : isRejected ? (
           <DropdownMenuItem onClick={onApprove}>
             <Check className="h-4 w-4 me-2 text-emerald-600" /> אישור
           </DropdownMenuItem>

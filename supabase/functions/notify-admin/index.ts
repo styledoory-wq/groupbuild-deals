@@ -1,6 +1,5 @@
 // Sends a notification to the admin notification email (if configured).
-// Currently logs the event to console + waitlist log; in the future
-// we will hook this up to actual email delivery.
+// Queues configured notifications; never treats enqueueing as actual email delivery.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { requireAuthUser } from "../_shared/auth.ts";
 
@@ -20,6 +19,7 @@ interface Payload {
   event: EventType;
   title: string;
   details: Record<string, unknown>;
+  registrationNotice?: boolean;
 }
 
 Deno.serve(async (req) => {
@@ -44,12 +44,37 @@ Deno.serve(async (req) => {
     }
 
 
+    // For a delayed signup notification, derive the identity and role from the
+    // authenticated account rather than accepting browser-supplied contact data.
+    let registrationKey: string | null = null;
+    if (body.registrationNotice || ["new_resident", "new_supplier"].includes(body.event)) {
+      if (auth.isServiceRole || !["new_resident", "new_supplier"].includes(body.event)) return json({ error: "invalid_registration_notice" }, 400);
+      const { data: verified, error: verifiedError } = await admin.auth.admin.getUserById(auth.userId);
+      if (verifiedError || !verified?.user?.email_confirmed_at) return json({ error: "registration_unconfirmed" }, 403);
+      const expectedRole = body.event === "new_supplier" ? "supplier" : "resident";
+      const [{ data: profile, error: profileError }, { data: role, error: roleError }] = await Promise.all([
+        admin.from("profiles").select("full_name,email,phone,city,business_name,user_type,created_at").eq("id", auth.userId).eq("is_deleted", false).maybeSingle(),
+        admin.from("user_roles").select("role").eq("user_id", auth.userId).eq("role", expectedRole).maybeSingle(),
+      ]);
+      if (profileError || roleError || !profile || !role) return json({ error: "registration_unavailable" }, 503);
+      // Only recent registrations are eligible for the delayed-notice path.
+      const age = Date.now() - new Date(profile.created_at).getTime();
+      if (!Number.isFinite(age) || age < 0 || age > 30 * 24 * 60 * 60 * 1000) return json({ success: true, skipped: "registration_expired", delivered: false });
+      body.title = expectedRole === "supplier" ? "ספק חדש נרשם" : "דייר חדש נרשם";
+      body.details = { full_name: profile.full_name, email: auth.email ?? profile.email, phone: profile.phone, city: profile.city, business_name: profile.business_name, role: expectedRole };
+      registrationKey = "admin-registration-" + auth.userId;
+      const { data: prior, error: priorError } = await admin.from("email_send_log").select("id").eq("message_id", registrationKey).eq("status", "sent").limit(1).maybeSingle();
+      if (priorError) return json({ error: "notification_status_unavailable" }, 503);
+      if (prior) return json({ success: true, delivered: true, alreadySent: true });
+    }
+
     // Read current admin settings
-    const { data: settings } = await admin
+    const { data: settings, error: settingsError } = await admin
       .from("admin_settings")
       .select("*")
       .limit(1)
       .maybeSingle();
+    if (settingsError) return json({ error: "notification_settings_unavailable" }, 503);
 
     const shouldNotify =
       (body.event === "new_resident" && settings?.notify_on_new_resident) ||
@@ -67,7 +92,7 @@ Deno.serve(async (req) => {
       details: scrubDetails(body.details),
     });
 
-    let delivered = false;
+    let queued = false;
     if (shouldNotify && recipient) {
       try {
         const detailsObj = (body.details ?? {}) as Record<string, unknown>;
@@ -76,11 +101,11 @@ Deno.serve(async (req) => {
           if (v == null) continue;
           flat[k] = typeof v === "object" ? JSON.stringify(v) : String(v);
         }
-        const { error: sendErr } = await admin.functions.invoke("send-transactional-email", {
+        const { data: sendData, error: sendErr } = await admin.functions.invoke("send-transactional-email", {
           body: {
             templateName: "admin-notification",
             recipientEmail: recipient,
-            idempotencyKey: `admin-${body.event}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            idempotencyKey: registrationKey ?? `admin-${body.event}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             templateData: {
               eventType: body.event,
               eventTitle: body.title,
@@ -88,8 +113,8 @@ Deno.serve(async (req) => {
             },
           },
         });
-        if (sendErr) console.error("[notify-admin] send failed", sendErr);
-        else delivered = true;
+        if (sendErr || sendData?.success !== true) console.error("[notify-admin] enqueue failed", sendErr ?? sendData?.reason);
+        else queued = true;
       } catch (e) {
         console.error("[notify-admin] send exception", e);
       }
@@ -97,8 +122,10 @@ Deno.serve(async (req) => {
 
     // Do NOT return the recipient address — it leaks the admin inbox.
     return json({
-      success: true,
-      delivered,
+      success: Boolean(queued || !shouldNotify),
+      queued,
+      delivered: false,
+      skipped: !shouldNotify ? "disabled" : undefined,
       logged: true,
     });
   } catch (e) {

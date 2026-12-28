@@ -1,16 +1,20 @@
+import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
+import { guideForProject } from "@/lib/guides/guideCatalog";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   MapPin, Sparkles, Users, Flame,
   PencilRuler, Hammer, Plug, ShieldCheck, Palette, ChefHat, Trees, KeyRound, Calculator,
-  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList,
+  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText,
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SupportButton } from "@/components/SupportButton";
 import { DocumentsButton } from "@/components/DocumentsButton";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { useApp, formatILS } from "@/store/AppStore";
-import { useProjectSummary } from "@/lib/projectStore";
+import { summarizeProject, type ProjectSummary } from "@/lib/projectStore";
+import { useProjectData } from "@/lib/projectData";
+import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showcase";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchDealJoinerCounts } from "@/lib/dealCounts";
 import { type StageId } from "@/lib/designSystem";
@@ -18,9 +22,9 @@ import { getJourney, type JourneyId, VALID_JOURNEY_IDS } from "@/lib/journeys";
 import { QuoteRequestSheet } from "@/components/committee/QuoteRequestSheet";
 import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
-import { ProjectStagesStepper } from "@/components/project/ProjectStagesStepper";
 import { getStagesLite } from "@/lib/projectStagesLite";
-import { CURRENT_IDX_KEY } from "@/lib/projectStore";
+import { premiumStageImage } from "@/lib/premiumStageIcons";
+import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
 import { InviteSupplierSheet } from "@/components/resident/InviteSupplierSheet";
 import { getCreditSummary } from "@/lib/supplierReferral";
@@ -90,6 +94,7 @@ export default function ResidentDashboard() {
   const [isCommittee, setIsCommittee] = useState(false);
   const [committeeStats, setCommitteeStats] = useState<{ active_deals: number; joiners: number; savings: number } | null>(null);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [requestHelpOpen, setRequestHelpOpen] = useState(false);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [suppliers, setSuppliers] = useState<{ id: string; business_name: string; categories?: string[] | null }[]>([]);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -359,8 +364,9 @@ export default function ResidentDashboard() {
     [journeyMeta]
   );
   const currentIdx = useMemo(() => Math.max(0, journeyStages.findIndex((s) => s.id === currentStage)), [currentStage, journeyStages]);
-  // Single source of truth: pull real task completion from Project Management (localStorage-mirrored from cloud).
-  const projectSummary = useProjectSummary();
+  const demo = isShowcase();
+  const cloudProject = useProjectData(demo ? undefined : user?.id);
+  const projectSummary = summarizeProject(demo ? { info: SHOWCASE_PROJECT_INFO, budget: SHOWCASE_BUDGET, budget_total: 320000, progress: {} } : cloudProject.isError ? null : cloudProject.row);
   const completionPct = projectSummary.tasksTotal > 0
     ? projectSummary.progressPct
     : (journeyStages.length ? Math.round(((currentIdx + 1) / journeyStages.length) * 100) : 0);
@@ -414,6 +420,24 @@ export default function ResidentDashboard() {
             <button type="button" className="mr-2 font-bold underline" onClick={() => setRetryCount(n => n + 1)}>נסה שוב</button>
           </div>
         )}
+        {cloudProject.isError && !demo && <div role="alert" className="mx-4 mt-3 rounded-xl border border-amber-300 p-3 text-sm">
+          לא ניתן לטעון את נתוני הפרויקט כרגע.
+          <button type="button" className="mr-2 font-bold underline" onClick={() => void cloudProject.refetch()}>נסה שוב</button>
+        </div>}
+        <MyProjectCard p={projectSummary} onOpen={() => navigate("/resident/project-management")} />
+
+        <section className="px-4 mt-5" aria-label="פתיחת בקשה">
+          <div className="flex gap-2">
+            <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-premium-cta flex-1 min-h-14 rounded-2xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
+              <Plus className="h-5 w-5" aria-hidden="true" /> פתיחת בקשה חדשה
+            </button>
+            <button type="button" onClick={() => setRequestHelpOpen(v => !v)} aria-expanded={requestHelpOpen} aria-controls="request-help" aria-label="מה זו בקשה חדשה?" className="gb-premium-surface rounded-2xl min-w-14 min-h-14 inline-flex items-center justify-center text-[var(--brand-primary)]">
+              <HelpCircle className="h-6 w-6" />
+            </button>
+          </div>
+          {requestHelpOpen && <p id="request-help" className="gb-premium-surface rounded-2xl p-4 mt-2 text-sm leading-relaxed text-[var(--text-primary)]">ספרו מה אתם צריכים, כדי שספקים רלוונטיים יוכלו להציע לכם מחיר. אפשר לצרף שכנים וחברים לבקשה כדי לרכז ביקוש ולהגדיל את כוח הקנייה.</p>}
+        </section>
+
         {/* === HERO: Savings (brand green tile) === */}
         <section className="px-4 mt-5">
           <button
@@ -524,32 +548,11 @@ export default function ResidentDashboard() {
           </div>
         )}
 
-        {/* === My project — synced with Project Management === */}
-        <MyProjectCard onOpen={() => navigate("/resident/project-management")} />
-
-        {/* === Group buy CTA === */}
-        <div className="px-4 mt-5">
-          <button
-            onClick={() => navigate("/resident/demand/new")}
-            className="w-full text-right gb-premium-cta border border-[var(--champagne)] rounded-3xl p-5 text-white active:scale-[0.99] transition-transform shadow-sm"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-[12px] font-semibold opacity-90 mb-1">רכישה קבוצתית</div>
-                <div className="text-[16px] font-bold tracking-tight">פתח בקשה חדשה</div>
-                <div className="text-[12px] opacity-90 mt-1">נחפש עבורך ספקים במחירים משתלמים</div>
-              </div>
-              <div className="h-11 w-11 rounded-2xl bg-white/20 flex items-center justify-center">
-                <Plus className="h-5 w-5" strokeWidth={2.6} />
-              </div>
-            </div>
-          </button>
-        </div>
-
         {/* === Quick actions === */}
         <SectionHeader title="פעולות מהירות" />
         <section className="px-5 mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <QuickAction icon={ClipboardList} label="ניהול פרויקט" onClick={() => navigate("/resident/project-management")} />
+          <QuickAction icon={FileText} label="מסמכים" onClick={() => navigate("/resident/documents")} />
+          {!projectSummary.hasProject && <QuickAction icon={ClipboardList} label="ניהול פרויקט" onClick={() => navigate("/resident/project-management")} />}
           <QuickAction icon={ClipboardList} label="הבקשות שלי" onClick={() => navigate("/resident/demands")} />
           <QuickAction icon={Heart} label="מועדפים" onClick={() => navigate("/resident/favorites")} />
           <QuickAction icon={Ticket} label="שוברים" onClick={() => navigate("/resident/my-vouchers")} />
@@ -617,6 +620,7 @@ export default function ResidentDashboard() {
             </div>
           )}
         </div>
+        <div className="mx-5 mt-5"><ContextGuideCard guide={guideForProject(projectSummary)} /></div>
       </div>
       <BottomNav role="resident" />
       <HelpButton role="resident" />
@@ -638,8 +642,7 @@ export default function ResidentDashboard() {
 
 /* ============ Sub-components ============ */
 
-function MyProjectCard({ onOpen }: { onOpen: () => void }) {
-  const p = useProjectSummary();
+function MyProjectCard({ p, onOpen }: { p: ProjectSummary; onOpen: () => void }) {
   const navigate = useNavigate();
   if (!p.hasProject) return null;
   const title = p.info.name || "הפרויקט שלי";
@@ -647,82 +650,77 @@ function MyProjectCard({ onOpen }: { onOpen: () => void }) {
   const target = p.info.targetDate
     ? (() => {
         const [y, m, d] = p.info.targetDate!.split("-");
-        return y && m && d ? `${d}.${m}.${y.slice(2)}` : p.info.targetDate!;
+        return y && m && d ? `${d}.${m}.${y}` : p.info.targetDate!;
       })()
     : "—";
-  const budgetPct = p.budgetTotal > 0 ? Math.min(100, Math.round((p.budgetUsed / p.budgetTotal) * 100)) : 0;
+  const hasBudget = p.budgetTotal > 0;
+  const budgetPct = hasBudget ? Math.max(0, Math.round(p.budgetUsed / p.budgetTotal * 100)) : 0;
+  const progress = Math.max(0, Math.min(100, p.progressPct));
+  const balance = p.budgetTotal - p.budgetUsed;
   const stages = getStagesLite(p.info.projectType);
-  const currentIdx = Math.min(Math.max(0, p.stageIdx), Math.max(0, stages.length - 1));
-
-  const goToStage = (i: number) => {
-    try { localStorage.setItem(CURRENT_IDX_KEY, String(i)); } catch { /* Continue navigation even if local storage is unavailable. */ }
-    navigate("/resident/project-management");
+  const key = stages[Math.min(Math.max(0, p.stageIdx), Math.max(0, stages.length - 1))]?.key;
+  const stageArt: Record<string, string> = {
+    planning: "planning", structure: "foundation", envelope: "envelope", systems: "systems",
+    finishes: "finishes", outdoor: "outdoor", qa: "handover", done: "turnkey",
+    "reno-plan": "reno-design", "reno-demo": "reno-demo", "reno-systems": "systems",
+    "reno-kitchen-bath": "kitchen-bath", "reno-floor-paint": "flooring", "reno-handoff": "handover",
+    "ext-plan": "planning", "ext-structure": "foundation", "ext-envelope": "envelope",
+    "ext-systems": "systems", "ext-handoff": "handover",
+    "mamad-plan": "planning", "mamad-structure": "foundation", "mamad-door": "entrance", "mamad-finish": "finishes",
+    "com-needs": "management", "com-quotes": "planning", "com-select": "management", "com-exec": "foundation", "com-handoff": "handover",
+    "ps-request": "planning", "ps-quotes": "planning", "ps-exec": "systems", "ps-review": "handover",
   };
-
+  const art = key && stageArt[key] ? premiumStageImage(stageArt[key]) : PROJECT_ARTWORK.new;
+  const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
-    <div className="px-4 mt-5">
-      <SectionHeader
-        title="הפרויקט שלי"
-        subtitle={`${p.progressPct}% הושלם`}
-        action={<button onClick={onOpen} className="text-[14px] font-medium text-[#31594B]">ניהול פרויקט</button>}
-      />
-      <div className="mt-3 w-full gb-premium-surface rounded-3xl shadow-sm p-4">
-        <button onClick={onOpen} className="w-full text-right active:scale-[0.99] transition-transform">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[16px] font-bold text-[var(--text-primary)] tracking-tight leading-tight truncate">{title}</div>
-              <div className="text-[12px] text-[var(--text-secondary)] mt-1 truncate">שלב נוכחי: {stageLabel}</div>
-            </div>
-            <span className="shrink-0 text-[10px] font-bold text-[#31594B] bg-[#31594B]/10 px-2 py-1 rounded-full">
-              {stages.length > 0 ? `שלב ${currentIdx + 1}/${stages.length}` : "פעיל"}
-            </span>
+    <section className="px-4 mt-5 grid gap-3 lg:grid-cols-2" aria-label="סיכום הפרויקט והתקציב">
+      <div className="gb-premium-surface rounded-3xl p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-[19px] font-bold text-[var(--text-primary)] border-s-2 border-[var(--champagne)] ps-3">הפרויקט שלי</h2>
+          <button type="button" onClick={onOpen} className="min-h-11 font-medium text-sm text-[var(--brand-primary)]">ניהול פרויקט</button>
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] items-center gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold leading-snug break-words">{title}</h3>
+            <p className="text-sm text-[var(--text-secondary)] mt-2">שלב נוכחי</p>
+            <p className="text-[15px] font-bold text-[var(--brand-primary)] leading-snug">{stageLabel}</p>
           </div>
-        </button>
-
-        {/* Numbered-circle stepper — same visual as ProjectManagement */}
-        {stages.length > 0 && (
-          <div className="mt-3">
-            <ProjectStagesStepper
-              stages={stages}
-              currentIdx={currentIdx}
-              onSelect={goToStage}
-              compact
-            />
-          </div>
-        )}
-
-        <button onClick={onOpen} className="tap-target w-full text-right active:scale-[0.99] transition-transform">
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <MiniInfo label="יעד" value={target} />
-            <MiniInfo
-              label="תקציב"
-              value={p.budgetTotal > 0 ? `${budgetPct}%` : "—"}
-              hint={p.budgetTotal > 0 ? `₪${p.budgetUsed.toLocaleString()} / ₪${p.budgetTotal.toLocaleString()}` : undefined}
-            />
-            <MiniInfo
-              label="חיסכון"
-              value={p.groupSavings > 0 ? `₪${p.groupSavings.toLocaleString()}` : "—"}
-            />
-          </div>
-          {p.tasksTotal > 0 && (
-            <div className="mt-2 text-[11px] text-[var(--text-secondary)] text-right">
-              משימות: {p.tasksDone}/{p.tasksTotal}
-            </div>
-          )}
-        </button>
+          <img src={art} alt="" className="w-full h-28 object-contain" width={144} height={112} decoding="async" />
+        </div>
+        <div className="flex items-center justify-between mt-4 mb-1 text-sm">
+          <span className="text-[var(--text-secondary)]">התקדמות הפרויקט</span>
+          <strong dir="ltr" className="text-[var(--brand-primary)] tabular-nums text-base">{progress}%</strong>
+        </div>
+        <div role="progressbar" aria-label="התקדמות הפרויקט" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-2.5 bg-[#e3e4db] rounded-full overflow-hidden">
+          <div className="h-full rounded-full bg-[var(--brand-primary)]" style={{ width: `${progress}%` }} />
+        </div>
+        <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-[#e2dace]">
+          <div><p className="text-sm text-[var(--text-secondary)]">תאריך יעד</p><b className="text-base tabular-nums" dir="ltr">{target}</b></div>
+          <div><p className="text-sm text-[var(--text-secondary)]">משימות שהושלמו</p><b className="text-base tabular-nums" dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div>
+        </div>
       </div>
-    </div>
-  );
-}
-
-
-function MiniInfo({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="bg-[#F6F2EA] rounded-xl p-2.5 text-center border border-[#F1EFEA]">
-      <div className="text-[10px] text-[var(--text-secondary)] mb-0.5 font-medium">{label}</div>
-      <div className="text-[13px] font-bold text-[var(--text-primary)] tabular-nums truncate">{value}</div>
-      {hint && <div className="text-[9.5px] text-[var(--text-secondary)] mt-0.5 tabular-nums truncate">{hint}</div>}
-    </div>
+      <div className="gb-premium-cta rounded-3xl p-4 sm:p-5 text-white">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-[19px] font-bold">התקציב שלי</h2>
+          <button type="button" onClick={openBudget} className="min-h-11 text-sm font-medium text-[#f3e6ca]">ניהול תקציב</button>
+        </div>
+        {hasBudget ? <>
+          <p className="text-sm text-white/85">{balance < 0 ? "חריגה מהתקציב" : "יתרה בתקציב"}</p>
+          <strong dir="ltr" className="text-[clamp(24px,7vw,35px)] font-bold tabular-nums block leading-tight mt-1">{formatILS(Math.abs(balance))}</strong>
+          <div className="flex items-center justify-between mt-4 mb-1 text-sm">
+            <span>ניצול התקציב</span><strong dir="ltr" className="text-[#f3e6ca] tabular-nums">{budgetPct}%</strong>
+          </div>
+          <div role="progressbar" aria-label="ניצול התקציב" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`} className="h-2.5 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-full rounded-full bg-[#e5cc90]" style={{ width: `${Math.min(100,budgetPct)}%` }} />
+          </div>
+          <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/20">
+            <div><p className="text-sm text-white/85">הוצאות</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetUsed)}</b></div>
+            <div><p className="text-sm text-white/85">תקציב כולל</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetTotal)}</b></div>
+          </div>
+        </> : <><p className="text-sm leading-relaxed text-white/85">עדיין לא הוגדר תקציב לפרויקט.</p><button type="button" onClick={openBudget} className="min-h-11 mt-4 rounded-xl bg-white/15 px-4 font-bold">הגדרת תקציב</button></>}
+        {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-white/20">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
+      </div>
+    </section>
   );
 }
 

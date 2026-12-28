@@ -1,27 +1,26 @@
 import { Link } from "react-router-dom";
-import { UserCircle2, BriefcaseBusiness } from "lucide-react";
-import { HeroBrandLockup } from "@/components/marketing/HeroBrandLockup";
+import { BriefcaseBusiness } from "lucide-react";
+import { LandingPhotoHeader } from "@/components/marketing/LandingPhotoHeader";
+import "@/styles/landing-photo.css";
 
 function setSupplierIntent() {
   try { sessionStorage.setItem("gb_intent", "supplier"); } catch { /* unavailable storage */ }
 }
 export function SupplierHomeHero({ signedIn }: { signedIn: boolean }) {
   return (
-    <section className="gb-entry-hero gb-entry-hero--supplier" dir="rtl">
-      <img className="gb-entry-hero__image" src="/assets/catalog-realistic/business.webp" alt="" width={640} height={640} {...{fetchpriority: "high"}} decoding="async" />
-      <div className="gb-entry-hero__main">
-        <header className="flex items-center justify-between gap-3 mb-10">
-          <HeroBrandLockup />
-          <Link to={signedIn ? "/supplier" : "/auth/supplier?mode=signin"} onClick={signedIn ? undefined : setSupplierIntent} className="gb-premium-surface inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-secondary font-bold text-[13px] shrink-0"><UserCircle2 className="h-4 w-4" />{signedIn ? "אזור הספק" : "התחברות"}</Link>
-        </header>
-        <div className="gb-entry-hero__headline">
-          <span className="gb-entry-hero__eyebrow">GroupBuild לעסקים</span>
-          <h1>לידים איכותיים<br /><span>מפרויקטים אמיתיים</span></h1>
-          <p>מחברים את העסק שלכם לקבוצות רכישה, דיירים ופרויקטים מכל הארץ.</p>
-        </div>
-        <div className="mt-7 flex flex-col sm:flex-row gap-3 items-start">
-          <Link to={signedIn ? "/supplier" : "/auth/supplier?mode=signup"} onClick={signedIn ? undefined : setSupplierIntent} className="gb-gold-surface inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 font-extrabold text-[15px]"><BriefcaseBusiness className="h-5 w-5" />{signedIn ? "כניסה למרחב הספק" : "הצטרף כספק"}</Link>
-          {!signedIn && <Link to="/auth/supplier?mode=signin" onClick={setSupplierIntent} className="inline-flex min-h-12 items-center text-white font-semibold text-[14px] px-4">כבר רשום? התחבר</Link>}
+    <section className="gb-photo-landing gb-photo-landing--business" dir="rtl">
+      <div className="gb-photo-scene">
+        <img className="gb-photo-backdrop" src="/marketing/supplier-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
+        <div className="gb-photo-models" aria-hidden="true"><img className="gb-photo-model gb-photo-model--business" src="/assets/catalog-approved/business-floating.webp" alt="" width="480" height="480" /></div>
+        <LandingPhotoHeader signedIn={signedIn} role="supplier" onIntent={setSupplierIntent} />
+      </div>
+      <div className="gb-photo-intro">
+        <p className="gb-photo-role">GroupBuild לעסקים</p>
+        <h1>יותר פרויקטים.<br /><span>יותר הזדמנויות.</span></h1>
+        <p>הציגו את העסק, קבלו פניות מלקוחות ופרסמו הצעות אישיות וקבוצתיות.</p>
+        <div className="gb-photo-business-actions">
+          <Link to={signedIn ? "/supplier" : "/auth/supplier?mode=signup"} onClick={signedIn ? undefined : setSupplierIntent} className="gb-photo-auth"><BriefcaseBusiness size={18} />{signedIn ? "כניסה למרחב הספק" : "הצטרפות לעסקים"}</Link>
+          {!signedIn && <Link to="/auth/supplier?mode=signin" onClick={setSupplierIntent} className="gb-photo-secondary">כבר רשומים? התחברות</Link>}
         </div>
       </div>
     </section>

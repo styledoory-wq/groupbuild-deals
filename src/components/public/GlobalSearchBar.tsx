@@ -30,7 +30,7 @@ export function GlobalSearchBar({
   variant = "hero",
   placeholder = 'חפש בעברית: "חשמלאי בצפת", "דלתות פנים", "מטבחים"...',
 }: {
-  variant?: "hero" | "compact";
+  variant?: "hero" | "compact" | "landing";
   placeholder?: string;
 }) {
   const [q, setQ] = useState("");
@@ -165,7 +165,7 @@ export function GlobalSearchBar({
     navigate(`/search?q=${encodeURIComponent(term)}`);
   };
 
-  const heroCls = variant === "hero"
+  const heroCls = variant === "landing" ? "h-14 leading-[56px] text-[15px] rounded-full shadow-[0_6px_18px_-8px_rgba(25,60,42,0.24)]" : variant === "hero"
     ? "h-14 leading-[56px] text-[16px] rounded-[20px] shadow-[0_8px_24px_-8px_rgba(10,31,61,0.18)]"
     : "h-12 leading-[48px] text-[15px] rounded-[16px]";
 
@@ -269,7 +269,7 @@ export function GlobalSearchBar({
       dir="rtl"
     >
       <form onSubmit={onSubmit} className="relative">
-        <SearchIcon className="pointer-events-none absolute right-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-muted-foreground" strokeWidth={2} />
+        {variant === "landing" ? <button type="submit" aria-label="חיפוש" className="absolute left-0 top-0 z-10 h-14 w-14 rounded-l-full bg-[#173e30] text-white flex items-center justify-center"><SearchIcon className="h-6 w-6" strokeWidth={2}/></button> : <SearchIcon className="pointer-events-none absolute right-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-muted-foreground" strokeWidth={2} />}
         <input
           ref={inputRef}
           value={q}
@@ -291,7 +291,7 @@ export function GlobalSearchBar({
             /* Vertical centering + avoid iOS glyph clipping */
             `box-border py-0 leading-[inherit] appearance-none ` +
             /* Room for search icon (right) and clear button (left) */
-            `${q ? "pr-12 pl-12" : "pr-12 pl-4"} ` +
+            `${variant === "landing" ? (q ? "pr-4 pl-24" : "pr-4 pl-16") : q ? "pr-12 pl-12" : "pr-12 pl-4"} ` +
             heroCls
           }
           style={{ WebkitAppearance: "none" }}
@@ -300,7 +300,7 @@ export function GlobalSearchBar({
           <button
             type="button"
             onClick={() => { setQ(""); inputRef.current?.focus(); }}
-            className="absolute left-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-background"
+            className={`absolute ${variant === "landing" ? "left-16" : "left-3"} top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-background`}
             aria-label="נקה"
           >
             <X className="h-4 w-4 text-muted-foreground" strokeWidth={2.4} />
@@ -315,7 +315,7 @@ export function GlobalSearchBar({
   if (mobileActive) {
     return (
       <>
-        <div aria-hidden className={variant === "hero" ? "h-14" : "h-12"} />
+        <div aria-hidden className={variant === "compact" ? "h-12" : "h-14"} />
         {createPortal(
           <div dir="rtl" className="fixed inset-0 z-[9999] bg-background">
             {searchShell}

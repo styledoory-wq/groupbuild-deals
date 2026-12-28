@@ -36,3 +36,7 @@ resources/*/.splash-source.png
 /public/assets/icons-emerald-v2/
 
 /public/assets/icons-champagne-v3/
+
+# Portable web release outputs and hosting-local identity
+dist-portable-*
+.netlify/

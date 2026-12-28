@@ -21,6 +21,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Portable deployment environment guard
+        run: node scripts/test-portable-web.mjs
       - name: TypeScript
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
       - name: Lint

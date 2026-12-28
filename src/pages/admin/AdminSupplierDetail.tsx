@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { withTimeout } from "@/lib/safeAsync";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight, MapPin, ImageIcon, Loader2, ExternalLink, Trash2, CheckCircle2, XCircle,
@@ -50,7 +51,7 @@ interface EditForm {
   facebook_url: string;
   logo_url: string;
   catalog_url: string;
-  approval_status: "approved" | "pending" | "rejected";
+  approval_status: "approved" | "pending" | "rejected" | "draft";
   is_active: boolean;
   categoryIds: string[];
   commission_percent: string;
@@ -87,6 +88,7 @@ export default function AdminSupplierDetail() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const approvalInFlight = useRef(false);
   const [form, setForm] = useState<EditForm>(empty);
   const [prevApproval, setPrevApproval] = useState<string>("pending");
   const [areas, setAreas] = useState<AreasComboboxValue>({
@@ -153,7 +155,7 @@ export default function AdminSupplierDetail() {
     if (!supplierId) return;
     setLoading(true);
     try {
-      const [{ data: s, error }, { data: sregs }, { data: scits }, { data: billing }] = await Promise.all([
+      const [{ data: s, error }, { data: sregs, error: regError }, { data: scits, error: cityError }, { data: billing, error: billingError }] = await Promise.all([
         supabase.from("suppliers")
           .select("business_name,contact_name,phone,email,short_description,description,website_url,whatsapp_url,instagram_url,facebook_url,logo_url,catalog_url,approval_status,is_active,categories,serves_all_country,created_at")
           .eq("id", supplierId).single(),
@@ -162,6 +164,7 @@ export default function AdminSupplierDetail() {
         supabase.rpc("admin_get_supplier_billing", { _supplier_id: supplierId }),
       ]);
       if (error || !s) throw error ?? new Error("לא נמצא ספק");
+      if (regError || cityError || billingError) throw regError ?? cityError ?? billingError;
       const b = (billing && billing[0]) || { commission_percent: null, monthly_subscription: null, billing_status: null, billing_notes: null };
       setForm({
         business_name: s.business_name ?? "", contact_name: s.contact_name ?? "",
@@ -232,7 +235,7 @@ export default function AdminSupplierDetail() {
   };
 
   const save = async () => {
-    if (!supplierId) return;
+    if (!supplierId || saving || approvalInFlight.current) return;
     if (!form.business_name.trim()) return toast.error("שם עסק הוא שדה חובה");
     if (form.categoryIds.length === 0) return toast.error("יש לבחור לפחות קטגוריה אחת");
     if (!areas.servesAllCountry && areas.regionIds.length === 0 && areas.cityIds.length === 0) {
@@ -255,44 +258,41 @@ export default function AdminSupplierDetail() {
         catalog_url: form.catalog_url.trim() || null,
         serves_all_country: areas.servesAllCountry,
         service_areas: areas.servesAllCountry ? ["כל הארץ"] : [],
-        approval_status: form.approval_status,
+        ...(form.approval_status === "pending" || form.approval_status === "draft" ? { approval_status: form.approval_status } : {}),
         is_active: form.is_active,
         categories: form.categoryIds,
         commission_percent: form.commission_percent.trim() === "" ? 0 : Number(form.commission_percent),
         monthly_subscription: form.monthly_subscription.trim() === "" ? 0 : Number(form.monthly_subscription),
         billing_status: form.billing_status,
         billing_notes: form.billing_notes.trim() || null,
-      }).eq("id", supplierId);
+      }).eq("id", supplierId).select("id").single();
       if (error) throw error;
 
-      await Promise.all([
+      const regionDeletes = await Promise.all([
         supabase.from("supplier_regions").delete().eq("supplier_id", supplierId),
         supabase.from("supplier_cities").delete().eq("supplier_id", supplierId),
       ]);
+      for (const result of regionDeletes) if (result.error) throw result.error;
       if (!areas.servesAllCountry) {
         if (areas.regionIds.length > 0) {
-          await supabase.from("supplier_regions").insert(
+          const { error } = await supabase.from("supplier_regions").insert(
             areas.regionIds.map((region_id) => ({ supplier_id: supplierId, region_id })),
           );
+          if (error) throw error;
         }
         if (areas.cityIds.length > 0) {
-          await supabase.from("supplier_cities").insert(
+          const { error } = await supabase.from("supplier_cities").insert(
             areas.cityIds.map((city_id) => ({ supplier_id: supplierId, city_id })),
           );
+          if (error) throw error;
         }
+      }
+      if (prevApproval !== form.approval_status && (form.approval_status === "approved" || form.approval_status === "rejected")) {
+        const { adminApproveSupplier } = await import("@/lib/supplierReferral");
+        await withTimeout(adminApproveSupplier(supplierId, form.approval_status === "approved"), "עדכון סטטוס ספק");
+        if (form.approval_status === "approved") await sendApprovalNotice(supplierId);
       }
       toast.success("הספק עודכן בהצלחה");
-      if (prevApproval !== "approved" && form.approval_status === "approved") {
-        try {
-          const { adminApproveSupplier } = await import("@/lib/supplierReferral");
-          // Ensure referral reward path runs even when approved via the edit form.
-          await adminApproveSupplier(supplierId, true);
-        } catch (e) {
-          console.warn("[referral] approve hook failed", e);
-        }
-        supabase.functions.invoke("send-email", { body: { type: "supplier_approved", supplier_id: supplierId } })
-          .catch((e) => console.warn("[email] supplier_approved failed", e));
-      }
       setEditing(false);
       await load();
     } catch (err) {
@@ -302,8 +302,19 @@ export default function AdminSupplierDetail() {
     }
   };
 
+  const sendApprovalNotice = async (id: string) => {
+    try {
+      const { data, error } = await withTimeout(supabase.functions.invoke("send-email", { body: { type: "supplier_approved", supplier_id: id } }), "שליחת הודעת אישור");
+      if (error || data?.success !== true) throw error ?? new Error("שליחה נכשלה");
+    } catch {
+      toast.warning("הספק אושר, אך לא התקבל אישור לשליחת הודעת המייל");
+    }
+  };
+
   const quickApproval = async (next: "approved" | "rejected") => {
-    if (!supplierId) return;
+    if (!supplierId || approvalInFlight.current || saving) return;
+    approvalInFlight.current = true;
+    try {
     if (next === "approved") {
       const missing: string[] = [];
       if (!form.phone.trim()) missing.push("טלפון");
@@ -320,17 +331,16 @@ export default function AdminSupplierDetail() {
         if (!ok) return;
       }
     }
-    try {
       const { adminApproveSupplier } = await import("@/lib/supplierReferral");
-      await adminApproveSupplier(supplierId, next === "approved");
-      if (next === "approved") {
-        supabase.functions.invoke("send-email", { body: { type: "supplier_approved", supplier_id: supplierId } })
-          .catch((e) => console.warn("[email] supplier_approved failed", e));
-      }
+      await withTimeout(adminApproveSupplier(supplierId, next === "approved"), "עדכון סטטוס ספק");
+      if (next === "approved") await sendApprovalNotice(supplierId);
       toast.success(next === "approved" ? "הספק אושר" : "הספק נדחה");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "עדכון סטטוס נכשל");
+      toast.error("לא התקבל אישור לעדכון הסטטוס. הנתונים ייטענו מחדש.");
+      await load();
+    } finally {
+      approvalInFlight.current = false;
     }
   };
 
@@ -456,7 +466,9 @@ export default function AdminSupplierDetail() {
   const blocked = !form.is_active;
   const pending = form.approval_status === "pending";
   const approved = form.approval_status === "approved" && form.is_active;
-  const statusBadge = rejected
+  const statusBadge = form.approval_status === "draft"
+    ? { emoji: "⚪", label: "הרשמה לא הושלמה", cls: "bg-muted text-muted-foreground border-border" }
+    : rejected
     ? { emoji: "🔴", label: "נדחה", cls: "bg-red-50 text-red-700 border-red-200" }
     : blocked
     ? { emoji: "⚫", label: "חסום", cls: "bg-neutral-100 text-neutral-700 border-neutral-200" }
@@ -852,6 +864,7 @@ export default function AdminSupplierDetail() {
               <select value={form.approval_status}
                 onChange={(e) => setForm({ ...form, approval_status: e.target.value as EditForm["approval_status"] })}
                 className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                {prevApproval === "draft" && <option value="draft">טיוטה</option>}
                 <option value="approved">מאושר</option>
                 <option value="pending">ממתין</option>
                 <option value="rejected">נדחה</option>

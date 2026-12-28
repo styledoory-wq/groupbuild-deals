@@ -24,7 +24,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
  */
 export default function ResidentsHome() {
   const { user } = useApp();
-  const signedIn = !!user;
+  const signedIn = user?.role === "resident";
   const { data: deals, isLoading, isError, refetch } = usePublicDeals(4);
   const qc = useQueryClient();
   const ptr = usePullToRefresh(async () => {
@@ -40,14 +40,14 @@ export default function ResidentsHome() {
       <Seo
         title="GroupBuild — כוח קנייה קבוצתי לדיירים"
         description="התאגדות דיירים לרכישה קבוצתית — חיפוש ספקים, הצעות משתלמות וחיסכון בבית ובבניין."
-        path="/"
+        path="/residents"
       />
       <PullToRefreshIndicator {...ptr} />
 
       <LandingSafeTop />
 
       <div
-        className="relative w-full max-w-[var(--app-max-w)] flex flex-col"
+        className="relative w-full max-w-[1200px] flex flex-col"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <ResidentHomeHero signedIn={signedIn} />
@@ -83,6 +83,7 @@ export default function ResidentsHome() {
             </div>
           )}
         </Reveal>
+        <div className="px-5 pb-8 text-center"><Link to="/guides/index.html" className="text-sm font-semibold underline text-[#31594B]">מדריכי בנייה ושיפוצים של GroupBuild</Link></div>
       </div>
       <BottomNav role="resident" />
     </div>

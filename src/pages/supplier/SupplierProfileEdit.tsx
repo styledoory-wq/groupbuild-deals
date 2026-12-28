@@ -21,6 +21,7 @@ import { useApp } from "@/store/AppStore";
 import { resolveSupplierForUser } from "@/lib/supplierAuth";
 import { toast } from "sonner";
 import { SUPPLIER } from "@/lib/supplierUi";
+import { withTimeout } from "@/lib/safeAsync";
 
 const supplierSchema = z.object({
   business_name: z.string().trim().min(2, "שם עסק קצר מדי").max(80),
@@ -36,6 +37,8 @@ export default function SupplierProfileEdit() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [supplierId, setSupplierId] = useState<string | null>(null);
 
   const [businessName, setBusinessName] = useState("");
@@ -52,7 +55,8 @@ export default function SupplierProfileEdit() {
     regionIds: [],
     cityIds: [],
   });
-  const [isActive, setIsActive] = useState(true);
+  const [isActive, setIsActive] = useState(false);
+  const [canPublishProfile, setCanPublishProfile] = useState(false);
 
   // Media + links
   const [shortDescription, setShortDescription] = useState("");
@@ -92,69 +96,86 @@ export default function SupplierProfileEdit() {
   );
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
     (async () => {
-      const { data: session } = await supabase.auth.getSession();
-      const uid = session.session?.user?.id;
-      const sessionEmail = session.session?.user?.email ?? "";
-      if (!uid) {
-        navigate("/", { replace: true });
-        return;
+      try {
+        const { data: session, error: sessionError } = await withTimeout(supabase.auth.getSession(), "טעינת חיבור", 10000);
+        if (sessionError) throw sessionError;
+        const uid = session.session?.user?.id;
+        const sessionEmail = session.session?.user?.email ?? "";
+        if (!uid) {
+          navigate("/", { replace: true });
+          return;
+        }
+        setEmail(sessionEmail);
+        setOriginalEmail(sessionEmail);
+
+        const [{ error: profileError }, existing] = await withTimeout(Promise.all([
+          supabase.from("profiles").select("id").eq("id", uid).maybeSingle(),
+          resolveSupplierForUser(uid, sessionEmail, "*"),
+        ]), "טעינת פרופיל העסק", 10000);
+        if (profileError) throw profileError;
+        if (cancelled) return;
+
+        if (existing) {
+          setSupplierId(existing.id);
+          setBusinessName(existing.business_name ?? "");
+          const ex = existing as { supplier_kind?: string | null; offers_services?: boolean | null; offers_products?: boolean | null };
+          setOffersServices(Boolean(ex.offers_services) || ex.supplier_kind === "service");
+          setOffersProducts(Boolean(ex.offers_products) || ex.supplier_kind === "product");
+          setContactName(existing.contact_name ?? "");
+          setPhone(existing.phone ?? "");
+          setDescription(existing.description ?? "");
+          setSelectedCategories(existing.categories ?? []);
+          const published = ["approved", "active"].includes(existing.approval_status ?? "");
+          setCanPublishProfile(published);
+          setIsActive(published && !!existing.is_active);
+          setShortDescription(existing.short_description ?? "");
+          setLogoUrl(existing.logo_url ?? null);
+          setWebsiteUrl(existing.website_url ?? "");
+          setWhatsappUrl(existing.whatsapp_url ?? "");
+          setInstagramUrl(existing.instagram_url ?? "");
+          setFacebookUrl(existing.facebook_url ?? "");
+          setCatalogUrl(existing.catalog_url ?? null);
+          const { data: payRows, error: payError } = await withTimeout(supabase.rpc("get_own_supplier_payment_info"), "טעינת פרטי תשלום", 10000);
+          if (payError) throw payError;
+          if (cancelled) return;
+          const pay = Array.isArray(payRows) && payRows.length > 0 ? payRows[0] : null;
+          setBitPhone(pay?.bit_phone ?? "");
+          setBankAccountHolder(pay?.bank_account_holder ?? "");
+          setBankName(pay?.bank_name ?? "");
+          setBankBranch(pay?.bank_branch ?? "");
+          setBankAccountNumber(pay?.bank_account_number ?? "");
+          setPaymentInstructionsNote(pay?.payment_instructions_note ?? "");
+
+          const [{ data: regs, error: regError }, { data: cits, error: cityError }, { data: gal, error: galleryError }] = await withTimeout(Promise.all([
+            supabase.from("supplier_regions").select("region_id").eq("supplier_id", existing.id),
+            supabase.from("supplier_cities").select("city_id").eq("supplier_id", existing.id),
+            supabase.from("supplier_gallery").select("id,image_url,caption,display_order").eq("supplier_id", existing.id).order("display_order"),
+          ]), "טעינת אזורים וגלריה", 10000);
+          if (regError || cityError || galleryError) throw regError || cityError || galleryError;
+          if (cancelled) return;
+          setAreas({
+            servesAllCountry: existing.serves_all_country,
+            regionIds: (regs ?? []).map((r) => r.region_id),
+            cityIds: (cits ?? []).map((c) => c.city_id),
+          });
+          setGallery((gal ?? []).map((g) => ({ id: g.id, image_url: g.image_url, caption: g.caption })));
+        } else {
+          navigate("/supplier/onboarding", { replace: true });
+          return;
+        }
+      } catch (err) {
+        console.error("[supplier-profile-edit] load failed", err);
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setEmail(sessionEmail);
-      setOriginalEmail(sessionEmail);
-
-      const [{ data: profile }, existing] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
-        resolveSupplierForUser(uid, sessionEmail, "*"),
-      ]);
-
-      if (existing) {
-        setSupplierId(existing.id);
-        setBusinessName(existing.business_name ?? "");
-        const ex = existing as { supplier_kind?: string | null; offers_services?: boolean | null; offers_products?: boolean | null };
-        setOffersServices(Boolean(ex.offers_services) || ex.supplier_kind === "service");
-        setOffersProducts(Boolean(ex.offers_products) || ex.supplier_kind === "product");
-        setContactName(existing.contact_name ?? "");
-        setPhone(existing.phone ?? "");
-        setDescription(existing.description ?? "");
-        setSelectedCategories(existing.categories ?? []);
-        setIsActive(existing.is_active);
-        setShortDescription(existing.short_description ?? "");
-        setLogoUrl(existing.logo_url ?? null);
-        setWebsiteUrl(existing.website_url ?? "");
-        setWhatsappUrl(existing.whatsapp_url ?? "");
-        setInstagramUrl(existing.instagram_url ?? "");
-        setFacebookUrl(existing.facebook_url ?? "");
-        setCatalogUrl(existing.catalog_url ?? null);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: payRows } = await (supabase as any).rpc("get_own_supplier_payment_info");
-        const pay = Array.isArray(payRows) && payRows.length > 0 ? payRows[0] : null;
-        setBitPhone(pay?.bit_phone ?? "");
-        setBankAccountHolder(pay?.bank_account_holder ?? "");
-        setBankName(pay?.bank_name ?? "");
-        setBankBranch(pay?.bank_branch ?? "");
-        setBankAccountNumber(pay?.bank_account_number ?? "");
-        setPaymentInstructionsNote(pay?.payment_instructions_note ?? "");
-
-        const [{ data: regs }, { data: cits }, { data: gal }] = await Promise.all([
-          supabase.from("supplier_regions").select("region_id").eq("supplier_id", existing.id),
-          supabase.from("supplier_cities").select("city_id").eq("supplier_id", existing.id),
-          supabase.from("supplier_gallery").select("id,image_url,caption,display_order").eq("supplier_id", existing.id).order("display_order"),
-        ]);
-        setAreas({
-          servesAllCountry: existing.serves_all_country,
-          regionIds: (regs ?? []).map((r) => r.region_id),
-          cityIds: (cits ?? []).map((c) => c.city_id),
-        });
-        setGallery((gal ?? []).map((g) => ({ id: g.id, image_url: g.image_url, caption: g.caption })));
-      } else {
-        setBusinessName(profile?.business_name ?? "");
-        setContactName(profile?.full_name ?? "");
-        setPhone(profile?.phone ?? "");
-      }
-      setLoading(false);
     })();
-  }, [navigate]);
+    return () => { cancelled = true; };
+  }, [navigate, loadAttempt]);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -242,6 +263,7 @@ export default function SupplierProfileEdit() {
         _region_ids: areas.servesAllCountry ? [] : areas.regionIds,
         _city_ids: areas.servesAllCountry ? [] : areas.cityIds,
         _logo_url: logoUrl,
+        _completed: false,
       } as never);
       if (saveErr) throw saveErr;
 
@@ -256,7 +278,7 @@ export default function SupplierProfileEdit() {
         instagram_url: instagramUrl.trim() || null,
         facebook_url: facebookUrl.trim() || null,
         catalog_url: catalogUrl,
-        is_active: isActive,
+        ...(canPublishProfile ? { is_active: isActive } : {}),
         supplier_kind: offersServices && !offersProducts ? "service" : !offersServices && offersProducts ? "product" : null,
         offers_services: offersServices,
         offers_products: offersProducts,
@@ -312,6 +334,19 @@ export default function SupplierProfileEdit() {
     }
   };
 
+  if (loadError) {
+    return (
+      <MobileShell className="bg-[#E4EBE7]">
+        <BackHeader title="פרופיל העסק" />
+        <div dir="rtl" className="flex flex-col items-center gap-4 p-8 text-center">
+          <h2 className="text-lg font-bold">לא הצלחנו לטעון את פרטי העסק</h2>
+          <p className="text-sm text-muted-foreground">לא בוצע שינוי בפרופיל. בדקו את החיבור ונסו שוב.</p>
+          <Button onClick={() => setLoadAttempt((n) => n + 1)}>ניסיון נוסף</Button>
+        </div>
+      </MobileShell>
+    );
+  }
+
   if (loading) {
     return (
       <MobileShell className="bg-[#E4EBE7]">
@@ -320,6 +355,12 @@ export default function SupplierProfileEdit() {
     );
   }
 
+  const suggestions = [
+    { complete: shortDescription.trim().length >= 30, label: "תיאור קצר שמסביר מה העסק מציע", section: "details" as const },
+    { complete: description.trim().length >= 80, label: "ניסיון, סוגי עבודות ומה מייחד את העסק", section: "details" as const },
+    { complete: !!logoUrl, label: "לוגו מזוהה של העסק", section: "branding" as const },
+    { complete: gallery.length >= 3, label: "לפחות 3 תמונות של עבודות אמיתיות", section: "branding" as const },
+  ];
   return (
     <MobileShell className="bg-[#E4EBE7]">
       <BackHeader title="פרופיל העסק" subtitle="הפרטים שדיירים רואים עליכם" />
@@ -373,6 +414,13 @@ export default function SupplierProfileEdit() {
             </div>
           </div>
 
+          <section className="gb-premium-surface rounded-2xl p-4" aria-label="המלצות לשיפור דף העסק">
+            <h2 className="font-bold text-base">דף עסק שמייצר אמון</h2>
+            <p className="text-sm text-muted-foreground mt-1 mb-3">המלצות לתוכן ולתמונות — לא תנאי לאישור העסק.</p>
+            <div className="space-y-2">{suggestions.map(item => <button key={item.label} type="button" onClick={() => setActiveSection(item.section)} className="flex items-center gap-3 w-full text-right text-sm min-h-10">
+              <span aria-label={item.complete ? "קיים" : "מומלץ להוסיף"} className={item.complete ? "text-[#31594B] font-bold" : "text-muted-foreground"}>{item.complete ? "✓" : "○"}</span><span className="flex-1">{item.label}</span>{!item.complete && <span className="text-[#31594B] font-semibold">עריכה</span>}
+            </button>)}</div>
+          </section>
           {activeSection === "details" && (
             <Section title="פרטי העסק" subtitle="שם, קשר ותיאור שיופיעו בכרטיס">
               <Field label="שם העסק">
@@ -435,9 +483,9 @@ export default function SupplierProfileEdit() {
               <div className="flex items-center justify-between py-3 px-4 rounded-2xl bg-[#F1FAF7] border border-[#0E6B5A]/15">
                 <div>
                   <div className="text-[14px] font-semibold text-foreground">מוצג לדיירים</div>
-                  <p className="text-[12px] text-muted-foreground mt-0.5">{isActive ? "הפרופיל גלוי בחיפוש" : "כבוי — לא יוצג לדיירים"}</p>
+                  <p className="text-[12px] text-muted-foreground mt-0.5">{!canPublishProfile ? "ניתן להציג את הפרופיל לאחר אישור מנהל" : isActive ? "הפרופיל גלוי בחיפוש" : "כבוי — לא יוצג לדיירים"}</p>
                 </div>
-                <Switch checked={isActive} onCheckedChange={setIsActive} />
+                <Switch checked={isActive} onCheckedChange={setIsActive} disabled={!canPublishProfile} />
               </div>
             </Section>
           )}
