@@ -68,6 +68,8 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <img
       src={groupBuildMarkExact.url}
+      width={490}
+      height={350}
       alt=""
       aria-hidden="true"
       className={cn("select-none object-contain", className)}

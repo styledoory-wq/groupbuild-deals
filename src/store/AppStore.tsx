@@ -41,6 +41,7 @@ interface AppState {
   setUser: (u: User | null) => void;
   logout: () => Promise<void>;
   authReady: boolean;
+  identityReady: boolean;
   needsOnboarding: boolean;
 
   projects: Project[];
@@ -132,8 +133,10 @@ const loadCategoriesOnce = async () => {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const hydratingUserRef = useRef<string | null>(null);
+  const activeSessionIdRef = useRef<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [identityReady, setIdentityReady] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [projects, setProjects] = useState<Project[]>(() => projectsCache?.data ?? []);
   const [categories, setCategories] = useState<Category[]>(() => categoriesCache?.data ?? []);
@@ -146,6 +149,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try { await supabase.auth.signOut(); } catch (e) { console.warn("[AppStore] signOut", e); }
     setAdminSession(false);
     hydratingUserRef.current = null;
+    activeSessionIdRef.current = null;
+    setIdentityReady(true);
     setUser(null);
     setNotifications([]);
   };
@@ -153,10 +158,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Hydrate user from existing Supabase session (with timeout + safe fallback)
   useEffect(() => {
     let cancelled = false;
+    let receivedAuthEvent = false;
 
     const hydrate = async (uid: string, email: string) => {
       if (hydratingUserRef.current === uid) return;
       hydratingUserRef.current = uid;
+      setIdentityReady(false);
       try {
         const [profileRes, rolesRes, supplierRes] = await Promise.all([
           withTimeout(supabase.from("profiles").select("id,full_name,business_name,phone,email,project_id,user_type,onboarding_completed").eq("id", uid).maybeSingle(), "טעינת פרופיל", 4500),
@@ -181,7 +188,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           roles.length === 0 &&
           !supplierRow?.id;
 
-        if (cancelled) return;
+        if (cancelled || activeSessionIdRef.current !== uid) return;
         const nextUser = {
           id: uid,
           role: resolvedRole,
@@ -200,7 +207,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Without this reset, one transient Supabase failure can pin this user
         // to the fallback state until a full app restart.
         if (hydratingUserRef.current === uid) hydratingUserRef.current = null;
-        if (cancelled) return;
+        if (cancelled || activeSessionIdRef.current !== uid) return;
         // Fallback: set a minimal user so UI isn't stuck and logout button works
         const fallbackRole = isAdminEmail(email) ? "admin" : "resident";
         setUser({
@@ -212,19 +219,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
         });
         persistIdentity(fallbackRole, email);
       } finally {
-        if (!cancelled) setAuthReady(true);
+        if (!cancelled && activeSessionIdRef.current === uid) { setAuthReady(true); setIdentityReady(true); }
       }
     };
 
     void (async () => {
       try {
         const { data } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות", 2500);
+        if (cancelled || receivedAuthEvent) return;
         const session = data.session;
         if (!session) {
-          if (!cancelled) { setUser(null); setAuthReady(true); }
+          if (!cancelled) { setUser(null); setAuthReady(true); setIdentityReady(true); }
           return;
         }
         const email = session.user.email ?? "";
+        activeSessionIdRef.current = session.user.id;
         // Unlock splash/UI immediately with last-known role; refine in background.
         if (!cancelled) {
           setUser({
@@ -240,21 +249,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
         void import("@/lib/welcomeMail").then(m => m.requestPendingWelcome(session.user.id, email));
       } catch (err) {
         console.error("[AppStore] session check failed", err);
-        if (!cancelled) { setUser(null); setAuthReady(true); }
+        if (!cancelled && !receivedAuthEvent) { setUser(null); setAuthReady(true); setIdentityReady(true); }
       }
     })();
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (cancelled) return;
+      receivedAuthEvent = true;
+      activeSessionIdRef.current = session?.user.id ?? null;
       if (!session) {
         hydratingUserRef.current = null;
         setUser(null);
         setAdminSession(false);
         setAuthReady(true);
+        setIdentityReady(true);
         return;
       }
       const email = session.user.email ?? "";
       // Fresh sign-in: unlock immediately, then hydrate.
-      setUser((prev) => prev ?? {
+      setUser((prev) => prev?.id === session.user.id ? prev : {
         id: session.user.id,
         role: readCachedRole(email),
         name: readCachedName(email),
@@ -387,13 +400,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppState>(
     () => ({
-      user, setUser, logout, authReady, needsOnboarding,
+      user, setUser, logout, authReady, identityReady, needsOnboarding,
       projects, setProjects,
       categories, setCategories,
       notifications, unreadCount, notificationsLoading, notificationsError,
       refreshNotifications, markNotificationsRead,
     }),
-    [user, authReady, needsOnboarding, projects, categories, notifications, unreadCount,
+    [user, authReady, identityReady, needsOnboarding, projects, categories, notifications, unreadCount,
      notificationsLoading, notificationsError, refreshNotifications]
   );
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useApp } from "@/store/AppStore";
 import { getPreviewRole } from "@/lib/previewMode";
@@ -6,6 +6,7 @@ import { isAdminEmail } from "@/lib/auth";
 import { setPendingReturnUrl, isSafeReturnUrl } from "@/lib/returnUrl";
 import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
 import { isShowcase } from "@/lib/showcase";
+import { StartupLoading } from "@/components/StartupLoading";
 
 const roleHome = (role: "resident" | "supplier" | "admin") => {
   // Role homes that don't exist in a single-role build would render the 404
@@ -22,21 +23,6 @@ const authRouteFor = (role: "resident" | "supplier"): string => {
   if (IS_SUPPLIERS_BUILD) return "/auth/supplier";
   return role === "supplier" ? "/auth/supplier" : "/auth/resident";
 };
-
-/** Thin loader used while auth state hydrates. */
-function AuthPending() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const t = window.setTimeout(() => setShow(true), 350);
-    return () => window.clearTimeout(t);
-  }, []);
-  if (!show) return null;
-  return (
-    <div className="flex min-h-[45vh] w-full items-center justify-center" role="status" aria-label="טוען">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-primary" />
-    </div>
-  );
-}
 
 /** Save the current location so /auth can bounce the user back after signin. */
 function useCaptureReturnUrl(active: boolean) {
@@ -60,7 +46,7 @@ export function RequireRole({
   useCaptureReturnUrl(notSignedIn);
   // Showcase (App Store screenshots) — render demo screens without a session.
   if (isShowcase()) return <>{children}</>;
-  if (!authReady) return <AuthPending />;
+  if (!authReady) return <StartupLoading />;
   if (!user) return <Navigate to={authRouteFor(role)} replace />;
   const previewRole = getPreviewRole();
   if (isAdminEmail(user.email) || user.role === "admin") {
@@ -79,7 +65,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const notSignedIn = authReady && !user;
   useCaptureReturnUrl(notSignedIn);
   if (isShowcase()) return <>{children}</>;
-  if (!authReady) return <AuthPending />;
+  if (!authReady) return <StartupLoading />;
   if (!user) return <Navigate to={IS_SUPPLIERS_BUILD ? "/auth/supplier" : "/auth/resident"} replace />;
   return <>{children}</>;
 }

@@ -19,6 +19,7 @@ import { initNative } from "@/lib/nativeInit";
 import { registerServiceWorker } from "@/lib/registerSW";
 import { prefetchEntryHero } from "@/lib/prefetchEntryHero";
 import { waitForEntryStyles } from "@/lib/entryStyles";
+import { warmEntryFonts } from "@/lib/entryFonts";
 
 // Fire-and-forget — no-op on web, sets up keyboard handling on iOS/Android.
 initNative();
@@ -29,7 +30,7 @@ void prefetchEntryHero();
 
 // Keep the visible static boot screen until styles are ready; never flash an
 // unstyled page, even during a cold mobile launch.
-void waitForEntryStyles().then(() => {
+void waitForEntryStyles().then(() => warmEntryFonts()).then(() => {
   createRoot(document.getElementById("root")!).render(
     <AppErrorBoundary>
       <App />
