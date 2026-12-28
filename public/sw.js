@@ -87,6 +87,14 @@ self.addEventListener("pushsubscriptionchange", (event) => {
 // gallery views. Cache is capped to avoid growing without bound.
 const IMG_CACHE = "gb-img-v1";
 const IMG_CACHE_MAX = 300;
+const CATALOG_CACHE = "gb-catalog-artwork-v1";
+const CATALOG_CACHE_MAX = 120;
+function isPublicArtwork(url) {
+  const u = new URL(url);
+  return u.origin === self.location.origin &&
+    (/^\/assets\/catalog-(approved|realistic)\//.test(u.pathname) ||
+     /^\/marketing\/[^/]+hero-bg\.jpg$/.test(u.pathname));
+}
 
 function isCacheableImage(url) {
   try {
@@ -114,6 +122,21 @@ async function trimCache(cacheName, maxItems) {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  // Only static public artwork; no user documents or API requests.
+  if (isPublicArtwork(req.url)) {
+    const cached = caches.open(CATALOG_CACHE).then(cache => cache.match(req)).catch(() => undefined);
+    const network = fetch(req);
+    const refresh = network.then(async response => {
+      if (response.ok && response.headers.get("content-type")?.startsWith("image/")) {
+        const cache = await caches.open(CATALOG_CACHE);
+        await cache.put(req, response.clone());
+        await trimCache(CATALOG_CACHE, CATALOG_CACHE_MAX);
+      }
+    }).catch(() => {});
+    event.waitUntil(refresh);
+    event.respondWith(cached.then(response => response || network));
+    return;
+  }
   if (!isCacheableImage(req.url)) return;
 
   event.respondWith(

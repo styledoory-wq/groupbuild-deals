@@ -397,3 +397,14 @@
 .gb-reference-app .gb-catalog-page .gb-catalog-turnkey .gb-card-icon {
   background: transparent; padding: 5px; object-fit: contain;
 }
+
+/* Keep navigation and first paint steady. No transformed/faded entrance layers. */
+.gb-reference-app :is(.gb-premium-enter, .gb-card, .gb-card-flat, .gb-card-premium, .animate-fade-up, .animate-fade-in, .animate-scale-in) {
+  animation: none !important;
+}
+@media (hover: none) and (pointer: coarse) {
+  .gb-reference-app .gb-category-card:active,
+  .gb-photo-project:hover {
+    transform: none;
+  }
+}
