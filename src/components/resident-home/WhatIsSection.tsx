@@ -1,43 +1,20 @@
-import { Reveal } from "./Reveal";
+import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 
 export function WhatIsSection() {
   return (
-    <section className="relative z-20 px-4 -mt-[52px] sm:-mt-[64px]">
-      {/* eager: card overlaps the hero and must be sharp on first paint */}
-      <Reveal eager>
-        <div className="gb-premium-surface rounded-[24px] p-5">
-          <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
-            למה זה משתלם
-          </div>
-          <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
-            מה זה GroupBuild?
-          </h2>
-          <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-            מקום אחד לבנייה ולשיפוץ: חיפוש ספקים, הצעות מחיר וניהול פרויקט. אפשר לפנות לספק באופן עצמאי או להתאגד עם השכנים כדי לקבל מחיר קבוצתי.
-          </p>
-
-          <div
-            className="mt-4 rounded-[22px] p-4 text-white space-y-2.5 shadow-[0_12px_28px_-16px_rgba(14,107,90,0.45)]"
-            style={{ background: "linear-gradient(135deg, #31594B 0%, #537463 55%, #789386 100%)" }}
-          >
-            {[
-              "דיירים בפרויקט / בניין",
-              "ביקוש משותף לספק",
-              "מחיר מוזל ושקוף",
-            ].map((label, i) => (
-              <div key={label} className="flex items-center gap-2.5 text-[14px] font-bold">
-                <span className="h-7 w-7 rounded-[10px] bg-white/15 inline-flex items-center justify-center text-[12px]">
-                  {i + 1}
-                </span>
-                {label}
-              </div>
-            ))}
-            <p className="text-[12px] font-semibold text-white/80 pr-9 pt-1">
-              כשיש ביקוש משותף, אפשר להשיג תנאים טובים יותר
-            </p>
-          </div>
+    <section className="px-4 mt-6 sm:mt-8" aria-labelledby="resident-about">
+      <div className="rounded-3xl border border-[#e0ddd2] bg-[#fffefa] p-5 sm:grid sm:grid-cols-[1.2fr_.8fr] sm:items-center sm:gap-8">
+        <div>
+          <h2 id="resident-about" className="text-[23px] font-semibold text-[#153e30] leading-snug">מה זה GroupBuild?</h2>
+          <p className="mt-3 text-sm text-[#485c50] leading-relaxed">מקום אחד לכל מה שצריך לבנייה או לשיפוץ, משלב החיפוש ועד קבלת הצעות מחיר. אפשר לפנות לספק גם לבד, או להתאגד עם דיירים נוספים כדי להשיג מחיר קבוצתי.</p>
+          <ul className="mt-4 space-y-2.5 text-sm text-[#31594b] list-disc list-inside">
+            <li>חיפוש ספקים לפי תחום ואזור</li>
+            <li>בקשות מחיר אישיות או קבוצתיות</li>
+            <li>ניהול הפרויקט, תקציב ומסמכים</li>
+          </ul>
         </div>
-      </Reveal>
+        <img src={PROJECT_ARTWORK.reno} alt="" width={480} height={480} loading="lazy" className="w-full max-h-44 sm:max-h-64 object-contain mt-3 sm:mt-0" />
+      </div>
     </section>
   );
 }

@@ -1,0 +1,35 @@
+/* The resident home has a quieter finish than the catalog illustrations. */
+.gb-resident-dashboard {
+  background: #f8f7f2;
+  --text-primary: #233c31;
+  --text-secondary: #59685e;
+}
+.gb-resident-dashboard .gb-project-card {
+  background: #fffefa;
+  border: 1px solid #e0ddd2;
+  box-shadow: 0 4px 12px #2a3e2c0b;
+}
+.gb-resident-dashboard .gb-project-title {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #153e30;
+  border-inline-start: 3px solid #bca66e;
+  padding-inline-start: 10px;
+}
+.gb-resident-dashboard .gb-project-budget {
+  background: #19503e;
+  border: 1px solid #285944;
+  box-shadow: 0 4px 12px #183e2b12;
+}
+.gb-resident-dashboard .gb-project-budget strong,
+.gb-resident-dashboard .gb-project-budget b {
+  font-variant-numeric: tabular-nums;
+}
+.gb-resident-dashboard .gb-dock-item {
+  min-width: 0;
+}
+.gb-resident-dashboard .gb-dock-item > span:last-child {
+  white-space: nowrap;
+  font-size: clamp(10px, 2.8vw, 12px);
+}

@@ -1,53 +1,19 @@
-import { Reveal } from "./Reveal";
+import { approvedArtwork } from "@/lib/catalogArtwork";
 
 const STEPS = [
-  {
-    n: "1",
-    title: "מצטרפים לקבוצה",
-    text: "הבניין או הפרויקט שלכם — כוח משותף מול ספקים.",
-  },
-  {
-    n: "2",
-    title: "בוחרים הצעה",
-    text: "ספקים והצעות משתלמות לפי קטגוריה ומיקום.",
-  },
-  {
-    n: "3",
-    title: "חוסכים יחד",
-    text: "מחיר קבוצתי שקוף — בלי משא ומתן לבד.",
-  },
+  { title: "בוחרים את מה שצריך", text: "מגדירים את הפרויקט או השירות ומחפשים ספקים מתאימים.", art: approvedArtwork("house-floating") },
+  { title: "מקבלים ומשווים הצעות", text: "בוחרים הצעה לפי הצורך, התנאים והמחיר.", art: approvedArtwork("entrance-floating") },
+  { title: "חוסכים יחד", text: "מצרפים שכנים או חברים ויכולים לקבל מחיר קבוצתי.", art: "/assets/catalog-realistic/savings.webp" },
 ];
 
 export function HowItWorksSection() {
-  return (
-    <section className="px-4 mt-6">
-      <Reveal>
-        <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
-          3 צעדים
-        </div>
-        <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
-          איך זה עובד?
-        </h2>
-        <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-          פשוט, מהיר, בלי סיבוכים.
-        </p>
-      </Reveal>
-
-      <div className="mt-4 space-y-3">
-        {STEPS.map((s, i) => (
-          <Reveal key={s.n} delayMs={80 * (i + 1)}>
-            <article className="grid grid-cols-[44px_1fr] gap-3 p-3.5 rounded-[20px] gb-premium-surface">
-              <div className="h-11 w-11 rounded-2xl bg-[#EAE5DC] text-[#31594B] font-extrabold text-[16px] flex items-center justify-center">
-                {s.n}
-              </div>
-              <div>
-                <h3 className="text-[15px] font-extrabold text-[#0B1220]">{s.title}</h3>
-                <p className="mt-1 text-[13px] text-[#5B6573] leading-snug">{s.text}</p>
-              </div>
-            </article>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
+  return <section className="px-4 mt-8" aria-labelledby="resident-steps">
+    <h2 id="resident-steps" className="text-[23px] font-semibold text-[#153e30] leading-snug">איך זה עובד?</h2>
+    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      {STEPS.map(s => <article key={s.title} className="rounded-2xl border border-[#e0ddd2] bg-[#fffefa] p-3 grid grid-cols-[88px_1fr] sm:grid-cols-1 items-center gap-3">
+        <img src={s.art} alt="" width={144} height={104} loading="lazy" className="w-full h-24 object-contain" />
+        <div><h3 className="text-base font-semibold text-[#153e30]">{s.title}</h3><p className="mt-1 text-sm leading-relaxed text-[#485c50]">{s.text}</p></div>
+      </article>)}
+    </div>
+  </section>;
 }

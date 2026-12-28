@@ -16,6 +16,7 @@ import { ResidentHomeCta } from "@/components/resident-home/ResidentHomeCta";
 import { Reveal } from "@/components/resident-home/Reveal";
 import { cn } from "@/lib/utils";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { IS_WEB_BUILD } from "@/config/appMode";
 
 /**
  * Residents Home — premium discovery entry point at "/".
@@ -48,7 +49,7 @@ export default function ResidentsHome() {
 
       <div
         className="relative w-full max-w-[1200px] flex flex-col"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
+        style={{ paddingBottom: IS_WEB_BUILD ? "calc(env(safe-area-inset-bottom) + 24px)" : "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <ResidentHomeHero signedIn={signedIn} />
 
@@ -85,7 +86,7 @@ export default function ResidentsHome() {
         </Reveal>
         <div className="px-5 pb-8 text-center"><Link to="/guides/index.html" className="text-sm font-semibold underline text-[#31594B]">מדריכי בנייה ושיפוצים של GroupBuild</Link></div>
       </div>
-      <BottomNav role="resident" />
+      {!IS_WEB_BUILD && <BottomNav role="resident" />}
     </div>
   );
 }
