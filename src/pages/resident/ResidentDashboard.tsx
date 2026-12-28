@@ -12,7 +12,9 @@ import { SupportButton } from "@/components/SupportButton";
 import { DocumentsButton } from "@/components/DocumentsButton";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { useApp, formatILS } from "@/store/AppStore";
-import { useProjectSummary } from "@/lib/projectStore";
+import { summarizeProject, type ProjectSummary } from "@/lib/projectStore";
+import { useProjectData } from "@/lib/projectData";
+import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showcase";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchDealJoinerCounts } from "@/lib/dealCounts";
 import { type StageId } from "@/lib/designSystem";
@@ -362,8 +364,9 @@ export default function ResidentDashboard() {
     [journeyMeta]
   );
   const currentIdx = useMemo(() => Math.max(0, journeyStages.findIndex((s) => s.id === currentStage)), [currentStage, journeyStages]);
-  // Single source of truth: pull real task completion from Project Management (localStorage-mirrored from cloud).
-  const projectSummary = useProjectSummary();
+  const demo = isShowcase();
+  const cloudProject = useProjectData(demo ? undefined : user?.id);
+  const projectSummary = summarizeProject(demo ? { info: SHOWCASE_PROJECT_INFO, budget: SHOWCASE_BUDGET, budget_total: 320000, progress: {} } : cloudProject.isError ? null : cloudProject.row);
   const completionPct = projectSummary.tasksTotal > 0
     ? projectSummary.progressPct
     : (journeyStages.length ? Math.round(((currentIdx + 1) / journeyStages.length) * 100) : 0);
@@ -417,7 +420,11 @@ export default function ResidentDashboard() {
             <button type="button" className="mr-2 font-bold underline" onClick={() => setRetryCount(n => n + 1)}>נסה שוב</button>
           </div>
         )}
-        <MyProjectCard onOpen={() => navigate("/resident/project-management")} />
+        {cloudProject.isError && !demo && <div role="alert" className="mx-4 mt-3 rounded-xl border border-amber-300 p-3 text-sm">
+          לא ניתן לטעון את נתוני הפרויקט כרגע.
+          <button type="button" className="mr-2 font-bold underline" onClick={() => void cloudProject.refetch()}>נסה שוב</button>
+        </div>}
+        <MyProjectCard p={projectSummary} onOpen={() => navigate("/resident/project-management")} />
 
         <section className="px-4 mt-5" aria-label="פתיחת בקשה">
           <div className="flex gap-2">
@@ -635,8 +642,7 @@ export default function ResidentDashboard() {
 
 /* ============ Sub-components ============ */
 
-function MyProjectCard({ onOpen }: { onOpen: () => void }) {
-  const p = useProjectSummary();
+function MyProjectCard({ p, onOpen }: { p: ProjectSummary; onOpen: () => void }) {
   const navigate = useNavigate();
   if (!p.hasProject) return null;
   const title = p.info.name || "הפרויקט שלי";

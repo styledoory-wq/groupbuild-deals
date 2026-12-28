@@ -1,19 +1,6 @@
-import { useEffect, useState } from "react";
+import type { ProjectRow } from "@/lib/projectData";
 
-/**
- * Shared read-model for the resident "Project Management" page.
- * ProjectManagement.tsx writes to these localStorage keys; other screens
- * (dashboard, etc.) subscribe here so they stay in sync automatically.
- */
-
-export const PROJECT_INFO_KEY = "gb:pm:info";
-export const SCHEDULE_KEY = "gb:pm:schedule";
-export const BUDGET_KEY = "gb:pm:budget";
-export const BUDGET_TOTAL_KEY = "gb:pm:budgetTotal";
-export const CURRENT_IDX_KEY = "gb:pm:currentIdx";
-export const TASKS_KEY = "gb:pm:tasks";
-export const PROGRESS_KEY = "gb:pm:progress";
-
+/** Shared dashboard read model. Cloud data is authoritative. */
 export type ProjectProgress = {
   tasksDone: number;
   tasksTotal: number;
@@ -22,16 +9,6 @@ export type ProjectProgress = {
   currentStageTitle: string;
   updatedAt: number;
 };
-
-export function writeProjectProgress(p: ProjectProgress) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
-    window.dispatchEvent(new Event(PROJECT_CHANGED_EVT));
-  } catch { /* Local storage may be unavailable. */ }
-}
-
-export const PROJECT_CHANGED_EVT = "gb:pm:change";
 
 export type LocalProjectInfo = {
   name?: string;
@@ -58,24 +35,13 @@ export type ProjectSummary = {
   currentStageTitle: string;
 };
 
-function safeParse<T>(raw: string | null, fallback: T): T {
-  if (!raw) return fallback;
-  try { return JSON.parse(raw) as T; } catch { return fallback; }
-}
-
-export function readProjectSummary(): ProjectSummary {
-  if (typeof window === "undefined") {
-    return {
-      hasProject: false, info: {}, budgetTotal: 0, budgetUsed: 0, budgetOverPct: 0,
-      tasksDone: 0, tasksTotal: 0, progressPct: 0, groupSavings: 0,
-      stageIdx: 0, stagesCount: 0, currentStageTitle: "",
-    };
-  }
-  const info = safeParse<LocalProjectInfo>(localStorage.getItem(PROJECT_INFO_KEY), {});
-  const budget = safeParse<LocalBudgetItem[]>(localStorage.getItem(BUDGET_KEY), []);
-  const progress = safeParse<ProjectProgress | null>(localStorage.getItem(PROGRESS_KEY), null);
+/** Convert only an authorized server snapshot (or isolated demo) to the dashboard model. */
+export function summarizeProject(row?: Pick<ProjectRow, "info" | "budget" | "budget_total" | "progress"> | null): ProjectSummary {
+  const info = (row?.info && typeof row.info === "object" && !Array.isArray(row.info) ? row.info : {}) as LocalProjectInfo;
+  const budget = (Array.isArray(row?.budget) ? row.budget : []) as LocalBudgetItem[];
+  const progress = (row?.progress && typeof row.progress === "object" && !Array.isArray(row.progress) ? row.progress : null) as ProjectProgress | null;
   const totalPlanned = budget.reduce((s, b) => s + (b.planned || 0), 0);
-  const explicitTotal = Number(localStorage.getItem(BUDGET_TOTAL_KEY) || 0);
+  const explicitTotal = Number(row?.budget_total || 0);
   const budgetTotal = explicitTotal > 0 ? explicitTotal : totalPlanned;
   const budgetUsed = budget.reduce((s, b) => s + (b.actual || 0), 0);
   const budgetOverPct = budgetUsed > budgetTotal && budgetTotal > 0
@@ -98,25 +64,4 @@ export function readProjectSummary(): ProjectSummary {
     stagesCount: progress?.stagesCount ?? 0,
     currentStageTitle: progress?.currentStageTitle ?? "",
   } as ProjectSummary;
-}
-
-export function notifyProjectChanged() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event(PROJECT_CHANGED_EVT));
-}
-
-export function useProjectSummary(): ProjectSummary {
-  const [state, setState] = useState<ProjectSummary>(() => readProjectSummary());
-  useEffect(() => {
-    const refresh = () => setState(readProjectSummary());
-    window.addEventListener(PROJECT_CHANGED_EVT, refresh);
-    window.addEventListener("storage", refresh);
-    window.addEventListener("focus", refresh);
-    return () => {
-      window.removeEventListener(PROJECT_CHANGED_EVT, refresh);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("focus", refresh);
-    };
-  }, []);
-  return state;
 }
