@@ -1,3 +1,5 @@
+import { useLandingArtworkReady } from "@/hooks/useLandingArtworkReady";
+import { StartupLoading } from "@/components/StartupLoading";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -33,6 +35,9 @@ export default function ResidentsHome() {
   const ptr = usePullToRefresh(async () => {
     await Promise.all([refetch(), qc.invalidateQueries({ queryKey: ["public-deals"] })]);
   });
+
+  const artworkReady = useLandingArtworkReady("resident");
+  if (!artworkReady) return <StartupLoading />;
 
   return (
     <div

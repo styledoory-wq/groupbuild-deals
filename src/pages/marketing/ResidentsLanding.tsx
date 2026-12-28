@@ -1,3 +1,4 @@
+import { StartupLoading } from "@/components/StartupLoading";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "@/store/AppStore";
@@ -10,12 +11,13 @@ import ResidentsHome from "@/pages/marketing/ResidentsHome";
  */
 export default function ResidentsLanding() {
   const navigate = useNavigate();
-  const { user, authReady } = useApp();
+  const { user, authReady, identityReady } = useApp();
 
   useEffect(() => {
-    if (!authReady || !user) return;
+    if (!authReady || !identityReady || !user) return;
     if (user.role === "resident") navigate("/resident", { replace: true });
-  }, [authReady, user, navigate]);
+  }, [authReady, identityReady, user, navigate]);
 
+  if (!authReady || (user && !identityReady) || user?.role === "resident") return <StartupLoading />;
   return <ResidentsHome />;
 }

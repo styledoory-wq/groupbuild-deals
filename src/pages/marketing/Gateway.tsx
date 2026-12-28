@@ -1,3 +1,4 @@
+import { prefetchEntryHero } from "@/lib/prefetchEntryHero";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect } from "react";
@@ -132,6 +133,8 @@ function GatewayCard({
   return (
     <Link
       to={to}
+      onPointerDown={() => void prefetchEntryHero(to)}
+      onFocus={() => void prefetchEntryHero(to)}
       className={cn(
         "group relative block rounded-[22px] p-5 transition-all active:scale-[0.98]",
         "shadow-[0_10px_30px_-14px_rgba(10,31,61,0.28)] hover:shadow-[0_16px_40px_-14px_rgba(10,31,61,0.32)]",

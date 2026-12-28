@@ -12,8 +12,7 @@ export function SupplierHomeHero({ signedIn }: { signedIn: boolean }) {
   const { t: tr, dir: localeDir } = useLocale();
   return (
     <section className="gb-photo-landing gb-photo-landing--business" dir={localeDir}>
-      <div className="gb-photo-scene">
-        <LandingArtwork className="gb-photo-backdrop" src="/marketing/supplier-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
+      <div className="gb-photo-scene gb-photo-scene--supplier">
         <div className="gb-photo-models" aria-hidden="true"><LandingArtwork className="gb-photo-model gb-photo-model--business" src="/assets/catalog-approved/business-floating.webp" fetchPriority="high" alt="" width="480" height="480" /></div>
         <LandingPhotoHeader signedIn={signedIn} role="supplier" onIntent={setSupplierIntent} />
       </div>

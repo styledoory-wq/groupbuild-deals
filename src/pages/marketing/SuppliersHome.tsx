@@ -1,3 +1,5 @@
+import { useLandingArtworkReady } from "@/hooks/useLandingArtworkReady";
+import { StartupLoading } from "@/components/StartupLoading";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/seo/Seo";
@@ -17,6 +19,9 @@ export default function SuppliersHome() {
   const { t: tr, dir: localeDir } = useLocale();
   const { user } = useApp();
   const signedIn = !!user && user.role === "supplier";
+
+  const artworkReady = useLandingArtworkReady("supplier");
+  if (!artworkReady) return <StartupLoading />;
 
   return (
     <div

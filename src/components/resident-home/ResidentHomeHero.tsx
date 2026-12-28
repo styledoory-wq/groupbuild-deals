@@ -21,8 +21,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
   const { t: tr, dir: localeDir } = useLocale();
   return (
     <section className="gb-photo-landing" dir={localeDir}>
-      <div className="gb-photo-scene">
-        <LandingArtwork className="gb-photo-backdrop" src="/marketing/resident-hero-bg.jpg" alt="" width={1280} height={853} fetchPriority="high" decoding="async" />
+      <div className="gb-photo-scene gb-photo-scene--resident">
         <div className="gb-photo-models" aria-hidden="true">
           <LandingArtwork className="gb-photo-model gb-photo-model--finished" src="/assets/catalog-approved/house-floating.webp" alt="" width="480" height="480" />
           <LandingArtwork className="gb-photo-model gb-photo-model--build" src={PROJECT_ARTWORK.new} fetchPriority="high" alt="" width="480" height="480" />
