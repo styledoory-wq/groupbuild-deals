@@ -1,0 +1,20 @@
+# Portable hosting: default/PR/branch builds use only isolated staging.
+# Configure VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY per context.
+[build]
+  command = "node scripts/build-portable-web.mjs --target staging"
+  publish = "dist-portable-staging"
+
+[context.production]
+  command = "node scripts/build-portable-web.mjs --target production"
+  publish = "dist-portable-production"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[context.deploy-preview]
+  command = "node scripts/build-portable-web.mjs --target staging"
+  publish = "dist-portable-staging"
+
+[context.branch-deploy]
+  command = "node scripts/build-portable-web.mjs --target staging"
+  publish = "dist-portable-staging"

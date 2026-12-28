@@ -57,7 +57,7 @@ export function registerServiceWorker() {
     host.includes("lovable.app");
 
   // 2. Dev / preview / iframe: actively unregister stale SWs and bail.
-  if (import.meta.env.DEV || isInIframe || isPreviewHost) {
+  if (import.meta.env.DEV || import.meta.env.VITE_RELEASE_CHANNEL === "staging" || isInIframe || isPreviewHost) {
     unregisterAll();
     return;
   }

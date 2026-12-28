@@ -121,7 +121,7 @@ function renderSitemap(entries: SitemapEntry[]) {
 async function main() {
   const dynamic = await fetchDynamicEntries();
   const entries = [...staticEntries, ...dynamic];
-  writeFileSync(resolve("public/sitemap.xml"), renderSitemap(entries));
+  writeFileSync(resolve(process.env.GROUPBUILD_SITEMAP_OUTPUT || "public/sitemap.xml"), renderSitemap(entries));
   console.log(`sitemap.xml written (${entries.length} entries)`);
 }
 

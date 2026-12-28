@@ -326,6 +326,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
 
   const getSiteOrigin = () => {
+    if (import.meta.env.VITE_RELEASE_CHANNEL === "staging") return window.location.origin;
     const host = window.location.hostname;
     // Always send confirmation links to the production custom domain,
     // even if the user signs up from the lovable.app preview.
