@@ -4,7 +4,7 @@ import { approvedArtwork } from "@/lib/catalogArtwork";
 const STEPS = [
   { title: "בוחרים את מה שצריך", text: "מגדירים את הפרויקט או השירות ומחפשים ספקים מתאימים.", art: approvedArtwork("house-floating") },
   { title: "מקבלים ומשווים הצעות", text: "בוחרים הצעה לפי הצורך, התנאים והמחיר.", art: approvedArtwork("entrance-floating") },
-  { title: "חוסכים יחד", text: "מצרפים שכנים או חברים ויכולים לקבל מחיר קבוצתי.", art: "/assets/catalog-realistic/savings.webp" },
+  { title: "חוסכים יחד", text: "מצרפים שכנים או חברים ויכולים לקבל מחיר קבוצתי.", art: approvedArtwork("savings-floating") },
 ];
 
 export function HowItWorksSection() {
