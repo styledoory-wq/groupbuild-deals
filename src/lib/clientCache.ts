@@ -18,18 +18,24 @@ export function peekCachedValue<T>(key: string): T | null {
   return hit ? hit.value : null;
 }
 
+/** Bound read waits; late responses cannot repopulate invalidated cache entries. */
+export function withRequestTimeout<T>(request: PromiseLike<T>, ms = 15_000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("החיבור איטי. נסו שוב.")), ms);
+    Promise.resolve(request).then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 function runLoader<T>(key: string, loader: () => Promise<T>): Promise<T> {
   const active = inflight.get(key) as Promise<T> | undefined;
   if (active) return active;
-  const next = loader()
+  const next = withRequestTimeout(Promise.resolve().then(loader))
     .then((value) => {
-      memoryCache.set(key, { value, at: Date.now() });
-      inflight.delete(key);
+      if (inflight.get(key) === next) memoryCache.set(key, { value, at: Date.now() });
       return value;
     })
-    .catch((error) => {
-      inflight.delete(key);
-      throw error;
+    .finally(() => {
+      if (inflight.get(key) === next) inflight.delete(key);
     });
   inflight.set(key, next);
   return next;
