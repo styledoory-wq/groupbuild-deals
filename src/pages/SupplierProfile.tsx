@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSmartBack } from "@/lib/backNavigation";
 import { Helmet } from "react-helmet-async";
-import { ExternalLink, FileText, Globe, Instagram, Facebook, MapPin, Phone, Share2, Navigation, Star, ArrowRight, Tag, Loader2 } from "lucide-react";
+import { ExternalLink, FileText, Globe, Instagram, Facebook, MapPin, Phone, Share2, Navigation, Star, ArrowRight, Tag, Loader2, ChevronDown } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { LoadingState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
@@ -105,6 +105,8 @@ export default function SupplierProfile() {
   const [supplierCategoryIds, setSupplierCategoryIds] = useState<string[]>([]);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [showFullDesc, setShowFullDesc] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  useEffect(() => { setShowFullDesc(false); setShowAllCategories(false); }, [routeId, routeSlug]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [resolvedId, setResolvedId] = useState<string | null>(routeId ?? null);
   const [slugResolved, setSlugResolved] = useState<boolean>(!!routeId);
@@ -257,11 +259,24 @@ export default function SupplierProfile() {
   }, [supplier?.id, supplier?.phone]);
 
   const supplierCategories = useMemo(() => {
-    if (!supplier) return [] as { id: string; name: string; icon: string }[];
-    return supplierCategoryIds
-      .map((cid) => categories.find((c) => c.id === cid))
-      .filter(Boolean) as { id: string; name: string; icon: string }[];
-  }, [supplier, supplierCategoryIds, categories]);
+    const byId = new Map(categories.map(c => [c.id, c]));
+    return Array.from(new Set(supplierCategoryIds)).flatMap(id => {
+      const category = byId.get(id);
+      return category ? [category] : [];
+    });
+  }, [supplierCategoryIds, categories]);
+  const categoryGroups = useMemo(() => {
+    const byId = new Map(categories.map(c => [c.id, c]));
+    const groups = new Map<string, { id: string; name: string; items: typeof supplierCategories }>();
+    for (const category of supplierCategories) {
+      const parent = category.parentId ? byId.get(category.parentId) : undefined;
+      const group = parent ?? category;
+      const entry = groups.get(group.id) ?? { id: group.id, name: group.name, items: [] };
+      entry.items.push(category);
+      groups.set(group.id, entry);
+    }
+    return Array.from(groups.values()).sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name, "he"));
+  }, [categories, supplierCategories]);
 
   const whatsappHref = useMemo(
     () => normalizeWhatsappUrl(supplier?.whatsapp_url ?? supplier?.phone ?? null),
@@ -386,6 +401,15 @@ export default function SupplierProfile() {
   const isSvc = Boolean(supplier.offers_services) || supplier.supplier_kind === "service";
   const isProd = Boolean(supplier.offers_products) || supplier.supplier_kind === "product";
   const kindLabel = isSvc && isProd ? "שירות + מוצרים" : isSvc ? "בעל מקצוע" : isProd ? "ספק מוצרים" : null;
+  const shortDesc = supplier.short_description?.trim() ?? "";
+  const fullDesc = supplier.description?.trim() ?? "";
+  const normalizeDesc = (value: string) => value.replace(/[\p{P}\p{S}\s]+/gu, "").toLocaleLowerCase();
+  const shortKey = normalizeDesc(shortDesc);
+  const fullKey = normalizeDesc(fullDesc);
+  const overlaps = !!shortKey && !!fullKey && (fullKey.startsWith(shortKey) || shortKey.startsWith(fullKey));
+  const aboutDesc = overlaps && shortKey.length > fullKey.length ? shortDesc : fullDesc || shortDesc;
+  const headerDesc = fullDesc && shortDesc && !overlaps ? shortDesc : "";
+
 
   return (
     <MobileShell>
@@ -434,11 +458,11 @@ export default function SupplierProfile() {
                 <div className="flex-1 min-w-0">
                   <EditableField table="suppliers" id={supplier.id} field="business_name" value={supplier.business_name} as="h1"
                     className="block text-[21px] sm:text-[25px] font-bold text-[#173e31] leading-tight mb-1 break-words" />
-                  <SupplierRatingBadge supplierId={supplier.id} variant="stars" />
+                  <SupplierRatingBadge supplierId={supplier.id} variant="compact" showEmpty={false} />
                   {kindLabel && <div className="mt-1.5 text-xs font-medium text-[#31594b]">{kindLabel}</div>}
                 </div>
               </div>
-              {supplier.short_description && <p className="mt-3 text-sm text-[#526258] leading-relaxed">{supplier.short_description}</p>}
+              {headerDesc && <p className="gb-sp-summary mt-3">{headerDesc}</p>}
             </div>
           </div>
         </div>
@@ -474,9 +498,9 @@ export default function SupplierProfile() {
 
           {/* 1. About */}
           {(supplier.description?.trim() || supplier.short_description?.trim()) && (() => {
-            const desc = (supplier.description ?? supplier.short_description ?? "").trim();
+            const desc = aboutDesc;
             const isLong = desc.length > 220;
-            const shown = !isLong || showFullDesc ? desc : desc.slice(0, 220).trimEnd() + "…";
+            const shown = (text: string) => text.length <= 220 || showFullDesc ? text : text.slice(0, 220).trimEnd().replace(/\s+\S*$/, "") + "…";
             return (
               <section className={`${floatCard} p-4`}>
                 <h2 className={sectionLabel}>על העסק</h2>
@@ -487,9 +511,9 @@ export default function SupplierProfile() {
                   value={supplier.description ?? ""}
                   type="textarea"
                   as="p"
-                  className="text-sm text-slate-700 whitespace-pre-line leading-relaxed block text-start"
+                  className="gb-sp-summary whitespace-pre-line block text-start"
                   placeholder="—"
-                  render={() => shown || "—"}
+                  render={(value) => shown(String(value ?? "").trim() === fullDesc ? desc : String(value ?? "").trim() || shortDesc) || "—"}
                 />
                 {isLong && (
                   <button
@@ -546,24 +570,50 @@ export default function SupplierProfile() {
           {/* 4. Catalogs */}
           <SupplierCatalogsList supplierId={supplier.id} legacyUrl={supplier.catalog_url} />
 
-          {/* 5. Categories — centered equal tiles */}
+          {/* Services are grouped using the existing taxonomy; no service is removed. */}
           {supplierCategories.length > 0 && (
-            <section className={`${floatCard} p-4`}>
-              <h2 className={`${sectionLabel}`}>תחומים</h2>
-              <div className="flex flex-wrap gap-2">
-                {supplierCategories.map((c) => {
-                  const Icon = iconForCategory(c.id, c.name);
-                  return (
-                    <div
-                      key={c.id}
-                      className="gb-sp-chip inline-flex items-center gap-1.5 px-3 py-2"
-                    >
-                      <Icon size={17} strokeWidth={1.8} className="text-[#0E6B5A]" aria-hidden />
-                      <span className="text-[13px] font-semibold text-foreground leading-snug">{c.name}</span>
-                    </div>
-                  );
-                })}
+            <section className={`${floatCard} gb-sp-services p-4`}>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h2 className="gb-sp-section-title text-[16px] font-semibold">תחומי התמחות</h2>
+                {supplierCategories.length > 6 && <span className="gb-sp-service-count">{supplierCategories.length} תחומים</span>}
               </div>
+              {supplierCategories.length <= 6 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {supplierCategories.map(c => <span key={c.id} className="gb-sp-service-label">{c.name}</span>)}
+                </div>
+              ) : (
+                <>
+                  <div className="gb-sp-service-groups">
+                    {(showAllCategories ? categoryGroups : categoryGroups.slice(0, 4)).map(group => {
+                      const Icon = iconForCategory(group.id, group.name);
+                      return group.items.length === 1 ? (
+                        <div key={group.id} className="gb-sp-service-row">
+                          <Icon className="gb-sp-service-icon" aria-hidden />
+                          <span className="min-w-0 flex-1">{group.items[0].name}</span>
+                        </div>
+                      ) : (
+                        <details key={group.id} className="gb-sp-service-group">
+                          <summary className="gb-sp-service-row">
+                            <Icon className="gb-sp-service-icon" aria-hidden />
+                            <span className="min-w-0 flex-1">{group.name}</span>
+                            <span className="gb-sp-service-count">{group.items.length}</span>
+                            <ChevronDown className="gb-sp-service-chevron" aria-hidden />
+                          </summary>
+                          <ul className="gb-sp-service-items">
+                            {group.items.map(c => <li key={c.id}>{c.name}</li>)}
+                          </ul>
+                        </details>
+                      );
+                    })}
+                  </div>
+                  {categoryGroups.length > 4 && (
+                    <button type="button" className="gb-sp-service-more" aria-expanded={showAllCategories} onClick={() => setShowAllCategories(v => !v)}>
+                      {showAllCategories ? "הצג פחות" : `כל תחומי ההתמחות (${supplierCategories.length})`}
+                      <ChevronDown className={`h-4 w-4 ${showAllCategories ? "rotate-180" : ""}`} aria-hidden />
+                    </button>
+                  )}
+                </>
+              )}
             </section>
           )}
 
