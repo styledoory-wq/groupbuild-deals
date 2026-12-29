@@ -1,10 +1,11 @@
 import "@/styles/resident-refinement.css";
+import "@/styles/resident-project-architectural.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Share2, Pencil, Calendar, Clock, User, Check, TrendingUp,
-  Star, ChevronLeft, Sparkles, Zap, X, Plus, Trash2, RefreshCw, ChevronDown, MapPin,
+  ChevronLeft, Sparkles, Zap, X, Plus, Trash2, RefreshCw, ChevronDown, MapPin,
   Building2, Building, Hammer, Eye, Home, Wallet, PartyPopper, Settings, PlusSquare, ShieldCheck, Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -20,7 +21,9 @@ import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showca
 import { toast } from "sonner";
 import { ProjectMembersCard } from "@/components/project/ProjectMembersCard";
 import { ProjectStagesStepper } from "@/components/project/ProjectStagesStepper";
-import { approvedArtwork } from "@/lib/catalogArtwork";
+import homePhoto from "@/assets/dashboard-hero-building.jpg";
+import renovationPhoto from "@/assets/project-renovation.jpg";
+import buildingPhoto from "@/assets/project-building.jpg";
 import { CategoryIcon, StageIcon } from "@/components/ds/CategoryIcon";
 
 const URBANIST = "'Heebo', system-ui, sans-serif";
@@ -627,7 +630,8 @@ function ProjectManagementWorkspace() {
   const groupSavings = info.groupSavings;
   const overPct = budgetUsed > budgetTotal && budgetTotal > 0
     ? Math.round(((budgetUsed - budgetTotal) / budgetTotal) * 100) : 0;
-  const statuses = ["הוזמן", "בתהליך", "הוזמן", "להזמין"];
+  const budgetUsage = budgetTotal > 0 ? Math.round(budgetUsed / budgetTotal * 100) : 0;
+  const projectPhoto = info.projectType === "renovation" ? renovationPhoto : info.projectType === "committee" ? buildingPhoto : info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto;
 
   const [editInfoOpen, setEditInfoOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -686,7 +690,7 @@ function ProjectManagementWorkspace() {
         className="mx-auto w-full max-w-[var(--app-max-w)] px-4 lg:px-6 pt-[calc(env(safe-area-inset-top)+12px)]"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
-        <header className="flex items-center gap-3 mb-3">
+        <header className="gb-pm-header flex items-center gap-3 mb-3">
           <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full border border-[#dedbd1] bg-white flex items-center justify-center text-[#19503e] shrink-0" aria-label="חזרה">
             <ChevronLeft className="h-5 w-5 rotate-180" />
           </button>
@@ -702,6 +706,7 @@ function ProjectManagementWorkspace() {
         )}
 
 
+        <div className="gb-pm-overview">
         {/* Project card / empty state */}
         {!info.name && !info.manager && !info.targetDate ? (
           <div className="gb-premium-surface rounded-3xl p-6 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-center">
@@ -723,68 +728,70 @@ function ProjectManagementWorkspace() {
             </button>
           </div>
         ) : (
-          <section className="gb-project-panel p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex-1 min-w-0">
+          <section className="gb-project-panel gb-pm-summary p-4">
+            <div className="gb-pm-summary-main">
+              <div className="gb-pm-summary-copy min-w-0">
                 <h2 className="text-[18px] font-semibold text-[#153e30] break-words">{info.name || "שם הפרויקט"}</h2>
                 {info.subtitle && <p className="text-[13px] text-[#59685e] break-words">{info.subtitle}</p>}
-                <div className="text-[13px] text-[#59685e] mt-1">השלב הנוכחי</div>
+                <div className="gb-pm-stage-tag">שלב {autoIdx + 1} מתוך {stages.length}</div>
                 <div className="font-semibold text-[15px] text-[#19503e]">{stages[autoIdx]?.title || current.title}</div>
                 {!isViewer && <button type="button" disabled={saving} onClick={() => openEditor(setEditInfoOpen)} className="gb-project-edit" aria-label="עריכת פרטי פרויקט"><Pencil size={15} aria-hidden/>עריכת פרטים</button>}
               </div>
-              <div className="gb-project-art">
-                <img className={info.projectType === "mamad" ? "gb-project-art--opaque" : undefined} src={info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : approvedArtwork(info.projectType === "renovation" ? "renovation-floating" : info.projectType === "committee" ? "building-floating" : "house-floating")} alt="" width={104} height={104} decoding="async"/>
+              <div className="gb-pm-photo">
+                <img src={projectPhoto} alt="" width={480} height={480} decoding="async"/>
               </div>
             </div>
-            <div className="flex justify-between items-center mt-3 text-[12px] text-[#59685e]">
-              <span>התקדמות הפרויקט</span><strong dir="ltr" className="font-semibold text-[#19503e]">{overallPct}%</strong>
+            <div className="gb-pm-progress-label flex justify-between items-center mt-3 text-[12px] text-[#59685e]">
+              <span>התקדמות הפרויקט · {overallDone} מתוך {overallTotal} משימות</span><strong dir="ltr" className="font-semibold text-[#19503e]">{overallPct}%</strong>
             </div>
             <div className="h-1.5 mt-1 rounded-full bg-[#e3e6dc] overflow-hidden" role="progressbar" aria-label="התקדמות הפרויקט" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPct}>
               <div className="h-full bg-[#19503e] rounded-full" style={{width: `${overallPct}%`}}/>
             </div>
-            <div className="grid grid-cols-2 gap-3 mt-3 pt-2 border-t border-[#e6e2d8]">
+            <div className="gb-pm-meta grid grid-cols-2 gap-3 mt-3 pt-2 border-t border-[#e6e2d8]">
               <div className="min-w-0"><div className="text-[11px] text-[#59685e]">מנהל הפרויקט</div><p className="font-semibold text-[13px] break-words">{info.manager || "לא הוגדר"}</p></div>
               <div><div className="text-[11px] text-[#59685e]">תאריך יעד</div><p className="font-semibold text-[13px]">{info.targetDate ? formatDateShort(info.targetDate) : "לא הוגדר"}</p></div>
             </div>
           </section>
         )}
 
+        <div className="gb-pm-actions">
         {/* Budget management — persistent primary action */}
-        <button
+        <button type="button"
           disabled={saving} onClick={() => { if (row) { modalVersion.current = row.updated_at; setBudgetOpen(true); } }}
-          className="mt-2.5 w-full gb-project-panel p-3 text-right flex items-center gap-3"
+          className="gb-pm-budget w-full text-right"
         >
-          <div
-            className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-[#19503e]"
-            style={{ background: "#e7ede5" }}
-            aria-hidden
-          >
-            <Wallet className="h-5 w-5" />
+          <div className="gb-pm-budget-head">
+            <Wallet size={19} aria-hidden="true"/>
+            <h3>ניהול תקציב</h3>
+            <span className="gb-pm-budget-status">{budgetTotal <= 0 ? "לא הוגדר" : overPct === 0 ? "בתקציב" : `${overPct}% חריגה`}</span>
+            <ChevronLeft size={18} aria-hidden="true"/>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-[14.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-                ניהול תקציב
-              </h3>
-              <span className="text-[9.5px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-1.5 py-0.5 rounded-full">
-                {budgetTotal <= 0 ? "לא הוגדר" : overPct === 0 ? "בתקציב" : `${overPct}% חריגה`}
-              </span>
+          <div className="gb-pm-budget-main">
+            <div className="min-w-0">
+              <p>{budgetTotal <= 0 ? "תקציב כולל" : budgetUsed > budgetTotal ? "חריגה מהתקציב" : "יתרה בתקציב"}</p>
+              <strong dir="ltr">₪{(budgetTotal > 0 ? Math.abs(budgetTotal - budgetUsed) : budgetTotal).toLocaleString("he-IL")}</strong>
             </div>
-            <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug tabular-nums">
-              <bdi dir="ltr">₪{budgetUsed.toLocaleString()}</bdi> מתוך <bdi dir="ltr">₪{budgetTotal.toLocaleString()}</bdi>
-              {groupSavings > 0 && <> · חיסכון ₪{groupSavings.toLocaleString()}</>}
-            </p>
+            <div className="gb-pm-budget-usage">
+              <strong dir="ltr">{budgetTotal > 0 ? `${budgetUsage}%` : "—"}</strong>
+              <span>ניצול תקציב</span>
+            </div>
           </div>
-          <ChevronLeft className="h-4 w-4 text-gray-400 shrink-0" />
+          <div className="gb-pm-budget-track" aria-hidden="true"><span style={{width: `${Math.max(0, Math.min(100, budgetUsage))}%`}}/></div>
+          <div className="gb-pm-budget-foot">
+            <span>הוצאות <bdi dir="ltr">₪{budgetUsed.toLocaleString("he-IL")}</bdi></span>
+            <span>מתוך <bdi dir="ltr">₪{budgetTotal.toLocaleString("he-IL")}</bdi></span>
+          </div>
+          {groupSavings > 0 && <span className="gb-pm-budget-saving">חיסכון קבוצתי <bdi dir="ltr">₪{groupSavings.toLocaleString("he-IL")}</bdi></span>}
         </button>
 
-        {/* Project members — shared with partners in realtime */}
         {!demo && <ProjectMembersCard
           projectId={activeProjectId}
           projectLoading={projectLoading}
           projectError={projectError}
           onRetryProject={retryProjectLoad}
         />}
+        </div>
+        </div>
 
         {/* AI Cost Estimation — hidden by default, admin-controlled feature flag */}
         {aiEstimateEnabled && (
@@ -836,7 +843,7 @@ function ProjectManagementWorkspace() {
           </button>
         )}
 
-        <div className="mt-5 mb-2 flex items-center justify-between gap-2">
+        <div className="gb-pm-stages-heading mt-5 mb-2 flex items-center justify-between gap-2">
           <div>
             <h3 className="text-[17px] font-semibold text-[#153e30]">שלבי הפרויקט</h3>
             <p className="text-[12px] text-[#59685e]">{stagesDone} מתוך {stages.length} הושלמו</p>
@@ -845,10 +852,10 @@ function ProjectManagementWorkspace() {
             <Calendar size={16} /> לוח זמנים
           </button>
         </div>
-        <ProjectStagesStepper stages={stages} currentIdx={currentIdx} doneBeforeIdx={autoIdx} onSelect={setStage} />
+        <ProjectStagesStepper stages={stages} currentIdx={currentIdx} doneBeforeIdx={autoIdx} completedKeys={stages.filter(stage => stage.tasks.length > 0 && stage.tasks.every(task => completed[`${stage.key}::${task}`])).map(stage => stage.key)} onSelect={setStage} className="gb-pm-stepper" />
 
         {/* Current stage section */}
-        <div className="mt-3 gb-project-panel p-3.5">
+        <div className="mt-3 gb-project-panel gb-pm-stage-detail p-3.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#F0F9F6" }}>
@@ -865,8 +872,11 @@ function ProjectManagementWorkspace() {
             </div>
           </div>
 
+          <div className="gb-pm-task-progress" role="progressbar" aria-label="התקדמות משימות בשלב" aria-valuemin={0} aria-valuemax={100} aria-valuenow={current.tasks.length ? Math.round(doneTasks / current.tasks.length * 100) : 0}>
+            <span style={{width: `${current.tasks.length ? doneTasks / current.tasks.length * 100 : 0}%`}}/>
+          </div>
           {/* Tasks */}
-          <div className="rounded-xl border border-[#edeae2] p-2.5 mb-3">
+          <div className="gb-pm-task-list rounded-xl border border-[#edeae2] p-2.5 mb-3">
             <div className="text-[12px] font-extrabold text-gray-700 mb-2" style={{ fontFamily: URBANIST }}>
               משימות בשלב זה
             </div>
@@ -878,7 +888,7 @@ function ProjectManagementWorkspace() {
                   <li key={t}>
                     <button
                       disabled={isViewer || saving} onClick={() => toggleTask(key)}
-                      aria-pressed={done} className="w-full min-h-11 flex items-center justify-between gap-2 py-2 px-2 rounded-lg text-right hover:bg-[#f2f5ef]"
+                      aria-pressed={done} className="gb-pm-task w-full min-h-11 flex flex-row-reverse items-center justify-end gap-3 py-2 px-2 rounded-lg text-right hover:bg-[#f2f5ef]"
                     >
                       <span className={`text-[13px] font-medium ${done ? "text-gray-400 line-through" : "text-gray-800"}`}>
                         {t}
@@ -924,7 +934,7 @@ function ProjectManagementWorkspace() {
                 </button>
               </div>
               <div className="space-y-2">
-                {stageSuppliers.map((s, i) => (
+                {stageSuppliers.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => navigate(`/suppliers/${s.id}`)}
@@ -936,21 +946,10 @@ function ProjectManagementWorkspace() {
                         {s.business_name}
                       </div>
                       <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        <span className="tabular-nums">{(4.6 + (i % 3) * 0.1).toFixed(1)}</span>
-                        <span>·</span>
-                        <span className="truncate">{s.short_description || "ספק מומלץ"}</span>
+                        <span className="truncate">{s.short_description || "ספק בתחום"}</span>
                       </div>
                     </div>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                        statuses[i] === "הוזמן" ? "bg-green-100 text-green-700"
-                        : statuses[i] === "בתהליך" ? "bg-amber-100 text-amber-700"
-                        : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {statuses[i] || "להזמין"}
-                    </span>
+                    <ChevronLeft className="h-4 w-4 text-[#19503e] shrink-0" aria-hidden="true"/>
                   </button>
                 ))}
               </div>
