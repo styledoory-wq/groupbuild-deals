@@ -4,11 +4,11 @@
 /* Move the decoded atlas on the compositor rather than repainting a CSS
    background on every frame. Negative phases avoid a frozen entrance. */
 .gb-motion-sprite { display:block; position:absolute; top:0; left:0; width:var(--atlas-size,1200%); max-width:none; height:100%; object-fit:fill; }
-.gb-motion-person[data-action=plan] { --action-duration:1680ms; }
-.gb-motion-person[data-action=dog] { --action-duration:1760ms; --atlas-size:800%; --frames:8; }
-.gb-motion-person[data-action=paint] { --action-duration:1560ms; }
-.gb-motion-person[data-action=talk-man] { --action-duration:1800ms; }
-.gb-motion-person[data-action=talk-woman] { --action-duration:2040ms; }
+.gb-motion-person[data-action=plan] { --action-duration:2600ms; }
+.gb-motion-person[data-action=dog] { --action-duration:2600ms; --atlas-size:800%; --frames:8; }
+.gb-motion-person[data-action=paint] { --action-duration:2350ms; }
+.gb-motion-person[data-action=talk-man] { --action-duration:3000ms; }
+.gb-motion-person[data-action=talk-woman] { --action-duration:3200ms; }
 .gb-motion-person--worker { --h:clamp(47px,12vw,88px); --floor:4%; }
 .gb-motion-person--dog { --h:clamp(52px,14vw,94px); --floor:4%; }
 .gb-motion-scene--renovation .gb-motion-person { --h:68px; --floor:5%; }
