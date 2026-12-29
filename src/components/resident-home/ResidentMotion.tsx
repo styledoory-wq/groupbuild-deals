@@ -1,20 +1,8 @@
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { motionActors, motionAtlas, motionPoster, type MotionActor, type MotionScene } from "./motionAssets";
 import "./resident-motion.css";
-
-type Scene = "hero" | "renovation";
-type Actor = { role: string; action: string; asset: string; frames: number; size: number; seconds: number; walk?: boolean };
-const actors: Record<Scene, Actor[]> = {
-  hero: [
-    { role: "plant", action: "wind", asset: "premium-foliage", frames: 16, size: 200, seconds: 4.8 },
-    { role: "worker", action: "plan", asset: "premium-contractor", frames: 16, size: 200, seconds: 5.6 },
-    { role: "dog", action: "dog", asset: "premium-dogwalk", frames: 16, size: 200, seconds: 5.6, walk: true },
-  ],
-  renovation: [{ role: "painter", action: "paint", asset: "action-paint", frames: 12, size: 160, seconds: 4.4 }],
-};
 
 const MotionContext = createContext({ paused: false, toggle: () => {} });
 export function ResidentMotionProvider({ children }: { children: ReactNode }) {
@@ -37,7 +25,16 @@ export function motionSceneVisible(top: number, bottom: number, viewportHeight: 
   return bottom > top && viewportHeight > 0 && top < viewportHeight && bottom > 0;
 }
 
-export function ResidentMotionScene({ scene }: { scene: Scene }) {
+type Track = { actor: MotionActor; canvas: HTMLCanvasElement; context: CanvasRenderingContext2D; element: HTMLElement; atlas: HTMLImageElement; ready: boolean; loading: boolean; elapsed: number; frame: number };
+
+export function frameAt(elapsed: number, actor: MotionActor) {
+  return Math.floor(elapsed * actor.fps / 1000) % actor.frames;
+}
+export function frameRect(frame: number, size: number) {
+  return { x: (frame % 4) * size, y: Math.floor(frame / 4) * size };
+}
+
+export function ResidentMotionScene({ scene }: { scene: MotionScene }) {
   const { paused } = useContext(MotionContext);
   const ref = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(paused);
@@ -50,86 +47,105 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    gsap.registerPlugin(ScrollTrigger);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let disposed = false;
     let visible = false;
-    const tracks: { timeline: gsap.core.Timeline; ready: boolean }[] = [];
-    const cleanups: (() => void)[] = [];
-    const sync = () => {
-      const active = visible && !pausedRef.current && !document.hidden && !reduced.matches;
-      el.dataset.active = String(active);
-      tracks.forEach(track => track.timeline.paused(!active || !track.ready));
-    };
-    syncRef.current = sync;
+    let previousTime = 0;
+    let request = 0;
 
-    const context = gsap.context(() => {
-      actors[scene].forEach(actor => {
-        const person = el.querySelector<HTMLElement>('[data-action="' + actor.action + '"]')!;
-        const sprite = person.querySelector<HTMLImageElement>("img")!;
-        const state = { frame: 0, travel: 0 };
-        let previous = -1;
-        const renderFrame = () => {
-          const frame = Math.max(0, Math.min(actor.frames - 1, Math.round(state.frame)));
-          if (frame !== previous) {
-            gsap.set(sprite, { xPercent: -100 * frame / actor.frames, force3D: true });
-            person.dataset.frame = String(frame);
-            previous = frame;
-          }
-          // Only actual gait frames move the actor, over a short grounded path.
-          // After the final step, the dog sniffs and the neighbor stays in place.
-          if (actor.walk) gsap.set(person, { xPercent: -50 + state.travel, force3D: true });
-        };
-        renderFrame();
-        const timeline = gsap.timeline({ paused: true, onUpdate: renderFrame });
-        if (actor.walk) {
-          timeline.to(state, { frame: 9, travel: 15, duration: 3.4, ease: "sine.inOut" })
-            .to(state, { frame: 15, duration: 2.2, ease: "sine.inOut" })
-            .to(state, { frame: 12, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        } else {
-          timeline.to(state, { frame: actor.frames - 1, duration: actor.seconds, ease: "none", repeat: -1 });
-        }
-        const track = { timeline, ready: false };
-        tracks.push(track);
-        const loaded = () => {
-          track.ready = true;
-          person.dataset.assetReady = "true";
-          sync();
-        };
-        sprite.addEventListener("load", loaded);
-        cleanups.push(() => sprite.removeEventListener("load", loaded));
-        if (sprite.complete && sprite.naturalWidth > 0) loaded();
+    const tracks: Track[] = motionActors[scene].flatMap(actor => {
+      const element = el.querySelector<HTMLElement>('[data-action="' + actor.action + '"]')!;
+      const canvas = element.querySelector<HTMLCanvasElement>("canvas")!;
+      const context = canvas.getContext("2d", { alpha: true });
+      if (!context) return [];
+      return [{ actor, canvas, context, element, atlas: new Image(), ready: false, loading: false, elapsed: 0, frame: -1 }];
+    });
+
+    const draw = (track: Track, frame: number) => {
+      if (frame === track.frame) return;
+      const { size } = track.actor;
+      const { x, y } = frameRect(frame, size);
+      track.context.clearRect(0, 0, size, size);
+      track.context.drawImage(track.atlas, x, y, size, size, 0, 0, size, size);
+      track.frame = frame;
+      track.element.dataset.frame = String(frame);
+    };
+    const running = () => !disposed && visible && !pausedRef.current && !document.hidden && !reduced.matches;
+    const tick = (now: number) => {
+      request = 0;
+      if (!running()) return;
+      // Do not catch up after backgrounding or scroll pauses.
+      const delta = previousTime ? Math.min(now - previousTime, 100) : 0;
+      previousTime = now;
+      tracks.forEach(track => {
+        if (!track.ready) return;
+        track.elapsed += delta;
+        draw(track, frameAt(track.elapsed, track.actor));
       });
-    }, el);
+      request = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      const active = running();
+      el.dataset.active = String(active);
+      if (active && tracks.some(t => t.ready) && !request) {
+        previousTime = 0;
+        request = requestAnimationFrame(tick);
+      } else if (!active && request) {
+        cancelAnimationFrame(request);
+        request = 0;
+        previousTime = 0;
+      }
+    };
+    const load = (track: Track) => {
+      if (track.loading || reduced.matches || pausedRef.current) return;
+      track.loading = true;
+      track.atlas.decoding = "async";
+      track.atlas.onload = async () => {
+        try { await track.atlas.decode?.(); } catch { /* onload already succeeded */ }
+        if (disposed) return;
+        // Reject malformed atlases, keep the matching poster visible.
+        if (track.atlas.naturalWidth !== track.actor.size * 4 || track.atlas.naturalHeight !== track.actor.size * 4) return;
+        draw(track, 0);
+        track.ready = true;
+        track.element.dataset.animationReady = "true";
+        sync();
+      };
+      track.atlas.src = motionAtlas(track.actor);
+    };
     const update = () => {
       const rect = el.getBoundingClientRect();
       visible = motionSceneVisible(rect.top, rect.bottom, window.innerHeight);
+      if (visible) tracks.forEach(load);
       sync();
     };
-    const trigger = ScrollTrigger.create({
-      trigger: el, start: "top bottom", end: "bottom top",
-      onToggle: update, onRefresh: update,
-    });
-    document.addEventListener("visibilitychange", sync);
-    reduced.addEventListener("change", sync);
+    syncRef.current = update;
+    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(update, { threshold: 0 }) : null;
+    observer?.observe(el);
+    if (!observer) window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
     window.addEventListener("pageshow", update);
+    document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
     update();
     return () => {
+      disposed = true;
       syncRef.current = () => {};
-      document.removeEventListener("visibilitychange", sync);
-      reduced.removeEventListener("change", sync);
+      observer?.disconnect();
+      cancelAnimationFrame(request);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
       window.removeEventListener("pageshow", update);
-      cleanups.forEach(cleanup => cleanup());
-      trigger.kill();
-      context.revert();
+      document.removeEventListener("visibilitychange", update);
+      reduced.removeEventListener("change", update);
+      tracks.forEach(track => { track.atlas.onload = null; });
     };
   }, [scene]);
 
   return <div ref={ref} className={"gb-motion-scene gb-motion-scene--" + scene} data-paused={paused} aria-hidden="true">
-    {actors[scene].map(a => <div key={a.action} className={"gb-motion-person gb-motion-person--" + a.role}
-      data-action={a.action} style={{ "--atlas-size": a.frames * 100 + "%" } as CSSProperties}>
-        <img className="gb-motion-sprite" src={"/assets/resident-motion/" + a.asset + ".webp"}
-          alt="" width={a.frames * a.size} height={a.size}
-          loading={scene === "hero" ? "eager" : "lazy"} decoding="async" />
-      </div>)}
+    {motionActors[scene].map(actor => <div key={actor.action} className={"gb-motion-person gb-motion-person--" + actor.role} data-action={actor.action}>
+      <img className="gb-motion-poster" src={motionPoster(actor)} alt="" width={actor.size} height={actor.size}
+        loading={scene === "hero" ? "eager" : "lazy"} decoding="async" />
+      <canvas className="gb-motion-canvas" width={actor.size} height={actor.size} />
+    </div>)}
   </div>;
 }

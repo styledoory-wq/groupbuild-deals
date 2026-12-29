@@ -1,10 +1,11 @@
 import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
 import { RESIDENT_HERO_BG, SUPPLIER_HERO_BG } from "@/lib/heroBackgrounds";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
+import { residentMotionPosters } from "@/components/resident-home/motionAssets";
 
 export type LandingRole = "resident" | "supplier";
 const artwork: Record<LandingRole, string[]> = {
-  resident: [RESIDENT_HERO_BG, PROJECT_ARTWORK.new, "/assets/catalog-approved/house-floating.webp", PROJECT_ARTWORK.reno, PROJECT_ARTWORK.building],
+  resident: [RESIDENT_HERO_BG, PROJECT_ARTWORK.new, "/assets/catalog-approved/house-floating.webp", PROJECT_ARTWORK.reno, PROJECT_ARTWORK.building, ...residentMotionPosters],
   supplier: [SUPPLIER_HERO_BG, "/assets/catalog-approved/business-floating.webp"],
 };
 const runs = new Map<LandingRole, Promise<void>>();
@@ -48,7 +49,7 @@ function decodeArtwork(src: string) {
 }
 
 /** One bounded readiness check per landing, never a thumbnail swap or data wait. */
-export function warmLandingArtwork(role: LandingRole, budgetMs = 1800): Promise<void> {
+export function warmLandingArtwork(role: LandingRole, budgetMs = role === "resident" ? 4000 : 1800): Promise<void> {
   const previous = runs.get(role);
   if (previous) return previous;
   let timeout: ReturnType<typeof setTimeout>;

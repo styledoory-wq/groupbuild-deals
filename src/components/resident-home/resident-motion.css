@@ -1,13 +1,15 @@
-/* Transparent, ground-anchored frame sequences. Scroll only controls playback. */
+/* Frame pixels are drawn to fixed-size canvases; no transformed sprite strips,
+   no movement of the actors themselves and no asynchronous layout changes. */
 .gb-motion-scene { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; direction:ltr; }
-.gb-motion-person { position:absolute; left:var(--position); bottom:var(--floor); width:var(--h); height:var(--h); transform:translateX(-50%); visibility:hidden; overflow:hidden; }
-.gb-motion-sprite { display:block; position:absolute; top:0; left:0; width:var(--atlas-size); max-width:none; height:100%; object-fit:fill; }
-.gb-motion-person[data-asset-ready=true] { visibility:visible; }
-.gb-motion-scene[data-active=true] .gb-motion-sprite { will-change:transform; }
+.gb-motion-person { position:absolute; left:var(--position); bottom:var(--floor); width:var(--h); height:var(--h); transform:translateX(-50%); }
+.gb-motion-poster,.gb-motion-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:contain; }
+.gb-motion-canvas { visibility:hidden; }
+.gb-motion-person[data-animation-ready=true] .gb-motion-canvas { visibility:visible; }
+.gb-motion-person[data-animation-ready=true] .gb-motion-poster { visibility:hidden; }
 .gb-motion-person--worker { --position:31%; --h:clamp(42px,12vw,78px); --floor:5%; }
 .gb-motion-person--dog { --position:70%; --h:clamp(50px,13.8vw,91px); --floor:6%; }
 .gb-motion-person--plant { --position:58%; --h:clamp(16px,4.7vw,29px); --floor:13%; }
-.gb-motion-person--painter { --position:65%; --h:64px; --floor:14%; }
+.gb-motion-person--painter { --position:calc(50% + 68px); --h:80px; --floor:18%; }
 .gb-motion-toggle { position:absolute; z-index:4; bottom:8px; inset-inline-end:12px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #d9ded4; border-radius:50%; background:#fffdf5e8; color:#31594b; }
 .gb-motion-toggle:focus-visible { outline:2px solid #31594b; outline-offset:2px; }
 .gb-motion-renovation-art { position:relative; width:min(100%,400px); height:240px; margin:8px auto 0; }
@@ -17,9 +19,10 @@
   .gb-motion-person--worker { --position:36%; --h:78px; --floor:5%; }
   .gb-motion-person--dog { --position:65%; --h:90px; --floor:7%; }
   .gb-motion-person--plant { --position:58%; --h:28px; --floor:15%; }
-  .gb-motion-person--painter { --position:65%; --h:67px; }
+  .gb-motion-person--painter { --position:calc(50% + 68px); --h:80px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .gb-motion-toggle { display:none; }
-  .gb-motion-scene .gb-motion-sprite { will-change:auto; }
+  .gb-motion-person[data-animation-ready=true] .gb-motion-poster { visibility:visible; }
+  .gb-motion-person[data-animation-ready=true] .gb-motion-canvas { visibility:hidden; }
 }
