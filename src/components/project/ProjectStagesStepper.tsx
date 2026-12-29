@@ -15,6 +15,8 @@ interface Props {
   currentIdx: number;
   /** Stages with index < doneBeforeIdx are rendered as completed (✓). Defaults to currentIdx. */
   doneBeforeIdx?: number;
+  /** Explicit completed stages, when task-level completion is available. */
+  completedKeys?: string[];
   onSelect?: (idx: number) => void;
   /** Compact variant shrinks the circles + label — used on the dashboard card. */
   compact?: boolean;
@@ -29,12 +31,12 @@ export function ProjectStagesStepper({
   stages,
   currentIdx,
   doneBeforeIdx,
+  completedKeys,
   onSelect,
   compact = false,
   className = "",
 }: Props) {
   const doneBefore = doneBeforeIdx ?? currentIdx;
-  const Wrapper: "div" | "button" = "div";
   return (
     <div
       className={`gb-project-panel rounded-2xl ${compact ? "p-2" : "p-3"} overflow-hidden ${className}`}
@@ -42,7 +44,7 @@ export function ProjectStagesStepper({
       <div className={`grid gap-y-2 gap-x-1 ${stages.length === 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4 sm:grid-cols-8"}`}>
         {stages.map((s, i) => {
           const isCurrent = i === currentIdx;
-          const isDone = i < doneBefore;
+          const isDone = completedKeys ? completedKeys.includes(s.key) : i < doneBefore;
           const circleBase = compact
             ? isCurrent
               ? "w-8 h-8 text-[12px] ring-4 ring-[#0E6B5A]/15"
@@ -65,6 +67,7 @@ export function ProjectStagesStepper({
                   : undefined
               }
               aria-current={isCurrent ? "step" : undefined}
+              data-complete={isDone ? "true" : undefined}
               className="flex flex-col items-center justify-center gap-1 min-h-12 px-0.5 py-1"
             >
               <div
