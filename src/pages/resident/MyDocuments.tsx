@@ -1,3 +1,4 @@
+import "@/styles/resident-refinement.css";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Cloud, HardDrive, Loader2, Plus, Search, Smartphone, X } from "lucide-react";
@@ -199,20 +200,20 @@ function DocumentLibrary({ ownerId }: { ownerId: string }) {
     <Dialog.Root open={addOpen} onOpenChange={next => { if (!busy) setAddOpen(next); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[140] bg-black/35"/>
-        <Dialog.Content dir={localeDir} className="fixed z-[150] inset-x-0 bottom-0 max-h-[90dvh] overflow-auto bg-[#fffdf8] rounded-t-[24px] p-5 pb-[max(24px,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[min(440px,calc(100vw-32px))] sm:rounded-[24px] space-y-4">
-          <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-bold text-lg text-[#193e32]">{tr("הוספת מסמך")}</Dialog.Title><Dialog.Close disabled={busy} aria-label="סגירה" className="p-2 rounded-full text-[#657568]"><X size={21}/></Dialog.Close></div>
+        <Dialog.Content dir={localeDir} className="gb-document-add-sheet fixed z-[150] inset-x-0 bottom-0 max-h-[90dvh] overflow-auto bg-[#fffdf8] rounded-t-[24px] p-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[min(440px,calc(100vw-32px))] sm:rounded-[24px] space-y-3">
+          <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-semibold text-[19px] text-[#193e32]">{tr("הוספת מסמך")}</Dialog.Title><Dialog.Close disabled={busy} aria-label="סגירה" className="p-2 rounded-full text-[#657568]"><X size={21}/></Dialog.Close></div>
           <Dialog.Description className="sr-only">בחירת תיקייה ומקום שמירה למסמך חדש</Dialog.Description>
           <div className="space-y-2">
             <label className="block text-sm font-medium text-[#31594b]" htmlFor="doc-category">תיקייה</label>
-            <select id="doc-category" disabled={busy} className="w-full rounded-xl border border-[#e2ded3] bg-white p-3 text-sm" value={category} onChange={e=>setCategory(e.target.value)}>{DOCUMENT_FOLDERS.map(c=><option key={c.value} value={c.value}>{tr(c.label)}</option>)}</select>
+            <select id="doc-category" disabled={busy} className="w-full rounded-xl border border-[#e2ded3] bg-white px-3 min-h-12 text-sm text-start" value={category} onChange={e=>setCategory(e.target.value)}>{DOCUMENT_FOLDERS.map(c=><option key={c.value} value={c.value}>{tr(c.label)}</option>)}</select>
           </div>
           <div className="space-y-2"><p className="text-sm font-medium text-[#31594b]">{tr("איפה לשמור?")}</p>
-            <div className="grid grid-cols-3 gap-2">{([["device","במכשיר"],["cloud","בענן"],["both","בשניהם"]] as const).map(([value,label])=><button disabled={busy} key={value} aria-pressed={destination===value} className={chip(destination===value)} onClick={()=>setDestination(value)}>{label}</button>)}</div>
-            <p className="text-xs text-muted-foreground leading-relaxed">{destination==="device" ? tr("זמין במכשיר ובדפדפן הזה בלבד, ללא העלאה לענן. מומלץ לייצא גיבוי לקבצים.") : destination==="cloud" ? tr("גישה בחשבון ממכשירים נוספים; הקובץ נטען רק בפתיחה.") : tr("עותק בענן ועותק מקומי באותו מכשיר ודפדפן.")}</p>
+            <div className="grid grid-cols-3 gap-2">{([["device","במכשיר"],["cloud","בענן"],["both","בשניהם"]] as const).map(([value,label])=><button disabled={busy} key={value} aria-pressed={destination===value} className={chip(destination===value) + " min-h-11 flex flex-col items-center justify-center gap-1"} onClick={()=>setDestination(value)}>{value === "device" ? <Smartphone size={18}/> : value === "cloud" ? <Cloud size={18}/> : <HardDrive size={18}/>} {tr(label)}</button>)}</div>
+            <p className="text-[13px] text-[#59685e] leading-relaxed text-start min-h-[40px]">{destination==="device" ? tr("זמין במכשיר ובדפדפן הזה בלבד, ללא העלאה לענן. מומלץ לייצא גיבוי לקבצים.") : destination==="cloud" ? tr("גישה בחשבון ממכשירים נוספים; הקובץ נטען רק בפתיחה.") : tr("עותק בענן ועותק מקומי באותו מכשיר ודפדפן.")}</p>
           </div>
           <input ref={input} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" onChange={handleUpload} hidden/>
-          <button disabled={busy} onClick={()=>input.current?.click()} className="w-full rounded-xl bg-[#31594b] text-white font-semibold p-3 flex gap-2 items-center justify-center disabled:opacity-60">{busy?<Loader2 className="animate-spin" size={18}/>:<Plus size={18}/>} {busy?tr("שומר…"):tr("בחירת קובץ")}</button>
-          <p className="text-[11px] text-center text-[#758076]">PDF, Word ותמונות · עד 20 MB לקובץ</p>
+          <button disabled={busy} onClick={()=>input.current?.click()} className="w-full rounded-xl bg-[#19503e] text-white font-semibold min-h-12 px-3 flex gap-2 items-center justify-center disabled:opacity-60">{busy?<Loader2 className="animate-spin" size={18}/>:<Plus size={18}/>} {busy?tr("שומר…"):tr("בחירת קובץ")}</button>
+          <p className="text-[11px] text-center text-[#758076]"><bdi dir="ltr">PDF, Word</bdi> ותמונות · עד <bdi dir="ltr">20 MB</bdi> לקובץ</p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

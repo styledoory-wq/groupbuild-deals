@@ -56,6 +56,7 @@ function RealDealCardImpl({
   isFavorite = false,
   to,
   hideFavorite = false,
+  featured = false,
   onFavoriteChange,
 }: {
   deal: RealDealCardData;
@@ -63,6 +64,7 @@ function RealDealCardImpl({
   isFavorite?: boolean;
   to?: string;
   hideFavorite?: boolean;
+  featured?: boolean;
   onFavoriteChange?: (isFavorite: boolean) => void;
 }) {
   const { t: tr } = useLocale();
@@ -103,7 +105,7 @@ function RealDealCardImpl({
 
 
   return (
-    <Link to={to ?? `/resident/deals/${deal.id}`} className="block group rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)]">
+    <Link to={to ?? `/resident/deals/${deal.id}`} className={`block group rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)] ${featured ? "gb-deal-featured" : ""}`}>
       <article
         className="overflow-hidden rounded-[18px] transition-transform duration-150 flex flex-col h-full hover:-translate-y-[1px] active:scale-[0.98]"
         style={{
@@ -113,11 +115,11 @@ function RealDealCardImpl({
         }}
       >
         {/* Square image top half */}
-        <div className="relative aspect-square w-full overflow-hidden bg-[var(--card-bottom)]">
+        <div className={`relative ${featured ? "aspect-[16/9]" : "aspect-square"} w-full overflow-hidden bg-[var(--card-bottom)]`}>
           {cover ? (
             <SmartImg
               src={cover}
-              size="card"
+              size={featured ? "detail" : "card"}
               alt={deal.title}
               className="absolute inset-0 h-full w-full object-cover "
             />
@@ -154,7 +156,7 @@ function RealDealCardImpl({
 
           {/* Favorite */}
           {!hideFavorite && (
-            <FavoriteButton dealId={deal.id} initial={isFavorite} onChange={onFavoriteChange} className="absolute top-2 h-8 w-8" style={{ left: 8, right: "auto" }} />
+            <FavoriteButton dealId={deal.id} initial={isFavorite} onChange={onFavoriteChange} className="h-9 w-9 z-10" style={{ position: "absolute", top: 8, left: 8, right: "auto" }} />
           )}
 
           {galleryCount > 0 && (
@@ -182,13 +184,13 @@ function RealDealCardImpl({
               <span className="truncate font-medium">{deal.supplier_name}</span>
             </div>
           )}
-          <h3 className="font-semibold text-[13px] text-[var(--text-primary)] leading-snug line-clamp-2 min-h-[2.4em]">
+          <h3 className={`font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 ${featured ? "text-[17px]" : "text-[13px] min-h-[2.4em]"}`}>
             {deal.title}
           </h3>
 
           <div className="mt-auto pt-1.5 flex items-end justify-between gap-2 border-t border-[#E4DACE]">
             <div className="min-w-0">
-              <div className="text-[14px] font-extrabold text-[var(--text-primary)] leading-tight break-words">{display.headline}</div>
+              <div className="text-[14px] font-extrabold text-[var(--text-primary)] leading-tight break-words">{conditionalDiscount && discountBadge ? discountBadge : display.headline}</div>
               {bestSavings && bestSavings > 0 ? (
                 <div className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-0.5 mt-0.5">
                   <TrendingDown className="h-2.5 w-2.5" /> חוסכים עד {ils(bestSavings)}

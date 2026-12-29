@@ -2,6 +2,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "@/styles/resident-dashboard-focus.css";
 import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
 import { guideForProject } from "@/lib/guides/guideCatalog";
+import "@/styles/resident-refinement.css";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -404,9 +405,9 @@ export default function ResidentDashboard() {
               <ProfileAvatar fallbackName={fullName || user?.name} />
             </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-2">
             <p className="text-[13px] text-[var(--text-secondary)]">{tr("שלום,")}</p>
-            <h1 className="text-[24px] font-bold leading-tight text-[#153e30] break-words">{fullName || user?.name || tr("דייר")}</h1>
+            <h1 className="text-[22px] font-semibold leading-tight text-[#153e30] break-words">{fullName || user?.name || tr("דייר")}</h1>
             {city && <button onClick={() => navigate("/resident/profile/edit")} className="mt-1 inline-flex items-center gap-1 text-sm text-[#31594B]"><MapPin className="h-3.5 w-3.5" /> {city}</button>}
           </div>
         </header>
@@ -422,12 +423,12 @@ export default function ResidentDashboard() {
           onRetry={() => void cloudProject.refetch()}
           onOpen={() => navigate("/resident/project-management")} />
 
-        <section className="px-4 mt-5" aria-label={tr("פתיחת בקשה")}>
+        <section className="px-4 mt-3" aria-label={tr("פתיחת בקשה")}>
           <div className="flex gap-2">
-            <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-premium-cta flex-1 min-h-14 rounded-2xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
+            <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-premium-cta flex-1 min-h-12 rounded-xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
               <Plus className="h-5 w-5" aria-hidden="true" /> {tr("פתיחת בקשה חדשה")}
             </button>
-            <button type="button" onClick={() => setRequestHelpOpen(v => !v)} aria-expanded={requestHelpOpen} aria-controls="request-help" aria-label={tr("מה זו בקשה חדשה?")} className="gb-premium-surface rounded-2xl min-w-14 min-h-14 inline-flex items-center justify-center text-[var(--brand-primary)]">
+            <button type="button" onClick={() => setRequestHelpOpen(v => !v)} aria-expanded={requestHelpOpen} aria-controls="request-help" aria-label={tr("מה זו בקשה חדשה?")} className="gb-project-card rounded-xl w-12 h-12 shrink-0 inline-flex items-center justify-center text-[var(--brand-primary)]">
               <HelpCircle className="h-6 w-6" />
             </button>
           </div>
@@ -449,6 +450,7 @@ export default function ResidentDashboard() {
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/search")}><Search size={17} /> {tr("חיפוש")}</button>
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/favorites")}><Heart size={17} /> {tr("מועדפים")}</button>
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/my-vouchers")}><Ticket size={17} /> שוברים</button>
+          <HelpButton role="resident" inline />
         </section>
 
         <section className="mx-4 mt-4 rounded-2xl border border-[#e0dccf] bg-[#fffdf8] p-4" aria-label={tr("חיסכון ופעילות")}>
@@ -598,7 +600,7 @@ export default function ResidentDashboard() {
         <div className="mx-4 mt-5"><ContextGuideCard guide={guideForProject(projectSummary)} /></div>
       </div>
       <BottomNav role="resident" />
-      <HelpButton role="resident" />
+      
 
       {isCommittee && quoteOpen && (
         <QuoteRequestSheet
@@ -669,48 +671,48 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
   const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
     <section className="px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
-      <div className="gb-project-card rounded-3xl p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3 mb-4">
+      <div className="gb-project-card rounded-2xl p-3.5 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-1">
           <h2 className="gb-project-title">{tr("הפרויקט שלי")}</h2>
           <button type="button" onClick={onOpen} className="min-h-11 font-medium text-sm text-[var(--brand-primary)]">{tr("ניהול פרויקט")}</button>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] items-center gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,.56fr)] items-center gap-3">
           <div className="min-w-0">
-            <h3 className="text-lg font-bold leading-snug break-words">{title}</h3>
-            <p className="text-sm text-[var(--text-secondary)] mt-2">{tr("שלב נוכחי")}</p>
+            <h3 className="text-[16px] font-semibold leading-snug break-words">{title}</h3>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">{tr("שלב נוכחי")}</p>
             <p className="text-[15px] font-bold text-[var(--brand-primary)] leading-snug">{tr(stageLabel)}</p>
           </div>
-          <img src={art} alt="" className="w-full h-28 object-contain" width={144} height={112} decoding="async" />
+          <img src={art} alt="" className="w-full h-[78px] object-contain" width={144} height={112} decoding="async" />
         </div>
-        <div className="flex items-center justify-between mt-4 mb-1 text-sm">
+        <div className="flex items-center justify-between mt-2 mb-1 text-xs">
           <span className="text-[var(--text-secondary)]">{tr("התקדמות הפרויקט")}</span>
           <strong dir="ltr" className="text-[var(--brand-primary)] tabular-nums text-base">{progress}%</strong>
         </div>
-        <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-2.5 bg-[#e3e4db] rounded-full overflow-hidden">
+        <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 bg-[#e3e4db] rounded-full overflow-hidden">
           <div className="h-full rounded-full bg-[var(--brand-primary)]" style={{ width: `${progress}%` }} />
         </div>
-        <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-[#e2dace]">
-          <div><p className="text-sm text-[var(--text-secondary)]">{tr("תאריך יעד")}</p><b className="text-base tabular-nums" dir="ltr">{target}</b></div>
-          <div><p className="text-sm text-[var(--text-secondary)]">{tr("משימות שהושלמו")}</p><b className="text-base tabular-nums" dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div>
+        <div className="grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-[#e2dace]">
+          <div><p className="text-xs text-[var(--text-secondary)]">{tr("תאריך יעד")}</p><b className="text-base tabular-nums" dir="ltr">{target}</b></div>
+          <div><p className="text-xs text-[var(--text-secondary)]">{tr("משימות שהושלמו")}</p><b className="text-base tabular-nums" dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div>
         </div>
       </div>
-      <div className="gb-project-budget rounded-3xl p-4 sm:p-5 text-white">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-[19px] font-semibold">{tr("התקציב שלי")}</h2>
+      <div className="gb-project-budget rounded-2xl p-3.5 sm:p-5 text-white">
+        <div className="flex items-center justify-between gap-3 mb-1">
+          <h2 className="text-[17px] font-semibold">{tr("התקציב שלי")}</h2>
           <button type="button" onClick={openBudget} className="min-h-11 text-sm font-medium text-[#f3e6ca]">{tr("ניהול תקציב")}</button>
         </div>
         {hasBudget ? <>
-          <p className="text-sm text-white/85">{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p>
-          <strong dir="ltr" className="text-[clamp(24px,7vw,34px)] font-semibold tabular-nums block leading-tight mt-1 text-right">{formatILS(Math.abs(balance))}</strong>
-          <div className="flex items-center justify-between mt-4 mb-1 text-sm">
+          <p className="text-xs text-white/85">{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p>
+          <strong dir="ltr" className="text-[clamp(23px,6.5vw,30px)] font-semibold tabular-nums block leading-tight mt-1 text-right">{formatILS(Math.abs(balance))}</strong>
+          <div className="flex items-center justify-between mt-2 mb-1 text-xs">
             <span>{tr("ניצול התקציב")}</span><strong dir="ltr" className="text-[#f3e6ca] tabular-nums">{budgetPct}%</strong>
           </div>
-          <div role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`} className="h-2.5 bg-white/20 rounded-full overflow-hidden">
+          <div role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`} className="h-1.5 bg-white/20 rounded-full overflow-hidden">
             <div className="h-full rounded-full bg-[#e5cc90]" style={{ width: `${Math.min(100,budgetPct)}%` }} />
           </div>
-          <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/20">
-            <div><p className="text-sm text-white/85">{tr("הוצאות")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetUsed)}</b></div>
-            <div><p className="text-sm text-white/85">{tr("תקציב כולל")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetTotal)}</b></div>
+          <div className="grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-white/20">
+            <div><p className="text-xs text-white/85">{tr("הוצאות")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetUsed)}</b></div>
+            <div><p className="text-xs text-white/85">{tr("תקציב כולל")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetTotal)}</b></div>
           </div>
         </> : <><p className="text-sm leading-relaxed text-white/85">{tr("עדיין לא הוגדר תקציב לפרויקט.")}</p><button type="button" onClick={openBudget} className="min-h-11 mt-4 rounded-xl bg-white/15 px-4 font-bold">{tr("הגדרת תקציב")}</button></>}
         {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-white/20">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
@@ -754,7 +756,7 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
   return (
     <button
       onClick={onClick}
-      className="tap-target gb-project-card rounded-2xl p-2.5 min-h-[82px] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition"
+      className="tap-target gb-project-card rounded-2xl p-2.5 min-h-[70px] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition"
     >
       <div className="h-8 w-8 rounded-xl bg-[#e7ede5] flex items-center justify-center">
         <Icon className="h-[20px] w-[20px] text-[var(--brand-primary)]" strokeWidth={2} />
@@ -855,3 +857,4 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
     </button>
   );
 }
+

@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-const URBANIST = "'Urbanist', system-ui, sans-serif";
+const URBANIST = "'Heebo', system-ui, sans-serif";
 const BRAND = "#0E6B5A";
 
 export type StepperStage = {
@@ -37,9 +37,9 @@ export function ProjectStagesStepper({
   const Wrapper: "div" | "button" = "div";
   return (
     <div
-      className={`bg-white rounded-2xl ${compact ? "p-2" : "p-3"} border border-gray-100 shadow-sm overflow-x-auto no-scrollbar ${className}`}
+      className={`gb-project-panel rounded-2xl ${compact ? "p-2" : "p-3"} overflow-hidden ${className}`}
     >
-      <div className="flex items-center gap-1 min-w-max relative">
+      <div className={`grid gap-y-2 gap-x-1 ${stages.length === 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4 sm:grid-cols-8"}`}>
         {stages.map((s, i) => {
           const isCurrent = i === currentIdx;
           const isDone = i < doneBefore;
@@ -48,8 +48,8 @@ export function ProjectStagesStepper({
               ? "w-8 h-8 text-[12px] ring-4 ring-[#0E6B5A]/15"
               : "w-7 h-7 text-[11px]"
             : isCurrent
-              ? "w-10 h-10 text-[14px] ring-4 ring-[#0E6B5A]/15"
-              : "w-8 h-8 text-[12px]";
+              ? "w-8 h-8 text-[13px] ring-2 ring-[#0E6B5A]/15"
+              : "w-7 h-7 text-[12px]";
           const isInteractive = !!onSelect;
           const Node: "button" | "div" = isInteractive ? "button" : "div";
           return (
@@ -64,10 +64,11 @@ export function ProjectStagesStepper({
                     }
                   : undefined
               }
-              className={`flex flex-col items-center gap-1 ${compact ? "px-1.5 py-0.5" : "px-2 py-1"} shrink-0`}
+              aria-current={isCurrent ? "step" : undefined}
+              className="flex flex-col items-center justify-center gap-1 min-h-12 px-0.5 py-1"
             >
               <div
-                className={`flex items-center justify-center rounded-full font-extrabold transition-all ${circleBase} ${
+                className={`flex items-center justify-center rounded-full font-semibold ${circleBase} ${
                   isDone ? "text-white" : isCurrent ? "text-white" : "text-gray-400 bg-gray-100"
                 }`}
                 style={{
@@ -78,7 +79,7 @@ export function ProjectStagesStepper({
                 {isDone ? <Check className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} /> : s.num}
               </div>
               <div
-                className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} font-bold whitespace-nowrap ${
+                className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} font-medium text-center leading-tight ${
                   isCurrent ? "text-[#0E6B5A]" : "text-gray-500"
                 }`}
               >

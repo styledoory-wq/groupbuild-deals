@@ -1,3 +1,4 @@
+import "@/styles/resident-refinement.css";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Tag, Search as SearchIcon, Heart } from "lucide-react";
@@ -109,7 +110,7 @@ export default function DealsList() {
   }, [deals, tab, q, favIds]);
 
   return (
-    <div dir="rtl" className="min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
+    <div dir="rtl" className="gb-resident-deals min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
       <PullToRefreshIndicator {...ptr} />
       <Seo
         title="הצעות פעילות מספקים לדיירים חדשים — מבצעים ורכישה קבוצתית | GroupBuild"
@@ -122,13 +123,13 @@ export default function DealsList() {
       >
         <BackHeader
           title={cat ? `${cat.icon} ${cat.name}` : stageTitle ? stageTitle : "כל ההצעות"}
-          subtitle={loading ? "טוען..." : `${filtered.length} הצעות ${tab === "active" ? "פעילות" : tab === "favorites" ? "במועדפים" : "בארכיון"}`}
+          subtitle={loading ? "טוען..." : `${filtered.length === 1 ? "הצעה אחת" : filtered.length + " הצעות"} ${tab === "active" ? (filtered.length === 1 ? "פעילה" : "פעילות") : tab === "favorites" ? "במועדפים" : "בארכיון"}`}
         />
         <h1 className="sr-only">
           {cat ? `הצעות בקטגוריית ${cat.name}` : stageTitle ? `הצעות בשלב ${stageTitle}` : "כל ההצעות הפעילות לדיירים חדשים"}
         </h1>
 
-        <WorkspaceHero eyebrow="כוח הקנייה של כולם" title="מוצאים את העסקה הבאה" subtitle="הצעות לבית ולפרויקט, עם פרטים ומחירים במקום אחד." image="/assets/catalog-realistic/kitchen.webp" />
+        <WorkspaceHero className="gb-deals-hero" title="מוצאים את העסקה הבאה" subtitle="מבצעים ורכישות קבוצתיות לבית ולפרויקט." image="/assets/catalog-realistic/kitchen.webp" />
 
         {/* Tabs — segmented control (gold accent) */}
         <div className="px-5 mt-3">
@@ -176,7 +177,7 @@ export default function DealsList() {
         </div>
 
         <div className="px-5 md:px-8 lg:px-10 mt-5">
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+          <div className={`grid grid-cols-1 gap-3 md:gap-5 ${!loading && filtered.length === 1 ? "gb-deals-single" : "min-[360px]:grid-cols-2 md:grid-cols-3"}`}>
             {loading && <DealCardSkeletonList count={4} />}
 
             {!loading && error && (
@@ -203,6 +204,7 @@ export default function DealsList() {
               <RealDealCard
                 key={d.id}
                 deal={d}
+                featured={filtered.length === 1}
                 joinersCount={counts[d.id] ?? 0}
                 isFavorite={favIds.has(d.id)}
                 onFavoriteChange={(isFavorite) => {
