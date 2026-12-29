@@ -6,8 +6,8 @@
 .gb-motion-scene[data-active=true] .gb-motion-sprite { will-change:transform; }
 .gb-motion-person--worker { --position:31%; --h:clamp(42px,12vw,78px); --floor:5%; }
 .gb-motion-person--dog { --position:70%; --h:clamp(50px,13.8vw,91px); --floor:6%; }
-.gb-motion-person--plant { --position:60%; --h:clamp(19px,5.8vw,39px); --floor:9%; }
-.gb-motion-person--painter { --position:58%; --h:64px; --floor:8%; }
+.gb-motion-person--plant { --position:58%; --h:clamp(16px,4.7vw,29px); --floor:13%; }
+.gb-motion-person--painter { --position:65%; --h:64px; --floor:14%; }
 .gb-motion-toggle { position:absolute; z-index:4; bottom:8px; inset-inline-end:12px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #d9ded4; border-radius:50%; background:#fffdf5e8; color:#31594b; }
 .gb-motion-toggle:focus-visible { outline:2px solid #31594b; outline-offset:2px; }
 .gb-motion-renovation-art { position:relative; width:min(100%,400px); height:240px; margin:8px auto 0; }
@@ -16,8 +16,8 @@
   .gb-motion-scene--hero { inset-inline:10%; }
   .gb-motion-person--worker { --position:36%; --h:78px; --floor:5%; }
   .gb-motion-person--dog { --position:65%; --h:90px; --floor:7%; }
-  .gb-motion-person--plant { --position:57%; --h:36px; --floor:9%; }
-  .gb-motion-person--painter { --position:57%; --h:67px; }
+  .gb-motion-person--plant { --position:58%; --h:28px; --floor:15%; }
+  .gb-motion-person--painter { --position:65%; --h:67px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .gb-motion-toggle { display:none; }
