@@ -30,7 +30,6 @@ import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 import homePhoto from "@/assets/dashboard-architectural-home.webp";
 import renovationPhoto from "@/assets/project-renovation.jpg";
 import buildingPhoto from "@/assets/project-building.jpg";
-import dealPhoto from "@/assets/showcase/deal-kitchen.jpg";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
 import { InviteSupplierSheet } from "@/components/resident/InviteSupplierSheet";
 import { getCreditSummary } from "@/lib/supplierReferral";
@@ -101,7 +100,6 @@ export default function ResidentDashboard() {
   const [retryCount, setRetryCount] = useState(0);
   const [dataReady, setDataReady] = useState(false);
   const [feedLoading, setFeedLoading] = useState(() => seedAreaDeals().length === 0);
-  const [areaSuppliersCount, setAreaSuppliersCount] = useState(0);
   const [joinedCount, setJoinedCount] = useState(0);
   const [estimatedSavings, setEstimatedSavings] = useState(0);
   const [isCommittee, setIsCommittee] = useState(false);
@@ -313,7 +311,7 @@ export default function ResidentDashboard() {
         setFullName(fname); setCity(cityName); setProjectId(pid);
         setCurrentStage(stage);
         setJourney(jr);
-        setAreaDeals(nextDeals); setAreaSuppliersCount(supCountRes.count ?? 0); setJoinedCount(joined);
+        setAreaDeals(nextDeals); setJoinedCount(joined);
         setEstimatedSavings(savings);
         setDataReady(true);
         setFeedLoading(false);
@@ -396,6 +394,14 @@ export default function ResidentDashboard() {
     return areaDeals.slice(0, 5).map((d) => ({ kind: "deal", deal: d }) as FeedItem);
   }, [areaDeals]);
 
+  const greeting = (
+    <div className="gb-dash-greeting">
+      <span>{tr("שלום,")}</span>
+      <h1>{(fullName || user?.name || tr("דייר")).trim()}</h1>
+      {city && <button onClick={() => navigate("/resident/profile/edit")}><MapPin className="h-3.5 w-3.5" /> {city}</button>}
+    </div>
+  );
+
   return (
     <div dir={localeDir} className="gb-resident-dashboard min-h-screen min-h-[100dvh] w-full bg-[var(--page-bg)]">
       <div
@@ -415,10 +421,6 @@ export default function ResidentDashboard() {
               <ProfileAvatar fallbackName={fullName || user?.name} />
             </div>
           </div>
-          <div className="gb-dash-greeting mt-2">
-            <h1 className="text-[22px] font-semibold leading-tight text-[#153e30] break-words">{tr("שלום,")} {(fullName || user?.name || tr("דייר")).trim().split(/\s+/)[0]}</h1>
-            {city && <button onClick={() => navigate("/resident/profile/edit")} className="mt-1 inline-flex items-center gap-1 text-sm text-[#31594B]"><MapPin className="h-3.5 w-3.5" /> {city}</button>}
-          </div>
         </header>
 
         {loadError && (
@@ -427,7 +429,7 @@ export default function ResidentDashboard() {
             <button type="button" className="mr-2 font-bold underline" onClick={() => setRetryCount(n => n + 1)}>{tr("נסה שוב")}</button>
           </div>
         )}
-        <MyProjectCard p={projectSummary}
+        <MyProjectCard p={projectSummary} greeting={greeting}
           state={demo ? "ready" : cloudProject.isError ? "error" : cloudProject.isPending ? "loading" : "ready"}
           onRetry={() => void cloudProject.refetch()}
           onOpen={() => navigate("/resident/project-management")} />
@@ -449,18 +451,13 @@ export default function ResidentDashboard() {
           </div>
         </section>
 
-        <section aria-label={tr("מתקדמים וחוסכים")} className="gb-dash-discovery px-4 mt-3 grid grid-cols-2 gap-2.5">
-          <DiscoveryLink title={tr("מציאת בעלי מקצוע")} subtitle={tr("חיפוש לפי תחום ושירות")} count={dataReady ? areaSuppliersCount : undefined} countLabel={tr("ספקים")} art="/marketing/supplier-hero-bg.jpg" onClick={() => navigate("/resident/categories")} />
-          <DiscoveryLink title={tr("עסקאות והטבות")} subtitle={tr("מבצעים ורכישות קבוצתיות")} count={dataReady ? areaDeals.length : undefined} countLabel={tr("עסקאות")} art={dealPhoto} onClick={() => navigate("/resident/deals")} />
-        </section>
-
         <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
           <button onClick={() => navigate("/resident/my-offers")} className="gb-dash-savings-top">
             <span className="gb-dash-savings-icon"><TrendingUp size={22} aria-hidden="true"/></span>
             <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong></span>
             <ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/>
           </button>
-          <button className="gb-dash-joined" onClick={() => navigate("/resident/my-offers")}><Users size={16} aria-hidden="true"/><span>{tr("הצטרפויות לעסקאות")}</span><b>{dataReady ? joinedCount : loadError ? tr("לא זמין") : "—"}</b><ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
+          <button className="gb-dash-joined" onClick={() => navigate("/resident/my-offers")}><Users size={20} aria-hidden="true"/><span>{tr("הצטרפויות לעסקאות")}<b>{dataReady ? joinedCount : loadError ? tr("לא זמין") : "—"}</b></span><ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </section>
 
         {/* === FEED === */}
@@ -626,10 +623,12 @@ export default function ResidentDashboard() {
 
 /* ============ Sub-components ============ */
 
-export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: ProjectSummary; onOpen: () => void; onRetry: () => void; state?: "ready" | "loading" | "error" }) {
-  const { t: tr, dir: localeDir } = useLocale();
+export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }: { greeting?: React.ReactNode; p: ProjectSummary; onOpen: () => void; onRetry: () => void; state?: "ready" | "loading" | "error" }) {
+  const { t: tr } = useLocale();
   const navigate = useNavigate();
   if (state !== "ready" || !p.hasProject) return (
+    <>
+    {greeting && <div className="gb-dash-standalone-greeting">{greeting}</div>}
     <section className="px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
       <div className="gb-project-card rounded-3xl p-4">
         <h2 className="gb-project-title">{tr("הפרויקט שלי")}</h2>
@@ -648,6 +647,7 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
         {state === "ready" && <button type="button" onClick={onOpen} className="mt-3 min-h-11 rounded-xl bg-[#e6ede3] text-[#173e31] px-4 text-sm font-medium">{tr("הגדרת תקציב")}</button>}
       </div>
     </section>
+    </>
   );
   const title = p.info.name || "הפרויקט שלי";
   const stageLabel = p.currentStageTitle || (p.info.projectType ? "פרויקט פעיל" : "בהגדרה");
@@ -672,20 +672,20 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
           <img src={projectArt} alt={tr("תמונת המחשה לפרויקט")} width={1280} height={533} fetchPriority="high" className="gb-dash-project-image" />
           <span className="gb-dash-image-caption">{tr("תמונת המחשה")}</span>
           <div className="gb-dash-project-hero-copy">
-            <div className="min-w-0"><h2>{tr("הפרויקט שלי")}</h2><h3>{title}</h3></div>
-            {stageNumber !== null && <span className="gb-dash-stage">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
+            {greeting}
+            <div className="gb-dash-project-name"><h2>{tr("הפרויקט שלי")}</h2><h3>{title}</h3><h4>{tr(stageLabel)}</h4></div>
           </div>
+          {stageNumber !== null && <span className="gb-dash-stage">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
         </div>
         <div className="gb-dash-project-body">
-          <div className="gb-dash-project-stage"><PencilRuler size={19} aria-hidden="true"/><h4>{tr(stageLabel)}</h4></div>
-          <div className="gb-dash-progress-label">
-            <span><bdi>{p.tasksDone} / {p.tasksTotal}</bdi> {tr("משימות שהושלמו")}</span>
-            <strong dir="ltr">{progress}%</strong>
-          </div>
+          <div className="gb-dash-progress-label"><span>{tr("התקדמות הפרויקט")}</span><strong dir="ltr">{progress}%</strong></div>
           <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="gb-dash-project-progress">
             <div style={{ width: `${progress}%` }} />
           </div>
-          <div className="gb-dash-target"><span>{tr("תאריך יעד")}</span><b dir="auto">{target}</b></div>
+          <div className="gb-dash-project-metrics">
+            <div className="gb-dash-target"><span>{tr("משימות שהושלמו")}</span><bdi>{p.tasksDone} / {p.tasksTotal}</bdi></div>
+            <div className="gb-dash-target"><span>{tr("תאריך יעד")}</span><b dir="auto">{target}</b></div>
+          </div>
           <button type="button" onClick={onOpen} className="gb-dash-project-next"><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </div>
       </article>
@@ -698,8 +698,8 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
           <div className="gb-dash-budget-main">
             <div className="min-w-0"><p>{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p><strong dir="ltr">{formatILS(Math.abs(balance))}</strong></div>
             <div className="gb-dash-budget-meter" role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`}>
-              <div className="gb-dash-budget-meter-label"><span>{tr("ניצול התקציב")}</span><b dir="ltr">{budgetPct}%</b></div>
-              <div className="gb-dash-budget-track"><span style={{width: `${Math.min(100,budgetPct)}%`,background:balance < 0 ? "#a1553b" : undefined}} /></div>
+              <div className="gb-dash-budget-ring" style={{background: `conic-gradient(${balance < 0 ? "#a1553b" : "#286147"} ${Math.min(100,budgetPct)}%, #dce4d9 0)`}}><b dir="ltr">{budgetPct}%</b></div>
+              <span>{tr("ניצול התקציב")}</span>
             </div>
           </div>
           <div className="gb-dash-budget-details"><div><span>{tr("הוצאות")}</span><b dir="ltr">{formatILS(p.budgetUsed)}</b></div><div><span>{tr("תקציב כולל")}</span><b dir="ltr">{formatILS(p.budgetTotal)}</b></div></div>
@@ -744,18 +744,6 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
       <span className="text-[12px] font-medium text-[#153e30] leading-tight text-center">{label}</span>
     </button>
   );
-}
-
-function DiscoveryLink({ title, subtitle, art, count, countLabel, onClick }: { title: string; subtitle: string; art: string; count?: number; countLabel: string; onClick: () => void }) {
-  return <button type="button" onClick={onClick} className="gb-dash-discovery-card">
-    <div className="gb-dash-discovery-image">
-      <img src={art} alt="" loading="lazy" width="320" height="200" />
-    </div>
-    <div className="gb-dash-discovery-copy">
-      <strong>{title}</strong>
-      <div className="gb-dash-discovery-footer"><span>{count !== undefined ? <><b dir="ltr">{count}</b> {countLabel}</> : subtitle}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></div>
-    </div>
-  </button>;
 }
 
 export function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }) {

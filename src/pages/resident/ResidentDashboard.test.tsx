@@ -15,6 +15,15 @@ describe("resident home project summary", () => {
     expect(open).toHaveBeenCalledOnce();
     cleanup();
   });
+  it("keeps the greeting visible and indicates a budget overrun without clipping the accessible progress value", () => {
+    const p = summarizeProject({info:{name:"בית בדיקה",projectType:"new_build"}, budget:[{id:"1",label:"שלד",planned:100000,actual:150000}], budget_total:100000, progress:{}});
+    render(<MemoryRouter><MyProjectCard p={p} greeting={<h1>שלום, דייר לדוגמה</h1>} onOpen={vi.fn()} onRetry={vi.fn()} /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name:"שלום, דייר לדוגמה"})).toBeVisible();
+    expect(screen.getByText("חריגה מהתקציב")).toBeVisible();
+    expect(screen.getByRole("progressbar", {name:"ניצול התקציב"})).toHaveAttribute("aria-valuenow","100");
+    expect(screen.getByRole("progressbar", {name:"ניצול התקציב"})).toHaveAttribute("aria-valuetext","150%");
+    cleanup();
+  });
   it("distinguishes a failed project read from a new project", () => {
     const retry = vi.fn();
     render(<MemoryRouter><MyProjectCard p={summarizeProject(null)} state="error" onOpen={vi.fn()} onRetry={retry} /></MemoryRouter>);
