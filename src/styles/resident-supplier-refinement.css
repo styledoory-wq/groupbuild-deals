@@ -1,0 +1,30 @@
+/* Scoped public supplier profile and resident search results. */
+.gb-sp-page { background: #f4f1e8; color:#203c30; }
+.gb-sp-wrap { width:100%; max-width: 850px; margin-inline:auto; }
+.gb-sp-panel { background:#fffefa; border:1px solid #e0dcd1; border-radius:18px; box-shadow:none; }
+.gb-sp-section-title { color:#193e32; letter-spacing:normal; }
+.gb-sp-cover { height:clamp(140px,42vw,230px); overflow:hidden; background:#eae8df; }
+.gb-sp-logo { box-shadow:none !important; border:1px solid #e0dcd1 !important; }
+.gb-sp-secondary { background:#fffefa !important; border:1px solid #ddd9cd !important; border-radius:12px; box-shadow:none !important; color:#254c3e; }
+.gb-sp-call { border-radius:12px; box-shadow:none !important; }
+.gb-sp-chip { background:#f2f4ee; color:#254c3e; border:1px solid #e0e6dc; border-radius:8px; box-shadow:none; }
+.gb-sp-catalog-list > a + a { border-top:1px solid #e5e2d9; }
+.gb-sp-file-icon { background:#e7eee8; color:#255445; }
+.gb-sp-dock { background:#f9f7f0; border-top:1px solid #dedbd1; border-radius:16px 16px 0 0; padding-bottom:max(12px,env(safe-area-inset-bottom)); box-shadow:0 -4px 16px #273d2710; }
+.gb-supplier-results .gb-supplier-results-cover { display:flex; flex-direction:row-reverse; align-items:center; gap:12px; min-height:112px; padding:10px 16px; background:#fffefa; border:1px solid #e0dcd1; color:#193e32; border-radius:16px; margin-bottom:10px; overflow:hidden; }
+.gb-supplier-results-cover > img { width:110px; height:100px; object-fit:contain; flex-shrink:0; mix-blend-mode:multiply; }
+.gb-supplier-results-copy { flex:1; min-width:0; }
+.gb-supplier-results-copy h1 { font-size:clamp(21px,4.7vw,28px); font-weight:700; line-height:1.2; overflow-wrap:anywhere; color:#193e32; }
+.gb-supplier-results-copy p { font-size:13px; margin-top:5px; color:#526258; }
+.gb-results-guide { color:#31594b; }
+.gb-results-filter { border-radius:10px; background:#fffefa !important; color:#254c3e !important; border-color:#dedbd1 !important; box-shadow:none !important; }
+.gb-results-picker { background:#fffefa !important; box-shadow:none !important; }
+.gb-results-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.gb-results-card { background:#fffefa; border:1px solid #e0dcd1; border-radius:16px; box-shadow:none; display:flex; flex-direction:column; }
+.gb-results-card-footer { margin: auto 12px 10px; border-top:1px solid #ece8de; padding-top:6px; }
+.gb-results-profile-link { background:#e9efe9; border:1px solid #e0e6dc; color:#19503e; border-radius:10px; }
+.gb-results-guide-section > section { background:#fffefa !important; border:1px solid #e0dcd1; box-shadow:none !important; border-radius:16px; }
+@media(min-width:768px) { .gb-results-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .gb-supplier-results-cover > img {width:144px;height:112px;} }
+@media(min-width:1024px) { .gb-sp-dock {position:relative; max-width:850px;} .gb-sp-cover {height:230px;} .gb-supplier-results .gb-supplier-results-cover {padding-inline:24px;} }
+
+@media(min-width:1200px) { .gb-results-grid:has(> article:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr));} }

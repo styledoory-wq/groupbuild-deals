@@ -1,3 +1,4 @@
+import "@/styles/resident-supplier-refinement.css";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
 import { guideForCategory } from "@/lib/guides/guideCatalog";
@@ -5,7 +6,7 @@ import "./nested-catalog.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSmartBack } from "@/lib/backNavigation";
-import { ArrowRight, ChevronDown, MapPin, UserPlus } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronLeft, BookOpen, MapPin, UserPlus } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CategorySquareCard } from "@/components/categories/CategorySquareCard";
@@ -186,12 +187,13 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
         ? regions.find((r) => r.id === regionId)?.name_he
         : "כל הארץ";
 
+  const guide = activeCategory ? guideForCategory(activeCategoryId) : null;
   const headerIcon = premiumCategoryImage(activeCategoryId, activeCategory?.name);
 
   return (
     <MobileShell>
       <div
-        className="gb-nested-catalog min-h-screen pb-24"
+        className="gb-nested-catalog gb-supplier-results min-h-screen pb-24"
         dir={localeDir}
         style={{ background: "var(--page-bg)", fontFamily: "var(--font-family)", color: "var(--text-primary)" }}
       >
@@ -217,16 +219,16 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               {tr("חזרה לתחומים")}
             </button>
 
-            <div className="gb-category-cover">
-              <CatalogArtwork src={headerIcon} alt="" width={640} height={210} sizes="(min-width: 1024px) 400px, 240px" eager />
-              <div className="gb-category-cover__copy">
+            <div className="gb-supplier-results-cover">
+              <CatalogArtwork src={headerIcon} alt="" width={144} height={110} sizes="(min-width: 1024px) 144px, 110px" eager />
+              <div className="gb-supplier-results-copy">
                 <h1>
                   {activeCategory?.name ? tr(activeCategory.name) : tr("ספקים")}
                 </h1>
                 <p>
                   {childCategories.length > 0
                     ? `${childCategories.length} ${tr("תחומי משנה")}`
-                    : loading ? tr("טוען ספקים…") : loadError ? tr("הספקים אינם זמינים כרגע") : `${filteredSuppliers.length} ${tr("ספקים")} · ${tr(areaLabel)}`}
+                    : loading ? tr("טוען ספקים…") : loadError ? tr("הספקים אינם זמינים כרגע") : `${filteredSuppliers.length === 1 ? tr("ספק אחד") : filteredSuppliers.length + " " + tr("ספקים")} · ${tr(areaLabel)}`}
                 </p>
               </div>
             </div>
@@ -267,12 +269,13 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
               </div>
             )}
 
-            <div className="mb-4"><ContextGuideCard guide={activeCategory ? guideForCategory(activeCategoryId) : null} heading="מדריך בתחום" /></div>
-            <div className="flex gap-1.5 pb-1">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              {guide && <Link to={guide.path} className="gb-results-guide inline-flex items-center gap-1.5 min-h-11 text-sm font-medium"><BookOpen className="h-4 w-4" /> {tr("מדריך בתחום")} <ChevronLeft className="h-3.5 w-3.5" /></Link>}
+
               <button
                 type="button"
                 onClick={() => setShowAreaPicker((v) => !v)}
-                className="whitespace-nowrap px-3.5 py-1.5 rounded-[14px] text-[12px] font-bold inline-flex items-center gap-1.5 border"
+                className="gb-results-filter whitespace-nowrap px-3.5 min-h-11 text-[13px] font-semibold inline-flex items-center gap-1.5 border" aria-expanded={showAreaPicker} aria-label={tr("סינון לפי אזור")}
                 style={
                   regionId !== "all" || cityId !== "all"
                     ? {
@@ -295,7 +298,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
 
             {showAreaPicker && (
               <div
-                className="mt-3 p-3 grid grid-cols-2 gap-2"
+                className="gb-results-picker mt-2 p-3 grid grid-cols-2 gap-2"
                 style={{
                   borderRadius: "var(--card-radius)",
                   background: "var(--card-gradient)",
@@ -334,7 +337,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
             )}
           </header>
 
-          <main className="mt-4 space-y-3">
+          <main className="mt-1">
             {childCategories.length > 0 ? (
               <div className="gb-card !h-auto !py-6 !cursor-default" style={{ pointerEvents: "none" }}>
                 <p className="gb-card-title !text-[14px]">בחרו תחום משנה</p>
@@ -377,7 +380,7 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 </button>
               </div>
             ) : (
-              filteredSuppliers.map((s) => {
+              <div className="gb-results-grid">{filteredSuppliers.map((s) => {
                 const isNational = isNationalSupplier(s);
                 const areaText = isNational
                   ? "כל הארץ"
@@ -386,22 +389,16 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                 return (
                   <article
                     key={s.id}
-                    className="overflow-hidden"
-                    style={{
-                      borderRadius: "var(--card-radius)",
-                      background: "var(--card-gradient)",
-                      border: "1px solid #E4DACE",
-                      boxShadow: "var(--surface-shadow)",
-                    }}
+                    className="gb-results-card overflow-hidden"
                   >
                     <Link
                       to={`/suppliers/${s.id}`}
-                      className="block p-4 active:scale-[0.99] transition-transform"
-                      style={{ transitionDuration: "120ms" }}
+                      className="block p-3.5"
                     >
-                      <div className="flex gap-3.5 items-start">
-                        <div className="flex-1 min-w-0 text-right">
-                          <h3 className="text-[16px] font-extrabold leading-snug line-clamp-1" style={{ color: "var(--text-primary)" }}>
+                      <div className="flex gap-3 items-start">
+                        <SupplierLogo name={s.business_name} logoUrl={s.logo_url} size="md" className="gb-sp-logo" />
+                        <div className="flex-1 min-w-0 text-start">
+                          <h3 className="text-[16px] font-semibold leading-snug break-words" style={{ color: "var(--text-primary)" }}>
                             {s.business_name}
                           </h3>
                           {s.short_description && (
@@ -412,38 +409,24 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                           <div className="mt-2">
                             <SupplierRatingBadge supplierId={s.id} variant="stars" showEmpty />
                           </div>
-                          <div className="mt-2 inline-flex items-center gap-1 text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                          <div className="mt-1.5 inline-flex items-center gap-1 text-[12px]" style={{ color: "var(--text-secondary)" }}>
                             <MapPin className="h-3.5 w-3.5" />
                             {areaText}
                           </div>
                         </div>
-                        <div className="shrink-0 pt-0.5">
-                          <SupplierLogo name={s.business_name} logoUrl={s.logo_url} size="lg" />
-                        </div>
                       </div>
                     </Link>
-
-                    <div className="px-3 pb-3 grid grid-cols-2 gap-2">
-                      <div
-                        className="h-11 rounded-[14px] inline-flex items-center justify-center gap-1.5 text-[12px] font-bold"
-                        style={{ background: "var(--page-bg)", color: "var(--text-primary)", border: "1px solid rgba(101,114,120,0.12)" }}
-                      >
-                        <span className="inline-flex rounded-full h-2 w-2" style={{ background: "var(--brand-primary)" }} />
-                        זמין לעבודות
-                      </div>
-                      <Link
-                        to={`/suppliers/${s.id}`}
-                        className="h-11 rounded-[14px] text-white text-[12px] font-extrabold inline-flex items-center justify-center active:scale-[0.97] transition-transform"
-                        style={{ background: "var(--active-gradient)", transitionDuration: "120ms" }}
-                      >
-                        הצעת מחיר
+                    <div className="gb-results-card-footer">
+                      <Link to={`/suppliers/${s.id}`} className="gb-results-profile-link min-h-11 inline-flex items-center justify-between gap-2 w-full px-3 text-sm font-semibold">
+                        {tr("לפרופיל וקבלת הצעה")} <ChevronLeft className="h-4 w-4" />
                       </Link>
                     </div>
                   </article>
                 );
-              })
+              })}</div>
             )}
           </main>
+          {guide && <div className="gb-results-guide-section mt-4"><ContextGuideCard guide={guide} heading="מדריך בתחום" /></div>}
         </div>
       </div>
 
