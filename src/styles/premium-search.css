@@ -77,12 +77,18 @@
   border: none;
   background: transparent;
   font-family: var(--font-family);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 20px;
   color: var(--text-primary);
-  direction: rtl;
 }
+
+.gb-reference-app .gb-search input:focus,
+.gb-reference-app .gb-search input:focus-visible,
+.gb-search input:focus,
+.gb-search input:focus-visible { outline:none; box-shadow:none; border:0; }
+.gb-search:focus-within { border-color:#31594b; box-shadow:0 0 0 2px #31594b30; }
+.gb-search button:focus-visible { outline:2px solid #31594b; outline-offset:2px; border-radius:6px; }
 
 .gb-search input::placeholder {
   color: var(--text-secondary);

@@ -20,6 +20,7 @@ import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showca
 import { toast } from "sonner";
 import { ProjectMembersCard } from "@/components/project/ProjectMembersCard";
 import { ProjectStagesStepper } from "@/components/project/ProjectStagesStepper";
+import { approvedArtwork } from "@/lib/catalogArtwork";
 import { CategoryIcon, StageIcon } from "@/components/ds/CategoryIcon";
 
 const URBANIST = "'Heebo', system-ui, sans-serif";
@@ -725,15 +726,15 @@ function ProjectManagementWorkspace() {
           <section className="gb-project-panel p-4">
             <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[18px] font-semibold text-[#153e30] break-words">{info.name || "שם הפרויקט"}</h2>
-                  <button disabled={isViewer || saving} onClick={() => openEditor(setEditInfoOpen)} className="w-10 h-10 rounded-full bg-[#e7ede5] flex items-center justify-center text-[#19503e] shrink-0" aria-label="עריכת פרטי פרויקט"><Pencil size={17}/></button>
-                </div>
+                <h2 className="text-[18px] font-semibold text-[#153e30] break-words">{info.name || "שם הפרויקט"}</h2>
                 {info.subtitle && <p className="text-[13px] text-[#59685e] break-words">{info.subtitle}</p>}
                 <div className="text-[13px] text-[#59685e] mt-1">השלב הנוכחי</div>
                 <div className="font-semibold text-[15px] text-[#19503e]">{stages[autoIdx]?.title || current.title}</div>
+                {!isViewer && <button type="button" disabled={saving} onClick={() => openEditor(setEditInfoOpen)} className="gb-project-edit" aria-label="עריכת פרטי פרויקט"><Pencil size={15} aria-hidden/>עריכת פרטים</button>}
               </div>
-              <img className="w-[88px] h-[84px] object-contain shrink-0" src={`/assets/catalog-realistic/${info.projectType === "renovation" ? "renovation" : info.projectType === "committee" ? "building" : info.projectType === "mamad" ? "foundation" : "house"}.webp`} alt="" width={88} height={84} decoding="async"/>
+              <div className="gb-project-art">
+                <img className={info.projectType === "mamad" ? "gb-project-art--opaque" : undefined} src={info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : approvedArtwork(info.projectType === "renovation" ? "renovation-floating" : info.projectType === "committee" ? "building-floating" : "house-floating")} alt="" width={104} height={104} decoding="async"/>
+              </div>
             </div>
             <div className="flex justify-between items-center mt-3 text-[12px] text-[#59685e]">
               <span>התקדמות הפרויקט</span><strong dir="ltr" className="font-semibold text-[#19503e]">{overallPct}%</strong>

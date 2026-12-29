@@ -17,7 +17,8 @@ export function ResidentMotionToggle() {
     ? { he: "הפעלת אנימציה", en: "Resume animation", ar: "استئناف الحركة" }[language]
     : { he: "השהיית אנימציה", en: "Pause animation", ar: "إيقاف الحركة مؤقتًا" }[language];
   return <button type="button" className="gb-motion-toggle" onClick={toggle} aria-label={label} title={label}>
-    {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+    {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
+    <span>{label}</span>
   </button>;
 }
 

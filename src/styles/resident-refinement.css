@@ -40,3 +40,10 @@
   box-shadow: none;
 }
 .gb-resident-project h1, .gb-resident-project h2, .gb-resident-project h3 { letter-spacing: normal; }
+
+/* The owner can edit project details without an isolated icon floating by the art. */
+.gb-project-art { flex:0 0 clamp(94px,28%,132px); min-width:0; align-self:center; }
+.gb-project-art img { width:100%; height:auto; aspect-ratio:1; object-fit:contain; display:block; }
+.gb-project-art--opaque { mix-blend-mode:multiply; mask-image:linear-gradient(to right,transparent,#000 13%,#000 87%,transparent),linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent); mask-composite:intersect; -webkit-mask-image:linear-gradient(to right,transparent,#000 13%,#000 87%,transparent),linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent); -webkit-mask-composite:source-in; }
+.gb-project-edit { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; margin-top:5px; padding:0 4px; color:#19503e; font-size:12px; font-weight:600; }
+.gb-project-edit:disabled { opacity:.5; }

@@ -28,8 +28,7 @@ export function ResidentHomeHero({ signedIn }: { signedIn: boolean }) {
           <LandingArtwork className="gb-photo-model gb-photo-model--build" src={PROJECT_ARTWORK.new} fetchPriority="high" alt="" width="480" height="480" />
         </div>
         <ResidentMotionScene scene="hero" />
-        <ResidentMotionToggle />
-        <LandingPhotoHeader signedIn={signedIn} role="resident" onIntent={setResidentIntent} />
+        <LandingPhotoHeader signedIn={signedIn} role="resident" onIntent={setResidentIntent} menuExtra={<ResidentMotionToggle />} />
       </div>
       <div className="gb-photo-intro">
         <h1>{tr("בונים ומשפצים.")}<br /><span>{tr("מתקדמים ביחד.")}</span></h1>
