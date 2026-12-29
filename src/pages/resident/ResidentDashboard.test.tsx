@@ -27,6 +27,9 @@ describe("resident home project summary", () => {
     const p = summarizeProject({info:{name:"בית בדיקה",projectType:"new_build"}, budget:[{id:"1",label:"שלד",planned:1000000,actual:350000}], budget_total:1000000, progress:{tasksDone:6,tasksTotal:35,stageIdx:3,stagesCount:9,currentStageTitle:"שלד וביסוס"}});
     render(<MemoryRouter><MyProjectCard p={p} onOpen={vi.fn()} onRetry={vi.fn()} /></MemoryRouter>);
     expect(screen.getByText("בית בדיקה")).toBeVisible();
+    expect(screen.getByText("4/9")).toBeVisible();
+    expect(screen.getByRole("button", { name: "המשך למשימות הפרויקט" })).toBeVisible();
+    expect(screen.getByText("לא הוגדר")).toBeVisible();
     expect(screen.getByRole("progressbar", {name:"התקדמות הפרויקט"})).toHaveAttribute("aria-valuenow","17");
     expect(screen.getByRole("progressbar", {name:"ניצול התקציב"})).toHaveAttribute("aria-valuenow","35");
     cleanup();

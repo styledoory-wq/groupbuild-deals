@@ -33,3 +33,20 @@
   white-space: nowrap;
   font-size: clamp(10px, 2.8vw, 12px);
 }
+
+/* The next action is part of the project, not another dashboard widget. */
+.gb-resident-dashboard .gb-home-project { box-shadow:none; }
+.gb-resident-dashboard .gb-home-stage-label { display:flex; gap:5px; align-items:center; font-size:11px; font-weight:600; color:#31594b; padding:5px 8px; border-radius:7px; background:#e9eee6; white-space:nowrap; }
+.gb-resident-dashboard .gb-home-project-art { max-width:140px; justify-self:center; }
+.gb-resident-dashboard .gb-home-project-next { display:flex; width:100%; align-items:center; gap:8px; min-height:44px; margin-top:10px; border-radius:10px; padding:8px 10px; background:#e8efe7; color:#19503e; font-size:13px; font-weight:700; text-align:start; }
+.gb-home-next-chevron { margin-inline-start:auto; }
+[dir=ltr] .gb-home-next-chevron { transform:rotate(180deg); }
+.gb-resident-dashboard .gb-home-budget.gb-project-budget { background:#edf2ea; border:1px solid #d8e2d5; color:#19503e; box-shadow:none; }
+.gb-home-budget-muted { color:#52665a; }
+.gb-home-budget-amount { font-size:clamp(24px,6vw,31px); }
+.gb-home-savings { box-shadow:none; }
+.gb-home-project-next:focus-visible { outline:2px solid #31594b; outline-offset:2px; }
+@media(min-width:1024px) { .gb-home-project,.gb-home-budget { align-self:stretch; } .gb-home-budget-amount {font-size:30px;} }
+
+.gb-resident-dashboard[dir=rtl] .gb-home-budget-amount { text-align:right; }
+.gb-resident-dashboard[dir=ltr] .gb-home-budget-amount { text-align:left; }

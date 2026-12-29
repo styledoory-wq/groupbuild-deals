@@ -426,7 +426,7 @@ export default function ResidentDashboard() {
         <section className="px-4 mt-3" aria-label={tr("פתיחת בקשה")}>
           <div className="flex gap-2">
             <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-premium-cta flex-1 min-h-12 rounded-xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
-              <Plus className="h-5 w-5" aria-hidden="true" /> {tr("פתיחת בקשה חדשה")}
+              <Plus className="h-5 w-5" aria-hidden="true" /> {tr("בקשת הצעת מחיר חדשה")}
             </button>
             <button type="button" onClick={() => setRequestHelpOpen(v => !v)} aria-expanded={requestHelpOpen} aria-controls="request-help" aria-label={tr("מה זו בקשה חדשה?")} className="gb-project-card rounded-xl w-12 h-12 shrink-0 inline-flex items-center justify-center text-[var(--brand-primary)]">
               <HelpCircle className="h-6 w-6" />
@@ -441,6 +441,18 @@ export default function ResidentDashboard() {
           <QuickAction icon={FileText} label={tr("המסמכים שלי")} onClick={() => navigate("/resident/documents")} />
         </section>
 
+        <section className="gb-home-savings mx-4 mt-3 rounded-2xl border border-[#e0dccf] bg-[#fffdf8] p-3" aria-label={tr("חיסכון ופעילות")}>
+          <button onClick={() => navigate("/resident/my-offers")} className="w-full flex justify-between items-center gap-2 text-right">
+            <span className="flex items-center gap-2 font-semibold text-[#31594B]"><TrendingUp size={19} aria-hidden="true"/>{tr("חיסכון מצטבר")}</span>
+            <span className="flex items-center gap-1"><strong dir={dataReady ? "ltr" : "rtl"} className="text-[#153e30] text-base tabular-nums">{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong><ChevronLeft size={16} /></span>
+          </button>
+          <div className="mt-2 pt-2 border-t border-[#e5dfd3] grid grid-cols-3 gap-2 text-center">
+            <Kpi label={tr("הצטרפויות לעסקאות")} value={dataReady ? joinedCount.toString() : loadError ? "לא זמין" : "טוען…"} />
+            <Kpi label={tr("עסקאות בשבילך")} value={dataReady ? areaDeals.length.toString() : loadError ? "לא זמין" : "טוען…"} accent />
+            <Kpi label={tr("ספקים")} value={dataReady ? areaSuppliersCount.toString() : loadError ? "לא זמין" : "טוען…"} />
+          </div>
+        </section>
+
         <SectionHeader title={tr("מתקדמים וחוסכים")} />
         <section className="px-4 mt-3 grid grid-cols-2 gap-2.5">
           <DiscoveryLink title={tr("מציאת בעלי מקצוע")} subtitle={tr("חיפוש לפי תחום ושירות")} art={premiumStageImage("planning")} onClick={() => navigate("/resident/categories")} />
@@ -453,17 +465,6 @@ export default function ResidentDashboard() {
           <HelpButton role="resident" inline />
         </section>
 
-        <section className="mx-4 mt-4 rounded-2xl border border-[#e0dccf] bg-[#fffdf8] p-4" aria-label={tr("חיסכון ופעילות")}>
-          <button onClick={() => navigate("/resident/my-offers")} className="w-full flex justify-between items-center gap-2 text-right">
-            <span className="font-medium text-[#31594B]">חיסכון מצטבר</span>
-            <span className="flex items-center gap-1"><strong dir={dataReady ? "ltr" : "rtl"} className="text-[#153e30] text-base tabular-nums">{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong><ChevronLeft size={16} /></span>
-          </button>
-          <div className="mt-3 pt-3 border-t border-[#e5dfd3] grid grid-cols-3 gap-2 text-center">
-            <Kpi label={tr("הצעות שלי")} value={dataReady ? joinedCount.toString() : loadError ? "לא זמין" : "טוען…"} />
-            <Kpi label={tr("פעילות")} value={dataReady ? areaDeals.length.toString() : loadError ? "לא זמין" : "טוען…"} accent />
-            <Kpi label={tr("ספקים")} value={dataReady ? areaSuppliersCount.toString() : loadError ? "לא זמין" : "טוען…"} />
-          </div>
-        </section>
 
         {/* === Committee management — only for approved committee reps === */}
         {isCommittee && (
@@ -644,12 +645,14 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
   );
   const title = p.info.name || "הפרויקט שלי";
   const stageLabel = p.currentStageTitle || (p.info.projectType ? "פרויקט פעיל" : "בהגדרה");
+  const stageNumber = p.stagesCount > 0 ? Math.min(p.stagesCount, Math.max(1, p.stageIdx + 1)) : null;
+  const finished = p.tasksTotal > 0 && p.tasksDone >= p.tasksTotal;
   const target = p.info.targetDate
     ? (() => {
         const [y, m, d] = p.info.targetDate!.split("-");
         return y && m && d ? `${d}.${m}.${y}` : p.info.targetDate!;
       })()
-    : "—";
+    : tr("לא הוגדר");
   const hasBudget = p.budgetTotal > 0;
   const budgetPct = hasBudget ? Math.max(0, Math.round(p.budgetUsed / p.budgetTotal * 100)) : 0;
   const progress = Math.max(0, Math.min(100, p.progressPct));
@@ -671,18 +674,18 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
   const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
     <section className="px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
-      <div className="gb-project-card rounded-2xl p-3.5 sm:p-5">
-        <div className="flex items-center justify-between gap-3 mb-1">
+      <div className="gb-project-card gb-home-project rounded-2xl p-3.5 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-2">
           <h2 className="gb-project-title">{tr("הפרויקט שלי")}</h2>
-          <button type="button" onClick={onOpen} className="min-h-11 font-medium text-sm text-[var(--brand-primary)]">{tr("ניהול פרויקט")}</button>
+          {stageNumber !== null && <span className="gb-home-stage-label">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,.56fr)] items-center gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,.52fr)] items-center gap-3">
           <div className="min-w-0">
             <h3 className="text-[16px] font-semibold leading-snug break-words">{title}</h3>
-            <p className="text-xs text-[var(--text-secondary)] mt-1">{tr("שלב נוכחי")}</p>
+            {stageNumber === null && <p className="text-xs text-[var(--text-secondary)] mt-1">{tr("שלב נוכחי")}</p>}
             <p className="text-[15px] font-bold text-[var(--brand-primary)] leading-snug">{tr(stageLabel)}</p>
           </div>
-          <img src={art} alt="" className="w-full h-[78px] object-contain" width={144} height={112} decoding="async" />
+          <img src={art} alt="" className="gb-home-project-art w-full h-[78px] object-contain" width={144} height={112} decoding="async" />
         </div>
         <div className="flex items-center justify-between mt-2 mb-1 text-xs">
           <span className="text-[var(--text-secondary)]">{tr("התקדמות הפרויקט")}</span>
@@ -691,31 +694,32 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
         <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 bg-[#e3e4db] rounded-full overflow-hidden">
           <div className="h-full rounded-full bg-[var(--brand-primary)]" style={{ width: `${progress}%` }} />
         </div>
-        <div className="grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-[#e2dace]">
-          <div><p className="text-xs text-[var(--text-secondary)]">{tr("תאריך יעד")}</p><b className="text-base tabular-nums" dir="ltr">{target}</b></div>
-          <div><p className="text-xs text-[var(--text-secondary)]">{tr("משימות שהושלמו")}</p><b className="text-base tabular-nums" dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div>
+        <div className="gb-home-project-meta grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-[#e2dace]">
+          <div><p className="text-xs text-[var(--text-secondary)]">{tr("תאריך יעד")}</p><b className="text-sm tabular-nums" dir="auto">{target}</b></div>
+          <div><p className="text-xs text-[var(--text-secondary)]">{tr("משימות שהושלמו")}</p><b className="text-sm tabular-nums" dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div>
         </div>
+        <button type="button" onClick={onOpen} className="gb-home-project-next"><ClipboardList size={19} aria-hidden="true"/><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
       </div>
-      <div className="gb-project-budget rounded-2xl p-3.5 sm:p-5 text-white">
+      <div className="gb-project-budget gb-home-budget rounded-2xl p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-3 mb-1">
-          <h2 className="text-[17px] font-semibold">{tr("התקציב שלי")}</h2>
-          <button type="button" onClick={openBudget} className="min-h-11 text-sm font-medium text-[#f3e6ca]">{tr("ניהול תקציב")}</button>
+          <h2 className="text-[17px] font-semibold flex items-center gap-1.5"><Calculator size={19} aria-hidden="true"/>{tr("התקציב שלי")}</h2>
+          <button type="button" onClick={openBudget} className="min-h-11 text-sm font-medium">{tr("ניהול תקציב")}</button>
         </div>
         {hasBudget ? <>
-          <p className="text-xs text-white/85">{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p>
-          <strong dir="ltr" className="text-[clamp(23px,6.5vw,30px)] font-semibold tabular-nums block leading-tight mt-1 text-right">{formatILS(Math.abs(balance))}</strong>
+          <p className="text-xs gb-home-budget-muted">{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p>
+          <strong dir="ltr" className="gb-home-budget-amount font-bold tabular-nums block leading-tight mt-1 text-start">{formatILS(Math.abs(balance))}</strong>
           <div className="flex items-center justify-between mt-2 mb-1 text-xs">
-            <span>{tr("ניצול התקציב")}</span><strong dir="ltr" className="text-[#f3e6ca] tabular-nums">{budgetPct}%</strong>
+            <span>{tr("ניצול התקציב")}</span><strong dir="ltr" className="tabular-nums">{budgetPct}%</strong>
           </div>
-          <div role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`} className="h-1.5 bg-white/20 rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-[#e5cc90]" style={{ width: `${Math.min(100,budgetPct)}%` }} />
+          <div role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`} className="h-1.5 bg-[#dce5d9] rounded-full overflow-hidden">
+            <div className="h-full rounded-full bg-[#31594b]" style={{ width: `${Math.min(100,budgetPct)}%` }} />
           </div>
-          <div className="grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-white/20">
-            <div><p className="text-xs text-white/85">{tr("הוצאות")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetUsed)}</b></div>
-            <div><p className="text-xs text-white/85">{tr("תקציב כולל")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetTotal)}</b></div>
+          <div className="grid grid-cols-2 gap-3 mt-2 pt-2 border-t border-[#dce5d9]">
+            <div><p className="text-xs gb-home-budget-muted">{tr("הוצאות")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetUsed)}</b></div>
+            <div><p className="text-xs gb-home-budget-muted">{tr("תקציב כולל")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetTotal)}</b></div>
           </div>
-        </> : <><p className="text-sm leading-relaxed text-white/85">{tr("עדיין לא הוגדר תקציב לפרויקט.")}</p><button type="button" onClick={openBudget} className="min-h-11 mt-4 rounded-xl bg-white/15 px-4 font-bold">{tr("הגדרת תקציב")}</button></>}
-        {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-white/20">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
+        </> : <><p className="text-sm leading-relaxed gb-home-budget-muted">{tr("עדיין לא הוגדר תקציב לפרויקט.")}</p><button type="button" onClick={openBudget} className="min-h-11 mt-4 rounded-xl bg-[#e0e9de] px-4 font-bold">{tr("הגדרת תקציב")}</button></>}
+        {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-[#dce5d9]">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
       </div>
     </section>
   );
