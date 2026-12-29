@@ -7,22 +7,24 @@
 .gb-motion-person[data-walk=crew] { --walk:url("/assets/resident-motion/walk-crew.webp"); }
 .gb-motion-person[data-walk=man] { --walk:url("/assets/resident-motion/walk-man.webp"); }
 .gb-motion-person[data-walk=woman] { --walk:url("/assets/resident-motion/walk-woman.webp"); }
-.gb-motion-person[data-action=plan] { --action:url("/assets/resident-motion/action-plan.webp"); --action-duration:1850ms; }
-.gb-motion-person[data-action=paint] { --action:url("/assets/resident-motion/action-paint.webp"); --action-duration:1700ms; }
-.gb-motion-person[data-action=talk-man] { --action:url("/assets/resident-motion/action-talk-man.webp"); --action-duration:2100ms; }
-.gb-motion-person[data-action=talk-woman] { --action:url("/assets/resident-motion/action-talk-woman.webp"); --action-duration:2350ms; }
+.gb-motion-person[data-action=plan] { --action:url("/assets/resident-motion/action-plan.webp"); --action-duration:3900ms; }
+.gb-motion-person[data-action=paint] { --action:url("/assets/resident-motion/action-paint.webp"); --action-duration:3500ms; }
+.gb-motion-person[data-action=talk-man] { --action:url("/assets/resident-motion/action-talk-man.webp"); --action-duration:4600ms; }
+.gb-motion-person[data-action=talk-woman] { --action:url("/assets/resident-motion/action-talk-woman.webp"); --action-duration:5100ms; }
 .gb-motion-person--worker { --h:clamp(47px,12vw,88px); --floor:4%; }
 .gb-motion-scene--hero .gb-motion-person:not(.gb-motion-person--worker) { --h:clamp(36px,10.6vw,77px); }
-.gb-motion-scene--hero .gb-motion-person--middle { --h:clamp(32px,9.2vw,69px); --floor:7.5%; --action-duration:2450ms; filter:hue-rotate(38deg) saturate(.66); }
+.gb-motion-scene--hero .gb-motion-person--middle { --h:clamp(32px,9.2vw,69px); --floor:7.5%; --action-duration:5700ms; filter:hue-rotate(38deg) saturate(.66); }
 .gb-motion-person--right { --floor:5.5%; }
 .gb-motion-scene--renovation .gb-motion-person { --h:68px; --floor:5%; }
 .gb-motion-scene--neighbors .gb-motion-person { --h:62px; --floor:6%; }
-.gb-motion-scene[data-started=true] .gb-motion-person { visibility:visible; animation:gb-motion-approach var(--duration,4s) linear both; }
-.gb-motion-scene[data-started=true] .gb-motion-person::before { animation:gb-motion-frames var(--gait-duration,1680ms) steps(12,end) infinite,gb-motion-exit 180ms linear var(--duration,4s) both; }
-.gb-motion-scene[data-started=true] .gb-motion-person::after { animation:gb-motion-frames var(--action-duration,1850ms) steps(12,end) var(--duration,4s) infinite,gb-motion-enter 180ms linear var(--duration,4s) both; }
+.gb-motion-scene[data-started=true] .gb-motion-person { visibility:visible; animation:gb-motion-approach var(--duration,5s) cubic-bezier(.16,.09,.84,.91) var(--start-delay,0ms) both; }
+.gb-motion-scene[data-started=true] .gb-motion-person::before { animation:gb-motion-frames var(--gait-duration,2050ms) steps(12,end) var(--start-delay,0ms) infinite,gb-motion-exit 280ms ease var(--arrival,5s) both; }
+.gb-motion-scene[data-started=true] .gb-motion-person::after { animation:gb-motion-gesture var(--action-duration,3900ms) steps(11,end) var(--arrival,5s) infinite,gb-motion-enter 280ms ease var(--arrival,5s) both; }
 .gb-motion-scene[data-paused=true] .gb-motion-person,.gb-motion-scene[data-paused=true] .gb-motion-person::before,.gb-motion-scene[data-paused=true] .gb-motion-person::after { animation-play-state:paused; }
 @keyframes gb-motion-approach { from {transform:translate3d(calc(var(--from) - 50%),0,0)} to {transform:translate3d(calc(var(--to) - 50%),0,0)} }
 @keyframes gb-motion-frames { from {background-position:0% 50%} to {background-position:109.0909% 50%} }
+/* Each gesture has a resting beat; neighbors no longer constantly wave in sync. */
+@keyframes gb-motion-gesture { 0%,20% {background-position:0% 50%} 80%,100% {background-position:100% 50%} }
 @keyframes gb-motion-exit { from {opacity:1} to {opacity:0} }
 @keyframes gb-motion-enter { from {opacity:0} to {opacity:1} }
 .gb-motion-toggle { position:absolute; z-index:4; bottom:8px; inset-inline-end:12px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #d9ded4; border-radius:50%; background:#fffdf5e8; color:#31594b; }
