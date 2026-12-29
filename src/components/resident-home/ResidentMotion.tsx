@@ -38,6 +38,21 @@ export function ResidentMotionToggle() {
   </button>;
 }
 
+// Scroll reveals each scene once. The walking cadence stays independent of
+// scroll speed, including when a visitor stops or scrolls back up.
+export function motionWalkTiming(distance: number, height: number) {
+  const stride = Math.max(24, height) * .75;
+  const cycles = Math.max(1, Math.round(Math.abs(distance) / stride));
+  const duration = Math.max(2400, cycles * 1680);
+  return { duration, gait: duration / cycles };
+}
+
+export function motionSceneVisible(top: number, bottom: number, viewportHeight: number) {
+  const height = bottom - top;
+  const visible = Math.max(0, Math.min(bottom, viewportHeight) - Math.max(top, 0));
+  return height > 0 && viewportHeight > 0 && visible >= Math.min(height, viewportHeight) * .45;
+}
+
 const spriteRequests = new Map<string, Promise<boolean>>();
 function loadSprite(name: string) {
   let request = spriteRequests.get(name);
@@ -61,7 +76,7 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
     const el = ref.current;
     if (!el) return;
     const nodes = Array.from(el.querySelectorAll<HTMLElement>(".gb-motion-person"));
-    let width = 0, disposed = false, loading = false, started = false;
+    let width = 0, disposed = false, loading = false, ready = false, started = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const measure = () => {
       const next = el.clientWidth;
@@ -73,40 +88,45 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
         node.style.setProperty("--from", width * a.start / 100 + "px");
         node.style.setProperty("--to", width * a.end / 100 + "px");
         if (first) {
-          const stride = Math.max(24, node.offsetHeight) * .75;
-          const cycles = Math.max(1, Math.round(width * Math.abs(a.end - a.start) / 100 / stride));
-          node.style.setProperty("--duration", cycles * 1080 + "ms");
+          const { duration, gait } = motionWalkTiming(width * (a.end - a.start) / 100, node.offsetHeight);
+          node.style.setProperty("--duration", duration + "ms");
+          node.style.setProperty("--gait-duration", gait + "ms");
         }
       });
     };
-    const start = async () => {
-      if (loading || started || disposed) return;
-      measure();
-      if (!width) return;
+    const prepare = async () => {
+      if (loading || ready || disposed) return;
       loading = true;
       const names = [...new Set(actors[scene].flatMap(a => ["walk-" + a.walk, "action-" + a.action]))];
       const loaded = await Promise.all(names.map(loadSprite));
       if (disposed) return;
       loading = false;
-      if (!loaded.every(Boolean)) return;
+      ready = loaded.every(Boolean);
+      if (ready) nearby();
+    };
+    const nearby = () => {
+      if (started || disposed) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 160 && rect.bottom > -160 && !ready) {
+        void prepare();
+      }
+      if (!ready || !motionSceneVisible(rect.top, rect.bottom, window.innerHeight)) return;
+      measure();
+      if (!width) return;
       started = true;
       el.dataset.started = "true";
       intersection?.disconnect();
       window.removeEventListener("scroll", onScroll, true);
     };
-    const nearby = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 120 && rect.bottom > -120) void start();
-    };
     const onScroll = () => {
       if (timer || started) return;
-      timer = setTimeout(() => { timer = undefined; nearby(); }, 100);
+      timer = setTimeout(() => { timer = undefined; nearby(); }, 80);
     };
     const intersection = "IntersectionObserver" in window
-      ? new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) void start(); }, { rootMargin: "120px 0px" })
+      ? new IntersectionObserver(nearby, { rootMargin: "160px 0px", threshold: [0, .25, .45, .75, 1] })
       : undefined;
     intersection?.observe(el);
-    const resize = "ResizeObserver" in window ? new ResizeObserver(measure) : undefined;
+    const resize = "ResizeObserver" in window ? new ResizeObserver(() => { measure(); nearby(); }) : undefined;
     resize?.observe(el);
     if (!resize) window.addEventListener("resize", measure);
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });

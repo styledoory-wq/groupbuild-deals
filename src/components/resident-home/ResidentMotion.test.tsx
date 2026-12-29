@@ -1,8 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ResidentMotionProvider, ResidentMotionScene, ResidentMotionToggle } from "./ResidentMotion";
+import { ResidentMotionProvider, ResidentMotionScene, ResidentMotionToggle, motionWalkTiming, motionSceneVisible } from "./ResidentMotion";
 
 describe("resident landing motion", () => {
+  it("uses a slower, stride-matched walking cadence even for short paths", () => {
+    expect(motionWalkTiming(30, 50)).toEqual({ duration: 2400, gait: 2400 });
+    expect(motionWalkTiming(150, 50)).toEqual({ duration: 6720, gait: 1680 });
+    expect(motionWalkTiming(-150, 50)).toEqual(motionWalkTiming(150, 50));
+  });
+  it("starts on meaningful visibility instead of entering the preload margin", () => {
+    expect(motionSceneVisible(760, 1000, 800)).toBe(false);
+    expect(motionSceneVisible(650, 890, 800)).toBe(true);
+    expect(motionSceneVisible(-220, 20, 800)).toBe(false);
+    expect(motionSceneVisible(0, 400, 800)).toBe(true);
+  });
   it("renders seven decorative actors with purposeful destinations across three scenes", () => {
     const { container } = render(<ResidentMotionProvider>
       <ResidentMotionScene scene="hero" />
