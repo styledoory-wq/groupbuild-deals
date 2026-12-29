@@ -391,36 +391,22 @@ export default function CategorySuppliers({ initialCategoryId }: { initialCatego
                     key={s.id}
                     className="gb-results-card overflow-hidden"
                   >
-                    <Link
-                      to={`/suppliers/${s.id}`}
-                      className="block p-3.5"
-                    >
+                    <Link to={`/suppliers/${s.id}`} className="gb-results-card-link">
                       <div className="flex gap-3 items-start">
-                        <SupplierLogo name={s.business_name} logoUrl={s.logo_url} size="md" className="gb-sp-logo" />
+                        <SupplierLogo name={s.business_name} logoUrl={s.logo_url} size="lg" className="gb-sp-logo gb-results-logo" />
                         <div className="flex-1 min-w-0 text-start">
-                          <h3 className="text-[16px] font-semibold leading-snug break-words" style={{ color: "var(--text-primary)" }}>
-                            {s.business_name}
-                          </h3>
-                          {s.short_description && (
-                            <p className="mt-1 text-[12.5px] leading-relaxed line-clamp-2" style={{ color: "var(--text-secondary)" }}>
-                              {s.short_description}
-                            </p>
-                          )}
-                          <div className="mt-2">
-                            <SupplierRatingBadge supplierId={s.id} variant="stars" showEmpty />
+                          <h3 className="gb-results-name">{s.business_name}</h3>
+                          <div className="gb-results-meta">
+                            <span className="inline-flex items-center gap-1 min-w-0"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />{areaText}</span>
+                            <SupplierRatingBadge supplierId={s.id} variant="compact" showEmpty={false} className="gb-results-rating" />
                           </div>
-                          <div className="mt-1.5 inline-flex items-center gap-1 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                            <MapPin className="h-3.5 w-3.5" />
-                            {areaText}
-                          </div>
+                          {s.short_description && <p className="gb-results-description line-clamp-2">{s.short_description}</p>}
                         </div>
                       </div>
+                      <div className="gb-results-card-action">
+                        <span>{tr("לפרופיל וקבלת הצעה")}</span><ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
+                      </div>
                     </Link>
-                    <div className="gb-results-card-footer">
-                      <Link to={`/suppliers/${s.id}`} className="gb-results-profile-link min-h-11 inline-flex items-center justify-between gap-2 w-full px-3 text-sm font-semibold">
-                        {tr("לפרופיל וקבלת הצעה")} <ChevronLeft className="h-4 w-4" />
-                      </Link>
-                    </div>
                   </article>
                 );
               })}</div>
