@@ -1,3 +1,4 @@
+import "@/styles/resident-supplier-refinement.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSmartBack } from "@/lib/backNavigation";
@@ -25,11 +26,11 @@ import { iconForCategory } from "@/lib/categoryIcons";
 
 const BRAND = "#0E6B5A";
 
-const sectionLabel = "text-[12px] font-extrabold text-slate-700 tracking-wide mb-3";
+const sectionLabel = "gb-sp-section-title text-[16px] font-semibold mb-3";
 const floatCard =
-  "rounded-2xl border border-border gb-premium-surface shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22),0_2px_8px_-4px_rgba(15,23,42,0.08)]";
+  "gb-sp-panel";
 const softBtn =
-  "flex rounded-2xl gb-premium-surface border border-border shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)] text-foreground text-xs font-extrabold items-center justify-center gap-1.5 active:scale-[0.97] transition-transform";
+  "gb-sp-secondary flex text-xs font-semibold items-center justify-center gap-1.5";
 
 interface DbSupplier {
   id: string;
@@ -306,7 +307,7 @@ export default function SupplierProfile() {
   const handleInterest = () => {
     if (!supplier) return;
     void trackSupplierEvent(supplier.id, "open_project");
-    requireAuth("פתיחת פרויקט וקבלת הצעות דורשת חשבון קצר", submitInterest, { resumeKey: "supplier-interest" });
+    requireAuth("שליחת בקשה לספק דורשת חשבון", submitInterest, { resumeKey: "supplier-interest" });
   };
 
   useResumeAction("supplier-interest", () => {
@@ -409,9 +410,9 @@ export default function SupplierProfile() {
         })}</script>
       </Helmet>
 
-      <div className="bg-background min-h-screen" dir="rtl">
+      <div className="gb-sp-page min-h-screen" dir="rtl">
         {/* Hero — logo first, centered */}
-        <div className="px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
+        <div className="gb-sp-wrap px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
           <button
             type="button"
             onClick={() => smartBack()}
@@ -421,57 +422,35 @@ export default function SupplierProfile() {
             חזרה
           </button>
 
-          <div className={`gb-supplier-profile-identity ${floatCard} px-4 pt-4 pb-5 text-center overflow-hidden`}>
-            {gallery[0]?.image_url && <div className="relative h-36 sm:h-52 rounded-2xl overflow-hidden mb-[-28px]"><SmartImg src={gallery[0].image_url} alt={gallery[0].caption ?? "עבודה של העסק"} size="detail" className="w-full h-full object-cover" /></div>}
-            <div className="relative flex justify-center mb-4">
-              <div
-                className="rounded-full p-1.5"
-                style={{
-                  background:
-                    "linear-gradient(145deg, rgba(14,107,90,0.22) 0%, rgba(14,107,90,0.06) 55%, rgba(15,23,42,0.04) 100%)",
-                  boxShadow: "0 16px 40px -18px rgba(14,107,90,0.45)",
-                }}
-              >
-                <SupplierLogo name={supplier.business_name} logoUrl={supplier.logo_url} size="hero" />
-              </div>
-            </div>
-            <EditableField
-              table="suppliers"
-              id={supplier.id}
-              field="business_name"
-              value={supplier.business_name}
-              as="h1"
-              className="block text-[24px] font-extrabold text-foreground tracking-tight leading-tight mb-2"
-            />
-            <div className="flex justify-center">
-              <SupplierRatingBadge supplierId={supplier.id} variant="stars" />
-            </div>
-            {kindLabel && (
-              <div className="mt-2.5 flex justify-center">
-                <span
-                  className="inline-flex text-[11px] font-extrabold px-2.5 py-1 rounded-full"
-                  style={{ background: "rgba(14,107,90,0.12)", color: BRAND }}
-                >
-                  {kindLabel}
-                </span>
-              </div>
+          <div className="gb-sp-panel gb-sp-identity overflow-hidden">
+            {gallery[0]?.image_url && (
+              <button type="button" className="gb-sp-cover block w-full" onClick={() => setLightbox(gallery[0].image_url)} aria-label="הצגת תמונת עבודה">
+                <SmartImg src={gallery[0].image_url} alt={gallery[0].caption ?? "עבודה של העסק"} size="detail" priority eager className="w-full h-full object-cover" />
+              </button>
             )}
-            {supplier.short_description && (
-              <p className="mt-3 text-[13px] text-slate-600 leading-relaxed max-w-[320px] mx-auto">
-                {supplier.short_description}
-              </p>
-            )}
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center gap-3.5">
+                <SupplierLogo name={supplier.business_name} logoUrl={supplier.logo_url} size="lg" className="gb-sp-logo" />
+                <div className="flex-1 min-w-0">
+                  <EditableField table="suppliers" id={supplier.id} field="business_name" value={supplier.business_name} as="h1"
+                    className="block text-[21px] sm:text-[25px] font-bold text-[#173e31] leading-tight mb-1 break-words" />
+                  <SupplierRatingBadge supplierId={supplier.id} variant="stars" />
+                  {kindLabel && <div className="mt-1.5 text-xs font-medium text-[#31594b]">{kindLabel}</div>}
+                </div>
+              </div>
+              {supplier.short_description && <p className="mt-3 text-sm text-[#526258] leading-relaxed">{supplier.short_description}</p>}
+            </div>
           </div>
         </div>
 
-        <div className="px-4 relative z-10 space-y-3 pb-36">
+        <div className="gb-sp-wrap px-4 relative z-10 space-y-3 pb-[calc(96px+env(safe-area-inset-bottom))]">
           {/* Contact — 3 equal columns */}
           <div className="grid grid-cols-3 gap-2">
             {supplier.phone ? (
               <a
                 href={`tel:${supplier.phone}`}
                 onClick={() => { void trackSupplierEvent(supplier.id, "call"); }}
-                className="h-14 w-full rounded-2xl text-white text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-[0_6px_14px_-6px_rgba(14,107,90,0.45)] active:scale-[0.97] transition-transform"
+                className="gb-sp-call min-h-12 w-full text-white text-xs font-semibold flex items-center justify-center gap-1.5"
                 style={{ background: BRAND }}
                 aria-label={`התקשר ל־${supplier.business_name}`}
               >
@@ -479,15 +458,15 @@ export default function SupplierProfile() {
                 התקשר
               </a>
             ) : (
-              <div className="h-14 w-full rounded-2xl gb-premium-surface text-[11px] text-muted-foreground flex items-center justify-center border border-border">
+              <div className="min-h-12 w-full gb-sp-secondary text-[11px] text-muted-foreground flex items-center justify-center border border-border">
                 אין טלפון
               </div>
             )}
-            <button type="button" onClick={handleNavigate} className={`h-14 w-full flex-col gap-0.5 ${softBtn}`}>
+            <button type="button" onClick={handleNavigate} className={`min-h-12 w-full gap-1.5 ${softBtn}`}>
               <Navigation className="h-4 w-4 text-[#0E6B5A]" />
               ניווט
             </button>
-            <button type="button" onClick={handleShare} className={`h-14 w-full flex-col gap-0.5 ${softBtn}`}>
+            <button type="button" onClick={handleShare} className={`min-h-12 w-full gap-1.5 ${softBtn}`}>
               <Share2 className="h-4 w-4 text-[#0E6B5A]" />
               שתף
             </button>
@@ -533,13 +512,13 @@ export default function SupplierProfile() {
                 <h2 className={`${sectionLabel} mb-0`}>גלריית עבודות</h2>
                 <span className="text-[11px] font-bold text-muted-foreground">{gallery.length} תמונות</span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className={`grid gap-2 ${gallery.length === 1 ? "grid-cols-1 max-w-[360px]" : gallery.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                 {gallery.slice(0, 6).map((g) => (
                   <button
                     key={g.id}
                     type="button"
                     onClick={() => setLightbox(g.image_url)}
-                    className="aspect-square w-full overflow-hidden rounded-xl border border-border transition-transform active:scale-[0.98]"
+                    className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-border"
                   >
                     <SmartImg src={g.image_url} size="card" alt={g.caption ?? "עבודה"} className="h-full w-full object-cover" />
                   </button>
@@ -555,7 +534,7 @@ export default function SupplierProfile() {
                 <Tag className="h-3.5 w-3.5" style={{ color: BRAND }} /> ההצעות הפעילות
                 <span className="text-muted-foreground font-medium">· {deals.length}</span>
               </h2>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className={`grid gap-2.5 ${deals.length === 1 ? "grid-cols-1 max-w-[440px]" : deals.length === 3 || deals.length === 6 ? "grid-cols-2 md:grid-cols-3" : "grid-cols-2"}`}>
                 {deals.map((d) => {
                   const cat = categories.find((c) => c.id === d.category_id);
                   return <CompactDealCard key={d.id} deal={d} categoryIcon={cat?.icon ?? null} categoryName={cat?.name ?? null} />;
@@ -570,17 +549,17 @@ export default function SupplierProfile() {
           {/* 5. Categories — centered equal tiles */}
           {supplierCategories.length > 0 && (
             <section className={`${floatCard} p-4`}>
-              <h2 className={`${sectionLabel} text-center`}>תחומים</h2>
-              <div className="flex flex-wrap justify-center gap-2">
+              <h2 className={`${sectionLabel}`}>תחומים</h2>
+              <div className="flex flex-wrap gap-2">
                 {supplierCategories.map((c) => {
                   const Icon = iconForCategory(c.id, c.name);
                   return (
                     <div
                       key={c.id}
-                      className="w-[30%] min-w-[88px] max-w-[110px] rounded-2xl border border-border bg-muted px-1.5 py-3 flex flex-col items-center gap-1.5 text-center shadow-[0_4px_12px_-6px_rgba(15,23,42,0.16)]"
+                      className="gb-sp-chip inline-flex items-center gap-1.5 px-3 py-2"
                     >
-                      <Icon size={22} strokeWidth={1.8} className="text-[#0E6B5A]" aria-hidden />
-                      <span className="text-[10px] font-extrabold text-foreground leading-snug line-clamp-2">{c.name}</span>
+                      <Icon size={17} strokeWidth={1.8} className="text-[#0E6B5A]" aria-hidden />
+                      <span className="text-[13px] font-semibold text-foreground leading-snug">{c.name}</span>
                     </div>
                   );
                 })}
@@ -591,11 +570,11 @@ export default function SupplierProfile() {
           {/* 6. Service areas — centered chips */}
           {(supplier.serves_all_country || serviceAreas.length > 0) && (
             <section className={`${floatCard} p-4`}>
-              <h2 className={`${sectionLabel} flex items-center justify-center gap-1.5`}>
+              <h2 className={`${sectionLabel} flex items-center gap-1.5`}>
                 <MapPin className="h-3.5 w-3.5" style={{ color: BRAND }} /> אזורי שירות
               </h2>
               {supplier.serves_all_country ? (
-                <div className="flex justify-center">
+                <div className="flex">
                   <span
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-extrabold border border-[rgba(14,107,90,0.18)]"
                     style={{ background: "rgba(14,107,90,0.12)", color: BRAND }}
@@ -604,11 +583,11 @@ export default function SupplierProfile() {
                   </span>
                 </div>
               ) : (
-                <div className="flex flex-wrap justify-center gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {serviceAreas.map((name) => (
                     <span
                       key={name}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-extrabold bg-muted text-foreground border border-border"
+                      className="gb-sp-chip inline-flex items-center gap-1 px-3 py-1.5 text-[12px] font-medium"
                     >
                       {name}
                     </span>
@@ -621,11 +600,11 @@ export default function SupplierProfile() {
           {/* 7. Social / web links — equal grid */}
           {links.length > 0 && (
             <section className={`${floatCard} p-3`}>
-              <h2 className={`${sectionLabel} text-center mb-2.5`}>קישורים</h2>
+              <h2 className={`${sectionLabel} mb-2.5`}>קישורים</h2>
               <div
                 className={
                   links.length === 1
-                    ? "grid grid-cols-1 gap-2 max-w-[220px] mx-auto"
+                    ? "grid grid-cols-1 gap-2 max-w-[220px]"
                     : links.length === 2
                       ? "grid grid-cols-2 gap-2"
                       : "grid grid-cols-3 gap-2"
@@ -650,24 +629,17 @@ export default function SupplierProfile() {
 
           {/* 8. Recommendations — always present at the bottom */}
           <section className={`${floatCard} p-4`}>
-            <h2 className={`${sectionLabel} flex items-center justify-center gap-1.5`}>
+            <h2 className={`${sectionLabel} flex items-center gap-1.5`}>
               <Star className="h-3.5 w-3.5" style={{ color: BRAND }} /> המלצות
               {reviews.length > 0 && (
                 <span className="text-muted-foreground font-medium">· {reviews.length}</span>
               )}
             </h2>
             {reviews.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-muted px-4 py-6 text-center">
-                <div
-                  className="mx-auto mb-2.5 h-11 w-11 rounded-full grid place-items-center"
-                  style={{ background: "rgba(14,107,90,0.12)", color: BRAND }}
-                >
-                  <Star className="h-5 w-5" />
-                </div>
-                <p className="text-sm font-extrabold text-foreground">עדיין אין המלצות</p>
-                <p className="mt-1 text-[12px] text-muted-foreground leading-relaxed">
-                  לקוחות שעבדו עם {supplier.business_name} יוכלו לשתף כאן חוות דעת.
-                </p>
+              <div className="flex gap-2.5 items-start py-2 text-[#526258]">
+                <Star className="h-5 w-5 shrink-0 text-[#668275]" aria-hidden="true" />
+                <div><p className="text-sm font-semibold text-[#293c31]">עדיין אין המלצות</p>
+                  <p className="mt-1 text-xs leading-relaxed">לקוחות שעבדו עם העסק יוכלו לשתף כאן חוות דעת.</p></div>
               </div>
             ) : (
               <>
@@ -712,7 +684,7 @@ export default function SupplierProfile() {
 
       {/* Dual CTA — mock Style A */}
       <div className="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-screen-sm px-4 pb-4 pt-3 bg-gradient-to-t from-[#EEF1F4] via-[#EEF1F4] to-transparent">
+        <div className="gb-sp-dock pointer-events-auto w-full max-w-screen-sm px-4 pt-3">
           <div className="flex gap-2">
             {whatsappHref ? (
               <a
@@ -720,7 +692,7 @@ export default function SupplierProfile() {
                 target="_blank"
                 rel="noreferrer noopener"
                 onClick={() => { void trackSupplierEvent(supplier.id, "whatsapp"); }}
-                className="flex-1 h-12 rounded-2xl text-white font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_8px_18px_-8px_rgba(14,107,90,0.55)] active:scale-[0.98] transition-transform"
+                className="gb-sp-call flex-1 min-h-12 text-white font-semibold inline-flex items-center justify-center gap-2"
                 style={{ background: BRAND }}
               >
                 <WhatsappIcon className="h-5 w-5" />
@@ -730,7 +702,7 @@ export default function SupplierProfile() {
               <a
                 href={`tel:${supplier.phone}`}
                 onClick={() => { void trackSupplierEvent(supplier.id, "call"); }}
-                className="flex-1 h-12 rounded-2xl text-white font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_8px_18px_-8px_rgba(14,107,90,0.55)] active:scale-[0.98] transition-transform"
+                className="gb-sp-call flex-1 min-h-12 text-white font-semibold inline-flex items-center justify-center gap-2"
                 style={{ background: BRAND }}
               >
                 <Phone className="h-5 w-5" />
@@ -745,10 +717,10 @@ export default function SupplierProfile() {
               onClick={handleInterest}
               disabled={submitting || interested}
               variant="outline"
-              className="flex-1 h-12 rounded-2xl border-2 font-extrabold gb-premium-surface shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)]"
+              className="gb-sp-secondary flex-1 min-h-12 font-semibold"
               style={{ borderColor: BRAND, color: BRAND }}
             >
-              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : interested ? "✓ נרשם" : "קבל כמה הצעות"}
+              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : interested ? "הבקשה נשלחה" : "בקשת הצעת מחיר"}
             </Button>
           </div>
         </div>
@@ -790,66 +762,22 @@ function SupplierCatalogsList({ supplierId, legacyUrl }: { supplierId: string; l
 
   if (rows.length === 0 && !legacyUrl) return null;
 
+  const entries = rows.length ? rows : legacyUrl ? [{ id: "legacy", name: "קטלוג העסק", description: null, file_url: legacyUrl, kind: "link" as const }] : [];
   return (
-    <section className="rounded-2xl border border-border gb-premium-surface shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22),0_2px_8px_-4px_rgba(15,23,42,0.08)] p-4 space-y-2">
-      <h2 className="text-[12px] font-extrabold text-slate-700 tracking-wide mb-3 flex items-center gap-1.5">
-        <FileText className="h-3.5 w-3.5" style={{ color: BRAND }} /> קטלוגים
-      </h2>
-      <div className="space-y-2">
-        {rows.map((r) => {
-          const isLink = r.kind === "link";
-          return (
-            <a
-              key={r.id}
-              href={r.file_url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border transition-transform active:scale-[0.98]"
-            >
-              <div
-                className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 text-white"
-                style={{ background: BRAND }}
-              >
-                <FileText className="h-4 w-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-extrabold truncate flex items-center gap-1.5 text-foreground">
-                  <span className="truncate">{r.name}</span>
-                  <span className="text-fs-xs font-bold px-1.5 py-0.5 rounded-md gb-premium-surface border border-border text-slate-600 shrink-0">
-                    {isLink ? "קישור" : "PDF"}
-                  </span>
-                </div>
-                {r.description && (
-                  <div className="text-fs-xs text-slate-600 line-clamp-1">{r.description}</div>
-                )}
-                <div className="text-fs-xs font-extrabold mt-0.5" style={{ color: BRAND }}>
-                  {isLink ? "צפייה בקטלוג ↗" : "צפייה בקטלוג"}
-                </div>
-              </div>
-              <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
-            </a>
-          );
-        })}
-        {rows.length === 0 && legacyUrl && (
-          <a
-            href={legacyUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border transition-transform active:scale-[0.98]"
-          >
-            <div
-              className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 text-white"
-              style={{ background: BRAND }}
-            >
-              <FileText className="h-4 w-4" />
-            </div>
+    <section className="gb-sp-panel p-4">
+      <h2 className="gb-sp-section-title text-[16px] font-semibold flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-[#31594b]" /> קטלוגים</h2>
+      <div className="gb-sp-catalog-list">
+        {entries.map((r) => (
+          <a key={r.id} href={r.file_url} target="_blank" rel="noreferrer noopener" className="gb-sp-catalog-row flex items-center gap-3 min-h-[64px] py-2.5">
+            <span className="gb-sp-file-icon grid place-items-center w-10 h-10 rounded-lg shrink-0"><FileText className="h-5 w-5" /></span>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-extrabold truncate text-foreground">צפייה בקטלוג</div>
-              <div className="text-fs-xs text-slate-600">PDF · ייפתח בכרטיסיה חדשה</div>
+              <div className="text-sm font-semibold leading-snug break-words">{r.name}</div>
+              {r.description && <p className="text-xs text-[#657568] leading-relaxed line-clamp-2 mt-1">{r.description}</p>}
+              <span className="text-[11px] text-[#31594b]">{r.kind === "pdf" ? "PDF" : "קטלוג מקוון"}</span>
             </div>
-            <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
+            <ExternalLink className="h-4 w-4 shrink-0 text-[#31594b]" aria-label="פתיחה" />
           </a>
-        )}
+        ))}
       </div>
     </section>
   );
