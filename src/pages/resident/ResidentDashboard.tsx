@@ -1,3 +1,4 @@
+import { advertisedDiscountLabel, getAdvertisedDiscount } from "@/lib/advertisedDiscount";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "@/styles/resident-dashboard-focus.css";
 import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
@@ -25,7 +26,6 @@ import { getJourney, type JourneyId, VALID_JOURNEY_IDS } from "@/lib/journeys";
 import { QuoteRequestSheet } from "@/components/committee/QuoteRequestSheet";
 import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
-import { getStagesLite } from "@/lib/projectStagesLite";
 import { premiumStageImage } from "@/lib/premiumStageIcons";
 import { PROJECT_ARTWORK, approvedArtwork } from "@/lib/catalogArtwork";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
@@ -50,6 +50,11 @@ interface MiniDeal {
   cover_image_url: string | null;
   supplier_name: string | null;
   discount_percentage?: number | null;
+  offer_type?: string | null;
+  listing_type?: string | null;
+  original_price?: number | null;
+  discounted_price?: number | null;
+  tiers?: unknown;
   deposit_required?: boolean | null;
   deposit_amount?: number | null;
   created_at?: string;
@@ -68,6 +73,7 @@ function seedAreaDeals(): MiniDeal[] {
       cover_image_url: d.cover_image_url,
       supplier_name: d.supplier_name,
       discount_percentage: d.discount_percentage,
+      offer_type: d.offer_type, listing_type: d.listing_type, original_price: d.original_price, discounted_price: d.discounted_price, tiers: d.tiers,
       joiners: cached.counts[d.id] ?? 0,
     }));
 }
@@ -242,7 +248,7 @@ export default function ResidentDashboard() {
             ? supabase.from("suppliers").select("id", { count: "exact", head: true })
                 .in("id", Array.from(supplierIds)).eq("is_active", true).eq("is_deleted", false).in("approval_status", ["approved", "active"])
             : Promise.resolve({ count: 0 }),
-          effectiveDealIds.length ? supabase.from("deals").select("id,title,supplier_id,cover_image_url,discount_percentage,deposit_required,deposit_amount,created_at,original_price,discounted_price").in("id", effectiveDealIds).eq("is_deleted", false).eq("status", "active") : Promise.resolve({ data: [] }),
+          effectiveDealIds.length ? supabase.from("deals").select("id,title,supplier_id,cover_image_url,discount_percentage,deposit_required,deposit_amount,created_at,original_price,discounted_price,offer_type,listing_type,tiers").in("id", effectiveDealIds).eq("is_deleted", false).eq("status", "active") : Promise.resolve({ data: [] }),
           (sharedPid
             ? supabase.from("vouchers").select("deal_id").eq("project_id", sharedPid).in("status", ["issued", "active", "redeemed"])
             : supabase.from("vouchers").select("deal_id").eq("user_id", uid).in("status", ["issued", "active", "redeemed"])
@@ -270,7 +276,7 @@ export default function ResidentDashboard() {
             }, 0);
         }
 
-        const deals = (dealsRes.data ?? []) as { id: string; title: string; supplier_id: string; cover_image_url: string | null; discount_percentage: number | null; deposit_required: boolean | null; deposit_amount: number | null; created_at: string }[];
+        const deals = (dealsRes.data ?? []) as (MiniDeal & { supplier_id: string })[];
         let nextDeals: MiniDeal[] = [];
         if (deals.length) {
           const supIds = Array.from(new Set(deals.map((d) => d.supplier_id)));
@@ -286,6 +292,7 @@ export default function ResidentDashboard() {
             cover_image_url: d.cover_image_url,
             supplier_name: sMap.get(d.supplier_id) ?? null,
             discount_percentage: d.discount_percentage,
+            offer_type: d.offer_type, listing_type: d.listing_type, original_price: d.original_price, discounted_price: d.discounted_price, tiers: d.tiers,
             deposit_required: d.deposit_required,
             deposit_amount: d.deposit_amount,
             created_at: d.created_at,
@@ -392,7 +399,7 @@ export default function ResidentDashboard() {
         className="mx-auto w-full max-w-[var(--app-max-w)] pt-[env(safe-area-inset-top)]"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
-        <header className="px-4 pt-4 pb-2 sm:px-5">
+        <header className="gb-dash-header px-4 pt-4 pb-2 sm:px-5">
           <div className="flex items-center justify-between gap-2">
             <div dir="ltr" className="flex items-center gap-1.5 text-[#153e30] text-lg font-bold tracking-tight">
               <BrandMark className="h-8 w-8" /> GroupBuild
@@ -405,7 +412,7 @@ export default function ResidentDashboard() {
               <ProfileAvatar fallbackName={fullName || user?.name} />
             </div>
           </div>
-          <div className="mt-2">
+          <div className="gb-dash-greeting mt-2">
             <p className="text-[13px] text-[var(--text-secondary)]">{tr("שלום,")}</p>
             <h1 className="text-[22px] font-semibold leading-tight text-[#153e30] break-words">{fullName || user?.name || tr("דייר")}</h1>
             {city && <button onClick={() => navigate("/resident/profile/edit")} className="mt-1 inline-flex items-center gap-1 text-sm text-[#31594B]"><MapPin className="h-3.5 w-3.5" /> {city}</button>}
@@ -423,38 +430,101 @@ export default function ResidentDashboard() {
           onRetry={() => void cloudProject.refetch()}
           onOpen={() => navigate("/resident/project-management")} />
 
-        <section className="px-4 mt-3" aria-label={tr("פתיחת בקשה")}>
+        <section className="gb-dash-actions mx-4 mt-3" aria-label={tr("פתיחת בקשה")}>
           <div className="flex gap-2">
-            <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-premium-cta flex-1 min-h-12 rounded-xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
+            <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-dash-primary flex-1 min-h-12 rounded-xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
               <Plus className="h-5 w-5" aria-hidden="true" /> {tr("בקשת הצעת מחיר חדשה")}
             </button>
-            <button type="button" onClick={() => setRequestHelpOpen(v => !v)} aria-expanded={requestHelpOpen} aria-controls="request-help" aria-label={tr("מה זו בקשה חדשה?")} className="gb-project-card rounded-xl w-12 h-12 shrink-0 inline-flex items-center justify-center text-[var(--brand-primary)]">
+            <button type="button" onClick={() => setRequestHelpOpen(v => !v)} aria-expanded={requestHelpOpen} aria-controls="request-help" aria-label={tr("מה זו בקשה חדשה?")} className="gb-dash-help rounded-xl w-12 h-12 shrink-0 inline-flex items-center justify-center text-[var(--brand-primary)]">
               <HelpCircle className="h-6 w-6" />
             </button>
           </div>
           {requestHelpOpen && <p id="request-help" className="gb-premium-surface rounded-2xl p-4 mt-2 text-sm leading-relaxed text-[var(--text-primary)]">ספרו מה אתם צריכים, כדי שספקים רלוונטיים יוכלו להציע לכם מחיר. אפשר לצרף שכנים וחברים לבקשה כדי לרכז ביקוש ולהגדיל את כוח הקנייה.</p>}
-        </section>
-
-        <section className="px-4 mt-3 grid grid-cols-3 gap-2" aria-label={tr("פעולות מהירות")}>
+          <div className="gb-dash-quick grid grid-cols-3 gap-1" role="group" aria-label={tr("פעולות מהירות")}>
           <QuickAction icon={ClipboardList} label={tr("הבקשות שלי")} onClick={() => navigate("/resident/demands")} />
           <QuickAction icon={Ticket} label={tr("ההצעות שלי")} onClick={() => navigate("/resident/my-offers")} />
           <QuickAction icon={FileText} label={tr("המסמכים שלי")} onClick={() => navigate("/resident/documents")} />
-        </section>
-
-        <section className="gb-home-savings mx-4 mt-3 rounded-2xl border border-[#e0dccf] bg-[#fffdf8] p-3" aria-label={tr("חיסכון ופעילות")}>
-          <button onClick={() => navigate("/resident/my-offers")} className="w-full flex justify-between items-center gap-2 text-right">
-            <span className="flex items-center gap-2 font-semibold text-[#31594B]"><TrendingUp size={19} aria-hidden="true"/>{tr("חיסכון מצטבר")}</span>
-            <span className="flex items-center gap-1"><strong dir={dataReady ? "ltr" : "rtl"} className="text-[#153e30] text-base tabular-nums">{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong><ChevronLeft size={16} /></span>
-          </button>
-          <div className="mt-2 pt-2 border-t border-[#e5dfd3] grid grid-cols-3 gap-2 text-center">
-            <Kpi label={tr("הצטרפויות לעסקאות")} value={dataReady ? joinedCount.toString() : loadError ? "לא זמין" : "טוען…"} />
-            <Kpi label={tr("עסקאות בשבילך")} value={dataReady ? areaDeals.length.toString() : loadError ? "לא זמין" : "טוען…"} accent />
-            <Kpi label={tr("ספקים")} value={dataReady ? areaSuppliersCount.toString() : loadError ? "לא זמין" : "טוען…"} />
           </div>
         </section>
 
+        <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
+          <button onClick={() => navigate("/resident/my-offers")} className="gb-dash-savings-top">
+            <span className="gb-dash-savings-icon"><TrendingUp size={22} aria-hidden="true"/></span>
+            <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong></span>
+            <ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/>
+          </button>
+          <div className="gb-dash-stats grid grid-cols-3">
+            <button onClick={() => navigate("/resident/my-offers")}><Kpi label={tr("הצטרפויות לעסקאות")} value={dataReady ? joinedCount.toString() : loadError ? tr("לא זמין") : tr("טוען…")} /></button>
+            <button onClick={() => navigate("/resident/deals")}><Kpi label={tr("עסקאות בשבילך")} value={dataReady ? areaDeals.length.toString() : loadError ? tr("לא זמין") : tr("טוען…")} accent /></button>
+            <button onClick={() => navigate("/resident/categories")}><Kpi label={tr("ספקים")} value={dataReady ? areaSuppliersCount.toString() : loadError ? tr("לא זמין") : tr("טוען…")} /></button>
+          </div>
+        </section>
+
+        {/* === FEED === */}
+        <SectionHeader
+          title={tr("בשבילך עכשיו")}
+          subtitle={tr("הצעות חמות באזורך")}
+          action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#31594B]">{tr("הצג הכל")}</button>}
+        />
+        <div className="mt-3">
+          {feedLoading && feedItems.length === 0 ? (
+            <div
+              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              dir={localeDir}
+              aria-busy
+              aria-label={tr("טוען הצעות")}
+            >
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] gb-premium-surface overflow-hidden animate-pulse"
+                  style={{ minHeight: 200 }}
+                >
+                  <div className="h-28 bg-[var(--card-bottom)]" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-3 w-3/4 rounded bg-[var(--card-bottom)]" />
+                    <div className="h-3 w-1/2 rounded bg-[var(--card-bottom)]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : feedItems.length === 0 ? (
+            <div className="mx-5 gb-premium-surface rounded-3xl shadow-sm p-7 text-center">
+              <div className="h-12 w-12 mx-auto rounded-2xl gb-premium-icon-well flex items-center justify-center mb-3">
+                <Sparkles className="h-5 w-5 text-[var(--text-secondary)]" />
+              </div>
+              <p className="text-[13px] text-[var(--text-secondary)] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
+            </div>
+          ) : (
+            <div
+              className={`gb-dash-feed ${feedItems.length === 1 ? "gb-dash-feed-single" : ""} flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+              dir={localeDir}
+            >
+              {feedItems.map((item, idx) =>
+                item.kind === "deal" ? (
+                  <DealFeedCard
+                    key={`d-${item.deal.id}-${idx}`}
+                    deal={item.deal}
+                    onClick={() => navigate(`/resident/deals/${item.deal.id}`)}
+                  />
+                ) : null,
+              )}
+              {feedItems.length > 1 && <button
+                onClick={() => navigate("/resident/deals")}
+                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 gb-premium-surface flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
+                style={{ minHeight: 200 }}
+              >
+                <div className="h-10 w-10 rounded-full bg-[#31594B]/10 flex items-center justify-center">
+                  <TrendingUp className="h-4 w-4" strokeWidth={2.4} />
+                </div>
+                <span className="text-[12px] font-semibold">{tr("הצג הכל")}</span>
+              </button>}
+            </div>
+          )}
+        </div>
+
         <SectionHeader title={tr("מתקדמים וחוסכים")} />
-        <section className="px-4 mt-3 grid grid-cols-2 gap-2.5">
+        <section className="gb-dash-discovery px-4 mt-2 grid grid-cols-2 gap-2.5">
           <DiscoveryLink title={tr("מציאת בעלי מקצוע")} subtitle={tr("חיפוש לפי תחום ושירות")} art={premiumStageImage("planning")} onClick={() => navigate("/resident/categories")} />
           <DiscoveryLink title={tr("עסקאות והטבות")} subtitle={tr("מבצעים ורכישות קבוצתיות")} art={approvedArtwork("savings-floating")} onClick={() => navigate("/resident/deals")} />
         </section>
@@ -535,68 +605,6 @@ export default function ResidentDashboard() {
           </div>
         )}
 
-        {/* === FEED === */}
-        <SectionHeader
-          title={tr("בשבילך עכשיו")}
-          subtitle={tr("הצעות חמות באזורך")}
-          action={<button onClick={() => navigate("/resident/deals")} className="text-[14px] font-medium text-[#31594B]">{tr("הצג הכל")}</button>}
-        />
-        <div className="mt-3">
-          {feedLoading && feedItems.length === 0 ? (
-            <div
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              dir={localeDir}
-              aria-busy
-              aria-label={tr("טוען הצעות")}
-            >
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="snap-start shrink-0 w-[200px] rounded-3xl border border-[#E5E5EA] gb-premium-surface overflow-hidden animate-pulse"
-                  style={{ minHeight: 200 }}
-                >
-                  <div className="h-28 bg-[var(--card-bottom)]" />
-                  <div className="p-3 space-y-2">
-                    <div className="h-3 w-3/4 rounded bg-[var(--card-bottom)]" />
-                    <div className="h-3 w-1/2 rounded bg-[var(--card-bottom)]" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : feedItems.length === 0 ? (
-            <div className="mx-5 gb-premium-surface rounded-3xl shadow-sm p-7 text-center">
-              <div className="h-12 w-12 mx-auto rounded-2xl gb-premium-icon-well flex items-center justify-center mb-3">
-                <Sparkles className="h-5 w-5 text-[var(--text-secondary)]" />
-              </div>
-              <p className="text-[13px] text-[var(--text-secondary)] font-medium">כרגע אין הצעות פעילות. נעדכן ברגע שיפורסמו הצעות חדשות.</p>
-            </div>
-          ) : (
-            <div
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              dir={localeDir}
-            >
-              {feedItems.map((item, idx) =>
-                item.kind === "deal" ? (
-                  <DealFeedCard
-                    key={`d-${item.deal.id}-${idx}`}
-                    deal={item.deal}
-                    onClick={() => navigate(`/resident/deals/${item.deal.id}`)}
-                  />
-                ) : null,
-              )}
-              <button
-                onClick={() => navigate("/resident/deals")}
-                className="snap-start shrink-0 w-[120px] rounded-3xl border border-dashed border-[#31594B]/40 gb-premium-surface flex flex-col items-center justify-center gap-2 text-[#31594B] active:scale-[0.98] transition"
-                style={{ minHeight: 200 }}
-              >
-                <div className="h-10 w-10 rounded-full bg-[#31594B]/10 flex items-center justify-center">
-                  <TrendingUp className="h-4 w-4" strokeWidth={2.4} />
-                </div>
-                <span className="text-[12px] font-semibold">{tr("הצג הכל")}</span>
-              </button>
-            </div>
-          )}
-        </div>
         {showInviteCard && <InviteSupplierCard rewardAmount={inviteRewardAmount} onInvite={() => setInviteOpen(true)} />}
         <div className="mx-4 mt-5"><ContextGuideCard guide={guideForProject(projectSummary)} /></div>
       </div>
@@ -657,70 +665,46 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
   const budgetPct = hasBudget ? Math.max(0, Math.round(p.budgetUsed / p.budgetTotal * 100)) : 0;
   const progress = Math.max(0, Math.min(100, p.progressPct));
   const balance = p.budgetTotal - p.budgetUsed;
-  const stages = getStagesLite(p.info.projectType);
-  const key = stages[Math.min(Math.max(0, p.stageIdx), Math.max(0, stages.length - 1))]?.key;
-  const stageArt: Record<string, string> = {
-    planning: "planning", structure: "foundation", envelope: "envelope", systems: "systems",
-    finishes: "finishes", outdoor: "outdoor", qa: "handover", done: "turnkey",
-    "reno-plan": "reno-design", "reno-demo": "reno-demo", "reno-systems": "systems",
-    "reno-kitchen-bath": "kitchen-bath", "reno-floor-paint": "flooring", "reno-handoff": "handover",
-    "ext-plan": "planning", "ext-structure": "foundation", "ext-envelope": "envelope",
-    "ext-systems": "systems", "ext-handoff": "handover",
-    "mamad-plan": "planning", "mamad-structure": "foundation", "mamad-door": "entrance", "mamad-finish": "finishes",
-    "com-needs": "management", "com-quotes": "planning", "com-select": "management", "com-exec": "foundation", "com-handoff": "handover",
-    "ps-request": "planning", "ps-quotes": "planning", "ps-exec": "systems", "ps-review": "handover",
-  };
-  const art = key && stageArt[key] ? premiumStageImage(stageArt[key]) : PROJECT_ARTWORK.new;
+  const projectArt = p.info.projectType === "renovation" ? PROJECT_ARTWORK.reno : p.info.projectType === "committee" ? PROJECT_ARTWORK.building : PROJECT_ARTWORK.new;
   const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
-    <section className="px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
-      <div className="gb-project-card gb-home-project rounded-2xl p-3.5 sm:p-5">
-        <div className="flex items-center justify-between gap-3 mb-2">
-          <h2 className="gb-project-title">{tr("הפרויקט שלי")}</h2>
-          {stageNumber !== null && <span className="gb-home-stage-label">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
-        </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,.52fr)] items-center gap-3">
+    <section className="gb-dash-overview px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
+      <article className="gb-dash-project">
+        <header className="gb-dash-project-heading">
+          <h2>{tr("הפרויקט שלי")}</h2>
+          {stageNumber !== null && <span className="gb-dash-stage">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
+        </header>
+        <div className="gb-dash-project-main">
           <div className="min-w-0">
-            <h3 className="text-[16px] font-semibold leading-snug break-words">{title}</h3>
-            {stageNumber === null && <p className="text-xs text-[var(--text-secondary)] mt-1">{tr("שלב נוכחי")}</p>}
-            <p className="text-[15px] font-bold text-[var(--brand-primary)] leading-snug">{tr(stageLabel)}</p>
+            <h3>{title}</h3>
+            <p>{tr(stageLabel)}</p>
           </div>
-          <img src={art} alt="" className="gb-home-project-art w-full h-[78px] object-contain" width={144} height={112} decoding="async" />
+          <img src={projectArt} alt="" width={480} height={480} decoding="async" className="gb-dash-project-image" />
         </div>
-        <div className="flex items-center justify-between mt-2 mb-1 text-xs">
-          <span className="text-[var(--text-secondary)]">{tr("התקדמות הפרויקט")}</span>
-          <strong dir="ltr" className="text-[var(--brand-primary)] tabular-nums text-base">{progress}%</strong>
+        <div className="gb-dash-progress-label"><span>{tr("התקדמות הפרויקט")}</span><strong dir="ltr">{progress}%</strong></div>
+        <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="gb-dash-project-progress">
+          <div style={{ width: `${progress}%` }} />
         </div>
-        <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 bg-[#e3e4db] rounded-full overflow-hidden">
-          <div className="h-full rounded-full bg-[var(--brand-primary)]" style={{ width: `${progress}%` }} />
-        </div>
-        <div className="gb-home-project-meta grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-[#e2dace]">
-          <div><p className="text-xs text-[var(--text-secondary)]">{tr("תאריך יעד")}</p><b className="text-sm tabular-nums" dir="auto">{target}</b></div>
-          <div><p className="text-xs text-[var(--text-secondary)]">{tr("משימות שהושלמו")}</p><b className="text-sm tabular-nums" dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div>
-        </div>
-        <button type="button" onClick={onOpen} className="gb-home-project-next"><ClipboardList size={19} aria-hidden="true"/><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
-      </div>
-      <div className="gb-project-budget gb-home-budget rounded-2xl p-3.5 sm:p-5">
-        <div className="flex items-center justify-between gap-3 mb-1">
-          <h2 className="text-[17px] font-semibold flex items-center gap-1.5"><Calculator size={19} aria-hidden="true"/>{tr("התקציב שלי")}</h2>
-          <button type="button" onClick={openBudget} className="min-h-11 text-sm font-medium">{tr("ניהול תקציב")}</button>
-        </div>
+        <div className="gb-dash-project-details"><div><span>{tr("משימות שהושלמו")}</span><b dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div><div><span>{tr("תאריך יעד")}</span><b dir="auto">{target}</b></div></div>
+        <button type="button" onClick={onOpen} className="gb-dash-project-next"><ClipboardList size={18} aria-hidden="true"/><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
+      </article>
+      <article className="gb-dash-budget">
+        <header className="gb-dash-budget-heading">
+          <h2><Calculator size={18} aria-hidden="true"/>{tr("התקציב שלי")}</h2>
+          <button type="button" onClick={openBudget}>{tr("ניהול תקציב")} <ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
+        </header>
         {hasBudget ? <>
-          <p className="text-xs gb-home-budget-muted">{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p>
-          <strong dir="ltr" className="gb-home-budget-amount font-bold tabular-nums block leading-tight mt-1 text-start">{formatILS(Math.abs(balance))}</strong>
-          <div className="flex items-center justify-between mt-2 mb-1 text-xs">
-            <span>{tr("ניצול התקציב")}</span><strong dir="ltr" className="tabular-nums">{budgetPct}%</strong>
+          <div className="gb-dash-budget-main">
+            <div className="min-w-0"><p>{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p><strong dir="ltr">{formatILS(Math.abs(balance))}</strong></div>
+            <div className="gb-dash-budget-meter" role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`}>
+              <div className="gb-dash-budget-ring" style={{background: `conic-gradient(${balance < 0 ? "#a1553b" : "#286247"} ${Math.min(100,budgetPct)}%, #e2e5dc 0)`}}><b dir="ltr">{budgetPct}%</b></div>
+              <span>{tr("ניצול התקציב")}</span>
+            </div>
           </div>
-          <div role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`} className="h-1.5 bg-[#dce5d9] rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-[#31594b]" style={{ width: `${Math.min(100,budgetPct)}%` }} />
-          </div>
-          <div className="grid grid-cols-2 gap-3 mt-2 pt-2 border-t border-[#dce5d9]">
-            <div><p className="text-xs gb-home-budget-muted">{tr("הוצאות")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetUsed)}</b></div>
-            <div><p className="text-xs gb-home-budget-muted">{tr("תקציב כולל")}</p><b dir="ltr" className="tabular-nums text-base">{formatILS(p.budgetTotal)}</b></div>
-          </div>
-        </> : <><p className="text-sm leading-relaxed gb-home-budget-muted">{tr("עדיין לא הוגדר תקציב לפרויקט.")}</p><button type="button" onClick={openBudget} className="min-h-11 mt-4 rounded-xl bg-[#e0e9de] px-4 font-bold">{tr("הגדרת תקציב")}</button></>}
-        {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-[#dce5d9]">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
-      </div>
+          <div className="gb-dash-budget-details"><div><span>{tr("הוצאות")}</span><b dir="ltr">{formatILS(p.budgetUsed)}</b></div><div><span>{tr("תקציב כולל")}</span><b dir="ltr">{formatILS(p.budgetTotal)}</b></div></div>
+        </> : <><p className="text-sm leading-relaxed">{tr("עדיין לא הוגדר תקציב לפרויקט.")}</p><button type="button" onClick={openBudget} className="min-h-11 mt-3 rounded-xl bg-[#e0e9de] px-4 font-bold">{tr("הגדרת תקציב")}</button></>}
+        {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-[#e3ded2]">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
+      </article>
     </section>
   );
 }
@@ -760,9 +744,9 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
   return (
     <button
       onClick={onClick}
-      className="tap-target gb-project-card rounded-2xl p-2.5 min-h-[70px] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition"
+      className="gb-dash-quick-action"
     >
-      <div className="h-8 w-8 rounded-xl bg-[#e7ede5] flex items-center justify-center">
+      <div className="gb-dash-quick-icon">
         <Icon className="h-[20px] w-[20px] text-[var(--brand-primary)]" strokeWidth={2} />
       </div>
       <span className="text-[12px] font-medium text-[#153e30] leading-tight text-center">{label}</span>
@@ -771,20 +755,21 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Calculator; 
 }
 
 function DiscoveryLink({ title, subtitle, art, onClick }: { title: string; subtitle: string; art: string; onClick: () => void }) {
-  return <button type="button" onClick={onClick} className="gb-project-card rounded-2xl p-3 text-right flex flex-col items-start gap-1 active:scale-[.99]">
+  return <button type="button" onClick={onClick} className="gb-dash-discovery-card">
     <img src={art} alt="" loading="lazy" width="144" height="96" className="w-full h-20 object-contain" />
     <strong className="text-sm font-semibold text-[#153e30] leading-snug">{title}</strong>
     <span className="text-xs leading-relaxed text-[var(--text-secondary)]">{subtitle}</span>
   </button>;
 }
 
-function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }) {
+export function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }) {
   const { t: tr, dir: localeDir } = useLocale();
-  const discount = deal.discount_percentage ?? 0;
+  const discountLabel = advertisedDiscountLabel(deal, tr);
+  const conditional = getAdvertisedDiscount(deal)?.conditional;
   return (
     <button
       onClick={onClick}
-      className="snap-start shrink-0 basis-[78%] max-w-[300px] text-right gb-premium-surface rounded-2xl overflow-hidden shadow-sm active:scale-[0.99] transition-transform flex flex-col"
+      className="gb-dash-deal snap-start shrink-0 basis-[78%] max-w-[300px] text-right rounded-2xl overflow-hidden flex flex-col"
       style={{ minHeight: 200,  }}
     >
       <div className="relative aspect-[16/10] w-full bg-[var(--page-bg)] overflow-hidden shrink-0">
@@ -795,9 +780,9 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
             <Sparkles className="h-7 w-7 text-[#D1D1D6]" />
           </div>
         )}
-        {discount > 0 && (
+        {discountLabel && (
           <div className="absolute top-2 right-2 bg-[var(--brand-deep)] text-white text-[10px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
-            {discount}%-
+            {discountLabel}
           </div>
         )}
       </div>
@@ -809,9 +794,9 @@ function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () => void }
           {deal.title}
         </div>
         <div className="mt-auto pt-2 flex items-center justify-between">
-          {discount > 0 ? (
+          {discountLabel ? (
             <span className="inline-flex items-center gap-1 text-[10px] text-[#31594B] font-semibold bg-[#31594B]/10 px-1.5 py-0.5 rounded-full">
-              <TrendingUp className="h-2.5 w-2.5" strokeWidth={2.4} /> {tr("חיסכון")} {discount}%
+              <TrendingUp className="h-2.5 w-2.5" strokeWidth={2.4} /> {conditional ? tr("בהתאם לכמות המצטרפים") : discountLabel}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[10px] text-[#31594B] font-semibold">
