@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import { Users, Plus, Copy, Check, X, Trash2, MessageCircle, Mail, Crown, Eye, Shield } from "lucide-react";
+import { Users, Plus, Copy, Check, X, Trash2, MessageCircle, Mail, Crown, Eye, Shield, ChevronLeft } from "lucide-react";
 import { useApp } from "@/store/AppStore";
 import {
   useProjectMembers, createInvitation, inviteLinkFor, removeMember,
@@ -51,29 +51,29 @@ export function ProjectMembersCard({
       ? "טוען חברים..."
       : memberCount === 0
         ? "עדיין אין חברים משותפים — הזמן שותף"
-        : `${memberCount} ${memberCount === 1 ? "חבר" : "חברים"} משתפים את הפרויקט`;
+        : memberCount === 1 ? "חבר אחד בפרויקט" : `${memberCount} חברים בפרויקט`;
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        className="mt-3 w-full bg-white rounded-3xl p-4 border border-gray-100 shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] hover:shadow-[0_10px_28px_-12px_rgba(14,107,90,0.28)] transition-all flex items-center gap-3"
+        className="mt-2.5 w-full gb-project-panel p-3 text-right flex items-center gap-3"
       >
         <div
-          className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-white"
-          style={{ background: `linear-gradient(135deg, ${BRAND} 0%, #0A5447 100%)` }}
+          className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-[#19503e]"
+          style={{ background: "#e7ede5" }}
           aria-hidden
         >
-          <Users className="h-6 w-6" />
+          <Users className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-[14.5px] font-extrabold text-[#1A1A1A]">
-            <span className="inline-flex items-center gap-1"><Users className="h-4 w-4" strokeWidth={1.9} aria-hidden /> חברי הפרויקט</span>
+            חברי הפרויקט
           </h3>
           <p className="text-[11.5px] text-gray-500 mt-1 leading-snug truncate">{subtitle}</p>
         </div>
-        <span className="text-[11px] font-bold text-white bg-[#0E6B5A] px-2.5 py-1 rounded-full shrink-0">
-          נהל חברים והרשאות
+        <span className="text-[12px] font-semibold text-[#19503e] shrink-0 inline-flex items-center gap-1">
+          ניהול <ChevronLeft size={16}/>
         </span>
       </button>
 

@@ -368,7 +368,7 @@ function TourOverlay({
 /**
  * Floating help button — re-opens the onboarding flow at any time.
  */
-export function HelpButton({ role }: { role: Role }) {
+export function HelpButton({ role, inline = false }: { role: Role; inline?: boolean }) {
   const [open, setOpen] = useState(false);
   // Auto-open on first visit
   useEffect(() => {
@@ -383,13 +383,13 @@ export function HelpButton({ role }: { role: Role }) {
       <button
         onClick={() => setOpen(true)}
         aria-label="הסבר על האפליקציה"
-        className="fixed z-[95] w-11 h-11 rounded-full bg-white border border-[#E5E7EB] shadow-md flex items-center justify-center text-[#0E6B5A] hover:scale-105 active:scale-95 transition-transform"
-        style={{
+        className={inline ? "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" : "fixed z-[95] w-11 h-11 rounded-full bg-white border border-[#E5E7EB] shadow-md flex items-center justify-center text-[#0E6B5A] hover:scale-105 active:scale-95 transition-transform"}
+        style={inline ? undefined : {
           bottom: "calc(var(--nav-h, 64px) + 12px + env(safe-area-inset-bottom))",
           insetInlineStart: 12,
         }}
       >
-        <HelpCircle size={22} strokeWidth={1.9} />
+        <HelpCircle size={inline ? 17 : 22} strokeWidth={1.9} />{inline && "מדריך שימוש"}
       </button>
       <OnboardingFlow role={role} open={open} onClose={() => setOpen(false)} />
     </>

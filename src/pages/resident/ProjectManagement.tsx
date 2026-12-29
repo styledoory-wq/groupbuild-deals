@@ -1,3 +1,4 @@
+import "@/styles/resident-refinement.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -652,11 +653,11 @@ function ProjectManagementWorkspace() {
     return (
       <div
         dir="rtl"
-        className="min-h-screen min-h-[100dvh] w-full"
-        style={{ background: "#FBF8F3", fontFamily: EPILOGUE, color: "#2D2D2D" }}
+        className="gb-resident-project min-h-screen min-h-[100dvh] w-full"
+        style={{ background: "#f8f7f2", fontFamily: EPILOGUE, color: "#2D2D2D" }}
       >
         <div
-          className="mx-auto w-full max-w-[var(--app-max-w)] px-5 pt-[calc(env(safe-area-inset-top)+18px)] flex items-center justify-center"
+          className="mx-auto w-full max-w-[var(--app-max-w)] px-4 lg:px-6 pt-[calc(env(safe-area-inset-top)+12px)] flex items-center justify-center"
           style={{ minHeight: "60dvh", paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
         >
           {projectError ? (
@@ -677,32 +678,19 @@ function ProjectManagementWorkspace() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen min-h-[100dvh] w-full"
-      style={{ background: "#FBF8F3", fontFamily: EPILOGUE, color: "#2D2D2D" }}
+      className="gb-resident-project min-h-screen min-h-[100dvh] w-full"
+      style={{ background: "#f8f7f2", fontFamily: EPILOGUE, color: "#2D2D2D" }}
     >
       <div
-        className="mx-auto w-full max-w-[var(--app-max-w)] px-5 pt-[calc(env(safe-area-inset-top)+18px)]"
+        className="mx-auto w-full max-w-[var(--app-max-w)] px-4 lg:px-6 pt-[calc(env(safe-area-inset-top)+12px)]"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
-        {/* Top bar */}
-        <div className="flex items-center justify-between mb-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="w-9 h-9 rounded-full gb-premium-surface border border-border flex items-center justify-center active:scale-95"
-            aria-label="חזרה"
-          >
-            <ArrowLeft className="h-4 w-4 text-gray-700" />
+        <header className="flex items-center gap-3 mb-3">
+          <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full border border-[#dedbd1] bg-white flex items-center justify-center text-[#19503e] shrink-0" aria-label="חזרה">
+            <ChevronLeft className="h-5 w-5 rotate-180" />
           </button>
-          <h1 className="text-[17px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-            ניהול הפרויקט
-          </h1>
-          <div className="flex items-center gap-1.5">
-            <button className="flex items-center gap-1 text-[11px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2.5 py-1.5 rounded-full active:scale-95">
-              <Share2 className="h-3.5 w-3.5" />
-              שיתוף
-            </button>
-          </div>
-        </div>
+          <h1 className="text-[21px] font-semibold text-[#153e30]">ניהול הפרויקט</h1>
+        </header>
 
         {saving && <div role="status" className="mb-2 text-sm text-muted-foreground">שומר שינויים...</div>}
         {isViewer && (
@@ -734,81 +722,55 @@ function ProjectManagementWorkspace() {
             </button>
           </div>
         ) : (
-          <div className="gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] relative">
-            <button
-              disabled={isViewer || saving} onClick={() => openEditor(setEditInfoOpen)}
-              className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#0E6B5A]/10 flex items-center justify-center active:scale-95"
-              aria-label="עריכת פרטי פרויקט"
-            >
-              <Pencil className="h-3.5 w-3.5 text-[#0E6B5A]" />
-            </button>
-            <div className="flex items-start gap-3">
-              <img
-                className="gb-project-summary__image shrink-0"
-                src={`/assets/catalog-realistic/${info.projectType === "renovation" ? "renovation" : info.projectType === "committee" ? "building" : info.projectType === "mamad" ? "foundation" : "house"}.webp`}
-                alt="" width={96} height={112} decoding="async"
-              />
-              <div className="flex-1 min-w-0 pl-8">
-                <h2 className="text-[16px] font-extrabold text-foreground break-words" style={{ fontFamily: URBANIST }}>
-                  {info.name || <span className="text-gray-400 font-medium">שם הפרוייקט</span>}
-                </h2>
-                <p className="text-[12px] text-muted-foreground mt-0.5 break-words">{info.subtitle || "הוסיפו תיאור קצר"}</p>
-
-                {/* Progress ring */}
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="relative w-14 h-14">
-                    <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
-                      <circle cx="18" cy="18" r="15.5" fill="none" stroke="#E5E7EB" strokeWidth="3.5" />
-                      <circle
-                        cx="18" cy="18" r="15.5" fill="none"
-                        stroke={BRAND} strokeWidth="3.5" strokeLinecap="round"
-                        strokeDasharray={`${(overallPct / 100) * 97.4} 97.4`}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-[13px] font-extrabold text-foreground tabular-nums" style={{ fontFamily: URBANIST }}>
-                        {overallPct}%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-[11px] text-muted-foreground leading-tight">
-                    התקדמות<br />כוללת
-                  </div>
+          <section className="gb-project-panel p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[18px] font-semibold text-[#153e30] break-words">{info.name || "שם הפרויקט"}</h2>
+                  <button disabled={isViewer || saving} onClick={() => openEditor(setEditInfoOpen)} className="w-10 h-10 rounded-full bg-[#e7ede5] flex items-center justify-center text-[#19503e] shrink-0" aria-label="עריכת פרטי פרויקט"><Pencil size={17}/></button>
                 </div>
+                {info.subtitle && <p className="text-[13px] text-[#59685e] break-words">{info.subtitle}</p>}
+                <div className="text-[13px] text-[#59685e] mt-1">השלב הנוכחי</div>
+                <div className="font-semibold text-[15px] text-[#19503e]">{stages[autoIdx]?.title || current.title}</div>
               </div>
+              <img className="w-[88px] h-[84px] object-contain shrink-0" src={`/assets/catalog-realistic/${info.projectType === "renovation" ? "renovation" : info.projectType === "committee" ? "building" : info.projectType === "mamad" ? "foundation" : "house"}.webp`} alt="" width={88} height={84} decoding="async"/>
             </div>
-
-            <div className="grid grid-cols-3 gap-2 mt-4">
-              <InfoChip icon={<User className="h-3.5 w-3.5" />} label="מנהל" value={info.manager || "—"} />
-              <InfoChip icon={<Calendar className="h-3.5 w-3.5" />} label="יעד" value={info.targetDate ? formatDateShort(info.targetDate) : "—"} />
-              <InfoChip icon={<Clock className="h-3.5 w-3.5" />} label="עדכון" value="היום" />
+            <div className="flex justify-between items-center mt-3 text-[12px] text-[#59685e]">
+              <span>התקדמות הפרויקט</span><strong dir="ltr" className="font-semibold text-[#19503e]">{overallPct}%</strong>
             </div>
-          </div>
+            <div className="h-1.5 mt-1 rounded-full bg-[#e3e6dc] overflow-hidden" role="progressbar" aria-label="התקדמות הפרויקט" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPct}>
+              <div className="h-full bg-[#19503e] rounded-full" style={{width: `${overallPct}%`}}/>
+            </div>
+            <div className="grid grid-cols-2 gap-3 mt-3 pt-2 border-t border-[#e6e2d8]">
+              <div className="min-w-0"><div className="text-[11px] text-[#59685e]">מנהל הפרויקט</div><p className="font-semibold text-[13px] break-words">{info.manager || "לא הוגדר"}</p></div>
+              <div><div className="text-[11px] text-[#59685e]">תאריך יעד</div><p className="font-semibold text-[13px]">{info.targetDate ? formatDateShort(info.targetDate) : "לא הוגדר"}</p></div>
+            </div>
+          </section>
         )}
 
         {/* Budget management — persistent primary action */}
         <button
           disabled={saving} onClick={() => { if (row) { modalVersion.current = row.updated_at; setBudgetOpen(true); } }}
-          className="mt-4 w-full gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
+          className="mt-2.5 w-full gb-project-panel p-3 text-right flex items-center gap-3"
         >
           <div
-            className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-white"
-            style={{ background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)` }}
+            className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-[#19503e]"
+            style={{ background: "#e7ede5" }}
             aria-hidden
           >
-            <TrendingUp className="h-6 w-6" />
+            <Wallet className="h-5 w-5" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <h3 className="text-[14.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-                <span className="inline-flex items-center gap-1"><Wallet className="h-4 w-4" strokeWidth={1.9} aria-hidden /> ניהול תקציב</span>
+                ניהול תקציב
               </h3>
               <span className="text-[9.5px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-1.5 py-0.5 rounded-full">
-                {overPct === 0 ? "בתקציב" : `${overPct}% חריגה`}
+                {budgetTotal <= 0 ? "לא הוגדר" : overPct === 0 ? "בתקציב" : `${overPct}% חריגה`}
               </span>
             </div>
             <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug tabular-nums">
-              ₪{budgetUsed.toLocaleString()} מתוך ₪{budgetTotal.toLocaleString()}
+              <bdi dir="ltr">₪{budgetUsed.toLocaleString()}</bdi> מתוך <bdi dir="ltr">₪{budgetTotal.toLocaleString()}</bdi>
               {groupSavings > 0 && <> · חיסכון ₪{groupSavings.toLocaleString()}</>}
             </p>
           </div>
@@ -873,44 +835,19 @@ function ProjectManagementWorkspace() {
           </button>
         )}
 
-        {/* Timeline */}
-        <div className="mt-6 mb-2 flex items-center justify-between">
-          <h3 className="text-[14px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-            שלבי הפרויקט
-          </h3>
-          <span className="text-[11px] font-bold text-gray-400 tabular-nums">
-            {stagesDone}/{stages.length}
-          </span>
-        </div>
-        <ProjectStagesStepper
-          stages={stages}
-          currentIdx={currentIdx}
-          doneBeforeIdx={autoIdx}
-          onSelect={(i) => setStage(i)}
-        />
-
-
-        {/* Progress banner */}
-        <div className="mt-3 bg-[#F0F9F6] border border-[#0E6B5A]/15 rounded-2xl p-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <PartyPopper className="h-5 w-5 text-[#0E6B5A]" strokeWidth={1.8} aria-hidden />
-            <div className="leading-tight">
-              <div className="text-[12.5px] font-extrabold text-[#0A5447]" style={{ fontFamily: URBANIST }}>
-                {stagesDone} מתוך {stages.length} שלבים הושלמו
-              </div>
-              <div className="text-[10.5px] text-muted-foreground">הפרויקט מתקדם כמתוכנן</div>
-            </div>
+        <div className="mt-5 mb-2 flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-[17px] font-semibold text-[#153e30]">שלבי הפרויקט</h3>
+            <p className="text-[12px] text-[#59685e]">{stagesDone} מתוך {stages.length} הושלמו</p>
           </div>
-          <button
-            disabled={isViewer || saving} onClick={() => openEditor(setScheduleOpen)}
-            className="text-[11px] font-bold text-[#0E6B5A] gb-premium-surface border border-[#0E6B5A]/20 px-2.5 py-1.5 rounded-full whitespace-nowrap active:scale-95"
-          >
-            <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" strokeWidth={1.9} /> לוח זמנים</span>
+          <button disabled={isViewer || saving} onClick={() => openEditor(setScheduleOpen)} className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-[#dedbd1] bg-white text-[12px] font-semibold text-[#19503e] whitespace-nowrap">
+            <Calendar size={16} /> לוח זמנים
           </button>
         </div>
+        <ProjectStagesStepper stages={stages} currentIdx={currentIdx} doneBeforeIdx={autoIdx} onSelect={setStage} />
 
         {/* Current stage section */}
-        <div className="mt-6 gb-premium-surface rounded-3xl p-4 border border-border shadow-sm">
+        <div className="mt-3 gb-project-panel p-3.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#F0F9F6" }}>
@@ -918,7 +855,7 @@ function ProjectManagementWorkspace() {
               </span>
               <div>
                 <div className="text-[15px] font-extrabold text-foreground leading-tight" style={{ fontFamily: URBANIST }}>
-                  השלב הנוכחי: {current.title}
+                  {currentIdx === autoIdx ? "השלב הנוכחי: " : ""}{current.title}
                 </div>
                 <div className="text-[11px] text-muted-foreground">
                   {doneTasks} מתוך {current.tasks.length} משימות הושלמו
@@ -928,7 +865,7 @@ function ProjectManagementWorkspace() {
           </div>
 
           {/* Tasks */}
-          <div className="bg-[#FAFAF7] rounded-2xl p-3 mb-3">
+          <div className="rounded-xl border border-[#edeae2] p-2.5 mb-3">
             <div className="text-[12px] font-extrabold text-gray-700 mb-2" style={{ fontFamily: URBANIST }}>
               משימות בשלב זה
             </div>
@@ -940,7 +877,7 @@ function ProjectManagementWorkspace() {
                   <li key={t}>
                     <button
                       disabled={isViewer || saving} onClick={() => toggleTask(key)}
-                      className="w-full flex items-center justify-between gap-2 py-2 px-2 rounded-lg hover:gb-premium-surface text-right active:scale-[0.99] transition-all"
+                      aria-pressed={done} className="w-full min-h-11 flex items-center justify-between gap-2 py-2 px-2 rounded-lg text-right hover:bg-[#f2f5ef]"
                     >
                       <span className={`text-[13px] font-medium ${done ? "text-gray-400 line-through" : "text-gray-800"}`}>
                         {t}
@@ -1045,7 +982,7 @@ function ProjectManagementWorkspace() {
               <div className="text-[10.5px] text-muted-foreground mt-0.5 leading-tight">
                 {r.subtitle}
               </div>
-              <button className="mt-2 text-[10.5px] font-bold text-[#0E6B5A] flex items-center gap-0.5">
+              <button onClick={() => navigate(`/resident/categories/${r.catId}`)} className="mt-2 min-h-11 text-[12px] font-semibold text-[#19503e] flex items-center gap-0.5">
                 לצפייה <ChevronLeft className="h-3 w-3" />
               </button>
             </div>

@@ -1,0 +1,42 @@
+/* Scoped resident surfaces: no global changes to supplier/admin styling. */
+.gb-document-add-sheet, .gb-document-add-sheet * {
+  font-family: Heebo, Arial, sans-serif;
+  word-spacing: normal;
+  letter-spacing: normal;
+  font-feature-settings: normal;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.gb-document-add-sheet { text-align: start; }
+.gb-document-add-sheet select { text-align: start; }
+.gb-document-add-sheet bdi { white-space: nowrap; }
+.gb-resident-deals .gb-deals-hero {
+  min-height: 110px;
+  border-radius: 16px;
+  margin: 10px 16px 12px;
+  background: #19503e;
+  border-color: #32634f;
+  box-shadow: none;
+}
+.gb-resident-deals .gb-deals-hero .gb-workspace-hero__copy { padding: 14px; }
+.gb-resident-deals .gb-deals-hero h2 { font-size: clamp(19px, 4.8vw, 26px); font-weight: 650; }
+.gb-resident-deals .gb-deals-hero p { font-size: 12px; line-height: 1.5; margin-top: 5px; }
+.gb-resident-deals .gb-deals-hero .gb-workspace-hero__art { height: auto; max-height: 144px; width: 35%; }
+.gb-deals-single { max-width: 640px; margin-inline: auto; }
+.gb-deal-featured article { background: #fffefa !important; }
+.gb-resident-dashboard .gb-project-title { font-size: 17px; border: 0; padding: 0; }
+.gb-resident-dashboard .gb-project-budget { background: #19503e; }
+.gb-resident-dashboard .gb-project-card, .gb-resident-dashboard .gb-project-budget { box-shadow: none; }
+.gb-resident-dashboard .gb-project-card > button { white-space: normal; }
+.gb-resident-dashboard .gb-project-budget strong { overflow-wrap: anywhere; }
+.gb-resident-project .gb-project-panel, .gb-project-panel {
+  background: #fffefa;
+  border: 1px solid #e0ddd2;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.gb-resident-project .gb-premium-surface {
+  background: #fffefa;
+  box-shadow: none;
+}
+.gb-resident-project h1, .gb-resident-project h2, .gb-resident-project h3 { letter-spacing: normal; }
