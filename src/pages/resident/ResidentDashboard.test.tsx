@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { MyProjectCard } from "./ResidentDashboard";
+import { MyProjectCard, DealFeedCard } from "./ResidentDashboard";
 import { summarizeProject } from "@/lib/projectStore";
 
 describe("resident home project summary", () => {
@@ -32,6 +32,18 @@ describe("resident home project summary", () => {
     expect(screen.getByText("לא הוגדר")).toBeVisible();
     expect(screen.getByRole("progressbar", {name:"התקדמות הפרויקט"})).toHaveAttribute("aria-valuenow","17");
     expect(screen.getByRole("progressbar", {name:"ניצול התקציב"})).toHaveAttribute("aria-valuenow","35");
+    cleanup();
+  });
+});
+
+describe("resident home deals", () => {
+  it("advertises the highest configured group tier without presenting it as guaranteed", () => {
+    const open = vi.fn();
+    render(<DealFeedCard deal={{id:"a", title:"הצעה", cover_image_url:null, supplier_name:"ספק", offer_type:"percentage", listing_type:"group_buy", discount_percentage:5, tiers:[{minParticipants:1,discount_percentage:5},{minParticipants:10,discount_percentage:15}]}} onClick={open} />);
+    expect(screen.getByText("עד 15% הנחה")).toBeVisible();
+    expect(screen.getByText("בהתאם לכמות המצטרפים")).toBeVisible();
+    fireEvent.click(screen.getByRole("button"));
+    expect(open).toHaveBeenCalledOnce();
     cleanup();
   });
 });

@@ -50,3 +50,87 @@
 
 .gb-resident-dashboard[dir=rtl] .gb-home-budget-amount { text-align:right; }
 .gb-resident-dashboard[dir=ltr] .gb-home-budget-amount { text-align:left; }
+
+/* Dashboard composition: one strong project anchor, compact financial summary,
+   one action group and meaningful, linked savings metrics. */
+.gb-resident-dashboard { background:#f5f2ea; --page-bg:#f5f2ea; --text-primary:#222f28; --text-secondary:#526057; }
+.gb-dash-header { padding-bottom:0; }
+.gb-dash-greeting h1 { font-size:24px; font-weight:750; }
+.gb-dash-greeting { margin-top:8px; }
+.gb-dash-project,.gb-dash-budget,.gb-dash-actions,.gb-dash-savings { min-width:0; border-radius:20px; }
+.gb-dash-project { color:#fffaf0; background:linear-gradient(142deg,#214d3c 0%,#103c2e 70%); box-shadow:0 6px 15px #183a2a21; border:1px solid #345c48; padding:14px 15px 12px; }
+.gb-dash-project-heading,.gb-dash-budget-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.gb-dash-project-heading h2 { font-size:14px; font-weight:600; color:#e8e1d0; }
+.gb-dash-stage { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; color:#f0deaf; background:#ffffff12; border:1px solid #d8c08a50; border-radius:8px; font-size:11px; font-weight:650; white-space:nowrap; }
+.gb-dash-project-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); align-items:center; gap:8px; min-height:102px; }
+.gb-dash-project-main h3 { font-size:clamp(20px,5vw,25px); font-weight:750; line-height:1.22; overflow-wrap:anywhere; }
+.gb-dash-project-main p { font-size:13px; margin-top:5px; color:#e5d9b3; font-weight:600; }
+.gb-dash-project-image { width:100%; max-height:112px; height:auto; object-fit:contain; justify-self:end; }
+.gb-dash-progress-label { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#f3eee1; }
+.gb-dash-progress-label strong { font-size:14px; color:#f5dfaa; font-weight:750; }
+.gb-dash-project-progress { height:6px; border-radius:20px; overflow:hidden; background:#ffffff26; margin:5px 0 9px; }
+.gb-dash-project-progress > div { height:100%; border-radius:20px; background:#d9be83; }
+.gb-dash-project-details,.gb-dash-budget-details { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.gb-dash-project-details > div,.gb-dash-budget-details > div { min-width:0; display:flex; flex-direction:column; gap:1px; }
+.gb-dash-project-details > div + div,.gb-dash-budget-details > div + div { border-inline-start:1px solid #ffffff26; padding-inline-start:12px; }
+.gb-dash-project-details span { color:#e0e7db; font-size:11px; }
+.gb-dash-project-details b { color:#fffaf0; font-size:13px; font-weight:700; text-align:inherit; }
+.gb-dash-project-next { display:flex; align-items:center; width:100%; gap:8px; margin-top:11px; min-height:42px; padding:7px 10px; border-radius:10px; color:#153e30; background:#f7ead0; font-size:13px; font-weight:750; text-align:start; }
+.gb-dash-budget { background:#fffdfa; border:1px solid #e2d8c7; box-shadow:0 3px 9px #412e1810; padding:12px 15px; color:#174536; }
+.gb-dash-budget-heading h2 { display:flex; align-items:center; gap:6px; font-size:16px; font-weight:750; }
+.gb-dash-budget-heading button { min-height:34px; display:flex; align-items:center; gap:4px; font-size:12px; font-weight:650; }
+.gb-dash-budget-main { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:7px 0; }
+.gb-dash-budget-main p,.gb-dash-budget-details span { color:#566258; font-size:11px; }
+.gb-dash-budget-main strong { display:inline-block; color:#163d2f; font-size:clamp(21px,6vw,28px); line-height:1.2; font-weight:780; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.gb-dash-budget-meter { display:grid; justify-items:center; gap:3px; font-size:10px; color:#526057; }
+.gb-dash-budget-ring { position:relative; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; }
+.gb-dash-budget-ring:before { content:""; inset:6px; position:absolute; border-radius:50%; background:#fffdfa; }
+.gb-dash-budget-ring b { z-index:1; font-size:13px; font-weight:750; }
+.gb-dash-budget-details { padding-top:8px; border-top:1px solid #e8e1d4; }
+.gb-dash-budget-details > div + div { border-color:#e8e1d4; }
+.gb-dash-budget-details b { font-size:14px; font-weight:750; text-align:inherit; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.gb-dash-actions { background:#fffdfa; border:1px solid #e2d8c7; padding:9px; box-shadow:0 3px 9px #412e1810; }
+.gb-dash-primary { background:#14543c; border:1px solid #174b39; box-shadow:0 2px 4px #12382b22; }
+.gb-dash-help { background:#e9eee5; border:1px solid #d8e0d4; }
+.gb-dash-quick { margin-top:8px; }
+.gb-dash-quick-action { min-height:55px; display:flex; flex-direction:column; gap:4px; justify-content:center; align-items:center; padding:3px; color:#18503c; }
+.gb-dash-quick-action + .gb-dash-quick-action { border-inline-start:1px solid #e7e1d5; }
+.gb-dash-quick-icon { display:grid; place-items:center; height:31px; width:31px; background:#e9eee4; border-radius:9px; }
+.gb-dash-quick-action span { font-weight:650; }
+.gb-dash-savings { padding:10px 12px 8px; background:linear-gradient(110deg,#f3e8d0,#fffcf5 62%); border:1px solid #dfd0ae; box-shadow:0 2px 8px #73501c0c; }
+.gb-dash-savings-top { display:flex; width:100%; text-align:start; align-items:center; gap:9px; color:#234a37; min-height:44px; }
+.gb-dash-savings-icon { display:grid; place-items:center; width:39px; height:39px; flex:none; border-radius:12px; background:#e9dbc0; }
+.gb-dash-savings-title { font-size:13px; font-weight:700; display:flex; flex:1; align-items:center; gap:7px; justify-content:space-between; }
+.gb-dash-savings-title strong { font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; }
+.gb-dash-stats { border-top:1px solid #e4d8be; margin-top:7px; padding-top:5px; }
+.gb-dash-stats button { min-height:46px; min-width:0; }
+.gb-dash-stats button + button { border-inline-start:1px solid #e4d8be; }
+.gb-dash-stats button > div { display:flex; flex-direction:column-reverse; align-items:center; gap:2px; }
+.gb-dash-stats button > div > div:first-child { margin:0; font-size:11px; line-height:1.2; color:#4c5e52; }
+.gb-dash-stats button > div > div:last-child { font-size:18px; line-height:1; font-weight:800; color:#234c37; }
+.gb-dash-discovery-card { background:#fffdfa; border:1px solid #e0d6c2; box-shadow:0 2px 6px #382e1c10; border-radius:16px; text-align:start; padding:9px; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.gb-dash-discovery-card img { height:76px; }
+.gb-dash-discovery-card strong { font-size:14px; font-weight:750; }
+.gb-dash-discovery-card span { font-size:11px; line-height:1.35; }
+.gb-dash-feed-single .gb-dash-deal { flex:1 1 100%; max-width:none; }
+.gb-dash-feed-single .gb-dash-deal > div:first-child { aspect-ratio: 2.4; }
+.gb-dash-deal { background:#fffdfa; border:1px solid #ded5c6; box-shadow:0 2px 8px #412e1810; text-align:start; }
+.gb-dash-deal > div:last-child { width:100%; }
+.gb-resident-dashboard[dir=rtl] .gb-dash-project-details b[dir=ltr],.gb-resident-dashboard[dir=rtl] .gb-dash-budget-details b[dir=ltr] { text-align:right; }
+.gb-resident-dashboard :is(.gb-dash-project-next,.gb-dash-budget-heading button,.gb-dash-quick-action,.gb-dash-stats button,.gb-dash-savings-top,.gb-dash-discovery-card,.gb-dash-primary):focus-visible { outline:2px solid #a27e2e; outline-offset:3px; }
+@media(min-width:1024px) {
+  .gb-dash-overview { grid-template-columns:1.2fr 1fr; }
+  .gb-dash-project { padding:17px 20px; }
+  .gb-dash-budget { padding:16px 20px; display:flex; flex-direction:column; justify-content:center; }
+  .gb-dash-project-image { max-height:136px; }
+  .gb-dash-budget-main strong { font-size:34px; }
+  .gb-dash-budget-ring { width:90px; height:90px; }
+  .gb-dash-discovery-card { padding:14px; }
+  .gb-dash-feed-single .gb-dash-deal { max-width:440px; }
+}
+@media(max-width:360px) {
+  .gb-dash-stage { font-size:10px; }
+  .gb-dash-project-main { grid-template-columns:minmax(0,1fr) minmax(0,.65fr); }
+  .gb-dash-budget-main strong { font-size:20px; }
+  .gb-dash-stats button > div > div:first-child { font-size:10px; }
+}
