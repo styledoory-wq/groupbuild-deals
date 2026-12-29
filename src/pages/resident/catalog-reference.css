@@ -151,8 +151,9 @@ html.gb-catalog-immersive,
 }
 .gb-catalog-stage--realistic .gb-category-card > span { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; width: 100%; padding-inline: 4px; }
 .gb-catalog-stage--realistic .gb-card-title { display: flex; align-items: center; justify-content: center; min-height: 36px; overflow: visible; }
-.gb-catalog-page button:focus-visible,
-.gb-catalog-page .gb-search:focus-within { outline: 2px solid var(--catalog-gold); outline-offset: 3px; }
+.gb-catalog-page button:focus-visible { outline: 2px solid var(--catalog-gold); outline-offset: 3px; }
+.gb-reference-app .gb-catalog-page .gb-catalog-selector .gb-search:focus-within,
+.gb-catalog-page .gb-catalog-selector .gb-search:focus-within { outline: none; border-color:#31594b; box-shadow:0 0 0 2px #31594b30; }
 .gb-catalog-stage .gb-category-card:active { box-shadow: var(--catalog-shadow); }
 .gb-catalog-turnkey { grid-column: 1 / -1; margin-top: 4px; }
 .gb-catalog-turnkey .gb-category-card {

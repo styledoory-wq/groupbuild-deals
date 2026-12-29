@@ -2,10 +2,10 @@ import { LanguageSelect } from "@/components/LanguageSelect";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IS_WEB_BUILD } from "@/config/appMode";
 
-export function LandingPhotoHeader({ signedIn, role, onIntent }: { signedIn: boolean; role: "resident" | "supplier"; onIntent: () => void }) {
+export function LandingPhotoHeader({ signedIn, role, onIntent, menuExtra }: { signedIn: boolean; role: "resident" | "supplier"; onIntent: () => void; menuExtra?: ReactNode }) {
   const { t: tr } = useLocale();
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -41,6 +41,7 @@ export function LandingPhotoHeader({ signedIn, role, onIntent }: { signedIn: boo
       {!signedIn && <Link to={`/auth/${role}?mode=signin`} onClick={onIntent}>{tr("התחברות")}</Link>}
       {role === "resident" && <><Link to="/categories">{tr("תחומים ובעלי מקצוע")}</Link><Link to="/deals">{tr("עסקאות")}</Link><Link to="/guides/index.html">{tr("מדריכים")}</Link></>}
       {IS_WEB_BUILD && <Link to={role === "resident" ? "/suppliers" : "/residents"}>{role === "resident" ? tr("GroupBuild לעסקים") : tr("GroupBuild לדיירים")}</Link>}
+      {menuExtra}
       <Link to="/support">{tr("עזרה ותמיכה")}</Link>
     </nav>}
   </header>;
