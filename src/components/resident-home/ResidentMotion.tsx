@@ -6,18 +6,18 @@ import "./resident-motion.css";
 type Scene = "hero" | "renovation" | "neighbors";
 type Walk = "crew" | "man" | "woman";
 type Action = "plan" | "paint" | "talk-man" | "talk-woman";
-type Actor = { role: string; walk: Walk; action: Action; start: number; end: number };
+type Actor = { role: string; walk: Walk; action: Action; start: number; end: number; delay: number };
 const actors: Record<Scene, Actor[]> = {
   hero: [
-    { role: "worker", walk: "crew", action: "plan", start: 9, end: 34 },
-    { role: "middle", walk: "man", action: "talk-man", start: 59, end: 72 },
-    { role: "left", walk: "man", action: "talk-man", start: 51, end: 66 },
-    { role: "right", walk: "woman", action: "talk-woman", start: 94, end: 78 },
+    { role: "worker", walk: "crew", action: "plan", start: 9, end: 34, delay: 150 },
+    { role: "middle", walk: "man", action: "talk-man", start: 59, end: 72, delay: 1050 },
+    { role: "left", walk: "man", action: "talk-man", start: 51, end: 66, delay: 550 },
+    { role: "right", walk: "woman", action: "talk-woman", start: 94, end: 78, delay: 1500 },
   ],
-  renovation: [{ role: "painter", walk: "crew", action: "paint", start: 13, end: 57 }],
+  renovation: [{ role: "painter", walk: "crew", action: "paint", start: 13, end: 57, delay: 350 }],
   neighbors: [
-    { role: "neighbor", walk: "man", action: "talk-man", start: 14, end: 42 },
-    { role: "neighbor", walk: "woman", action: "talk-woman", start: 86, end: 58 },
+    { role: "neighbor", walk: "man", action: "talk-man", start: 14, end: 42, delay: 150 },
+    { role: "neighbor", walk: "woman", action: "talk-woman", start: 86, end: 58, delay: 850 },
   ],
 };
 
@@ -41,9 +41,10 @@ export function ResidentMotionToggle() {
 // Scroll reveals each scene once. The walking cadence stays independent of
 // scroll speed, including when a visitor stops or scrolls back up.
 export function motionWalkTiming(distance: number, height: number) {
-  const stride = Math.max(24, height) * .75;
-  const cycles = Math.max(1, Math.round(Math.abs(distance) / stride));
-  const duration = Math.max(2400, cycles * 1680);
+  // Shorter screen-space steps prevent the feet sliding across the scene.
+  const stride = Math.max(24, height) * .48;
+  const cycles = Math.max(2, Math.round(Math.abs(distance) / stride));
+  const duration = cycles * 2050;
   return { duration, gait: duration / cycles };
 }
 
@@ -90,6 +91,8 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
         if (first) {
           const { duration, gait } = motionWalkTiming(width * (a.end - a.start) / 100, node.offsetHeight);
           node.style.setProperty("--duration", duration + "ms");
+          node.style.setProperty("--start-delay", a.delay + "ms");
+          node.style.setProperty("--arrival", duration + a.delay + "ms");
           node.style.setProperty("--gait-duration", gait + "ms");
         }
       });

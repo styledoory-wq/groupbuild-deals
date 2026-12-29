@@ -4,8 +4,8 @@ import { ResidentMotionProvider, ResidentMotionScene, ResidentMotionToggle, moti
 
 describe("resident landing motion", () => {
   it("uses a slower, stride-matched walking cadence even for short paths", () => {
-    expect(motionWalkTiming(30, 50)).toEqual({ duration: 2400, gait: 2400 });
-    expect(motionWalkTiming(150, 50)).toEqual({ duration: 6720, gait: 1680 });
+    expect(motionWalkTiming(30, 50)).toEqual({ duration: 4100, gait: 2050 });
+    expect(motionWalkTiming(150, 50)).toEqual({ duration: 12300, gait: 2050 });
     expect(motionWalkTiming(-150, 50)).toEqual(motionWalkTiming(150, 50));
   });
   it("starts on meaningful visibility instead of entering the preload margin", () => {
