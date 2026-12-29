@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { ResidentMotionProvider, ResidentMotionScene, ResidentMotionToggle, motionSceneVisible } from "./ResidentMotion";
 
 describe("resident landing motion", () => {
-  it("starts on meaningful visibility instead of entering the preload margin", () => {
-    expect(motionSceneVisible(760, 1000, 800)).toBe(false);
-    expect(motionSceneVisible(650, 890, 800)).toBe(true);
+  it("starts as soon as a scene enters view, without a long delay", () => {
+    expect(motionSceneVisible(790, 1030, 800)).toBe(false);
+    expect(motionSceneVisible(760, 1000, 800)).toBe(true);
     expect(motionSceneVisible(-220, 20, 800)).toBe(false);
     expect(motionSceneVisible(0, 400, 800)).toBe(true);
   });
@@ -22,6 +22,11 @@ describe("resident landing motion", () => {
     expect(container.querySelectorAll('[data-action="paint"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-action="dog"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-walk]')).toHaveLength(0);
+    const sprites = [...container.querySelectorAll<HTMLImageElement>(".gb-motion-sprite")];
+    expect(sprites).toHaveLength(5);
+    fireEvent.load(sprites[0]);
+    expect(sprites[0].parentElement?.getAttribute("data-asset-ready")).toBe("true");
+    expect(sprites[1].parentElement?.getAttribute("data-asset-ready")).toBeNull();
     expect(scenes.every(s => s.getAttribute("aria-hidden") === "true")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "השהיית אנימציה" }));
     expect(scenes.every(s => s.getAttribute("data-paused") === "true")).toBe(true);
