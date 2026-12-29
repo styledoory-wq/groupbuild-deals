@@ -20,12 +20,12 @@ describe("landing first paint", () => {
     expect(resolveEntryRole("/resident")).toBeNull();
     expect(resolveEntryRole("/suppliers/a-profile")).toBeNull();
   });
-  it("waits for all five resident images to decode; repeated calls share the work", async () => {
+  it("waits for all eight resident images and posters to decode; repeated calls share the work", async () => {
     vi.stubGlobal("Image", FakeImage);
     const {warmLandingArtwork,isLandingArtworkReady}=await import("./prefetchEntryHero");
     const p=warmLandingArtwork("resident");
     expect(warmLandingArtwork("resident")).toBe(p);
-    expect(FakeImage.created).toHaveLength(5);
+    expect(FakeImage.created).toHaveLength(8);
     expect(isLandingArtworkReady("resident")).toBe(false);
     FakeImage.created.forEach(i=>i.onload?.());
     await p;

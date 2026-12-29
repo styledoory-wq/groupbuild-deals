@@ -1,21 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ResidentMotionProvider, ResidentMotionScene, ResidentMotionToggle, motionSceneVisible } from "./ResidentMotion";
-const mocks = vi.hoisted(() => ({ timelines: [] as { paused: ReturnType<typeof vi.fn> }[], triggers: [] as { onToggle: () => void }[] }));
-vi.mock("gsap", () => ({
-  gsap: {
-    registerPlugin: vi.fn(), set: vi.fn(),
-    context: (fn: () => void) => { fn(); return { revert: vi.fn() }; },
-    timeline: () => {
-      const t = { paused: vi.fn(), to: () => t };
-      mocks.timelines.push(t);
-      return t;
-    },
-  },
-}));
-vi.mock("gsap/ScrollTrigger", () => ({
-  ScrollTrigger: { create: (options: { onToggle: () => void }) => { mocks.triggers.push(options); return { kill: vi.fn() }; } },
-}));
+import { ResidentMotionProvider, ResidentMotionScene, ResidentMotionToggle, motionSceneVisible, frameAt, frameRect } from "./ResidentMotion";
+import { motionActors } from "./motionAssets";
 
 describe("resident landing motion", () => {
   it("activates exactly when visible", () => {
@@ -24,27 +10,33 @@ describe("resident landing motion", () => {
     expect(motionSceneVisible(-220, 0, 800)).toBe(false);
     expect(motionSceneVisible(-220, 20, 800)).toBe(true);
   });
-  it("plays loaded actors only while visible and unpaused", () => {
+  it("selects frames by elapsed time, not scroll, on a square atlas", () => {
+    const actor = motionActors.renovation[0];
+    expect(frameAt(0, actor)).toBe(0);
+    expect(frameAt(500, actor)).toBe(5);
+    expect(frameAt(1600, actor)).toBe(0);
+    expect(frameRect(7, 200)).toEqual({ x: 600, y: 200 });
+    expect(frameRect(15, 200)).toEqual({ x: 600, y: 600 });
+  });
+  it("keeps posters, fixed canvas sizes and pause control", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 10, bottom: 210, height: 200, x: 0, y: 10, width: 300, left: 0, right: 300, toJSON() {} });
-    const { container } = render(<ResidentMotionProvider><ResidentMotionScene scene="hero" /><ResidentMotionScene scene="renovation" /><ResidentMotionToggle /></ResidentMotionProvider>);
+    const { container, unmount } = render(<ResidentMotionProvider><ResidentMotionScene scene="hero" /><ResidentMotionScene scene="renovation" /><ResidentMotionToggle /></ResidentMotionProvider>);
     const scenes = [...container.querySelectorAll(".gb-motion-scene")];
     expect(scenes.map(s => s.children.length)).toEqual([3, 1]);
-    const sprites = [...container.querySelectorAll<HTMLImageElement>(".gb-motion-sprite")];
-    expect(sprites).toHaveLength(4);
-    expect(mocks.timelines[0].paused).toHaveBeenLastCalledWith(true);
-    fireEvent.load(sprites[0]);
-    expect(sprites[0].parentElement?.getAttribute("data-asset-ready")).toBe("true");
-    expect(mocks.timelines[0].paused).toHaveBeenLastCalledWith(false);
+    expect(container.querySelectorAll(".gb-motion-poster")).toHaveLength(4);
+    expect([...container.querySelectorAll("canvas")].every(c => c.width === 200 && c.height === 200)).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "השהיית אנימציה" }));
-    expect(mocks.timelines[0].paused).toHaveBeenLastCalledWith(true);
-    fireEvent.click(screen.getByRole("button", { name: "הפעלת אנימציה" }));
-    expect(mocks.timelines[0].paused).toHaveBeenLastCalledWith(false);
-    rect.mockReturnValue({ top: -400, bottom: -200, height: 200, x: 0, y: -400, width: 300, left: 0, right: 300, toJSON() {} });
-    mocks.triggers[0].onToggle();
-    expect(mocks.timelines[0].paused).toHaveBeenLastCalledWith(true);
     expect(scenes[0].getAttribute("data-active")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "הפעלת אנימציה" }));
+    expect(scenes[0].getAttribute("data-active")).toBe("true");
+    rect.mockReturnValue({ top: -400, bottom: -200, height: 200, x: 0, y: -400, width: 300, left: 0, right: 300, toJSON() {} });
+    fireEvent(window, new Event("resize"));
+    expect(scenes[0].getAttribute("data-active")).toBe("false");
+    unmount();
     rect.mockRestore();
+    canvas.mockRestore();
     vi.unstubAllGlobals();
   });
 });
