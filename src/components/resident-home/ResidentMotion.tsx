@@ -5,16 +5,16 @@ import "./resident-motion.css";
 
 type Scene = "hero" | "renovation" | "neighbors";
 type Action = "plan" | "dog" | "paint" | "talk-man" | "talk-woman";
-type Actor = { role: string; action: Action; position: number; delay: number };
+type Actor = { role: string; action: Action; position: number; phase: number };
 const actors: Record<Scene, Actor[]> = {
   hero: [
-    { role: "worker", action: "plan", position: 34, delay: 150 },
-    { role: "dog", action: "dog", position: 74, delay: 1100 },
+    { role: "worker", action: "plan", position: 34, phase: -180 },
+    { role: "dog", action: "dog", position: 74, phase: -360 },
   ],
-  renovation: [{ role: "painter", action: "paint", position: 57, delay: 350 }],
+  renovation: [{ role: "painter", action: "paint", position: 57, phase: -120 }],
   neighbors: [
-    { role: "neighbor", action: "talk-man", position: 42, delay: 150 },
-    { role: "neighbor", action: "talk-woman", position: 58, delay: 2100 },
+    { role: "neighbor", action: "talk-man", position: 42, phase: -180 },
+    { role: "neighbor", action: "talk-woman", position: 58, phase: -1000 },
   ],
 };
 
@@ -39,23 +39,7 @@ export function ResidentMotionToggle() {
 export function motionSceneVisible(top: number, bottom: number, viewportHeight: number) {
   const height = bottom - top;
   const visible = Math.max(0, Math.min(bottom, viewportHeight) - Math.max(top, 0));
-  return height > 0 && viewportHeight > 0 && visible >= Math.min(height, viewportHeight) * .45;
-}
-
-const spriteRequests = new Map<string, Promise<boolean>>();
-function loadSprite(name: string) {
-  let request = spriteRequests.get(name);
-  if (!request) {
-    request = new Promise<boolean>(resolve => {
-      const image = new Image();
-      image.onload = () => resolve(true);
-      image.onerror = () => resolve(false);
-      image.src = "/assets/resident-motion/" + name + ".webp";
-    });
-    spriteRequests.set(name, request);
-    void request.then(ok => { if (!ok) spriteRequests.delete(name); });
-  }
-  return request;
+  return height > 0 && viewportHeight > 0 && visible >= Math.min(height, viewportHeight) * .15;
 }
 
 export function ResidentMotionScene({ scene }: { scene: Scene }) {
@@ -64,29 +48,12 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let disposed = false, loading = false, ready = false, started = false;
+    let started = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const prepare = async () => {
-      if (loading || ready || disposed) return;
-      loading = true;
-      const names = [...new Set(actors[scene].map(a => "action-" + a.action))];
-      const loaded = await Promise.all(names.map(loadSprite));
-      if (disposed) return;
-      loading = false;
-      // A missing decorative asset must not hide the other character.
-      ready = loaded.some(Boolean);
-      names.forEach((name, i) => {
-        if (loaded[i]) el.querySelector<HTMLElement>('[data-action="' + name.slice(7) + '"]')?.setAttribute("data-asset-ready", "true");
-      });
-      if (ready) nearby();
-    };
     const nearby = () => {
-      if (started || disposed) return;
+      if (started) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 160 && rect.bottom > -160 && !ready) {
-        void prepare();
-      }
-      if (!ready || !motionSceneVisible(rect.top, rect.bottom, window.innerHeight)) return;
+      if (!motionSceneVisible(rect.top, rect.bottom, window.innerHeight)) return;
       started = true;
       el.dataset.started = "true";
       intersection?.disconnect();
@@ -97,7 +64,7 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
       timer = setTimeout(() => { timer = undefined; nearby(); }, 80);
     };
     const intersection = "IntersectionObserver" in window
-      ? new IntersectionObserver(nearby, { rootMargin: "160px 0px", threshold: [0, .25, .45, .75, 1] })
+      ? new IntersectionObserver(nearby, { threshold: [0, .15] })
       : undefined;
     intersection?.observe(el);
     const resize = "ResizeObserver" in window ? new ResizeObserver(nearby) : undefined;
@@ -107,7 +74,6 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
     window.addEventListener("pageshow", nearby);
     nearby();
     return () => {
-      disposed = true;
       intersection?.disconnect();
       resize?.disconnect();
       window.removeEventListener("resize", nearby);
@@ -118,6 +84,11 @@ export function ResidentMotionScene({ scene }: { scene: Scene }) {
   }, [scene]);
   return <div ref={ref} className={"gb-motion-scene gb-motion-scene--" + scene} data-paused={paused} aria-hidden="true">
     {actors[scene].map(a => <div key={a.action} className={"gb-motion-person gb-motion-person--" + a.role}
-      data-action={a.action} style={{ "--position": a.position + "%", "--gesture-delay": a.delay + "ms" } as CSSProperties} />)}
+      data-action={a.action} style={{ "--position": a.position + "%", "--gesture-phase": a.phase + "ms" } as CSSProperties}>
+        <img className="gb-motion-sprite" src={"/assets/resident-motion/action-" + a.action + ".webp"}
+          alt="" width={a.action === "dog" ? 1600 : 1920} height={a.action === "dog" ? 200 : 160}
+          loading={scene === "hero" ? "eager" : "lazy"} decoding="async"
+          onLoad={e => e.currentTarget.parentElement?.setAttribute("data-asset-ready", "true")} />
+      </div>)}
   </div>;
 }
