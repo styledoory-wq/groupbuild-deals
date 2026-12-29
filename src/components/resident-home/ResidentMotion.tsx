@@ -1,21 +1,19 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "./resident-motion.css";
 
-type Scene = "hero" | "renovation" | "neighbors";
-type Action = "plan" | "dog" | "paint" | "talk-man" | "talk-woman";
-type Actor = { role: string; action: Action; position: number; phase: number };
+type Scene = "hero" | "renovation";
+type Actor = { role: string; action: string; asset: string; frames: number; size: number; seconds: number; walk?: boolean };
 const actors: Record<Scene, Actor[]> = {
   hero: [
-    { role: "worker", action: "plan", position: 34, phase: -180 },
-    { role: "dog", action: "dog", position: 74, phase: -360 },
+    { role: "plant", action: "wind", asset: "premium-foliage", frames: 16, size: 200, seconds: 4.8 },
+    { role: "worker", action: "plan", asset: "premium-contractor", frames: 16, size: 200, seconds: 5.6 },
+    { role: "dog", action: "dog", asset: "premium-dogwalk", frames: 16, size: 200, seconds: 5.6, walk: true },
   ],
-  renovation: [{ role: "painter", action: "paint", position: 57, phase: -120 }],
-  neighbors: [
-    { role: "neighbor", action: "talk-man", position: 42, phase: -180 },
-    { role: "neighbor", action: "talk-woman", position: 58, phase: -1000 },
-  ],
+  renovation: [{ role: "painter", action: "paint", asset: "action-paint", frames: 12, size: 160, seconds: 4.4 }],
 };
 
 const MotionContext = createContext({ paused: false, toggle: () => {} });
@@ -35,60 +33,103 @@ export function ResidentMotionToggle() {
   </button>;
 }
 
-// Scroll reveals each local action once; people remain in their own positions.
 export function motionSceneVisible(top: number, bottom: number, viewportHeight: number) {
-  const height = bottom - top;
-  const visible = Math.max(0, Math.min(bottom, viewportHeight) - Math.max(top, 0));
-  return height > 0 && viewportHeight > 0 && visible >= Math.min(height, viewportHeight) * .15;
+  return bottom > top && viewportHeight > 0 && top < viewportHeight && bottom > 0;
 }
 
 export function ResidentMotionScene({ scene }: { scene: Scene }) {
   const { paused } = useContext(MotionContext);
   const ref = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(paused);
+  const syncRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    pausedRef.current = paused;
+    syncRef.current();
+  }, [paused]);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let started = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const nearby = () => {
-      if (started) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const tracks: { timeline: gsap.core.Timeline; ready: boolean }[] = [];
+    const cleanups: (() => void)[] = [];
+    const sync = () => {
+      const active = visible && !pausedRef.current && !document.hidden && !reduced.matches;
+      el.dataset.active = String(active);
+      tracks.forEach(track => track.timeline.paused(!active || !track.ready));
+    };
+    syncRef.current = sync;
+
+    const context = gsap.context(() => {
+      actors[scene].forEach(actor => {
+        const person = el.querySelector<HTMLElement>('[data-action="' + actor.action + '"]')!;
+        const sprite = person.querySelector<HTMLImageElement>("img")!;
+        const state = { frame: 0, travel: 0 };
+        let previous = -1;
+        const renderFrame = () => {
+          const frame = Math.max(0, Math.min(actor.frames - 1, Math.round(state.frame)));
+          if (frame !== previous) {
+            gsap.set(sprite, { xPercent: -100 * frame / actor.frames, force3D: true });
+            person.dataset.frame = String(frame);
+            previous = frame;
+          }
+          // Only actual gait frames move the actor, over a short grounded path.
+          // After the final step, the dog sniffs and the neighbor stays in place.
+          if (actor.walk) gsap.set(person, { xPercent: -50 + state.travel, force3D: true });
+        };
+        renderFrame();
+        const timeline = gsap.timeline({ paused: true, onUpdate: renderFrame });
+        if (actor.walk) {
+          timeline.to(state, { frame: 9, travel: 15, duration: 3.4, ease: "sine.inOut" })
+            .to(state, { frame: 15, duration: 2.2, ease: "sine.inOut" })
+            .to(state, { frame: 12, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        } else {
+          timeline.to(state, { frame: actor.frames - 1, duration: actor.seconds, ease: "none", repeat: -1 });
+        }
+        const track = { timeline, ready: false };
+        tracks.push(track);
+        const loaded = () => {
+          track.ready = true;
+          person.dataset.assetReady = "true";
+          sync();
+        };
+        sprite.addEventListener("load", loaded);
+        cleanups.push(() => sprite.removeEventListener("load", loaded));
+        if (sprite.complete && sprite.naturalWidth > 0) loaded();
+      });
+    }, el);
+    const update = () => {
       const rect = el.getBoundingClientRect();
-      if (!motionSceneVisible(rect.top, rect.bottom, window.innerHeight)) return;
-      started = true;
-      el.dataset.started = "true";
-      intersection?.disconnect();
-      window.removeEventListener("scroll", onScroll, true);
+      visible = motionSceneVisible(rect.top, rect.bottom, window.innerHeight);
+      sync();
     };
-    const onScroll = () => {
-      if (timer || started) return;
-      timer = setTimeout(() => { timer = undefined; nearby(); }, 80);
-    };
-    const intersection = "IntersectionObserver" in window
-      ? new IntersectionObserver(nearby, { threshold: [0, .15] })
-      : undefined;
-    intersection?.observe(el);
-    const resize = "ResizeObserver" in window ? new ResizeObserver(nearby) : undefined;
-    resize?.observe(el);
-    if (!resize) window.addEventListener("resize", nearby);
-    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    window.addEventListener("pageshow", nearby);
-    nearby();
+    const trigger = ScrollTrigger.create({
+      trigger: el, start: "top bottom", end: "bottom top",
+      onToggle: update, onRefresh: update,
+    });
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
+    window.addEventListener("pageshow", update);
+    update();
     return () => {
-      intersection?.disconnect();
-      resize?.disconnect();
-      window.removeEventListener("resize", nearby);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("pageshow", nearby);
-      if (timer) clearTimeout(timer);
+      syncRef.current = () => {};
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
+      window.removeEventListener("pageshow", update);
+      cleanups.forEach(cleanup => cleanup());
+      trigger.kill();
+      context.revert();
     };
   }, [scene]);
+
   return <div ref={ref} className={"gb-motion-scene gb-motion-scene--" + scene} data-paused={paused} aria-hidden="true">
     {actors[scene].map(a => <div key={a.action} className={"gb-motion-person gb-motion-person--" + a.role}
-      data-action={a.action} style={{ "--position": a.position + "%", "--gesture-phase": a.phase + "ms" } as CSSProperties}>
-        <img className="gb-motion-sprite" src={"/assets/resident-motion/action-" + a.action + ".webp"}
-          alt="" width={a.action === "dog" ? 1600 : 1920} height={a.action === "dog" ? 200 : 160}
-          loading={scene === "hero" ? "eager" : "lazy"} decoding="async"
-          onLoad={e => e.currentTarget.parentElement?.setAttribute("data-asset-ready", "true")} />
+      data-action={a.action} style={{ "--atlas-size": a.frames * 100 + "%" } as CSSProperties}>
+        <img className="gb-motion-sprite" src={"/assets/resident-motion/" + a.asset + ".webp"}
+          alt="" width={a.frames * a.size} height={a.size}
+          loading={scene === "hero" ? "eager" : "lazy"} decoding="async" />
       </div>)}
   </div>;
 }

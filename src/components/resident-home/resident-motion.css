@@ -1,35 +1,25 @@
-/* Local actions only — fixed positions, no walking or scroll-driven transforms. */
+/* Transparent, ground-anchored frame sequences. Scroll only controls playback. */
 .gb-motion-scene { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; direction:ltr; }
-.gb-motion-person { position:absolute; left:var(--position); bottom:var(--floor,5%); width:var(--h,62px); height:var(--h,62px); transform:translateX(-50%); visibility:hidden; overflow:hidden; }
-/* Move the decoded atlas on the compositor rather than repainting a CSS
-   background on every frame. Negative phases avoid a frozen entrance. */
-.gb-motion-sprite { display:block; position:absolute; top:0; left:0; width:var(--atlas-size,1200%); max-width:none; height:100%; object-fit:fill; }
-.gb-motion-person[data-action=plan] { --action-duration:2600ms; }
-.gb-motion-person[data-action=dog] { --action-duration:2600ms; --atlas-size:800%; --frames:8; }
-.gb-motion-person[data-action=paint] { --action-duration:2350ms; }
-.gb-motion-person[data-action=talk-man] { --action-duration:3000ms; }
-.gb-motion-person[data-action=talk-woman] { --action-duration:3200ms; }
-.gb-motion-person--worker { --h:clamp(47px,12vw,88px); --floor:4%; }
-.gb-motion-person--dog { --h:clamp(52px,14vw,94px); --floor:4%; }
-.gb-motion-scene--renovation .gb-motion-person { --h:68px; --floor:5%; }
-.gb-motion-scene--neighbors .gb-motion-person { --h:62px; --floor:6%; }
+.gb-motion-person { position:absolute; left:var(--position); bottom:var(--floor); width:var(--h); height:var(--h); transform:translateX(-50%); visibility:hidden; overflow:hidden; }
+.gb-motion-sprite { display:block; position:absolute; top:0; left:0; width:var(--atlas-size); max-width:none; height:100%; object-fit:fill; }
 .gb-motion-person[data-asset-ready=true] { visibility:visible; }
-.gb-motion-scene[data-started=true] .gb-motion-person[data-asset-ready=true] .gb-motion-sprite {
-  animation:gb-motion-frames var(--action-duration,1800ms) steps(var(--frames,12),end) var(--gesture-phase,0ms) infinite;
-  will-change:transform;
-}
-.gb-motion-scene[data-paused=true] .gb-motion-sprite { animation-play-state:paused !important; }
-@keyframes gb-motion-frames { from {transform:translate3d(0,0,0)} to {transform:translate3d(-100%,0,0)} }
+.gb-motion-scene[data-active=true] .gb-motion-sprite { will-change:transform; }
+.gb-motion-person--worker { --position:31%; --h:clamp(42px,12vw,78px); --floor:5%; }
+.gb-motion-person--dog { --position:70%; --h:clamp(50px,13.8vw,91px); --floor:6%; }
+.gb-motion-person--plant { --position:60%; --h:clamp(19px,5.8vw,39px); --floor:9%; }
+.gb-motion-person--painter { --position:58%; --h:64px; --floor:8%; }
 .gb-motion-toggle { position:absolute; z-index:4; bottom:8px; inset-inline-end:12px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #d9ded4; border-radius:50%; background:#fffdf5e8; color:#31594b; }
 .gb-motion-toggle:focus-visible { outline:2px solid #31594b; outline-offset:2px; }
-.gb-motion-renovation-art,.gb-motion-neighbors-art { position:relative; width:min(100%,400px); height:240px; margin:8px auto 0; }
-.gb-motion-renovation-art > img,.gb-motion-neighbors-art > img { width:100%; height:100%; object-fit:contain; }
-@media(min-width:760px) { .gb-motion-scene--hero { inset-inline:10%; } }
+.gb-motion-renovation-art { position:relative; width:min(100%,400px); height:240px; margin:8px auto 0; }
+.gb-motion-renovation-art > img { width:100%; height:100%; object-fit:contain; }
+@media(min-width:760px) {
+  .gb-motion-scene--hero { inset-inline:10%; }
+  .gb-motion-person--worker { --position:36%; --h:78px; --floor:5%; }
+  .gb-motion-person--dog { --position:65%; --h:90px; --floor:7%; }
+  .gb-motion-person--plant { --position:57%; --h:36px; --floor:9%; }
+  .gb-motion-person--painter { --position:57%; --h:67px; }
+}
 @media(prefers-reduced-motion:reduce) {
   .gb-motion-toggle { display:none; }
-  .gb-motion-scene[data-started=true] .gb-motion-person[data-asset-ready=true] .gb-motion-sprite { animation:none; will-change:auto; }
-}
-@media(min-width:640px) {
-  .gb-motion-neighbors-art { height:160px; margin-top:0; }
-  .gb-motion-scene--neighbors .gb-motion-person { --h:46px; }
+  .gb-motion-scene .gb-motion-sprite { will-change:auto; }
 }
