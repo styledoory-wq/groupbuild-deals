@@ -27,7 +27,7 @@ import { QuoteRequestSheet } from "@/components/committee/QuoteRequestSheet";
 import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
-import homePhoto from "@/assets/dashboard-hero-building.jpg";
+import homePhoto from "@/assets/dashboard-architectural-home.webp";
 import renovationPhoto from "@/assets/project-renovation.jpg";
 import buildingPhoto from "@/assets/project-building.jpg";
 import dealPhoto from "@/assets/showcase/deal-kitchen.jpg";
@@ -403,7 +403,7 @@ export default function ResidentDashboard() {
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <header className="gb-dash-header px-4 pt-4 pb-2 sm:px-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="gb-dash-topbar flex items-center justify-between gap-2">
             <div dir="ltr" className="flex items-center gap-1.5 text-[#153e30] text-lg font-bold tracking-tight">
               <BrandMark className="h-8 w-8" /> GroupBuild
             </div>
@@ -416,8 +416,7 @@ export default function ResidentDashboard() {
             </div>
           </div>
           <div className="gb-dash-greeting mt-2">
-            <p className="text-[13px] text-[var(--text-secondary)]">{tr("שלום,")}</p>
-            <h1 className="text-[22px] font-semibold leading-tight text-[#153e30] break-words">{fullName || user?.name || tr("דייר")}</h1>
+            <h1 className="text-[22px] font-semibold leading-tight text-[#153e30] break-words">{tr("שלום,")} {(fullName || user?.name || tr("דייר")).trim().split(/\s+/)[0]}</h1>
             {city && <button onClick={() => navigate("/resident/profile/edit")} className="mt-1 inline-flex items-center gap-1 text-sm text-[#31594B]"><MapPin className="h-3.5 w-3.5" /> {city}</button>}
           </div>
         </header>
@@ -450,10 +449,9 @@ export default function ResidentDashboard() {
           </div>
         </section>
 
-        <SectionHeader title={tr("מתקדמים וחוסכים")} />
-        <section className="gb-dash-discovery px-4 mt-2 grid grid-cols-2 gap-2.5">
+        <section aria-label={tr("מתקדמים וחוסכים")} className="gb-dash-discovery px-4 mt-3 grid grid-cols-2 gap-2.5">
           <DiscoveryLink title={tr("מציאת בעלי מקצוע")} subtitle={tr("חיפוש לפי תחום ושירות")} count={dataReady ? areaSuppliersCount : undefined} countLabel={tr("ספקים")} art="/marketing/supplier-hero-bg.jpg" onClick={() => navigate("/resident/categories")} />
-          <DiscoveryLink title={tr("עסקאות והטבות")} subtitle={tr("מבצעים ורכישות קבוצתיות")} count={dataReady ? areaDeals.length : undefined} countLabel={tr("עסקאות בשבילך")} art={dealPhoto} onClick={() => navigate("/resident/deals")} />
+          <DiscoveryLink title={tr("עסקאות והטבות")} subtitle={tr("מבצעים ורכישות קבוצתיות")} count={dataReady ? areaDeals.length : undefined} countLabel={tr("עסקאות")} art={dealPhoto} onClick={() => navigate("/resident/deals")} />
         </section>
 
         <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
@@ -644,10 +642,10 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
         </div>
         {state !== "loading" && <button type="button" onClick={state === "error" ? onRetry : onOpen} className="mt-3 min-h-11 rounded-xl px-4 bg-[#e7ede5] text-[#153e30] font-semibold text-sm">{state === "error" ? tr("נסה שוב") : tr("הגדרת הפרויקט")} <span aria-hidden="true">←</span></button>}
       </div>
-      <div className="gb-project-budget rounded-3xl p-4 text-white">
+      <div className="gb-dash-budget rounded-3xl p-4">
         <h2 className="text-lg font-semibold">{tr("התקציב שלי")}</h2>
-        <p className="text-sm text-white/90 mt-3 leading-relaxed">{state === "loading" ? tr("טוען את נתוני התקציב…") : state === "error" ? tr("נתוני התקציב אינם זמינים כרגע.") : tr("לאחר הגדרת הפרויקט אפשר לתכנן את התקציב ולעקוב אחר ההוצאות.")}</p>
-        {state === "ready" && <button type="button" onClick={onOpen} className="mt-3 min-h-11 rounded-xl bg-white/15 px-4 text-sm font-medium">{tr("הגדרת תקציב")}</button>}
+        <p className="text-sm text-[var(--text-secondary)] mt-3 leading-relaxed">{state === "loading" ? tr("טוען את נתוני התקציב…") : state === "error" ? tr("נתוני התקציב אינם זמינים כרגע.") : tr("לאחר הגדרת הפרויקט אפשר לתכנן את התקציב ולעקוב אחר ההוצאות.")}</p>
+        {state === "ready" && <button type="button" onClick={onOpen} className="mt-3 min-h-11 rounded-xl bg-[#e6ede3] text-[#173e31] px-4 text-sm font-medium">{tr("הגדרת תקציב")}</button>}
       </div>
     </section>
   );
@@ -665,28 +663,31 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
   const budgetPct = hasBudget ? Math.max(0, Math.round(p.budgetUsed / p.budgetTotal * 100)) : 0;
   const progress = Math.max(0, Math.min(100, p.progressPct));
   const balance = p.budgetTotal - p.budgetUsed;
-  const projectArt = p.info.projectType === "renovation" ? renovationPhoto : p.info.projectType === "committee" ? buildingPhoto : homePhoto;
+  const projectArt = p.info.projectType === "renovation" ? renovationPhoto : p.info.projectType === "committee" ? buildingPhoto : p.info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto;
   const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
     <section className="gb-dash-overview px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
       <article className="gb-dash-project">
-        <header className="gb-dash-project-heading">
-          <h2>{tr("הפרויקט שלי")}</h2>
-          {stageNumber !== null && <span className="gb-dash-stage">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
-        </header>
-        <div className="gb-dash-project-main">
-          <div className="min-w-0">
-            <h3>{title}</h3>
-            <p>{tr(stageLabel)}</p>
+        <div className="gb-dash-project-hero">
+          <img src={projectArt} alt={tr("תמונת המחשה לפרויקט")} width={1280} height={533} fetchPriority="high" className="gb-dash-project-image" />
+          <span className="gb-dash-image-caption">{tr("תמונת המחשה")}</span>
+          <div className="gb-dash-project-hero-copy">
+            <div className="min-w-0"><h2>{tr("הפרויקט שלי")}</h2><h3>{title}</h3></div>
+            {stageNumber !== null && <span className="gb-dash-stage">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
           </div>
-          <img src={projectArt} alt="" width={480} height={480} decoding="async" className="gb-dash-project-image" />
         </div>
-        <div className="gb-dash-progress-label"><span>{tr("התקדמות הפרויקט")}</span><strong dir="ltr">{progress}%</strong></div>
-        <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="gb-dash-project-progress">
-          <div style={{ width: `${progress}%` }} />
+        <div className="gb-dash-project-body">
+          <div className="gb-dash-project-stage"><PencilRuler size={19} aria-hidden="true"/><h4>{tr(stageLabel)}</h4></div>
+          <div className="gb-dash-progress-label">
+            <span><bdi>{p.tasksDone} / {p.tasksTotal}</bdi> {tr("משימות שהושלמו")}</span>
+            <strong dir="ltr">{progress}%</strong>
+          </div>
+          <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="gb-dash-project-progress">
+            <div style={{ width: `${progress}%` }} />
+          </div>
+          <div className="gb-dash-target"><span>{tr("תאריך יעד")}</span><b dir="auto">{target}</b></div>
+          <button type="button" onClick={onOpen} className="gb-dash-project-next"><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </div>
-        <div className="gb-dash-project-details"><div><span>{tr("משימות שהושלמו")}</span><b dir="ltr">{p.tasksDone} / {p.tasksTotal}</b></div><div><span>{tr("תאריך יעד")}</span><b dir="auto">{target}</b></div></div>
-        <button type="button" onClick={onOpen} className="gb-dash-project-next"><ClipboardList size={18} aria-hidden="true"/><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
       </article>
       <article className="gb-dash-budget">
         <header className="gb-dash-budget-heading">
@@ -695,11 +696,10 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready" }: { p: Proj
         </header>
         {hasBudget ? <>
           <div className="gb-dash-budget-main">
-            <img className="gb-dash-budget-photo" src="/assets/catalog-realistic/planning-320.webp" alt="" width={320} height={320} decoding="async" />
             <div className="min-w-0"><p>{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p><strong dir="ltr">{formatILS(Math.abs(balance))}</strong></div>
             <div className="gb-dash-budget-meter" role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`}>
-              <div className="gb-dash-budget-ring" style={{background: `conic-gradient(${balance < 0 ? "#a1553b" : "#e4cc99"} ${Math.min(100,budgetPct)}%, #ffffff30 0)`}}><b dir="ltr">{budgetPct}%</b></div>
-              <span>{tr("ניצול התקציב")}</span>
+              <div className="gb-dash-budget-meter-label"><span>{tr("ניצול התקציב")}</span><b dir="ltr">{budgetPct}%</b></div>
+              <div className="gb-dash-budget-track"><span style={{width: `${Math.min(100,budgetPct)}%`,background:balance < 0 ? "#a1553b" : undefined}} /></div>
             </div>
           </div>
           <div className="gb-dash-budget-details"><div><span>{tr("הוצאות")}</span><b dir="ltr">{formatILS(p.budgetUsed)}</b></div><div><span>{tr("תקציב כולל")}</span><b dir="ltr">{formatILS(p.budgetTotal)}</b></div></div>
@@ -753,8 +753,7 @@ function DiscoveryLink({ title, subtitle, art, count, countLabel, onClick }: { t
     </div>
     <div className="gb-dash-discovery-copy">
       <strong>{title}</strong>
-      <span>{subtitle}</span>
-      <div className="gb-dash-discovery-footer"><span>{count !== undefined ? <><b dir="ltr">{count}</b> {countLabel}</> : " "}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></div>
+      <div className="gb-dash-discovery-footer"><span>{count !== undefined ? <><b dir="ltr">{count}</b> {countLabel}</> : subtitle}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></div>
     </div>
   </button>;
 }
