@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import {
   MapPin, Sparkles, Users, Search,
   PencilRuler, Hammer, Plug, ShieldCheck, Palette, ChefHat, Trees, KeyRound, Calculator,
-  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText,
+  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText, Folder, Inbox, PiggyBank, Database,
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SupportButton } from "@/components/SupportButton";
@@ -27,9 +27,6 @@ import { QuoteRequestSheet } from "@/components/committee/QuoteRequestSheet";
 import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
-import homePhoto from "@/assets/dashboard-architectural-home.webp";
-import renovationPhoto from "@/assets/project-renovation.jpg";
-import buildingPhoto from "@/assets/project-building.jpg";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
 import { InviteSupplierSheet } from "@/components/resident/InviteSupplierSheet";
 import { getCreditSummary } from "@/lib/supplierReferral";
@@ -396,8 +393,7 @@ export default function ResidentDashboard() {
 
   const greeting = (
     <div className="gb-dash-greeting">
-      <span>{tr("שלום,")}</span>
-      <h1>{(fullName || user?.name || tr("דייר")).trim()}</h1>
+      <h1>{tr("שלום,")} {(fullName || user?.name || tr("דייר")).trim().split(/\s+/)[0]}</h1>
       {city && <button onClick={() => navigate("/resident/profile/edit")}><MapPin className="h-3.5 w-3.5" /> {city}</button>}
     </div>
   );
@@ -445,15 +441,15 @@ export default function ResidentDashboard() {
           </div>
           {requestHelpOpen && <p id="request-help" className="gb-premium-surface rounded-2xl p-4 mt-2 text-sm leading-relaxed text-[var(--text-primary)]">ספרו מה אתם צריכים, כדי שספקים רלוונטיים יוכלו להציע לכם מחיר. אפשר לצרף שכנים וחברים לבקשה כדי לרכז ביקוש ולהגדיל את כוח הקנייה.</p>}
           <div className="gb-dash-quick grid grid-cols-3 gap-1" role="group" aria-label={tr("פעולות מהירות")}>
-          <QuickAction icon={ClipboardList} label={tr("הבקשות שלי")} onClick={() => navigate("/resident/demands")} />
-          <QuickAction icon={Ticket} label={tr("ההצעות שלי")} onClick={() => navigate("/resident/my-offers")} />
-          <QuickAction icon={FileText} label={tr("המסמכים שלי")} onClick={() => navigate("/resident/documents")} />
+          <QuickAction icon={Inbox} label={tr("הבקשות שלי")} onClick={() => navigate("/resident/demands")} />
+          <QuickAction icon={FileText} label={tr("ההצעות שלי")} onClick={() => navigate("/resident/my-offers")} />
+          <QuickAction icon={Folder} label={tr("המסמכים שלי")} onClick={() => navigate("/resident/documents")} />
           </div>
         </section>
 
         <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
           <button onClick={() => navigate("/resident/my-offers")} className="gb-dash-savings-top">
-            <span className="gb-dash-savings-icon"><TrendingUp size={22} aria-hidden="true"/></span>
+            <span className="gb-dash-savings-icon"><PiggyBank size={26} aria-hidden="true"/></span>
             <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong></span>
             <ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/>
           </button>
@@ -523,7 +519,8 @@ export default function ResidentDashboard() {
           )}
         </div>
 
-        <section className="px-4 mt-3 flex gap-2 flex-wrap" aria-label={tr("קיצורי דרך נוספים")}>
+        {showInviteCard && <InviteSupplierCard className="gb-dash-referral" rewardAmount={inviteRewardAmount} onInvite={() => setInviteOpen(true)} />}
+        <section className="gb-dash-more-links px-4 mt-3 flex gap-2 flex-wrap" aria-label={tr("קיצורי דרך נוספים")}>
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/search")}><Search size={17} /> {tr("חיפוש")}</button>
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/favorites")}><Heart size={17} /> {tr("מועדפים")}</button>
           <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/my-vouchers")}><Ticket size={17} /> שוברים</button>
@@ -600,7 +597,7 @@ export default function ResidentDashboard() {
           </div>
         )}
 
-        {showInviteCard && <InviteSupplierCard rewardAmount={inviteRewardAmount} onInvite={() => setInviteOpen(true)} />}
+        
         <div className="mx-4 mt-5"><ContextGuideCard guide={guideForProject(projectSummary)} /></div>
       </div>
       <BottomNav role="resident" />
@@ -624,7 +621,7 @@ export default function ResidentDashboard() {
 /* ============ Sub-components ============ */
 
 export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }: { greeting?: React.ReactNode; p: ProjectSummary; onOpen: () => void; onRetry: () => void; state?: "ready" | "loading" | "error" }) {
-  const { t: tr } = useLocale();
+  const { t: tr, language } = useLocale();
   const navigate = useNavigate();
   if (state !== "ready" || !p.hasProject) return (
     <>
@@ -663,50 +660,55 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }:
   const budgetPct = hasBudget ? Math.max(0, Math.round(p.budgetUsed / p.budgetTotal * 100)) : 0;
   const progress = Math.max(0, Math.min(100, p.progressPct));
   const balance = p.budgetTotal - p.budgetUsed;
-  const projectArt = p.info.projectType === "renovation" ? renovationPhoto : p.info.projectType === "committee" ? buildingPhoto : p.info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto;
+  const projectArt = p.info.projectType === "renovation" ? "/assets/catalog-approved/renovation-floating.webp" : p.info.projectType === "committee" ? "/assets/catalog-approved/building-floating.webp" : p.info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : "/assets/catalog-approved/house-floating.webp";
   const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
+    <>
+    {greeting && <div className="gb-dash-standalone-greeting">{greeting}</div>}
     <section className="gb-dash-overview px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")}>
       <article className="gb-dash-project">
         <div className="gb-dash-project-hero">
-          <img src={projectArt} alt={tr("תמונת המחשה לפרויקט")} width={1280} height={533} fetchPriority="high" className="gb-dash-project-image" />
-          <span className="gb-dash-image-caption">{tr("תמונת המחשה")}</span>
           <div className="gb-dash-project-hero-copy">
-            {greeting}
-            <div className="gb-dash-project-name"><h2>{tr("הפרויקט שלי")}</h2><h3>{title}</h3><h4>{tr(stageLabel)}</h4></div>
+            <h2 className="sr-only">{tr("הפרויקט שלי")}</h2>
+            <h3>{title}</h3>
+            <h4><FileText size={17} aria-hidden="true"/>{tr(stageLabel)}</h4>
+            {stageNumber !== null && <span className="gb-dash-stage">{language === "he" ? "שלב" : tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
           </div>
-          {stageNumber !== null && <span className="gb-dash-stage">{tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
+          <img src={projectArt} alt={tr("תמונת המחשה לפרויקט")} width={480} height={480} fetchPriority="high" className="gb-dash-project-image" />
         </div>
         <div className="gb-dash-project-body">
-          <div className="gb-dash-progress-label"><span>{tr("התקדמות הפרויקט")}</span><strong dir="ltr">{progress}%</strong></div>
-          <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="gb-dash-project-progress">
-            <div style={{ width: `${progress}%` }} />
+          <div className="gb-dash-progress-line">
+            <div role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="gb-dash-project-progress">
+              <div style={{ width: `${progress}%` }} />
+            </div>
+            <strong dir="ltr">{progress}%</strong>
           </div>
           <div className="gb-dash-project-metrics">
-            <div className="gb-dash-target"><span>{tr("משימות שהושלמו")}</span><bdi>{p.tasksDone} / {p.tasksTotal}</bdi></div>
-            <div className="gb-dash-target"><span>{tr("תאריך יעד")}</span><b dir="auto">{target}</b></div>
+            <div className="gb-dash-target"><span>{language === "he" ? <><bdi>{p.tasksDone}</bdi> מתוך <bdi>{p.tasksTotal}</bdi> משימות הושלמו</> : <>{tr("משימות שהושלמו")} <bdi>{p.tasksDone}/{p.tasksTotal}</bdi></>}</span></div>
+            <div className="gb-dash-target"><span>{tr("תאריך יעד")}:</span><b dir="auto">{target}</b></div>
           </div>
-          <button type="button" onClick={onOpen} className="gb-dash-project-next"><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true"/></button>
+          <button type="button" onClick={onOpen} className="gb-dash-project-next"><span>{finished ? tr("ניהול פרויקט") : tr("המשך למשימות הפרויקט")}</span><ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </div>
       </article>
       <article className="gb-dash-budget">
         <header className="gb-dash-budget-heading">
-          <h2><Calculator size={18} aria-hidden="true"/>{tr("התקציב שלי")}</h2>
+          <h2><Database size={19} aria-hidden="true"/>{tr("התקציב שלי")}</h2>
           <button type="button" onClick={openBudget}>{tr("ניהול תקציב")} <ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </header>
         {hasBudget ? <>
           <div className="gb-dash-budget-main">
-            <div className="min-w-0"><p>{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p><strong dir="ltr">{formatILS(Math.abs(balance))}</strong></div>
+            <div className="min-w-0"><strong dir="ltr">{formatILS(Math.abs(balance))}</strong><p>{balance < 0 ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p></div>
             <div className="gb-dash-budget-meter" role="progressbar" aria-label={tr("ניצול התקציב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,budgetPct)} aria-valuetext={`${budgetPct}%`}>
-              <div className="gb-dash-budget-ring" style={{background: `conic-gradient(${balance < 0 ? "#a1553b" : "#286147"} ${Math.min(100,budgetPct)}%, #dce4d9 0)`}}><b dir="ltr">{budgetPct}%</b></div>
-              <span>{tr("ניצול התקציב")}</span>
+              <div className="gb-dash-budget-ring" style={{background: `conic-gradient(${balance < 0 ? "#a1553b" : "#286147"} ${Math.min(100,budgetPct)}%, #b5c09f 0)`}}><b dir="ltr">{budgetPct}%</b></div>
+              <span className="sr-only">{tr("ניצול התקציב")}</span>
             </div>
           </div>
-          <div className="gb-dash-budget-details"><div><span>{tr("הוצאות")}</span><b dir="ltr">{formatILS(p.budgetUsed)}</b></div><div><span>{tr("תקציב כולל")}</span><b dir="ltr">{formatILS(p.budgetTotal)}</b></div></div>
+          <div className="gb-dash-budget-details"><div><span>{tr("תקציב כולל")}</span><b dir="ltr">{formatILS(p.budgetTotal)}</b></div><div><span>{tr("הוצאות")}</span><b dir="ltr">{formatILS(p.budgetUsed)}</b></div></div>
         </> : <><p className="text-sm leading-relaxed">{tr("עדיין לא הוגדר תקציב לפרויקט.")}</p><button type="button" onClick={openBudget} className="min-h-11 mt-3 rounded-xl bg-[#e0e9de] px-4 font-bold">{tr("הגדרת תקציב")}</button></>}
         {p.groupSavings > 0 && <p className="text-sm mt-3 pt-3 border-t border-[#e3ded2]">חיסכון קבוצתי בפרויקט: <b dir="ltr">{formatILS(p.groupSavings)}</b></p>}
       </article>
     </section>
+    </>
   );
 }
 
@@ -722,7 +724,7 @@ function MiniStat({ label, value, small }: { label: string; value: string; small
 
 function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
-    <div className="px-4 mt-6 flex items-end justify-between gap-3">
+    <div className="gb-dash-section-heading px-4 mt-6 flex items-end justify-between gap-3">
       <div className="text-right">
         <h2 className="text-[20px] font-semibold text-[#153e30] leading-tight">{title}</h2>
         {subtitle && <div className="text-[13px] text-[var(--text-secondary)] mt-0.5">{subtitle}</div>}
@@ -753,10 +755,9 @@ export function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () =>
   return (
     <button
       onClick={onClick}
-      className="gb-dash-deal snap-start shrink-0 basis-[78%] max-w-[300px] text-right rounded-2xl overflow-hidden flex flex-col"
-      style={{ minHeight: 200,  }}
+      className="gb-dash-deal snap-start shrink-0 text-right rounded-2xl overflow-hidden"
     >
-      <div className="relative aspect-[16/10] w-full bg-[var(--page-bg)] overflow-hidden shrink-0">
+      <div className="gb-dash-deal-image relative overflow-hidden shrink-0">
         {deal.cover_image_url ? (
           <SmartImg src={deal.cover_image_url} size="card" alt={deal.title} className="w-full h-full object-cover" />
         ) : (
@@ -770,11 +771,11 @@ export function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () =>
           </div>
         )}
       </div>
-      <div className="p-3 flex-1 flex flex-col">
+      <div className="gb-dash-deal-copy">
         {deal.supplier_name && (
           <div className="text-[10px] text-[var(--text-secondary)] font-medium mb-0.5 truncate">{deal.supplier_name}</div>
         )}
-        <div className="text-[13px] font-semibold text-[var(--text-primary)] tracking-tight leading-tight line-clamp-2">
+        <div className="gb-dash-deal-title text-[13px] font-semibold text-[var(--text-primary)] tracking-tight leading-tight line-clamp-2">
           {deal.title}
         </div>
         <div className="mt-auto pt-2 flex items-center justify-between">
@@ -787,7 +788,7 @@ export function DealFeedCard({ deal, onClick }: { deal: MiniDeal; onClick: () =>
               <TrendingUp className="h-2.5 w-2.5" strokeWidth={2.4} /> פעיל
             </span>
           )}
-          <span className="text-[11px] font-semibold text-[#31594B]">לפרטים ←</span>
+          <ChevronLeft size={17} className="gb-home-next-chevron" aria-hidden="true" />
         </div>
       </div>
     </button>
@@ -830,4 +831,5 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
     </button>
   );
 }
+
 
