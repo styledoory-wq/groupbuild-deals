@@ -7,15 +7,14 @@ import { useNavigate } from "react-router-dom";
 import {
   Plus, Users, TrendingUp, Bell, Wallet, Eye,
   Heart, ChevronLeft, Tag, Store, PencilLine, ClipboardList, Megaphone,
-  Headphones, User, MessageCircle, Clock, FileText, CheckCircle2, type LucideIcon,
+  Headphones, User, MessageCircle, Clock, FileText, CheckCircle2, TicketCheck, type LucideIcon,
 } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
-import { LoadingState, ErrorState } from "@/components/ds";
+import { ErrorState } from "@/components/ds";
 import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_SUPPLIER, SHOWCASE_SUPPLIER_DEALS, SHOWCASE_SUPPLIER_DEAL_COUNTS, SHOWCASE_WEEK_STATS } from "@/lib/showcase";
-import { toast } from "sonner";
 import { getFriendlyLoadError } from "@/lib/safeAsync";
 import { resolveSupplierForUser } from "@/lib/supplierAuth";
 import { loadSupplierCompletenessForUser, type SupplierCompleteness } from "@/lib/supplierCompleteness";
@@ -89,7 +88,8 @@ function timeAgo(iso: string, language: string): string {
 export default function SupplierDashboard() {
   const { t: tr, dir: localeDir, language } = useLocale();
   const navigate = useNavigate();
-  const { user, logout } = useApp();
+  const { user } = useApp();
+  const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dbSupplier, setDbSupplier] = useState<DbSupplier | null>(null);
@@ -106,7 +106,7 @@ export default function SupplierDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    const safety = window.setTimeout(() => { if (!cancelled) { cancelled = true; setError("השרת לא הגיב בזמן. נסו להתחבר מחדש."); setLoading(false); } }, 30000);
+    const safety = window.setTimeout(() => { if (!cancelled) { cancelled = true; setError("השרת לא הגיב בזמן. נסו שוב."); setLoading(false); } }, 30000);
 
     if (isShowcase()) {
       setDbSupplier(SHOWCASE_SUPPLIER as unknown as DbSupplier);
@@ -169,6 +169,8 @@ export default function SupplierDashboard() {
 
           const dealIds = list.map(d => d.id);
 
+          const directInquiryRequest = Promise.resolve(supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]));
+          const pendingRequest = dealIds.length ? Promise.resolve(supabase.from("deal_interests").select("id", { count: "exact", head: true }).in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false).is("lead_status", null)) : null;
           const cMap: Record<string, { interests: number; paid: number; favorites: number }> = {};
           await Promise.all(list.map(async (d) => {
             const [{ count: interests }, { count: paid }, { count: favorites }] = await Promise.all([
@@ -192,12 +194,13 @@ export default function SupplierDashboard() {
           if (!cancelled) setPendingOffers(list.filter((d) => d.status === "pending" || d.status === "draft").length);
 
           // Direct inquiries exist independently of published deals.
-          const { count: directInquiries } = await supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]);
+          const { count: directInquiries, error: inquiryError } = await directInquiryRequest;
+          if (inquiryError) throw inquiryError;
           if (!cancelled) setUnrespondedLeads(directInquiries ?? 0);
           if (dealIds.length > 0) {
             // Pending leads (new + unanswered)
-            const { count: pending } = await supabase.from("deal_interests").select("id", { count: "exact", head: true })
-                .in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false).is("lead_status", null);
+            const { count: pending, error: pendingError } = await pendingRequest!;
+            if (pendingError) throw pendingError;
             if (!cancelled) {
               setPendingLeads(pending ?? 0);
             }
@@ -277,14 +280,7 @@ export default function SupplierDashboard() {
     })();
 
     return () => { cancelled = true; window.clearTimeout(safety); };
-  }, [navigate]);
-
-  const handleLogout = async () => {
-    try { await supabase.auth.signOut(); } catch (e) { console.warn(e); }
-    logout();
-    toast.success(tr("התנתקת בהצלחה"));
-    navigate("/", { replace: true });
-  };
+  }, [navigate, reloadKey, user?.id]);
 
   const topDeal = useMemo(() => {
     const active = myDeals.filter(d => d.status === "active");
@@ -305,26 +301,6 @@ export default function SupplierDashboard() {
     return { label: "צור הצעה חדשה", to: "/supplier/offers/new" };
   })();
 
-  if (loading) {
-    return (
-      <MobileShell>
-        <div className="min-h-[60vh] flex items-center justify-center" style={{ background: BG }}>
-          <LoadingState label={tr("טוען את המסך שלך...")} />
-        </div>
-      </MobileShell>
-    );
-  }
-
-  if (error) {
-    return (
-      <MobileShell>
-        <div className="min-h-[60vh] flex items-center justify-center" style={{ background: BG }}>
-          <ErrorState title={tr("שגיאה בטעינה")} description={tr(error)} onRetry={handleLogout} retryLabel={tr("חזרה למסך התחברות")} />
-        </div>
-      </MobileShell>
-    );
-  }
-
   const isPending = dbSupplier?.approval_status === "pending";
   const isRejected = dbSupplier?.approval_status === "rejected";
   const businessName = dbSupplier?.business_name || user?.name || tr("החשבון שלי");
@@ -341,6 +317,37 @@ export default function SupplierDashboard() {
       </div>
     </header>
   );
+
+  if (loading || error) {
+    return (
+      <MobileShell>
+        <div dir={localeDir} className="gb-supplier-home min-h-[100dvh]">
+          {topBar}
+          <div className="gb-sh-content">
+            <div className="gb-sh-greeting"><div><h1>{tr("שלום,")} <bdi>{firstName}</bdi></h1></div></div>
+            {error ? (
+              <ErrorState title={tr("שגיאה בטעינה")} description={tr(error)}
+                onRetry={() => { setError(null); setLoading(true); setReloadKey(k => k + 1); }} />
+            ) : (
+              <div role="status" aria-busy="true" aria-label={tr("טוען את המסך שלך...")} className="space-y-4">
+                <div className="gb-sh-action min-h-[150px] p-5 motion-safe:animate-pulse">
+                  <div className="h-6 w-40 rounded bg-white/20 mb-5" />
+                  <div className="h-12 rounded-xl bg-white/10" />
+                </div>
+                <div className="h-12 rounded-xl bg-[#164536]/20 motion-safe:animate-pulse" />
+                <div className="gb-sh-card min-h-[130px] p-4 motion-safe:animate-pulse space-y-3">
+                  <div className="h-5 w-32 rounded bg-[#31594B]/15" />
+                  <div className="h-12 rounded-xl bg-[#31594B]/10" />
+                </div>
+                <p className="text-sm text-center text-muted-foreground">{tr("טוען את המסך שלך...")}</p>
+              </div>
+            )}
+          </div>
+        </div>
+        <BottomNav role="supplier" />
+      </MobileShell>
+    );
+  }
 
   if (!dbSupplier || isPending || isRejected) {
     return (
@@ -511,7 +518,7 @@ export default function SupplierDashboard() {
               )}
             </div>
           </div>
-          <div className="gb-sh-help"><HelpButton role="supplier" inline inlineLabel={tr("מדריך שימוש")} /></div>
+          <div className="gb-sh-help gap-4 flex-wrap"><button type="button" data-tour="supplier-scan" onClick={() => navigate("/supplier/scan")} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]"><TicketCheck size={18}/>{language === "en" ? "Redeem voucher" : language === "ar" ? "استرداد القسيمة" : "מימוש שובר"}</button><HelpButton role="supplier" inline inlineLabel={tr("מדריך שימוש")} /></div>
         </div>
       </div>
       <BottomNav role="supplier" />
