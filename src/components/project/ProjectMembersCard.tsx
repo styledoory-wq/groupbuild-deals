@@ -8,6 +8,7 @@ import {
   useProjectMembers, createInvitation, inviteLinkFor, removeMember,
   useMyProjectRole, type MemberRole,
 } from "@/lib/projectClient";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const BRAND = "#0E6B5A";
@@ -58,7 +59,7 @@ export function ProjectMembersCard({
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => { refetch(); setOpen(true); }}
         className="mt-2.5 w-full gb-project-panel p-3 text-start flex items-center gap-3"
       >
         <div
@@ -256,12 +257,15 @@ function MembersSheet({
               const canRemove = (myRole === "owner" && !isMe && m.role !== "owner") || (isMe && m.role !== "owner");
               return (
                 <li key={m.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[15px] font-bold text-[#0E6B5A] shrink-0 border border-gray-200">
-                    {(m.full_name || m.email || "?").slice(0, 1).toUpperCase()}
-                  </div>
+                  <Avatar className="w-10 h-10 border border-gray-200 bg-white">
+                    {m.avatarUrl && <AvatarImage src={m.avatarUrl} alt="" className="object-cover" referrerPolicy="no-referrer" />}
+                    <AvatarFallback className="bg-white text-[15px] font-bold text-[#0E6B5A]">
+                      {(m.full_name || m.email || "?").slice(0, 1).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
                   <div className="flex-1 min-w-0">
                     <div className="text-[13.5px] font-bold text-[#1A1A1A] truncate">
-                      {m.full_name || m.email || tr("משתמש")} {isMe && <span className="text-[10.5px] text-gray-500 font-medium">{tr("(אתה)")}</span>}
+                      {m.full_name || m.email || tr("לא הוגדר")} {isMe && <span className="text-[10.5px] text-gray-500 font-medium">{tr("(אתה)")}</span>}
                     </div>
                     {m.email && (
                       <div className="text-[11px] text-gray-500 truncate">{m.email}</div>
