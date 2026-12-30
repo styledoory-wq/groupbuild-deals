@@ -1,3 +1,4 @@
+import "./project-members-sheet.css";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -198,13 +199,13 @@ function MembersSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl mx-2"
+        className="gb-project-members-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl mx-2"
         onClick={(e) => e.stopPropagation()}
       >
         {/* header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-          <h2 className="text-[17px] font-extrabold text-[#1A1A1A]">{tr("חברי הפרויקט")}</h2>
-          <button onClick={onClose} className="tap-target w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center">
+          <h2 className="text-[17px] font-extrabold text-[#1A1A1A] leading-snug">{tr("חברי הפרויקט")}</h2>
+          <button onClick={onClose} className="tap-target w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
             <X className="h-4 w-4 text-gray-600" />
           </button>
         </div>
@@ -264,14 +265,14 @@ function MembersSheet({
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13.5px] font-bold text-[#1A1A1A] truncate">
-                      {m.full_name || m.email || tr("לא הוגדר")} {isMe && <span className="text-[10.5px] text-gray-500 font-medium">{tr("(אתה)")}</span>}
+                    <div className="gb-member-name text-[13.5px] font-bold text-[#1A1A1A]">
+                      <bdi dir="auto">{m.full_name || m.email || tr("לא הוגדר")}</bdi>{isMe && <> <span className="text-[10.5px] text-gray-500 font-medium whitespace-nowrap">{tr("(אתה)")}</span></>}
                     </div>
                     {m.email && (
-                      <div className="text-[11px] text-gray-500 truncate">{m.email}</div>
+                      <div className="gb-member-email text-[11px] text-gray-500"><bdi dir="ltr">{m.email}</bdi></div>
                     )}
                   </div>
-                  <span className={`text-[10.5px] font-bold px-2 py-1 rounded-full flex items-center gap-1 ${meta.tone}`}>
+                  <span className={`text-[10.5px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shrink-0 whitespace-nowrap ${meta.tone}`}>
                     {meta.icon} {tr(meta.label)}
                   </span>
                   {canRemove && (
@@ -319,7 +320,7 @@ function MembersSheet({
                         : "bg-white text-[#1A1A1A] border-gray-200"
                     }`}
                   >
-                    {ROLE_META[r].label}
+                    {tr(ROLE_META[r].label)}
                   </button>
                 ))}
               </div>
@@ -335,7 +336,7 @@ function MembersSheet({
               ) : (
                 <div className="space-y-2">
                   <div className="flex items-stretch gap-2">
-                    <div className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-gray-200 text-[11.5px] text-gray-600 truncate">
+                    <div className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-gray-200 text-[11.5px] text-gray-600 truncate" dir="ltr">
                       {link}
                     </div>
                     <button
