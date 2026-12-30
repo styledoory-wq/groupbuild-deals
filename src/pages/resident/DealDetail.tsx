@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "./deal-detail-premium.css";
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
@@ -104,6 +105,9 @@ interface SupplierRow {
 }
 
 export default function DealDetail() {
+  const { t: tr, dir, language } = useLocale();
+  const tf = (key: string, values: unknown[]) => tr(key).replace(/\{v(\d+)\}/g, (_, i) => String(values[Number(i)] ?? ""));
+  const localHeadline = (headline: string, pct: number | null | undefined) => /% הנחה$/.test(headline) && pct != null ? tf("{v0}% הנחה", [pct]) : tr(headline);
   const { dealId } = useParams();
   const navigate = useNavigate();
   const { categories, user } = useApp();
@@ -207,7 +211,7 @@ export default function DealDetail() {
           null,
         );
       } else {
-        toast.error("לא נמצא תשלום דמי השתתפות פעיל");
+        toast.error(tr("לא נמצא תשלום דמי השתתפות פעיל"));
       }
     } finally {
       setResumingPayment(false);
@@ -556,7 +560,7 @@ export default function DealDetail() {
 
   const handleJoinClick = () => {
     if (!deal) return;
-    requireAuth("להצטרף להצעות קבוצתיות", () => {
+    requireAuth(tr("להצטרף להצעות קבוצתיות"), () => {
       setShowJoinModal(true);
       void getCreditSummary()
         .then((s) => {
@@ -569,7 +573,7 @@ export default function DealDetail() {
 
   const handleRequestGroupBuy = () => {
     if (!deal) return;
-    requireAuth("לבקש קבוצת רכישה", () => setShowRequestGroupBuy(true), { resumeKey: "request-group-buy" });
+    requireAuth(tr("לבקש קבוצת רכישה"), () => setShowRequestGroupBuy(true), { resumeKey: "request-group-buy" });
   };
 
   // Guest tapped an action, signed in, and came back here → re-open it.
@@ -589,7 +593,7 @@ export default function DealDetail() {
       ) => Promise<{ error: { message: string } | null }>)("request_group_buy", { p_deal_id: deal.id });
       if (error) throw new Error(error.message);
       setGroupBuyRequested(true);
-      toast.success("הבקשה נשלחה! הספק יקבל התראה על הביקוש");
+      toast.success(tr("הבקשה נשלחה! הספק יקבל התראה על הביקוש"));
     } catch (err) {
       const msg = err instanceof Error ? err.message : "אירעה שגיאה";
       toast.error(msg);
@@ -604,16 +608,16 @@ export default function DealDetail() {
     const { guardPreview } = await import("@/lib/previewMode");
     if (guardPreview(toast)) return;
     if (!joinForm.full_name.trim() || !joinForm.phone.trim()) {
-      toast.error("נא למלא שם וטלפון");
+      toast.error(tr("נא למלא שם וטלפון"));
       return;
     }
     if (!acceptedTerms) {
-      toast.error("יש לאשר את התקנון ותנאי השימוש");
+      toast.error(tr("יש לאשר את התקנון ותנאי השימוש"));
       return;
     }
     const { data: session } = await supabase.auth.getSession();
     if (!session.session) {
-      toast.error("יש להתחבר כדי להצטרף להצעה");
+      toast.error(tr("יש להתחבר כדי להצטרף להצעה"));
       return;
     }
     const isRegularNow = (deal.listing_type ?? "group_buy") === "regular";
@@ -627,7 +631,7 @@ export default function DealDetail() {
     // ------------------------------------------------------------------
     if (!isRegularNow) {
       if (feeMode === null || feeMode === "unavailable") {
-        toast.error(JOIN_BLOCKED_MESSAGE);
+        toast.error(tr(JOIN_BLOCKED_MESSAGE));
         return;
       }
       if (feeMode === "maintenance") {
@@ -652,11 +656,11 @@ export default function DealDetail() {
           setInterestDepositStatus("none");
           setPendingPaymentUrl(null);
           setShowJoinModal(false);
-          toast.success("הצטרפת בהצלחה! הספק יצור איתך קשר בהקדם.");
+          toast.success(tr("הצטרפת בהצלחה! הספק יצור איתך קשר בהקדם."));
           await loadParticipantCount(deal.id);
         } catch (err) {
           console.error("[submitJoin] free join failed", err);
-          toast.error(JOIN_BLOCKED_MESSAGE);
+          toast.error(tr(JOIN_BLOCKED_MESSAGE));
         } finally {
           setSubmittingInterest(false);
         }
@@ -672,7 +676,7 @@ export default function DealDetail() {
     if (!isRegularNow) {
       const feeAmountNow = Number(participationFee?.feeAmount ?? 0);
       if (feeLoading || feeError || !participationFee || !(feeAmountNow > 0)) {
-        toast.error(feeError ?? JOIN_BLOCKED_MESSAGE);
+        toast.error(tr(feeError ?? JOIN_BLOCKED_MESSAGE));
         return;
       }
       setSubmittingInterest(true);
@@ -707,7 +711,7 @@ export default function DealDetail() {
         if (paymentErr || !paymentResponse || paymentResponse.error) {
           console.error("[create_deposit_failed]", paymentErr ?? paymentResponse);
           if (paymentResponse?.error === "already_paid") {
-            toast.success("כבר הצטרפת לעסקה זו");
+            toast.success(tr("כבר הצטרפת לעסקה זו"));
             setInterested(true);
             setShowJoinModal(false);
             return;
@@ -723,7 +727,7 @@ export default function DealDetail() {
           setInterestDepositStatus("paid");
           setShowJoinModal(false);
           setPendingPaymentUrl(null);
-          toast.success("הצטרפת בהצלחה עם קרדיט!");
+          toast.success(tr("הצטרפת בהצלחה עם קרדיט!"));
           await loadParticipantCount(deal.id);
           return;
         }
@@ -731,7 +735,7 @@ export default function DealDetail() {
         const paymentUrl =
           typeof paymentResponse.payment_url === "string" ? paymentResponse.payment_url : null;
         if (!paymentUrl) {
-          toast.error(JOIN_BLOCKED_MESSAGE);
+          toast.error(tr(JOIN_BLOCKED_MESSAGE));
           return;
         }
 
@@ -757,11 +761,11 @@ export default function DealDetail() {
 
         setShowJoinModal(false);
         setPendingPaymentUrl(paymentUrl);
-        toast.success("מעבירים למסך התשלום…");
+        toast.success(tr("מעבירים למסך התשלום…"));
         window.location.href = paymentUrl;
       } catch (err) {
         console.error("[submitJoin] group buy failed", err);
-        toast.error(JOIN_BLOCKED_MESSAGE);
+        toast.error(tr(JOIN_BLOCKED_MESSAGE));
       } finally {
         setSubmittingInterest(false);
       }
@@ -816,7 +820,7 @@ export default function DealDetail() {
       setInterestDepositStatus("none");
       setPendingPaymentUrl(null);
       setShowJoinModal(false);
-      toast.success("נרשמת בהצלחה! הספק יצור איתך קשר בהקדם.");
+      toast.success(tr("נרשמת בהצלחה! הספק יצור איתך קשר בהקדם."));
       await loadParticipantCount(deal.id);
 
       try {
@@ -888,7 +892,7 @@ export default function DealDetail() {
         })
         .catch((e) => console.warn("[email] deal_joined failed", e));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "שמירה נכשלה");
+      toast.error(err instanceof Error ? err.message : tr("שמירה נכשלה"));
     } finally {
       setSubmittingInterest(false);
     }
@@ -898,8 +902,8 @@ export default function DealDetail() {
   if (loading) {
     return (
       <MobileShell>
-        <BackHeader title="טוען עסקה..." />
-        <LoadingState label="טוען פרטי עסקה..." />
+        <BackHeader title={tr("טוען עסקה...")} />
+        <LoadingState label={tr("טוען פרטי עסקה...")} />
         <BottomNav role={user?.role === "supplier" ? "supplier" : "resident"} />
       </MobileShell>
     );
@@ -908,14 +912,12 @@ export default function DealDetail() {
   if (error || !deal) {
     return (
       <MobileShell>
-        <BackHeader title="עסקה לא נמצאה" />
-        <ErrorState title="עסקה לא נמצאה" description={error ?? "העסקה לא נמצאה"} />
+        <BackHeader title={tr("עסקה לא נמצאה")} />
+        <ErrorState title={tr("עסקה לא נמצאה")} description={tr(error ?? "העסקה לא נמצאה")} />
         <div className="px-5 mt-2 flex justify-center">
           <Link to="/resident/deals">
             <Button variant="outline">
-              <ArrowRight className="h-4 w-4 ml-2" />
-              חזרה לעסקאות
-            </Button>
+              <ArrowRight className="h-4 w-4 ms-2 ltr:rotate-180" />{tr("חזרה לעסקאות")}</Button>
           </Link>
         </div>
         <BottomNav role={user?.role === "supplier" ? "supplier" : "resident"} />
@@ -1023,8 +1025,8 @@ export default function DealDetail() {
     if (typeof window === "undefined") return;
     const url = window.location.href;
     const tierLine = nextTier
-      ? `עוד ${peopleNeeded} שכנים שמצטרפים = כולם חוסכים עוד${savingsToNext && savingsToNext > 0 ? ` ${ils(savingsToNext)}` : ""}!`
-      : `כבר ${participantCount} שכנים בקבוצה — תצטרפו גם אתם!`;
+      ? tf("עוד {v0} שכנים שמצטרפים = כולם חוסכים עוד{v1}!", [peopleNeeded, savingsToNext && savingsToNext > 0 ? " " + ils(savingsToNext) : ""])
+      : tf("כבר {v0} שכנים בקבוצה — תצטרפו גם אתם!", [participantCount]);
     const text = `🏘️ ${deal.title}\n\n${tierLine}\n\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
@@ -1033,7 +1035,7 @@ export default function DealDetail() {
     <MobileShell className="gb-deal-detail">
       {/* Slim back header */}
       <div className="px-2 pt-2">
-        <PageHeader title="פרטי העסקה" subtitle="" back variant="navy" />
+        <PageHeader title={tr("פרטי העסקה")} subtitle="" back variant="navy" />
       </div>
 
       {isSupplierPreview && (
@@ -1043,16 +1045,14 @@ export default function DealDetail() {
               <span aria-hidden className="text-base">👁️</span>
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[12px] font-extrabold text-[#0E6B5A] leading-tight">תצוגה מקדימה – כך הדייר רואה את ההצעה שלך</div>
-              <div className="text-[10.5px] text-foreground/70 leading-tight mt-0.5">פעולות הצטרפות ותשלום מוסתרות כאן</div>
+              <div className="text-[12px] font-extrabold text-[#0E6B5A] leading-tight">{tr("תצוגה מקדימה – כך הדייר רואה את ההצעה שלך")}</div>
+              <div className="text-[10.5px] text-foreground/70 leading-tight mt-0.5">{tr("פעולות הצטרפות ותשלום מוסתרות כאן")}</div>
             </div>
             <Link
               to={`/supplier/offers/${deal.id}/edit`}
               className="h-9 px-3 rounded-xl bg-[#0E6B5A] text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
             >
-              <Pencil className="h-3.5 w-3.5" />
-              עריכה
-            </Link>
+              <Pencil className="h-3.5 w-3.5" />{tr("עריכה")}</Link>
           </div>
         </div>
       )}
@@ -1095,7 +1095,7 @@ export default function DealDetail() {
           ) : (
             <>
               <img src={premiumCategoryImage(deal.category_id, category?.name || deal.title)} alt="" className="absolute inset-0 w-full h-full object-cover" width={640} height={640} decoding="async" />
-              <span className="absolute bottom-6 right-4 rounded-full bg-white/95 px-3 py-1 text-[12px] text-foreground">תמונת תחום להמחשה</span>
+              <span className="absolute bottom-6 right-4 rounded-full bg-white/95 px-3 py-1 text-[12px] text-foreground">{tr("תמונת תחום להמחשה")}</span>
             </>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#F7F5F0] via-transparent to-black/20 pointer-events-none" />
@@ -1105,13 +1105,13 @@ export default function DealDetail() {
             className="absolute top-4 right-4 inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-2xl bg-white/95 backdrop-blur-md shadow-[0_2px_6px_rgba(10,31,61,0.18)] border border-white text-[#0E6B5A]"
           >
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: statusMeta.dot }} />
-            {statusMeta.label}
+            {tr(statusMeta.label)}
           </span>
 
           {!isSupplierPreview && (hasCompletedJoin || hasPendingDeposit) && (
             <div className="absolute top-4 left-4 bg-gradient-to-l from-[#1A8870] to-[#34A88E] text-foreground px-3 py-1 rounded-full flex items-center gap-1.5 shadow-[0_2px_6px_rgba(10,31,61,0.18)]">
               {hasCompletedJoin ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
-              <span className="text-[11px] font-extrabold">{hasCompletedJoin ? "הצטרפת" : "ממתין לתשלום"}</span>
+              <span className="text-[11px] font-extrabold">{hasCompletedJoin ? tr("הצטרפת") : tr("ממתין לתשלום")}</span>
             </div>
           )}
         </div>
@@ -1123,7 +1123,7 @@ export default function DealDetail() {
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             {category?.name && (
               <span className="bg-[#0E6B5A]/10 text-[#0E6B5A] px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide">
-                {category.icon ? `${category.icon} ` : ""}{category.name}
+                {category.icon ? `${category.icon} ` : ""}{tr(category.name)}
               </span>
             )}
             {supplier && (
@@ -1149,82 +1149,80 @@ export default function DealDetail() {
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-[28px] font-black text-foreground gb-num leading-none">{ils(display.effectivePrice)}</span>
                 {savingsAmount ? (
-                  <span className="text-[11px] font-extrabold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-0.5 rounded-full">
-                    חיסכון {ils(savingsAmount)}
+                  <span className="text-[11px] font-extrabold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-0.5 rounded-full">{tr("חיסכון")}{" "}{ils(savingsAmount)}
                   </span>
                 ) : discountPct ? (
                   <span className="text-[11px] font-extrabold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-0.5 rounded-full">
-                    {discountPct}% הנחה
-                  </span>
+                    {tf("{v0}% הנחה", [discountPct])}</span>
                 ) : null}
               </div>
               {display.referencePrice && display.referencePrice > display.effectivePrice && (
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <span>מחיר רגיל ללא רכישה קבוצתית:</span>
+                  <span>{tr("מחיר רגיל ללא רכישה קבוצתית:")}</span>
                   <span className="line-through gb-num">{ils(display.referencePrice)}</span>
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-[16px] font-black text-foreground">{display.headline}</p>
+            <p className="text-[16px] font-black text-foreground">{localHeadline(display.headline, display.discountPercent)}</p>
           )}
         </div>
       </div>
 
       {/* One consolidated, data-driven group price panel. */}
       {sortedTiers.length > 0 && (
-        <section className="gb-deal-pricing" aria-label="מדרגות מחיר">
-          <p className="gb-deal-kicker"><Users size={18} /> הכוח שלנו הוא הקנייה המשותפת</p>
-          <h2>{bestDisplay?.discountPercent != null && bestDisplay.discountPercent > 0 ? `עד ${bestDisplay.discountPercent}% הנחה קבוצתית` : bestDisplay?.effectivePrice != null ? `מחיר קבוצתי החל מ־${ils(bestDisplay.effectivePrice)}` : "מחיר משתפר ככל שמצטרפים"}</h2>
-          <div className="gb-deal-tiers" role="list" aria-label="כל מדרגות המחיר" style={{gridTemplateColumns: `repeat(${Math.min(4, sortedTiers.length + (participantCount < sortedTiers[0].minParticipants ? 1 : 0))}, minmax(0, 1fr))`}}>
+        <section className="gb-deal-pricing" aria-label={tr("מדרגות מחיר")}>
+          <p className="gb-deal-kicker"><Users size={18} />{" "}{tr("הכוח שלנו הוא הקנייה המשותפת")}</p>
+          <h2>{bestDisplay?.discountPercent != null && bestDisplay.discountPercent > 0 ? tf("עד {v0}% הנחה קבוצתית", [bestDisplay.discountPercent]) : bestDisplay?.effectivePrice != null ? tf("מחיר קבוצתי החל מ־{v0}", [ils(bestDisplay.effectivePrice)]) : tr("מחיר משתפר ככל שמצטרפים")}</h2>
+          <div className="gb-deal-tiers" role="list" aria-label={tr("כל מדרגות המחיר")} style={{gridTemplateColumns: `repeat(${Math.min(4, sortedTiers.length + (participantCount < sortedTiers[0].minParticipants ? 1 : 0))}, minmax(0, 1fr))`}}>
             {participantCount < sortedTiers[0].minParticipants && (
-              <div className="gb-deal-tier is-current" role="listitem"><UserIcon size={16}/><small>{participantCount} מצטרפים</small><strong>{deal.base_price || deal.original_price ? ils(Number(deal.base_price || deal.original_price)) : "מחיר רגיל"}</strong><small>כרגע</small></div>
+              <div className="gb-deal-tier is-current" role="listitem"><UserIcon size={16}/><small>{tf("{v0} מצטרפים", [participantCount])}</small><strong>{deal.base_price || deal.original_price ? ils(Number(deal.base_price || deal.original_price)) : tr("מחיר רגיל")}</strong><small>{tr("כרגע")}</small></div>
             )}
             {sortedTiers.map((tier, index) => {
               const td = describeTier(offerType, tier);
               const current = participantCount >= tier.minParticipants && activeTier?.minParticipants === tier.minParticipants;
               const next = nextTier?.minParticipants === tier.minParticipants;
               return <div key={index} role="listitem" className={cn("gb-deal-tier", current && "is-current", next && "is-next")}>
-                <Users size={16}/><small><bdi>{tierRange(tier)}</bdi> מצטרפים</small>
-                <strong>{td.effectivePrice != null ? ils(td.effectivePrice) : td.headline}</strong>
-                <small>{current ? "כרגע" : next ? "היעד הבא" : "מדרגת מחיר"}</small>
+                <Users size={16}/><small>{tf("{v0} מצטרפים", [tierRange(tier)])}</small>
+                <strong>{td.effectivePrice != null ? ils(td.effectivePrice) : localHeadline(td.headline, td.discountPercent)}</strong>
+                <small>{current ? tr("כרגע") : next ? tr("היעד הבא") : tr("מדרגת מחיר")}</small>
               </div>;
             })}
           </div>
-          <div className="gb-deal-progress-label"><span>{nextTier ? `חסרים ${peopleNeeded} מצטרפים ליעד הבא` : "הגענו למדרגה הגבוהה ביותר"}</span><b dir="ltr">{participantCount}/{progressTarget}</b></div>
-          <div className="gb-deal-progress" role="progressbar" aria-label="התקדמות הקבוצה" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct}><span style={{width: `${progressPct}%`}} /></div>
-          <div className="gb-deal-price-footer"><button type="button" onClick={handleWhatsAppShare}><Share2 size={15}/> הזמינו מצטרפים</button>{daysRemaining !== null && <span><Clock size={14}/> {daysRemaining} ימים לסגירה</span>}</div>
-          <p className="gb-deal-note">המחיר מתעדכן לפי מספר המצטרפים. ההצטרפות אינה מחייבת רכישה.</p>
+          <div className="gb-deal-progress-label"><span>{nextTier ? tf("חסרים {v0} מצטרפים ליעד הבא", [peopleNeeded]) : tr("הגענו למדרגה הגבוהה ביותר")}</span><b dir="ltr">{participantCount}/{progressTarget}</b></div>
+          <div className="gb-deal-progress" role="progressbar" aria-label={tr("התקדמות הקבוצה")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct}><span style={{width: `${progressPct}%`}} /></div>
+          <div className="gb-deal-price-footer"><button type="button" onClick={handleWhatsAppShare}><Share2 size={15}/>{" "}{tr("הזמינו מצטרפים")}</button>{daysRemaining !== null && <span><Clock size={14}/> {tf("{v0} ימים לסגירה", [daysRemaining])}</span>}</div>
+          <p className="gb-deal-note">{tr("המחיר מתעדכן לפי מספר המצטרפים. ההצטרפות אינה מחייבת רכישה.")}</p>
         </section>
       )}
 
       {/* ===== SECTION 3 — OFFER DETAILS ===== */}
       {(deal.description || (deal as { product_details?: string | null }).product_details || deal.offer_terms || deal.restrictions || (deal.service_areas && deal.service_areas.length > 0) || deal.join_deadline || deal.redemption_deadline || deal.appointment_required) && (
         <div className="gb-deal-accordion-wrap">
-          {deal.description && <div className="gb-deal-summary"><h2><Layers size={19}/> עיקרי ההצעה</h2><ul>{deal.description.split(/\n+|(?<=[.!?])\s+/).map(line => line.trim()).filter(Boolean).slice(0,3).map((line,index) => <li key={index}><CheckCircle2 size={16}/><span>{line}</span></li>)}</ul><button type="button" onClick={() => { const section = document.getElementById("deal-full-details") as HTMLDetailsElement | null; if (section) { section.open = true; section.scrollIntoView({block:"nearest"}); } }}>לפרטים המלאים <ChevronLeft size={13}/></button></div>}
-          <details id="deal-full-details" className="gb-deal-accordion"><summary><FileText size={20}/> מפרט מלא ותנאי העסקה <ChevronDown size={18}/></summary>
+          {deal.description && <div className="gb-deal-summary"><h2><Layers size={19}/>{" "}{tr("עיקרי ההצעה")}</h2><ul>{deal.description.split(/\n+|(?<=[.!?])\s+/).map(line => line.trim()).filter(Boolean).slice(0,3).map((line,index) => <li key={index}><CheckCircle2 size={16}/><span dir="auto">{line}</span></li>)}</ul><button type="button" onClick={() => { const section = document.getElementById("deal-full-details") as HTMLDetailsElement | null; if (section) { section.open = true; section.scrollIntoView({block:"nearest"}); } }}>{tr("לפרטים המלאים")}{" "}<ChevronLeft size={13} className="ltr:rotate-180"/></button></div>}
+          <details id="deal-full-details" className="gb-deal-accordion"><summary><FileText size={20}/>{" "}{tr("מפרט מלא ותנאי העסקה")}{" "}<ChevronDown size={18}/></summary>
           <div className="gb-premium-surface rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] space-y-4">
             {deal.description && (
               <div>
-                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">תיאור</div>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">{tr("תיאור")}</div>
                 <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{deal.description}</p>
               </div>
             )}
             {(deal as { product_details?: string | null }).product_details && (
               <div>
-                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">פירוט מוצר</div>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">{tr("פירוט מוצר")}</div>
                 <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{(deal as { product_details?: string | null }).product_details}</p>
               </div>
             )}
             {deal.offer_terms && (
               <div>
-                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">תנאי ההצעה</div>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">{tr("תנאי ההצעה")}</div>
                 <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{deal.offer_terms}</p>
               </div>
             )}
             {deal.restrictions && (
               <div>
-                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">הגבלות / חריגים</div>
+                <div className="text-[11px] font-extrabold text-muted-foreground mb-1">{tr("הגבלות / חריגים")}</div>
                 <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap">{deal.restrictions}</p>
               </div>
             )}
@@ -1232,7 +1230,7 @@ export default function DealDetail() {
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-[#0E6B5A] mt-0.5 shrink-0" />
                 <div>
-                  <div className="text-[11px] font-extrabold text-muted-foreground mb-0.5">אזורי שירות</div>
+                  <div className="text-[11px] font-extrabold text-muted-foreground mb-0.5">{tr("אזורי שירות")}</div>
                   <p className="text-[13px] text-foreground">{deal.service_areas.join(", ")}</p>
                 </div>
               </div>
@@ -1242,22 +1240,18 @@ export default function DealDetail() {
                 {deal.join_deadline && (
                   <div className="bg-muted rounded-2xl p-3">
                     <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-muted-foreground mb-1">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      תאריך אחרון להצטרפות
-                    </div>
+                      <CalendarDays className="h-3.5 w-3.5" />{tr("תאריך אחרון להצטרפות")}</div>
                     <div className="text-[13px] font-extrabold text-foreground">
-                      {new Date(deal.join_deadline).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}
+                      {new Date(deal.join_deadline).toLocaleDateString(language === "en" ? "en-GB" : language === "ar" ? "ar" : "he-IL", { day: "numeric", month: "long", year: "numeric" })}
                     </div>
                   </div>
                 )}
                 {deal.redemption_deadline && (
                   <div className="bg-muted rounded-2xl p-3">
                     <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-muted-foreground mb-1">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      תאריך אחרון למימוש
-                    </div>
+                      <CalendarDays className="h-3.5 w-3.5" />{tr("תאריך אחרון למימוש")}</div>
                     <div className="text-[13px] font-extrabold text-foreground">
-                      {new Date(deal.redemption_deadline).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}
+                      {new Date(deal.redemption_deadline).toLocaleDateString(language === "en" ? "en-GB" : language === "ar" ? "ar" : "he-IL", { day: "numeric", month: "long", year: "numeric" })}
                     </div>
                   </div>
                 )}
@@ -1266,7 +1260,7 @@ export default function DealDetail() {
             {deal.appointment_required && (
               <div className="flex items-center gap-2 bg-[#FFF8E1] rounded-xl px-3 py-2">
                 <Clock className="h-4 w-4 text-[#B07E2E] shrink-0" />
-                <span className="text-[12px] font-bold text-foreground">נדרשת קביעת פגישה לפני המימוש</span>
+                <span className="text-[12px] font-bold text-foreground">{tr("נדרשת קביעת פגישה לפני המימוש")}</span>
               </div>
             )}
           </div>
@@ -1277,11 +1271,11 @@ export default function DealDetail() {
       {/* ===== SECTION 4 — BENEFITS + HOW IT WORKS ===== */}
       {!isRegularListing && (
         <>
-          <details className="gb-deal-accordion gb-deal-outer"><summary><Award size={20}/> למה כדאי להצטרף <ChevronDown size={18}/></summary>
+          <details className="gb-deal-accordion gb-deal-outer"><summary><Award size={20}/>{" "}{tr("למה כדאי להצטרף")}{" "}<ChevronDown size={18}/></summary>
             <div className="grid grid-cols-2 gap-2.5">
               {benefits.map((benefit) => (
                 <div
-                  key={benefit.title}
+                  key={tr(benefit.title)}
                   className="rounded-[18px] border border-border gb-premium-surface p-3 shadow-[0_6px_16px_-12px_rgba(10,31,61,0.25)]"
                 >
                   <div
@@ -1290,18 +1284,18 @@ export default function DealDetail() {
                   >
                     <benefit.icon className="h-[18px] w-[18px]" style={{ color: benefit.accent }} strokeWidth={2.2} />
                   </div>
-                  <p className="text-[12.5px] font-extrabold text-foreground">{benefit.title}</p>
-                  <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">{benefit.subtitle}</p>
+                  <p className="text-[12.5px] font-extrabold text-foreground">{tr(benefit.title)}</p>
+                  <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">{tr(benefit.subtitle)}</p>
                 </div>
               ))}
             </div>
           </details>
 
-          <details className="gb-deal-accordion gb-deal-outer"><summary><Handshake size={20}/> איך ההצטרפות עובדת? <ChevronDown size={18}/></summary>
+          <details className="gb-deal-accordion gb-deal-outer"><summary><Handshake size={20}/>{" "}{tr("איך ההצטרפות עובדת?")}{" "}<ChevronDown size={18}/></summary>
             <ol className="overflow-hidden rounded-[22px] border border-border gb-premium-surface shadow-[0_8px_20px_-12px_rgba(10,31,61,0.22)]">
               {timeline.map((step, idx) => (
                 <li
-                  key={step.title}
+                  key={tr(step.title)}
                   className="flex items-center gap-3 border-b border-border px-3.5 py-3 last:border-b-0"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0E6B5A] text-[12px] font-black text-white">
@@ -1309,8 +1303,8 @@ export default function DealDetail() {
                   </span>
                   <step.icon className="h-5 w-5 shrink-0 text-[#0E6B5A]" strokeWidth={2.1} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-extrabold text-foreground">{step.title}</p>
-                    <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground">{step.subtitle}</p>
+                    <p className="text-[12.5px] font-extrabold text-foreground">{tr(step.title)}</p>
+                    <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground">{tr(step.subtitle)}</p>
                   </div>
                 </li>
               ))}
@@ -1321,12 +1315,10 @@ export default function DealDetail() {
 
       {/* ===== Payment instructions (manual Bit / bank transfer) ===== */}
       <Dialog open={showPaymentInstructions} onOpenChange={setShowPaymentInstructions}>
-        <DialogContent className="max-w-sm rounded-3xl p-5" dir="rtl">
+        <DialogContent className="max-w-sm rounded-3xl p-5" dir={dir}>
           <DialogHeader>
-            <DialogTitle className="text-right text-[17px] font-black text-foreground">תשלום דמי השתתפות</DialogTitle>
-            <DialogDescription className="text-right text-[12px] text-muted-foreground">
-              העבר/י לספק בביט או בהעברה בנקאית, ואז סמן/י שביצעת.
-            </DialogDescription>
+            <DialogTitle className="text-start text-[17px] font-black text-foreground">{tr("תשלום דמי השתתפות")}</DialogTitle>
+            <DialogDescription className="text-start text-[12px] text-muted-foreground">{tr("העבר/י לספק בביט או בהעברה בנקאית, ואז סמן/י שביצעת.")}</DialogDescription>
           </DialogHeader>
           {pendingDepositId && (
             <PaymentInstructionsCard
@@ -1345,7 +1337,7 @@ export default function DealDetail() {
 
       {/* ===== SECTION 5 — SUPPLIER CARD ===== */}
       {supplier && (
-        <details className="gb-deal-accordion gb-deal-outer"><summary><Store size={20}/> מידע על הספק <ChevronDown size={18}/></summary>
+        <details className="gb-deal-accordion gb-deal-outer"><summary><Store size={20}/>{" "}{tr("מידע על הספק")}{" "}<ChevronDown size={18}/></summary>
           <div className="gb-premium-surface rounded-[24px] p-5 shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)]">
             <div className="flex items-center gap-3">
               <SupplierLogo name={supplier.business_name} logoUrl={supplier.logo_url} size="md" />
@@ -1364,9 +1356,7 @@ export default function DealDetail() {
             <Link
               to={`/suppliers/${supplier.id}`}
               className="mt-4 flex items-center justify-center gap-1 h-11 rounded-2xl border-2 border-[#0E6B5A]/20 text-[#0E6B5A] text-[13px] font-bold active:scale-[0.98] transition-transform"
-            >
-              צפייה בפרופיל הספק
-              <ChevronLeft className="h-4 w-4" />
+            >{tr("צפייה בפרופיל הספק")}<ChevronLeft className="h-4 w-4 ltr:rotate-180" />
             </Link>
           </div>
         </details>
@@ -1377,18 +1367,15 @@ export default function DealDetail() {
         <div className="px-4 mt-5 mb-2">
           <div
             className="flex items-center gap-3 rounded-[20px] border border-[#0E6B5A]/15 bg-[#E8F4F1] px-4 py-3.5"
-            dir="rtl"
+            dir={dir}
           >
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl gb-premium-surface text-[#0E6B5A] shadow-sm">
               <ShieldCheck className="h-6 w-6" strokeWidth={2.2} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-extrabold text-foreground">
-                דמי רצינות חד־פעמיים: <span className="text-[#0E6B5A]">{ils(feeAmount)}</span>
+              <div className="text-[13px] font-extrabold text-foreground">{tr("דמי רצינות חד־פעמיים:")}{" "}<span className="text-[#0E6B5A]">{ils(feeAmount)}</span>
               </div>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
-                הסכום מאשר את ההצטרפות. מחיר העסקה עצמו משולם לספק בהתאם לתנאי ההצעה.
-              </p>
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">{tr("הסכום מאשר את ההצטרפות. מחיר העסקה עצמו משולם לספק בהתאם לתנאי ההצעה.")}</p>
             </div>
           </div>
         </div>
@@ -1414,14 +1401,14 @@ export default function DealDetail() {
                   <Clock className="w-5 h-5 text-foreground" strokeWidth={2.6} />
                 )}
               </div>
-              <div className="flex-1 text-right">
-                <p className="text-[14px] font-extrabold leading-tight">{hasCompletedJoin ? "הצטרפת בהצלחה!" : "ממתין לתשלום דמי השתתפות"}</p>
+              <div className="flex-1 text-start">
+                <p className="text-[14px] font-extrabold leading-tight">{hasCompletedJoin ? tr("הצטרפת בהצלחה!") : tr("ממתין לתשלום דמי השתתפות")}</p>
                 <p className="text-[11px] text-white/70 leading-tight mt-0.5">
                   {interestDepositStatus === "paid"
-                    ? "דמי השתתפות שולמו — המקום מובטח"
+                    ? tr("דמי השתתפות שולמו — המקום מובטח")
                     : interestStatus === "pending_deposit"
-                      ? "ההצטרפות תושלם אוטומטית אחרי התשלום"
-                      : "הספק יצור קשר בהקדם"}
+                      ? tr("ההצטרפות תושלם אוטומטית אחרי התשלום")
+                      : tr("הספק יצור קשר בהקדם")}
                 </p>
               </div>
               {hasPendingDeposit ? (
@@ -1431,7 +1418,7 @@ export default function DealDetail() {
                   disabled={resumingPayment}
                   className="tap-target h-10 px-3 rounded-2xl gb-premium-surface text-foreground text-[11px] font-extrabold active:scale-[0.97] transition-transform disabled:opacity-60"
                 >
-                  {resumingPayment ? "..." : "לתשלום"}
+                  {resumingPayment ? "..." : tr("לתשלום")}
                 </button>
               ) : (
                 <ShareButton deal={deal} compact />
@@ -1448,20 +1435,20 @@ export default function DealDetail() {
                   {submittingInterest || feeLoading ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
                   ) : isGuest ? (
-                    "התחבר כדי להצטרף"
+                    tr("התחבר כדי להצטרף")
                   ) : feeError ? (
-                    "ההצטרפות אינה זמינה"
+                    tr("ההצטרפות אינה זמינה")
                   ) : depositRequired ? (
-                    <span className="gb-deal-join-label">הצטרפות לקבוצה · {ils(feeAmount)}<small>דמי השתתפות בקנייה קבוצתית</small></span>
+                    <span className="gb-deal-join-label">{tr("הצטרפות לקבוצה ·")}{" "}{ils(feeAmount)}<small>{tr("דמי השתתפות בקנייה קבוצתית")}</small></span>
                   ) : (
-                    "הצטרף להצעה"
+                    tr("הצטרף להצעה")
                   )}
                 </Button>
                 <ShareButton deal={deal} />
               </div>
               {feeError && (
                 <p className="text-[11.5px] text-muted-foreground text-center leading-relaxed">
-                  {feeError}
+                  {tr(feeError)}
                 </p>
               )}
             </div>
@@ -1484,7 +1471,7 @@ export default function DealDetail() {
                 className="gb-premium-cta flex-1 h-14 rounded-2xl text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40"
               >
                 <Users className="h-4 w-4 ml-1.5" />
-                {groupBuyRequested ? "הבקשה נשלחה ✓" : "בקש קבוצת רכישה"}
+                {groupBuyRequested ? tr("הבקשה נשלחה ✓") : tr("בקש קבוצת רכישה")}
               </Button>
               <ShareButton deal={deal} />
             </div>
@@ -1492,9 +1479,7 @@ export default function DealDetail() {
               <a
                 href={`tel:${supplier.phone}`}
                 className="mt-2 flex items-center justify-center h-11 rounded-2xl gb-premium-surface border-2 border-[#0E6B5A]/25 text-[#0E6B5A] font-extrabold text-[13px]"
-              >
-                צור קשר עם הספק
-              </a>
+              >{tr("צור קשר עם הספק")}</a>
             )}
           </div>
         </div>
@@ -1512,15 +1497,11 @@ export default function DealDetail() {
                 to={`/supplier/offers/${deal.id}/edit`}
                 className="gb-premium-cta flex-1 h-14 rounded-2xl text-white font-extrabold text-[15px] shadow-[0_12px_28px_-10px_rgba(10,31,61,0.6)] border border-[#0E6B5A]/40 flex items-center justify-center gap-2"
               >
-                <Pencil className="h-4 w-4" />
-                עריכת ההצעה
-              </Link>
+                <Pencil className="h-4 w-4" />{tr("עריכת ההצעה")}</Link>
               <Link
                 to="/supplier/offers"
                 className="h-14 px-4 rounded-2xl gb-premium-surface border-2 border-[#0E6B5A]/25 text-[#0E6B5A] font-extrabold text-[13px] flex items-center justify-center"
-              >
-                סגור
-              </Link>
+              >{tr("סגור")}</Link>
             </div>
           </div>
         </div>
@@ -1528,24 +1509,19 @@ export default function DealDetail() {
 
       {/* Request Group Buy modal (for regular listings) */}
       <Dialog open={showRequestGroupBuy} onOpenChange={setShowRequestGroupBuy}>
-        <DialogContent dir="rtl" className="text-right">
+        <DialogContent dir={dir} className="text-start">
           <DialogHeader>
-            <DialogTitle>פתיחת קבוצת רכישה</DialogTitle>
-            <DialogDescription className="text-right leading-relaxed">
+            <DialogTitle>{tr("פתיחת קבוצת רכישה")}</DialogTitle>
+            <DialogDescription className="text-start leading-relaxed">
               <span className="block font-bold text-foreground">{deal.title}</span>
-              <span className="block mt-2 text-[13px] text-muted-foreground">
-                זוהי הצעה רגילה. אם יהיו מספיק מתעניינים, ניתן להפוך אותה לקבוצת רכישה ולקבל מחיר טוב יותר.
-              </span>
+              <span className="block mt-2 text-[13px] text-muted-foreground">{tr("זוהי הצעה רגילה. אם יהיו מספיק מתעניינים, ניתן להפוך אותה לקבוצת רכישה ולקבל מחיר טוב יותר.")}</span>
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="rounded-xl bg-[var(--page-bg)] p-3 text-[12px] leading-relaxed text-foreground">
               <div className="flex items-start gap-2">
                 <Users className="h-4 w-4 mt-0.5 text-[#0E6B5A] shrink-0" />
-                <div>
-                  בלחיצה על שליחת הבקשה, הספק יקבל התראה שיש ביקוש לפתיחת קבוצת רכישה. ככל שיותר שכנים יבקשו —
-                  כך גדל הסיכוי שייפתח מבצע קבוצתי.
-                </div>
+                <div>{tr("בלחיצה על שליחת הבקשה, הספק יקבל התראה שיש ביקוש לפתיחת קבוצת רכישה. ככל שיותר שכנים יבקשו — כך גדל הסיכוי שייפתח מבצע קבוצתי.")}</div>
               </div>
             </div>
             <div className="flex flex-col gap-2">
@@ -1554,9 +1530,9 @@ export default function DealDetail() {
                 disabled={submittingGroupBuyRequest || groupBuyRequested}
                 className="h-12 rounded-2xl bg-[#0E6B5A] hover:bg-[#0E6B5A]/95 text-white font-extrabold"
               >
-                {submittingGroupBuyRequest ? <Loader2 className="h-4 w-4 animate-spin" /> : groupBuyRequested ? "הבקשה כבר נשלחה ✓" : "שלח בקשה"}
+                {submittingGroupBuyRequest ? <Loader2 className="h-4 w-4 animate-spin" /> : groupBuyRequested ? tr("הבקשה כבר נשלחה ✓") : tr("שלח בקשה")}
               </Button>
-              <div className="text-[12px] font-bold text-foreground/70 text-center mt-1">שתף עם שכנים כדי להגדיל את הסיכוי</div>
+              <div className="text-[12px] font-bold text-foreground/70 text-center mt-1">{tr("שתף עם שכנים כדי להגדיל את הסיכוי")}</div>
               <ShareButton deal={deal} />
             </div>
           </div>
@@ -1566,10 +1542,10 @@ export default function DealDetail() {
       {/* Join modal */}
       <Dialog open={showJoinModal && !isSupplierPreview && !isRegularListing} onOpenChange={setShowJoinModal}>
 
-        <DialogContent dir="rtl" className="text-right max-h-[90vh] overflow-y-auto">
+        <DialogContent dir={dir} className="text-start max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>הצטרפות להצעה</DialogTitle>
-            <DialogDescription className="text-right leading-relaxed">
+            <DialogTitle>{tr("הצטרפות להצעה")}</DialogTitle>
+            <DialogDescription className="text-start leading-relaxed">
               <span className="block font-bold text-foreground">{deal.title}</span>
               {supplier?.business_name && (
                 <span className="block text-fs-xs text-muted-foreground mt-0.5">{supplier.business_name}</span>
@@ -1579,16 +1555,16 @@ export default function DealDetail() {
 
           <div className="space-y-3 mt-2">
             <div>
-              <Label className="text-fs-xs mb-1 block">שם מלא *</Label>
+              <Label className="text-fs-xs mb-1 block">{tr("שם מלא *")}</Label>
               <Input
                 value={joinForm.full_name}
                 onChange={(e) => setJoinForm({ ...joinForm, full_name: e.target.value })}
-                placeholder="ישראל ישראלי"
+                placeholder={tr("ישראל ישראלי")}
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-fs-xs mb-1 block">טלפון *</Label>
+                <Label className="text-fs-xs mb-1 block">{tr("טלפון *")}</Label>
                 <Input
                   type="tel"
                   value={joinForm.phone}
@@ -1597,7 +1573,7 @@ export default function DealDetail() {
                 />
               </div>
               <div>
-                <Label className="text-fs-xs mb-1 block">עיר</Label>
+                <Label className="text-fs-xs mb-1 block">{tr("עיר")}</Label>
                 <Input
                   value={joinForm.city}
                   onChange={(e) => setJoinForm({ ...joinForm, city: e.target.value })}
@@ -1606,48 +1582,48 @@ export default function DealDetail() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-fs-xs mb-1 block">פרויקט</Label>
+                <Label className="text-fs-xs mb-1 block">{tr("פרויקט")}</Label>
                 <Input
                   value={joinForm.project_name}
                   onChange={(e) => setJoinForm({ ...joinForm, project_name: e.target.value })}
-                  placeholder="שם הפרויקט"
+                  placeholder={tr("שם הפרויקט")}
                 />
               </div>
               <div>
-                <Label className="text-fs-xs mb-1 block">כמות משוערת</Label>
+                <Label className="text-fs-xs mb-1 block">{tr("כמות משוערת")}</Label>
                 <Input
                   type="number"
                   inputMode="numeric"
                   value={joinForm.estimated_quantity}
                   onChange={(e) => setJoinForm({ ...joinForm, estimated_quantity: e.target.value })}
-                  placeholder="לדוגמה 8"
+                  placeholder={tr("לדוגמה 8")}
                 />
               </div>
             </div>
             <div>
-              <Label className="text-fs-xs mb-1 block">הערות / מה אני צריך</Label>
+              <Label className="text-fs-xs mb-1 block">{tr("הערות / מה אני צריך")}</Label>
               <Textarea
                 rows={3}
                 value={joinForm.notes}
                 onChange={(e) => setJoinForm({ ...joinForm, notes: e.target.value })}
-                placeholder="פרטים נוספים שיעזרו לספק להכין הצעת מחיר אישית"
+                placeholder={tr("פרטים נוספים שיעזרו לספק להכין הצעת מחיר אישית")}
               />
             </div>
 
             {depositRequired && (
               <div className="rounded-xl border border-[#0E6B5A]/25 bg-[#E7F5F0]/60 px-3 py-3 text-fs-xs text-foreground space-y-1.5">
                 <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">מחיר העסקה</span>
-                  <span className="font-bold">{dealPriceForFee > 0 ? ils(dealPriceForFee) : "לפי הצעה"}</span>
+                  <span className="text-muted-foreground">{tr("מחיר העסקה")}</span>
+                  <span className="font-bold">{dealPriceForFee > 0 ? ils(dealPriceForFee) : tr("לפי הצעה")}</span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">{PARTICIPATION_FEE_LABEL}</span>
+                  <span className="text-muted-foreground">{tr(PARTICIPATION_FEE_LABEL)}</span>
                   <span className="font-bold text-[#0E6B5A]">{ils(feeAmount)}</span>
                 </div>
                 {creditAvailable > 0 && (
                   <>
                     <div className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">יתרת קרדיט</span>
+                      <span className="text-muted-foreground">{tr("יתרת קרדיט")}</span>
                       <span className="font-bold">{ils(creditAvailable)}</span>
                     </div>
                     <label className="flex items-center gap-2 pt-1 cursor-pointer">
@@ -1657,19 +1633,19 @@ export default function DealDetail() {
                         checked={applyCredit}
                         onChange={(e) => setApplyCredit(e.target.checked)}
                       />
-                      <span className="text-muted-foreground">שימוש בקרדיט לתשלום</span>
+                      <span className="text-muted-foreground">{tr("שימוש בקרדיט לתשלום")}</span>
                     </label>
                     {applyCredit && (() => {
                       const split = computeCreditSplit(feeAmount, creditAvailable);
                       return (
                         <>
                           <div className="flex justify-between gap-2">
-                            <span className="text-muted-foreground">יורד מהקרדיט</span>
+                            <span className="text-muted-foreground">{tr("יורד מהקרדיט")}</span>
                             <span className="font-bold text-[#0E6B5A]">−{ils(split.creditApplied)}</span>
                           </div>
                           <div className="flex justify-between gap-2 pt-1 border-t border-[#0E6B5A]/15">
                             <span className="font-extrabold">
-                              {split.fullyCovered ? "לתשלום באשראי" : "נותר לתשלום באשראי"}
+                              {split.fullyCovered ? tr("לתשלום באשראי") : tr("נותר לתשלום באשראי")}
                             </span>
                             <span className="font-extrabold">{ils(split.cardAmount)}</span>
                           </div>
@@ -1680,14 +1656,14 @@ export default function DealDetail() {
                 )}
                 {!(creditAvailable > 0 && applyCredit) && (
                   <div className="flex justify-between gap-2 pt-1 border-t border-[#0E6B5A]/15">
-                    <span className="font-extrabold">סה״כ לתשלום כעת</span>
+                    <span className="font-extrabold">{tr("סה״כ לתשלום כעת")}</span>
                     <span className="font-extrabold">{ils(feeAmount)}</span>
                   </div>
                 )}
                 <div className="text-muted-foreground leading-relaxed pt-1">
-                  {PARTICIPATION_FEE_DESCRIPTION}
+                  {tr(PARTICIPATION_FEE_DESCRIPTION)}
                   {creditAvailable > 0 && applyCredit
-                    ? " הקרדיט אינו ניתן למשיכה או להעברה — לשימוש בדמי השתתפות בלבד."
+                    ? tr(" הקרדיט אינו ניתן למשיכה או להעברה — לשימוש בדמי השתתפות בלבד.")
                     : ""}
                 </div>
               </div>
@@ -1695,7 +1671,7 @@ export default function DealDetail() {
 
             {/* Join condition */}
             <div className="rounded-2xl border border-border bg-muted/40 p-3 space-y-2">
-              <div className="text-fs-xs font-extrabold text-foreground">תנאי ההצטרפות שלי</div>
+              <div className="text-fs-xs font-extrabold text-foreground">{tr("תנאי ההצטרפות שלי")}</div>
               <label className={cn(
                 "flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-smooth",
                 joinCondition === "flexible" ? "border-gold bg-gold/5" : "border-border bg-card"
@@ -1708,8 +1684,8 @@ export default function DealDetail() {
                   onChange={() => setJoinCondition("flexible")}
                 />
                 <div className="text-fs-xs leading-relaxed">
-                  <div className="font-bold text-foreground">הצטרפות גמישה</div>
-                  <div className="text-muted-foreground">אני מצטרף בכל מצב, גם אם מדרגת ההנחה תרד בהמשך.</div>
+                  <div className="font-bold text-foreground">{tr("הצטרפות גמישה")}</div>
+                  <div className="text-muted-foreground">{tr("אני מצטרף בכל מצב, גם אם מדרגת ההנחה תרד בהמשך.")}</div>
                 </div>
               </label>
               <label className={cn(
@@ -1724,19 +1700,14 @@ export default function DealDetail() {
                   onChange={() => setJoinCondition("conditional")}
                 />
                 <div className="text-fs-xs leading-relaxed">
-                  <div className="font-bold text-foreground">הצטרפות מותנית</div>
-                  <div className="text-muted-foreground">
-                    אני מצטרף רק אם המדרגה הנוכחית
-                    {activeTier ? ` (${tierRange(activeTier)} דיירים)` : ""}
-                    {" "}נשמרת או עולה. אם תרד — אעבור ל״ממתין לאישור מחדש״.
-                  </div>
+                  <div className="font-bold text-foreground">{tr("הצטרפות מותנית")}</div>
+                  <div className="text-muted-foreground">{tr("אני מצטרף רק אם המדרגה הנוכחית")}{activeTier ? tf(" ({v0} דיירים)", [tierRange(activeTier)]) : ""}
+                    {" "}{tr("נשמרת או עולה. אם תרד — אעבור ל״ממתין לאישור מחדש״.")}</div>
                 </div>
               </label>
             </div>
 
-            <div className="rounded-xl bg-muted/60 px-3 py-2 text-fs-xs text-muted-foreground leading-relaxed">
-              💡 המחיר הסופי נקבע לפי מספר המשתתפים הפעילים בעת סגירת הקבוצה.
-            </div>
+            <div className="rounded-xl bg-muted/60 px-3 py-2 text-fs-xs text-muted-foreground leading-relaxed">{tr("💡 המחיר הסופי נקבע לפי מספר המשתתפים הפעילים בעת סגירת הקבוצה.")}</div>
 
             <label className="flex items-start gap-2 cursor-pointer">
               <input
@@ -1745,10 +1716,7 @@ export default function DealDetail() {
                 onChange={(e) => setAcceptedTerms(e.target.checked)}
                 className="h-4 w-4 mt-0.5 accent-primary shrink-0"
               />
-              <span className="text-fs-xs text-foreground leading-relaxed">
-                אני מאשר/ת קריאת התקנון ותנאי השימוש, ויצירת קשר מצד הספק או מנהל המערכת.
-                ההצטרפות אינה מחייבת רכישה — המחיר הסופי, האחריות והאספקה ייקבעו ישירות מול הספק.
-              </span>
+              <span className="text-fs-xs text-foreground leading-relaxed">{tr("אני מאשר/ת קריאת התקנון ותנאי השימוש, ויצירת קשר מצד הספק או מנהל המערכת. ההצטרפות אינה מחייבת רכישה — המחיר הסופי, האחריות והאספקה ייקבעו ישירות מול הספק.")}</span>
             </label>
           </div>
 
@@ -1758,9 +1726,7 @@ export default function DealDetail() {
               onClick={() => setShowJoinModal(false)}
               className="rounded-xl"
               disabled={submittingInterest}
-            >
-              ביטול
-            </Button>
+            >{tr("ביטול")}</Button>
             <Button
               onClick={submitJoin}
               disabled={!acceptedTerms || submittingInterest || joinBlocked}
@@ -1769,20 +1735,20 @@ export default function DealDetail() {
               {submittingInterest ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : feeError ? (
-                "ההצטרפות אינה זמינה"
+                tr("ההצטרפות אינה זמינה")
               ) : depositRequired ? (
                 (() => {
                   const split = applyCredit
                     ? computeCreditSplit(feeAmount, creditAvailable)
                     : { creditApplied: 0, cardAmount: feeAmount, fullyCovered: false };
-                  if (split.fullyCovered) return `שלם עם קרדיט · ${ils(feeAmount)}`;
+                  if (split.fullyCovered) return tf("שלם עם קרדיט · {v0}", [ils(feeAmount)]);
                   if (split.creditApplied > 0) {
-                    return `המשך לתשלום · ${ils(split.cardAmount)}`;
+                    return tf("המשך לתשלום · {v0}", [ils(split.cardAmount)]);
                   }
-                  return `המשך לתשלום · ${ils(feeAmount)}`;
+                  return tf("המשך לתשלום · {v0}", [ils(feeAmount)]);
                 })()
               ) : (
-                "אשר הצטרפות"
+                tr("אשר הצטרפות")
               )}
             </Button>
 
@@ -1834,14 +1800,17 @@ function DetailCell({
 
 /** Share button — Web Share API with fallback dialog (WhatsApp / SMS / copy link). */
 function ShareButton({ deal, compact = false }: { deal: { id: string; title: string }; compact?: boolean }) {
+  const { t: tr, dir } = useLocale();
+  const tf = (key: string, values: unknown[]) => tr(key).replace(/\{v(\d+)\}/g, (_, i) => String(values[Number(i)] ?? ""));
   const [shareOpen, setShareOpen] = useState(false);
   const shareUrl = `${window.location.origin}/share/deal/${deal.id}`;
-  const shareText = `מצטרפים יחד למחיר משתלם: ${deal.title}\n${shareUrl}`;
+  const shareTitle = tf("מצטרפים יחד למחיר משתלם: {v0}", [deal.title]);
+  const shareText = `${shareTitle}\n${shareUrl}`;
 
   const handleShare = async () => {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: deal.title, text: `מצטרפים יחד למחיר משתלם: ${deal.title}`, url: shareUrl });
+        await navigator.share({ title: deal.title, text: shareTitle, url: shareUrl });
         return;
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
@@ -1853,10 +1822,10 @@ function ShareButton({ deal, compact = false }: { deal: { id: string; title: str
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success("הקישור הועתק");
+      toast.success(tr("הקישור הועתק"));
       setShareOpen(false);
     } catch {
-      toast.error("העתקה נכשלה");
+      toast.error(tr("העתקה נכשלה"));
     }
   };
 
@@ -1865,7 +1834,7 @@ function ShareButton({ deal, compact = false }: { deal: { id: string; title: str
       <button
         type="button"
         onClick={handleShare}
-        aria-label="שתפו את ההצעה"
+        aria-label={tr("שתפו את ההצעה")}
         className={cn("tap-target", 
           "rounded-2xl gb-premium-surface text-foreground font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-[0_4px_12px_-6px_rgba(10,31,61,0.18)]",
           compact ? "h-10 w-10" : "h-14 w-14",
@@ -1875,10 +1844,10 @@ function ShareButton({ deal, compact = false }: { deal: { id: string; title: str
       </button>
 
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
-        <DialogContent dir="rtl" className="text-right max-w-sm">
+        <DialogContent dir={dir} className="text-start max-w-sm">
           <DialogHeader>
-            <DialogTitle>שיתוף ההצעה</DialogTitle>
-            <DialogDescription className="text-right">בחרו איך לשלוח את ההצעה לשכנים</DialogDescription>
+            <DialogTitle>{tr("שיתוף ההצעה")}</DialogTitle>
+            <DialogDescription className="text-start">{tr("בחרו איך לשלוח את ההצעה לשכנים")}</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 gap-2 mt-2">
             <a
@@ -1888,29 +1857,24 @@ function ShareButton({ deal, compact = false }: { deal: { id: string; title: str
               onClick={() => setShareOpen(false)}
               className="h-12 rounded-xl bg-[#25D366] text-white font-bold flex items-center justify-center gap-2 hover:opacity-90 transition"
             >
-              <MessageCircle className="h-5 w-5" />
-              שיתוף בוואטסאפ
-            </a>
+              <MessageCircle className="h-5 w-5" />{tr("שיתוף בוואטסאפ")}</a>
             <a
               href={`sms:?&body=${encodeURIComponent(shareText)}`}
               onClick={() => setShareOpen(false)}
               className="h-12 rounded-xl bg-[#0E6B5A] text-white font-bold flex items-center justify-center gap-2 hover:opacity-90 transition"
             >
-              <Phone className="h-5 w-5" />
-              שליחה ב-SMS
-            </a>
+              <Phone className="h-5 w-5" />{tr("שליחה ב-SMS")}</a>
             <button
               type="button"
               onClick={copyLink}
               className="h-12 rounded-xl border-2 border-[#0E6B5A] gb-premium-surface text-foreground font-bold flex items-center justify-center gap-2 hover:bg-[#FFFBEB] transition"
             >
-              <Share2 className="h-5 w-5" />
-              העתק קישור
-            </button>
+              <Share2 className="h-5 w-5" />{tr("העתק קישור")}</button>
           </div>
         </DialogContent>
       </Dialog>
     </>
   );
 }
+
 
