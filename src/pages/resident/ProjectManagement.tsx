@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Share2, Pencil, Calendar, Clock, User, Check, TrendingUp,
   ChevronLeft, Sparkles, Zap, X, Plus, Trash2, RefreshCw, ChevronDown, MapPin,
-  Building2, Building, Hammer, Eye, Home, Wallet, PartyPopper, Settings, PlusSquare, ShieldCheck, Wrench,
+  Building2, Building, Hammer, Eye, Home, Wallet, PartyPopper, Settings, PlusSquare, ShieldCheck, Wrench, ImagePlus,
   type LucideIcon,
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -19,6 +19,7 @@ import { useFeatureFlag } from "@/lib/featureFlags";
 import { canEditProject, useProjectData, type ProjectPatch, type ProjectRow } from "@/lib/projectData";
 import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showcase";
 import { toast } from "sonner";
+import { prepareProjectCover, projectCover } from "@/lib/projectStore";
 import { ProjectMembersCard } from "@/components/project/ProjectMembersCard";
 import { ProjectStagesStepper } from "@/components/project/ProjectStagesStepper";
 import homePhoto from "@/assets/dashboard-hero-building.jpg";
@@ -46,6 +47,7 @@ type ProjectInfo = {
   targetDate: string; // YYYY-MM-DD
   groupSavings: number;
   projectType?: ProjectType;
+  coverImage?: string;
   city?: string;
   address?: string;
   // Type-specific fields (only relevant ones are used per type)
@@ -631,7 +633,8 @@ function ProjectManagementWorkspace() {
   const overPct = budgetUsed > budgetTotal && budgetTotal > 0
     ? Math.round(((budgetUsed - budgetTotal) / budgetTotal) * 100) : 0;
   const budgetUsage = budgetTotal > 0 ? Math.round(budgetUsed / budgetTotal * 100) : 0;
-  const projectPhoto = info.projectType === "renovation" ? renovationPhoto : info.projectType === "committee" ? buildingPhoto : info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto;
+  const defaultPhoto = info.projectType === "renovation" ? renovationPhoto : info.projectType === "committee" ? buildingPhoto : info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto;
+  const projectPhoto = projectCover(info.coverImage) ?? defaultPhoto;
 
   const [editInfoOpen, setEditInfoOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -995,8 +998,13 @@ function ProjectManagementWorkspace() {
       {editInfoOpen && (
         <EditInfoModal
           info={info}
+          saving={saving}
           onClose={() => setEditInfoOpen(false)}
           onSave={async (next) => {
+            if (next.projectType === info.projectType) {
+              if (await save({ info: next }, modalVersion.current)) setEditInfoOpen(false);
+              return;
+            }
             const list = getStagesFor(next.projectType);
             const index = calculateAutoIdx(list, completed);
             if (await save({ info: next, current_idx: 0, progress: progressFor(list, completed, index) }, modalVersion.current)) setEditInfoOpen(false);
@@ -1056,10 +1064,11 @@ function InfoChip({
 
 /* ===================== Edit Info Modal ===================== */
 
-function EditInfoModal({
-  info, onClose, onSave, onReset,
+export function EditInfoModal({
+  info, onClose, onSave, onReset, saving = false,
 }: {
   info: ProjectInfo;
+  saving?: boolean;
   onClose: () => void;
   onSave: (info: ProjectInfo) => void;
   onReset: () => void;
@@ -1068,7 +1077,24 @@ function EditInfoModal({
   const [step, setStep] = useState<1 | 2>(info.projectType ? 2 : 1);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const closeForm = () => { if (JSON.stringify(form) === JSON.stringify(info) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); };
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const photoWork = useRef(false);
+  const choosePhoto = async (file?: File) => {
+    if (!file || photoWork.current || saving) return;
+    photoWork.current = true;
+    setPhotoBusy(true);
+    try {
+      const coverImage = await prepareProjectCover(file);
+      setForm(prev => ({ ...prev, coverImage }));
+    } catch {
+      toast.error("לא ניתן לפתוח את התמונה. נסו תמונת JPG או PNG בגודל עד 25MB.");
+    } finally {
+      photoWork.current = false;
+      setPhotoBusy(false);
+    }
+  };
+  const closeForm = () => { if (saving || photoWork.current) return; if (JSON.stringify(form) === JSON.stringify(info) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); };
   const set = <K extends keyof ProjectInfo>(k: K, v: ProjectInfo[K]) =>
     setForm((p) => ({ ...p, [k]: v }));
 
@@ -1083,6 +1109,7 @@ function EditInfoModal({
   };
 
   const handleSave = () => {
+    if (saving || photoWork.current) return;
     onSave({
       ...form,
       name: (form.name || "").trim() || info.name,
@@ -1170,6 +1197,29 @@ function EditInfoModal({
                 </button>
               );
             })}
+          </div>
+
+          <SectionTitle>תמונת הפרויקט</SectionTitle>
+          <div className="flex gap-3 items-center p-3 rounded-2xl border border-[#e3e0d5] bg-[#faf9f5]">
+            <img
+              src={projectCover(form.coverImage) ?? (t === "renovation" ? renovationPhoto : t === "committee" ? buildingPhoto : t === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto)}
+              alt={projectCover(form.coverImage) ? "תצוגה מקדימה של תמונת הפרויקט" : "תמונת ברירת המחדל"}
+              className="w-24 h-24 rounded-xl object-cover shrink-0"
+              width={96} height={96}
+            />
+            <div className="flex-1 min-w-0 space-y-2">
+              <button type="button" disabled={photoBusy || saving} onClick={() => photoInput.current?.click()}
+                className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl bg-[#19503e] text-white text-sm font-bold disabled:opacity-50">
+                <ImagePlus size={17} aria-hidden />{photoBusy ? "מעבד תמונה…" : projectCover(form.coverImage) ? "החלפת תמונה" : "בחירת תמונה"}
+              </button>
+              <input ref={photoInput} type="file" accept="image/*" className="sr-only" tabIndex={-1}
+                aria-label="בחירת קובץ תמונת הפרויקט" disabled={photoBusy || saving}
+                onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; void choosePhoto(file); }} />
+              {projectCover(form.coverImage) && <button type="button" disabled={photoBusy || saving}
+                onClick={() => setForm(prev => { const { coverImage: _, ...rest } = prev; return rest; })}
+                className="w-full min-h-10 text-sm text-[#19503e] font-medium underline disabled:opacity-50">חזרה לתמונת ברירת המחדל</button>}
+              <p className="text-xs text-[#59685e]">התמונה תופיע גם בדף הבית של הפרויקט.</p>
+            </div>
           </div>
 
           {/* Section: מידע בסיסי */}
@@ -1403,8 +1453,9 @@ function EditInfoModal({
       )}
       {step === 2 && (
         <>
-          <ModalActions onCancel={closeForm} onSave={handleSave} />
+          <ModalActions onCancel={closeForm} onSave={handleSave} disabled={photoBusy || saving} />
           <button
+            disabled={photoBusy || saving}
             onClick={() => setConfirmReset(true)}
             className="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-[13px] font-bold text-red-600 bg-red-50 border border-red-100 active:scale-[0.98]"
           >
@@ -1846,18 +1897,20 @@ function ModalShell({
   );
 }
 
-function ModalActions({ onCancel, onSave }: { onCancel: () => void; onSave: () => void }) {
+function ModalActions({ onCancel, onSave, disabled = false }: { onCancel: () => void; onSave: () => void; disabled?: boolean }) {
   return (
     <div className="flex gap-2 mt-5">
       <button
         onClick={onCancel}
-        className="flex-1 py-3 rounded-2xl text-[14px] font-bold text-gray-700 bg-gray-100 active:scale-[0.98]"
+        disabled={disabled}
+        className="flex-1 disabled:opacity-50 py-3 rounded-2xl text-[14px] font-bold text-gray-700 bg-gray-100 active:scale-[0.98]"
       >
         ביטול
       </button>
       <button
         onClick={onSave}
-        className="flex-1 py-3 rounded-2xl text-[14px] font-extrabold text-white active:scale-[0.98]"
+        disabled={disabled}
+        className="flex-1 disabled:opacity-50 py-3 rounded-2xl text-[14px] font-extrabold text-white active:scale-[0.98]"
         style={{ background: BRAND, fontFamily: URBANIST }}
       >
         שמירה

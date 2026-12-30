@@ -16,7 +16,7 @@ import { SupportButton } from "@/components/SupportButton";
 import { BrandMark } from "@/components/BrandLogo";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { useApp, formatILS } from "@/store/AppStore";
-import { summarizeProject, type ProjectSummary } from "@/lib/projectStore";
+import { summarizeProject, projectCover, type ProjectSummary } from "@/lib/projectStore";
 import { useProjectData } from "@/lib/projectData";
 import { isShowcase, SHOWCASE_PROJECT_INFO, SHOWCASE_BUDGET } from "@/lib/showcase";
 import { supabase } from "@/integrations/supabase/client";
@@ -691,7 +691,8 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }:
   const budgetPct = hasBudget ? Math.max(0, Math.round(p.budgetUsed / p.budgetTotal * 100)) : 0;
   const progress = Math.max(0, Math.min(100, p.progressPct));
   const balance = p.budgetTotal - p.budgetUsed;
-  const projectArt = p.info.projectType === "renovation" ? "/assets/catalog-approved/renovation-floating.webp" : p.info.projectType === "committee" ? "/assets/catalog-approved/building-floating.webp" : p.info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : "/assets/catalog-approved/house-floating.webp";
+  const customCover = projectCover(p.info.coverImage);
+  const defaultArt = p.info.projectType === "renovation" ? "/assets/catalog-approved/renovation-floating.webp" : p.info.projectType === "committee" ? "/assets/catalog-approved/building-floating.webp" : p.info.projectType === "mamad" ? "/assets/catalog-realistic/foundation.webp" : "/assets/catalog-approved/house-floating.webp";
   const openBudget = () => navigate("/resident/project-management", { state: { openBudget: true } });
   return (
     <>
@@ -705,7 +706,7 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }:
             <h4><FileText size={17} aria-hidden="true"/>{tr(stageLabel)}</h4>
             {stageNumber !== null && <span className="gb-dash-stage">{language === "he" ? "שלב" : tr("שלב נוכחי")} <bdi>{stageNumber}/{p.stagesCount}</bdi></span>}
           </div>
-          <img src={projectArt} alt={tr("תמונת המחשה לפרויקט")} width={480} height={480} fetchPriority="high" className="gb-dash-project-image" />
+          <img src={customCover ?? defaultArt} alt={customCover ? tr("תמונת הפרויקט") : tr("תמונת המחשה לפרויקט")} width={480} height={480} fetchPriority="high" className="gb-dash-project-image" style={customCover ? { objectFit: "cover", borderRadius: 12, filter: "none" } : undefined} />
         </div>
         <div className="gb-dash-project-body">
           <div className="gb-dash-progress-line">
