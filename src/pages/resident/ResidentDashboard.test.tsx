@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { MyProjectCard, DealFeedCard } from "./ResidentDashboard";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { MyProjectCard, DealFeedCard, ResidentQuickMenu } from "./ResidentDashboard";
 import { summarizeProject } from "@/lib/projectStore";
 
 describe("resident home project summary", () => {
@@ -56,3 +56,31 @@ describe("resident home deals", () => {
     cleanup();
   });
 });
+
+
+describe("resident header shortcuts", () => {
+  it.each([
+    ["חיפוש", "/resident/search"],
+    ["מועדפים", "/resident/favorites"],
+    ["שוברים", "/resident/my-vouchers"],
+  ])("opens %s from the menu", (label, destination) => {
+    localStorage.setItem("gb_onboarded_resident_v1", "1");
+    render(<MemoryRouter><ResidentQuickMenu/><LocationProbe/></MemoryRouter>);
+    const trigger = screen.getByRole("button", {name:"קיצורי דרך נוספים"});
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    fireEvent.keyDown(trigger, {key:"Enter"});
+    expect(screen.getAllByRole("menuitem")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("menuitem", {name:label}));
+    expect(screen.getByTestId("location").textContent).toBe(destination);
+    cleanup();
+  });
+  it("opens the original usage guide when selected", () => {
+    localStorage.setItem("gb_onboarded_resident_v1", "1");
+    render(<MemoryRouter><ResidentQuickMenu/></MemoryRouter>);
+    fireEvent.keyDown(screen.getByRole("button", {name:"קיצורי דרך נוספים"}), {key:"Enter"});
+    fireEvent.click(screen.getByRole("menuitem", {name:"מדריך שימוש"}));
+    expect(screen.getByText("ברוכים הבאים ל-GroupBuild")).toBeVisible();
+    cleanup();
+  });
+});
+function LocationProbe() { return <span data-testid="location">{useLocation().pathname}</span>; }
