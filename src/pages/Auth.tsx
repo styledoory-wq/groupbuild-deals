@@ -38,19 +38,21 @@ type Mode = "signin" | "signup";
 export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin"> } = {}) {
   const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { setUser, projects } = useApp();
   // Native builds hard-lock the role so the auth screen can never expose the other flow.
   const effectiveLockedRole: Exclude<Role, "admin"> | undefined =
     lockedRole ?? (IS_RESIDENTS_BUILD ? "resident" : IS_SUPPLIERS_BUILD ? "supplier" : undefined);
   const [role, setRole] = useState<Exclude<Role, "admin">>(effectiveLockedRole ?? "resident");
-  const modeParam = searchParams.get("mode");
-  // Default to sign-in. Sign-up is only shown when explicitly requested via ?mode=signup —
-  // otherwise the "התחברות" button was surprisingly opening the registration form.
-  const initialMode: Mode =
-    modeParam === "signup" ? "signup"
-    : "signin";
-  const [mode, setMode] = useState<Mode>(initialMode);
+  // Direct signup links remain supported; the combined entry opens sign-in.
+  const mode: Mode = searchParams.get("mode") === "signup" ? "signup" : "signin";
+  const setMode = (nextMode: Mode) => {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set("mode", nextMode);
+      return next;
+    }, { replace: true, preventScrollReset: true });
+  };
   const [loading, setLoading] = useState(false);
   const authSubmitting = useRef(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -469,7 +471,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
   // Unified with Categories: light surface, white controls, soft shadows.
   const fieldWrap = "relative";
   const fieldInput =
-    "h-[56px] w-full rounded-[14px] bg-white pr-12 pl-4 text-[15px] text-[#1F2937] placeholder:text-[#9CA3AF] text-right border border-[#E0E4E8] shadow-[0_2px_8px_rgba(0,0,0,0.08)] focus:shadow-[0_0_0_3px_rgba(14,107,90,0.22),0_4px_14px_-4px_rgba(10,31,61,0.12)] focus:outline-none focus:ring-0 transition-all duration-200";
+    "h-[56px] w-full rounded-[14px] bg-white pr-12 pl-4 text-[16px] text-[#1F2937] placeholder:text-[#9CA3AF] text-right border border-[#E0E4E8] shadow-[0_2px_8px_rgba(0,0,0,0.08)] focus:shadow-[0_0_0_3px_rgba(14,107,90,0.22),0_4px_14px_-4px_rgba(10,31,61,0.12)] focus:outline-none focus:ring-0 transition-all duration-200";
 
   return (
     <div
@@ -526,17 +528,17 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
           <img
             src={groupBuildLogoCropped.url}
             alt="GroupBuild"
-            className="h-28 w-auto select-none object-contain"
+            className="h-20 sm:h-24 w-auto select-none object-contain"
             draggable={false}
           />
           {lockedRole === "supplier" && (
-            <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#0E6B5A]/10 px-3 py-1 text-[11px] font-bold text-[#0E6B5A] ring-1 ring-[#0E6B5A]/20">
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0E6B5A]/10 px-3 py-1 text-[11px] font-bold text-[#0E6B5A] ring-1 ring-[#0E6B5A]/20">
               <Briefcase className="h-3 w-3" />
               {tr("חשבון ספק")}
             </div>
           )}
           {lockedRole === "resident" && (
-            <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3 py-1 text-[11px] font-bold text-[#2563EB] ring-1 ring-[#2563EB]/20">
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0E6B5A]/10 px-3 py-1 text-[11px] font-bold text-[#0E6B5A] ring-1 ring-[#0E6B5A]/20">
               <Building2 className="h-3 w-3" />
               {tr("חשבון דייר")}
             </div>
@@ -565,6 +567,22 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
 
 
+        {/* Both account actions are visible before the first form field. */}
+        <div role="group" aria-label={tr("הרשמה / התחברות")}
+          className="mt-4 mb-1 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#d9ded1] bg-[#fffdf8] p-1.5 shadow-sm">
+          {(["signin", "signup"] as const).map(option => (
+            <button key={option} type="button" disabled={loading}
+              aria-pressed={mode === option}
+              onClick={() => { if (option !== mode) setMode(option); }}
+              className={cn(
+                "min-h-12 w-full rounded-xl px-2 text-base font-bold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6b5a] disabled:opacity-60",
+                mode === option ? "bg-[#123f30] text-white shadow-sm" : "bg-transparent text-[#123f30] hover:bg-[#e6ede3]"
+              )}>
+              {tr(option === "signin" ? "התחברות" : "הרשמה")}
+            </button>
+          ))}
+        </div>
+
         {authError && (
           <div className="mt-3 rounded-[16px] bg-[#FEE2E2] px-4 py-2.5 text-sm text-[#DC2626] leading-relaxed shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
             {authError}
@@ -572,7 +590,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
         )}
 
         {/* Forms */}
-        <div className="flex-1 flex flex-col justify-center py-3">
+        <div className="flex flex-col py-3">
           {mode === "signin" ? (
             <form onSubmit={handleSignIn} className="space-y-3.5 animate-fade-up">
               <div className={fieldWrap}>
@@ -873,33 +891,6 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
 
 
-
-          {/* Register prompt — clearly separated below CTA */}
-          <div className="text-center text-sm text-[#6B7280]">
-            {mode === "signin" ? (
-              <>
-                עדיין אין לך חשבון?{" "}
-                <button
-                  type="button"
-                  onClick={() => setMode("signup")}
-                  className="font-bold text-[#0A5446] hover:text-[#0E6B5A] transition-colors underline-offset-4 hover:underline"
-                >
-                  {tr("הרשמה")}
-                </button>
-              </>
-            ) : (
-              <>
-                כבר יש לך חשבון?{" "}
-                <button
-                  type="button"
-                  onClick={() => setMode("signin")}
-                  className="font-bold text-[#0A5446] hover:text-[#0E6B5A] transition-colors underline-offset-4 hover:underline"
-                >
-                  {tr("התחברות")}
-                </button>
-              </>
-            )}
-          </div>
 
           {/* Secondary: how it works */}
           <div className="flex items-center justify-center">
