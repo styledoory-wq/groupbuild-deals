@@ -3968,6 +3968,19 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      get_project_member_directory: {
+        Args: { p_project_id: string }
+        Returns: {
+          id: string
+          project_id: string
+          user_id: string
+          role: Database["public"]["Enums"]["user_project_role"]
+          joined_at: string
+          full_name: string | null
+          email: string | null
+          avatar_url: string | null
+        }[]
+      }
       ensure_user_project: { Args: never; Returns: string }
       evaluate_conditional_joiners: {
         Args: { _deal_id: string }
