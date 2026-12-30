@@ -2,7 +2,8 @@ import "@/styles/supplier-dashboard-focus.css";
 import { BrandMark } from "@/components/BrandLogo";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { withTimeout } from "@/lib/safeAsync";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import {
   Plus, Users, TrendingUp, Bell, Wallet, Eye,
@@ -85,202 +86,186 @@ function timeAgo(iso: string, language: string): string {
   return format.format(-Math.floor(minutes / 1440), "day");
 }
 
+const emptyDashboard = () => ({
+  dbSupplier: null as DbSupplier | null, myDeals: [] as DbDeal[],
+  counts: {} as Record<string, { interests: number; paid: number; favorites: number }>,
+  pendingLeads: 0, unrespondedLeads: 0, pendingOffers: 0, endingSoonOffers: 0,
+  activity: [] as ActivityItem[], weekStats: { leads: 0, favs: 0, paid: 0, revenue: 0 },
+  customerSavings: 0, completeness: null as SupplierCompleteness | null, redirectToOnboarding: false,
+});
+
+async function loadDashboard(uid: string, email: string) {
+  const snapshot = emptyDashboard();
+  const supplierRow = await resolveSupplierForUser<DbSupplier>(
+    uid, email,
+    "id, business_name, approval_status, is_active, user_id, email",
+  );
+  if (!supplierRow || supplierRow.approval_status === "draft") {
+    return { ...snapshot, redirectToOnboarding: true };
+  }
+  snapshot.dbSupplier = supplierRow;
+
+  const completenessRequest = withTimeout(loadSupplierCompletenessForUser(uid), "טעינת פרופיל", 4500)
+    .then(({completeness}) => completeness).catch(() => null);
+
+  if (supplierRow?.id && (supplierRow.approval_status === "approved" || supplierRow.approval_status === "active")) {
+    const { data: dealRows, error: dealsErr } = await supabase
+      .from("deals")
+      .select("id,title,status,original_price,discounted_price,discount_percentage,base_price,offer_type,target_participants,cover_image_url,gallery_images,ends_at,description")
+      .eq("supplier_id", supplierRow.id)
+      .eq("is_deleted", false)
+      .order("created_at", { ascending: false });
+    if (dealsErr) throw dealsErr;
+    const list = (dealRows ?? []) as DbDeal[];
+      snapshot.myDeals = list;
+
+    const dealIds = list.map(d => d.id);
+
+    const directInquiryRequest = Promise.resolve(supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]));
+    const pendingRequest = dealIds.length ? Promise.resolve(supabase.from("deal_interests").select("id", { count: "exact", head: true }).in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false).is("lead_status", null)) : null;
+    const cMap: Record<string, { interests: number; paid: number; favorites: number }> = {};
+    const countsRequest = Promise.all(list.filter(d => d.status === "active").map(async (d) => {
+      const [{ count: interests }, { count: paid }, { count: favorites }] = await Promise.all([
+        supabase.from("deal_interests").select("id", { count: "exact", head: true }).eq("deal_id", d.id).eq("is_deleted", false).eq("is_demo", false),
+        supabase.from("deposits").select("id", { count: "exact", head: true }).eq("deal_id", d.id).eq("status", "paid").eq("is_deleted", false),
+        supabase.from("favorites").select("id", { count: "exact", head: true }).eq("deal_id", d.id),
+      ]);
+      cMap[d.id] = { interests: interests ?? 0, paid: paid ?? 0, favorites: favorites ?? 0 };
+    }));
+
+
+    // Action center metrics
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 86400000);
+    const ending = list.filter((d) => {
+      if (!d.ends_at) return false;
+      const e = new Date(d.ends_at);
+      return e > now && e <= sevenDaysFromNow;
+    }).length;
+    snapshot.endingSoonOffers = ending;
+    snapshot.pendingOffers = list.filter((d) => d.status === "pending" || d.status === "draft").length;
+
+    // Direct inquiries exist independently of published deals.
+    const { count: directInquiries, error: inquiryError } = await directInquiryRequest;
+    if (inquiryError) throw inquiryError;
+    snapshot.unrespondedLeads = directInquiries ?? 0;
+    if (dealIds.length > 0) {
+      // Pending leads (new + unanswered)
+      const pendingResult = pendingRequest!;
+
+
+      // Week activity + stats
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
+      const [{ data: leadRows7 }, { data: favRows7 }, { data: paidRows7 }] = await Promise.all([
+        supabase.from("deal_interests")
+          .select("id,deal_id,created_at,full_name")
+          .in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false)
+          .gte("created_at", sevenDaysAgo.toISOString())
+          .order("created_at", { ascending: false }),
+        supabase.from("favorites")
+          .select("id,deal_id,created_at")
+          .in("deal_id", dealIds)
+          .gte("created_at", sevenDaysAgo.toISOString())
+          .order("created_at", { ascending: false }),
+        supabase.from("deposits")
+          .select("id,deal_id,created_at,amount")
+          .in("deal_id", dealIds).eq("status", "paid").eq("is_deleted", false)
+          .gte("created_at", sevenDaysAgo.toISOString())
+          .order("created_at", { ascending: false }),
+      ]);
+
+      const { count: pending, error: pendingError } = await pendingResult;
+      if (pendingError) throw pendingError;
+      snapshot.pendingLeads = pending ?? 0;
+      const leads = leadRows7 ?? [];
+      const favs = favRows7 ?? [];
+      const paids = paidRows7 ?? [];
+
+      const titleMap = new Map(list.map(d => [d.id, d.title]));
+      const items: ActivityItem[] = [];
+      leads.slice(0, 4).forEach((r) => items.push({
+        id: `l-${r.id}`, type: "lead",
+        title: `ליד חדש: ${r.full_name ?? "דייר"}`,
+        subtitle: titleMap.get(r.deal_id) ?? "הצעה",
+        at: r.created_at as string,
+      }));
+      paids.slice(0, 3).forEach((r) => items.push({
+        id: `p-${r.id}`, type: "paid",
+        title: "מימוש חדש",
+        subtitle: titleMap.get(r.deal_id) ?? "הצעה",
+        at: r.created_at as string,
+      }));
+      favs.slice(0, 3).forEach((r) => items.push({
+        id: `f-${r.id}`, type: "favorite",
+        title: "הצעה נשמרה למועדפים",
+        subtitle: titleMap.get(r.deal_id) ?? "הצעה",
+        at: r.created_at as string,
+      }));
+      items.sort((a, b) => +new Date(b.at) - +new Date(a.at));
+      snapshot.activity = items.slice(0, 6);
+
+      // Week aggregates
+      const weekRevenue = paids.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const weekFavs = favs.length;
+      const weekLeads = leads.length;
+      const weekPaid = paids.length;
+      snapshot.weekStats = { leads: weekLeads, favs: weekFavs, paid: weekPaid, revenue: weekRevenue };
+
+      // Customer savings (total discount across all paid deposits)
+      const savings = paids.reduce((s, r) => {
+        const d = list.find((x) => x.id === r.deal_id);
+        if (!d) return s;
+        const original = Number(d.original_price ?? 0);
+        const final = priceFor(d);
+        return s + Math.max(0, original - final);
+      }, 0);
+      snapshot.customerSavings = savings;
+    }
+    await countsRequest;
+    snapshot.counts = cMap;
+  }
+
+  snapshot.completeness = await completenessRequest;
+  snapshot.redirectToOnboarding = snapshot.completeness?.complete === false;
+  return snapshot;
+}
+
 export default function SupplierDashboard() {
   const { t: tr, dir: localeDir, language } = useLocale();
   const navigate = useNavigate();
   const { user } = useApp();
-  const [reloadKey, setReloadKey] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [dbSupplier, setDbSupplier] = useState<DbSupplier | null>(null);
-  const [myDeals, setMyDeals] = useState<DbDeal[]>([]);
-  const [counts, setCounts] = useState<Record<string, { interests: number; paid: number; favorites: number }>>({});
-  const [pendingLeads, setPendingLeads] = useState(0);
-  const [unrespondedLeads, setUnrespondedLeads] = useState(0);
-  const [pendingOffers, setPendingOffers] = useState(0);
-  const [endingSoonOffers, setEndingSoonOffers] = useState(0);
-  const [activity, setActivity] = useState<ActivityItem[]>([]);
-  const [weekStats, setWeekStats] = useState({ leads: 0, favs: 0, paid: 0, revenue: 0 });
-  const [customerSavings, setCustomerSavings] = useState(0);
-  const [completeness, setCompleteness] = useState<SupplierCompleteness | null>(null);
-
+  const qc = useQueryClient();
+  const showcase = isShowcase();
+  const result = useQuery({
+    queryKey: ["supplier-workspace", user?.id, "dashboard"],
+    queryFn: () => withTimeout(loadDashboard(user!.id, user!.email ?? ""), "טעינת סביבת הספק", 15000),
+    enabled: !!user?.id && !showcase,
+    staleTime: query => query.state.data?.redirectToOnboarding ? 0 : 30000, refetchOnMount: true, retry: false,
+  });
+  const data = showcase ? { ...emptyDashboard(), dbSupplier: SHOWCASE_SUPPLIER as unknown as DbSupplier,
+    myDeals: SHOWCASE_SUPPLIER_DEALS as unknown as DbDeal[], counts: SHOWCASE_SUPPLIER_DEAL_COUNTS,
+    weekStats: { leads: SHOWCASE_WEEK_STATS.leads, favs: SHOWCASE_WEEK_STATS.views, paid: 18, revenue: 128400 },
+    pendingLeads: 4, unrespondedLeads: 2, endingSoonOffers: 1, pendingOffers: 1,
+  } : result.data;
+  const { dbSupplier, myDeals, counts, pendingLeads, unrespondedLeads, pendingOffers, endingSoonOffers,
+    activity, weekStats, customerSavings, completeness } = data ?? emptyDashboard();
+  const loading = !data && result.isPending;
+  const error = !data && result.error ? getFriendlyLoadError(result.error, "שגיאה בטעינת פרופיל הספק") : null;
   useEffect(() => {
+    if (result.isSuccess && !result.isFetching && data?.redirectToOnboarding) navigate("/supplier/onboarding", { replace: true });
+  }, [data?.redirectToOnboarding, result.isSuccess, result.isFetching, navigate]);
+  useEffect(() => {
+    if (showcase || !user?.id || !dbSupplier || !["approved", "active"].includes(dbSupplier.approval_status)) return;
     let cancelled = false;
-    const safety = window.setTimeout(() => { if (!cancelled) { cancelled = true; setError("השרת לא הגיב בזמן. נסו שוב."); setLoading(false); } }, 30000);
-
-    if (isShowcase()) {
-      setDbSupplier(SHOWCASE_SUPPLIER as unknown as DbSupplier);
-      setMyDeals(SHOWCASE_SUPPLIER_DEALS as unknown as DbDeal[]);
-      setCounts(SHOWCASE_SUPPLIER_DEAL_COUNTS);
-      setWeekStats({ leads: SHOWCASE_WEEK_STATS.leads, favs: SHOWCASE_WEEK_STATS.views, paid: 18, revenue: 128400 });
-      setPendingLeads(4);
-      setUnrespondedLeads(2);
-      setEndingSoonOffers(1);
-      setPendingOffers(1);
-      setLoading(false);
-      window.clearTimeout(safety);
-      return () => { cancelled = true; window.clearTimeout(safety); };
-    }
-    (async () => {
-      try {
-        const { data: sessionData, error: sessionError } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות");
-        if (sessionError) throw sessionError;
-        const session = sessionData.session;
-        if (!session) {
-          if (!cancelled) { setLoading(false); navigate("/auth", { replace: true }); }
-          return;
-        }
-        const email = session.user.email ?? "";
-        const supplierRow = await resolveSupplierForUser<DbSupplier>(
-          session.user.id, email,
-          "id, business_name, approval_status, is_active, user_id, email",
-        );
-        if (!supplierRow || supplierRow.approval_status === "draft") {
-          if (!cancelled) navigate("/supplier/onboarding", { replace: true });
-          return;
-        }
-        if (cancelled) return;
-        setDbSupplier(supplierRow);
-
-        // Load completeness. If incomplete, redirect to onboarding.
-        try {
-          const { completeness: comp } = await withTimeout(loadSupplierCompletenessForUser(session.user.id), "טעינת פרופיל");
-          if (!cancelled) setCompleteness(comp);
-          if (!cancelled && !comp.complete) {
-            setLoading(false);
-            navigate("/supplier/onboarding", { replace: true });
-            return;
-          }
-        } catch (compErr) {
-          console.warn("[dashboard] completeness check failed", compErr);
-        }
-
-        if (supplierRow?.id && (supplierRow.approval_status === "approved" || supplierRow.approval_status === "active")) {
-          const { data: dealRows, error: dealsErr } = await supabase
-            .from("deals")
-            .select("id,title,status,original_price,discounted_price,discount_percentage,base_price,offer_type,target_participants,cover_image_url,gallery_images,ends_at,description")
-            .eq("supplier_id", supplierRow.id)
-            .eq("is_deleted", false)
-            .order("created_at", { ascending: false });
-          if (dealsErr) throw dealsErr;
-          const list = (dealRows ?? []) as DbDeal[];
-          if (cancelled) return;
-          setMyDeals(list);
-
-          const dealIds = list.map(d => d.id);
-
-          const directInquiryRequest = Promise.resolve(supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]));
-          const pendingRequest = dealIds.length ? Promise.resolve(supabase.from("deal_interests").select("id", { count: "exact", head: true }).in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false).is("lead_status", null)) : null;
-          const cMap: Record<string, { interests: number; paid: number; favorites: number }> = {};
-          await Promise.all(list.map(async (d) => {
-            const [{ count: interests }, { count: paid }, { count: favorites }] = await Promise.all([
-              supabase.from("deal_interests").select("id", { count: "exact", head: true }).eq("deal_id", d.id).eq("is_deleted", false).eq("is_demo", false),
-              supabase.from("deposits").select("id", { count: "exact", head: true }).eq("deal_id", d.id).eq("status", "paid").eq("is_deleted", false),
-              supabase.from("favorites").select("id", { count: "exact", head: true }).eq("deal_id", d.id),
-            ]);
-            cMap[d.id] = { interests: interests ?? 0, paid: paid ?? 0, favorites: favorites ?? 0 };
-          }));
-          if (!cancelled) setCounts(cMap);
-
-          // Action center metrics
-          const now = new Date();
-          const sevenDaysFromNow = new Date(now.getTime() + 7 * 86400000);
-          const ending = list.filter((d) => {
-            if (!d.ends_at) return false;
-            const e = new Date(d.ends_at);
-            return e > now && e <= sevenDaysFromNow;
-          }).length;
-          if (!cancelled) setEndingSoonOffers(ending);
-          if (!cancelled) setPendingOffers(list.filter((d) => d.status === "pending" || d.status === "draft").length);
-
-          // Direct inquiries exist independently of published deals.
-          const { count: directInquiries, error: inquiryError } = await directInquiryRequest;
-          if (inquiryError) throw inquiryError;
-          if (!cancelled) setUnrespondedLeads(directInquiries ?? 0);
-          if (dealIds.length > 0) {
-            // Pending leads (new + unanswered)
-            const { count: pending, error: pendingError } = await pendingRequest!;
-            if (pendingError) throw pendingError;
-            if (!cancelled) {
-              setPendingLeads(pending ?? 0);
-            }
-
-            // Week activity + stats
-            const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
-            const [{ data: leadRows7 }, { data: favRows7 }, { data: paidRows7 }] = await Promise.all([
-              supabase.from("deal_interests")
-                .select("id,deal_id,created_at,full_name")
-                .in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false)
-                .gte("created_at", sevenDaysAgo.toISOString())
-                .order("created_at", { ascending: false }),
-              supabase.from("favorites")
-                .select("id,deal_id,created_at")
-                .in("deal_id", dealIds)
-                .gte("created_at", sevenDaysAgo.toISOString())
-                .order("created_at", { ascending: false }),
-              supabase.from("deposits")
-                .select("id,deal_id,created_at,amount")
-                .in("deal_id", dealIds).eq("status", "paid").eq("is_deleted", false)
-                .gte("created_at", sevenDaysAgo.toISOString())
-                .order("created_at", { ascending: false }),
-            ]);
-
-            const leads = leadRows7 ?? [];
-            const favs = favRows7 ?? [];
-            const paids = paidRows7 ?? [];
-
-            const titleMap = new Map(list.map(d => [d.id, d.title]));
-            const items: ActivityItem[] = [];
-            leads.slice(0, 4).forEach((r) => items.push({
-              id: `l-${r.id}`, type: "lead",
-              title: `ליד חדש: ${r.full_name ?? "דייר"}`,
-              subtitle: titleMap.get(r.deal_id) ?? "הצעה",
-              at: r.created_at as string,
-            }));
-            paids.slice(0, 3).forEach((r) => items.push({
-              id: `p-${r.id}`, type: "paid",
-              title: "מימוש חדש",
-              subtitle: titleMap.get(r.deal_id) ?? "הצעה",
-              at: r.created_at as string,
-            }));
-            favs.slice(0, 3).forEach((r) => items.push({
-              id: `f-${r.id}`, type: "favorite",
-              title: "הצעה נשמרה למועדפים",
-              subtitle: titleMap.get(r.deal_id) ?? "הצעה",
-              at: r.created_at as string,
-            }));
-            items.sort((a, b) => +new Date(b.at) - +new Date(a.at));
-            if (!cancelled) setActivity(items.slice(0, 6));
-
-            // Week aggregates
-            const weekRevenue = paids.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const weekFavs = favs.length;
-            const weekLeads = leads.length;
-            const weekPaid = paids.length;
-            if (!cancelled) setWeekStats({ leads: weekLeads, favs: weekFavs, paid: weekPaid, revenue: weekRevenue });
-
-            // Customer savings (total discount across all paid deposits)
-            const savings = paids.reduce((s, r) => {
-              const d = list.find((x) => x.id === r.deal_id);
-              if (!d) return s;
-              const original = Number(d.original_price ?? 0);
-              const final = priceFor(d);
-              return s + Math.max(0, original - final);
-            }, 0);
-            if (!cancelled) setCustomerSavings(savings);
-          }
-        }
-      } catch (e) {
-        console.error("[SupplierDashboard] load error", e);
-        if (!cancelled) setError(getFriendlyLoadError(e, "שגיאה בטעינת פרופיל הספק"));
-      } finally {
-        if (!cancelled) setLoading(false);
-        window.clearTimeout(safety);
-      }
-    })();
-
-    return () => { cancelled = true; window.clearTimeout(safety); };
-  }, [navigate, reloadKey, user?.id]);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
+    const timer = window.setTimeout(() => {
+      void import("./SupplierLeads").then(({ supplierLeadsOptions }) => {
+        if (!cancelled) return qc.prefetchQuery(supplierLeadsOptions(user.id, user.email ?? ""));
+      }).catch(() => {});
+    }, 600);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [showcase, user?.id, user?.email, dbSupplier?.id, dbSupplier?.approval_status, qc]);
 
   const topDeal = useMemo(() => {
     const active = myDeals.filter(d => d.status === "active");
@@ -327,7 +312,7 @@ export default function SupplierDashboard() {
             <div className="gb-sh-greeting"><div><h1>{tr("שלום,")} <bdi>{firstName}</bdi></h1></div></div>
             {error ? (
               <ErrorState title={tr("שגיאה בטעינה")} description={tr(error)}
-                onRetry={() => { setError(null); setLoading(true); setReloadKey(k => k + 1); }} />
+                onRetry={() => { void result.refetch(); }} />
             ) : (
               <div role="status" aria-busy="true" aria-label={tr("טוען את המסך שלך...")} className="space-y-4">
                 <div className="gb-sh-action min-h-[150px] p-5 motion-safe:animate-pulse">
@@ -406,6 +391,7 @@ export default function SupplierDashboard() {
             )}
           </div>
 
+          {result.isError && data && !showcase && <p role="status" className="text-sm text-muted-foreground">{tr("לא הצלחנו לעדכן את הנתונים")} · <button className="underline" onClick={() => void result.refetch()}>{tr("נסו שוב")}</button></p>}
           <div className="gb-sh-layout">
             <div className="gb-sh-main">
               {actionTotal > 0 ? (
