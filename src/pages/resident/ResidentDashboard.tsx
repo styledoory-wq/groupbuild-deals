@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import {
   MapPin, Sparkles, Users, Search,
   PencilRuler, Hammer, Plug, ShieldCheck, Palette, ChefHat, Trees, KeyRound, Calculator,
-  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText, Folder, Inbox, PiggyBank, Database,
+  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText, Folder, Inbox, PiggyBank, Database, MoreHorizontal,
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SupportButton } from "@/components/SupportButton";
@@ -24,7 +24,8 @@ import { fetchDealJoinerCounts } from "@/lib/dealCounts";
 import { type StageId } from "@/lib/designSystem";
 import { getJourney, type JourneyId, VALID_JOURNEY_IDS } from "@/lib/journeys";
 import { QuoteRequestSheet } from "@/components/committee/QuoteRequestSheet";
-import { HelpButton } from "@/components/OnboardingFlow";
+import { OnboardingFlow, shouldShowOnboarding } from "@/components/OnboardingFlow";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { PROJECT_ARTWORK } from "@/lib/catalogArtwork";
 import { InviteSupplierCard } from "@/components/resident/InviteSupplierCard";
@@ -415,6 +416,7 @@ export default function ResidentDashboard() {
               </button>
               <SupportButton />
               <ProfileAvatar fallbackName={fullName || user?.name} />
+              <ResidentQuickMenu />
             </div>
           </div>
         </header>
@@ -520,12 +522,6 @@ export default function ResidentDashboard() {
         </div>
 
         {showInviteCard && <InviteSupplierCard className="gb-dash-referral" rewardAmount={inviteRewardAmount} onInvite={() => setInviteOpen(true)} />}
-        <section className="gb-dash-more-links px-4 mt-3 flex gap-2 flex-wrap" aria-label={tr("קיצורי דרך נוספים")}>
-          <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/search")}><Search size={17} /> {tr("חיפוש")}</button>
-          <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/favorites")}><Heart size={17} /> {tr("מועדפים")}</button>
-          <button className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]" onClick={() => navigate("/resident/my-vouchers")}><Ticket size={17} /> שוברים</button>
-          <HelpButton role="resident" inline />
-        </section>
 
 
         {/* === Committee management — only for approved committee reps === */}
@@ -619,6 +615,40 @@ export default function ResidentDashboard() {
 }
 
 /* ============ Sub-components ============ */
+
+/** Secondary actions are grouped in the header; the guide remains mounted even when the menu closes. */
+export function ResidentQuickMenu() {
+  const navigate = useNavigate();
+  const { t: tr, dir, language } = useLocale();
+  const [guideOpen, setGuideOpen] = useState(false);
+  useEffect(() => {
+    if (!shouldShowOnboarding("resident")) return;
+    const timeout = window.setTimeout(() => setGuideOpen(true), 600);
+    return () => window.clearTimeout(timeout);
+  }, []);
+  const voucherLabel = language === "en" ? "Vouchers" : language === "ar" ? "قسائم" : "שוברים";
+  const guideLabel = language === "en" ? "User guide" : language === "ar" ? "دليل الاستخدام" : "מדריך שימוש";
+  return (
+    <>
+      <DropdownMenu dir={dir} modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className="gb-dash-more-trigger inline-flex items-center justify-center shrink-0" aria-label={tr("קיצורי דרך נוספים")}>
+            <MoreHorizontal size={23} aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="bottom" align="end" sideOffset={7} collisionPadding={12} dir={dir} className="gb-dash-shortcut-menu">
+          <DropdownMenuItem onSelect={() => navigate("/resident/search")}><Search size={19} aria-hidden="true" />{tr("חיפוש")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => navigate("/resident/favorites")}><Heart size={19} aria-hidden="true" />{tr("מועדפים")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => navigate("/resident/my-vouchers")}><Ticket size={19} aria-hidden="true" />{voucherLabel}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setGuideOpen(true)}><HelpCircle size={19} aria-hidden="true" />{guideLabel}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <OnboardingFlow role="resident" open={guideOpen} onClose={() => setGuideOpen(false)} />
+    </>
+  );
+}
+
+
 
 export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }: { greeting?: React.ReactNode; p: ProjectSummary; onOpen: () => void; onRetry: () => void; state?: "ready" | "loading" | "error" }) {
   const { t: tr, language } = useLocale();

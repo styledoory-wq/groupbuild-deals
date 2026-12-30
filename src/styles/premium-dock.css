@@ -97,3 +97,31 @@
 }
 
 .keyboard-open .gb-dock { transform: translate(-50%, 120%); pointer-events: none; }
+
+/* Resident navigation stays attached to the actual viewport, including the iOS home-indicator area. */
+@media (max-width: 1023.98px) {
+  .gb-reference-app[data-workspace="resident"] .gb-dock,
+  .gb-resident-dashboard .gb-dock {
+    position:fixed;
+    inset: auto 0 0;
+    width:100%;
+    max-width:none;
+    height:calc(62px + env(safe-area-inset-bottom, 0px));
+    padding:4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
+    transform:none;
+    background:#fcf7ef;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    border:0;
+    border-top:1px solid #e8e0d5;
+    border-radius:0;
+    box-shadow:0 -2px 5px #493c240b;
+    z-index:90;
+  }
+  .gb-reference-app[data-workspace="resident"] .gb-dock-item {height:47px;border-radius:9px;color:#183329;gap:1px;min-width:0}
+  .gb-reference-app[data-workspace="resident"] .gb-dock-item.is-active {background:#0b412c;color:#fff;border:0;box-shadow:none}
+  .gb-reference-app[data-workspace="resident"] .gb-dock-item>span:last-child {white-space:nowrap;font-size:clamp(9px,2.6vw,12px)}
+  .gb-reference-app[data-workspace="resident"] .gb-dock-item svg {width:19px;height:19px}
+  .keyboard-open .gb-reference-app[data-workspace="resident"] .gb-dock,
+  .keyboard-open .gb-resident-dashboard .gb-dock {visibility:hidden;pointer-events:none}
+}
