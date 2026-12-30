@@ -16,7 +16,10 @@ describe('catalog service navigation', () => {
     expect(img.getAttribute('srcset')).toContain('missing-320.webp');
     fireEvent.error(img);
     expect(img.getAttribute('srcset')).toBeNull();
+    expect(img.getAttribute('src')).toBe("/assets/catalog-realistic/missing.webp");
+    fireEvent.error(img);
     expect(img.getAttribute('src')).toBe(DEFAULT_CATALOG_ICON);
     expect(screen.getByText('3 קטגוריות')).toBeInTheDocument();
   });
 });
+

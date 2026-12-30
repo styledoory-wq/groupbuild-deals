@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { waitForEntryStyles } from "./entryStyles";
 
 function entryStyle() {
@@ -33,5 +33,17 @@ describe("entry styles", () => {
     const promise = waitForEntryStyles();
     link.dispatchEvent(new Event("error"));
     await expect(promise).rejects.toThrow("Entry stylesheet could not load");
+  });
+  it("bounds an entry stylesheet that never emits a load or error event", async () => {
+    vi.useFakeTimers();
+    try {
+      const link = entryStyle();
+      const assertion = expect(waitForEntryStyles(document, 100)).rejects.toThrow("Entry stylesheet could not load");
+      await vi.advanceTimersByTimeAsync(100);
+      await assertion;
+      expect(vi.getTimerCount()).toBe(0);
+      link.dispatchEvent(new Event("load"));
+      expect(link.media).toBe("print");
+    } finally { vi.useRealTimers(); }
   });
 });
