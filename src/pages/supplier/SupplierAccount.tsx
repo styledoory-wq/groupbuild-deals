@@ -1,7 +1,6 @@
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useQuery } from "@tanstack/react-query";
-import { withTimeout } from "@/lib/safeAsync";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft, Building2, CreditCard, Settings, Bell, LifeBuoy, LogOut,
@@ -12,8 +11,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { supplierIdentityOptions } from "@/lib/supplierIdentityQuery";
-import { loadSupplierCompletenessForUser } from "@/lib/supplierCompleteness";
+import { supplierIdentityOptions, supplierCompletenessOptions } from "@/lib/supplierIdentityQuery";
 import { SupplierPendingBanner, isSupplierLive } from "@/components/supplier/SupplierWorkspace";
 import { SUPPLIER } from "@/lib/supplierUi";
 
@@ -35,9 +33,8 @@ export default function SupplierAccount() {
     enabled: !!user?.id, refetchOnMount: true,
   });
   const details = useQuery({
-    queryKey: ["supplier-workspace", user?.id, "completeness"],
-    enabled: !!user?.id && !!identity.data?.id, retry: false, networkMode: "always", staleTime: 30000, refetchOnMount: "always",
-    queryFn: () => withTimeout(loadSupplierCompletenessForUser(user!.id), "טעינת פרופיל", 6000),
+    ...supplierCompletenessOptions(user?.id ?? ""),
+    enabled: !!user?.id && !!identity.data?.id, refetchOnMount: "always",
   });
   const approvalStatus = identity.data?.approval_status ?? null;
   const businessName = identity.data?.business_name ?? null;
