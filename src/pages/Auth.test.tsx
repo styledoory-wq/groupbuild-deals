@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import Auth from "./Auth";
 import { LandingPhotoHeader } from "@/components/marketing/LandingPhotoHeader";
@@ -18,16 +19,16 @@ afterEach(cleanup);
 
 function LocationProbe() { return <span data-testid="auth-location">{useLocation().search}</span>; }
 function showAuth(url: string, role: "resident" | "supplier" = "resident") {
-  return render(<HelmetProvider><MemoryRouter initialEntries={[url]}><Auth lockedRole={role}/><LocationProbe/></MemoryRouter></HelmetProvider>);
+  return render(<QueryClientProvider client={new QueryClient()}><HelmetProvider><MemoryRouter initialEntries={[url]}><Auth lockedRole={role}/><LocationProbe/></MemoryRouter></HelmetProvider></QueryClientProvider>);
 }
 
 describe("visible auth mode choice", () => {
   it("opens sign-in from the combined landing link and exposes sign-up above the form", () => {
     const intent = vi.fn();
-    render(<HelmetProvider><MemoryRouter initialEntries={["/residents"]}><Routes>
+    render(<QueryClientProvider client={new QueryClient()}><HelmetProvider><MemoryRouter initialEntries={["/residents"]}><Routes>
       <Route path="/residents" element={<LandingPhotoHeader signedIn={false} role="resident" onIntent={intent}/>}/>
       <Route path="/auth/resident" element={<Auth lockedRole="resident"/>}/>
-    </Routes></MemoryRouter></HelmetProvider>);
+    </Routes></MemoryRouter></HelmetProvider></QueryClientProvider>);
     fireEvent.click(screen.getByRole("link", { name: "הרשמה / התחברות" }));
     expect(intent).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "התחברות" })).toHaveAttribute("aria-pressed", "true");
