@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
@@ -45,6 +45,14 @@ describe("supplier network recovery", () => {
     expect(screen.queryByText("הכול מעודכן")).not.toBeInTheDocument();
     expect(screen.getByText("ביצועי השבוע")).toBeVisible();
     expect(client.getQueryState(["supplier-workspace","owner","dashboard"])?.status).toBe("pending");
+  });
+  it("does not hold dashboard metrics behind profile completeness", async () => {
+    resolveIdentity.mockResolvedValue(supplier);
+    readTable.mockResolvedValue({ data: [], count: 0, error: null });
+    const client = new QueryClient();
+    show(SupplierDashboard, client);
+    await waitFor(() => expect(client.getQueryState(["supplier-workspace","owner","dashboard"])?.status).toBe("success"));
+    expect(client.getQueryState(["supplier-workspace","owner","completeness"])?.status).toBe("pending");
   });
   it("attempts a bounded request even when the browser reports offline instead of pausing forever", async () => {
     onlineManager.setOnline(false);
