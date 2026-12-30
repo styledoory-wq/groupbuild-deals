@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Plus, Briefcase, Pencil, Eye, Heart, Users, TrendingUp,
@@ -10,7 +10,10 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_SUPPLIER, SHOWCASE_SUPPLIER_DEALS, SHOWCASE_SUPPLIER_DEAL_COUNTS } from "@/lib/showcase";
-import { getCurrentSupplier } from "@/lib/supplierAuth";
+import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { useQuery } from "@tanstack/react-query";
+import { useApp } from "@/store/AppStore";
+import { withTimeout, getFriendlyLoadError } from "@/lib/safeAsync";
 import { describeOffer, type OfferTier, type OfferType } from "@/lib/offerPricing";
 import { DealActionsMenu } from "@/components/deals/DealActionsMenu";
 import { SmartImg } from "@/components/ui/SmartImg";
@@ -90,101 +93,61 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
+async function loadOffers(uid: string, email: string) {
+  const supplier = await resolveSupplierForUser(uid, email, "id, approval_status");
+  const counts: Record<string, number> = {};
+  const saves: Record<string, number> = {};
+  const base = { supplierId: supplier?.id ?? null, approvalStatus: supplier?.approval_status ?? null,
+    participantsByDeal: counts, savesByDeal: saves };
+  if (!supplier) return { ...base, deals: [] as DealRow[] };
+  const { data, error } = await supabase.from("deals")
+    .select("id, title, status, original_price, discounted_price, discount_percentage, base_price, offer_type, tiers, cover_image_url, target_participants, created_at")
+    .eq("supplier_id", supplier.id).eq("is_deleted", false).order("created_at", { ascending: false });
+  if (error) throw error;
+  const deals = (data ?? []) as unknown as DealRow[];
+  const ids = deals.map(d => d.id);
+  if (ids.length) {
+    const [interests, favs] = await Promise.all([
+      supabase.from("deal_interests").select("deal_id").in("deal_id", ids).eq("is_deleted", false).eq("is_demo", false),
+      supabase.from("favorites").select("deal_id").in("deal_id", ids),
+    ]);
+    if (interests.error) throw interests.error;
+    if (favs.error) throw favs.error;
+    (interests.data ?? []).forEach(row => { counts[row.deal_id] = (counts[row.deal_id] ?? 0) + 1; });
+    (favs.data ?? []).forEach(row => { saves[row.deal_id] = (saves[row.deal_id] ?? 0) + 1; });
+  }
+  return { ...base, deals };
+}
+
 // ---------- page ----------
 export default function SupplierOffers() {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [supplierId, setSupplierId] = useState<string | null>(null);
-  const [approvalStatus, setApprovalStatus] = useState<string | null>(null);
-  const [deals, setDeals] = useState<DealRow[]>([]);
-  const [participantsByDeal, setParticipantsByDeal] = useState<Record<string, number>>({});
-  const [savesByDeal, setSavesByDeal] = useState<Record<string, number>>({});
+  const { user } = useApp();
+  const showcase = isShowcase();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusKey>("all");
-
-  const loadDeals = useCallback(async (sid: string) => {
-    const { data, error: dErr } = await supabase
-      .from("deals")
-      .select("id, title, status, original_price, discounted_price, discount_percentage, base_price, offer_type, tiers, cover_image_url, target_participants, created_at")
-      .eq("supplier_id", sid)
-      .eq("is_deleted", false)
-      .order("created_at", { ascending: false });
-    if (dErr) throw dErr;
-    const rows = ((data ?? []) as unknown) as DealRow[];
-    setDeals(rows);
-
-    const ids = rows.map((r) => r.id);
-    if (ids.length > 0) {
-      const [{ data: interests }, { data: favs }] = await Promise.all([
-        supabase
-          .from("deal_interests")
-          .select("deal_id")
-          .in("deal_id", ids)
-          .eq("is_deleted", false)
-          .eq("is_demo", false),
-        supabase
-          .from("favorites")
-          .select("deal_id")
-          .in("deal_id", ids),
-      ]);
-      const counts: Record<string, number> = {};
-      (interests ?? []).forEach((row: { deal_id: string }) => {
-        counts[row.deal_id] = (counts[row.deal_id] ?? 0) + 1;
-      });
-      setParticipantsByDeal(counts);
-      const saves: Record<string, number> = {};
-      (favs ?? []).forEach((row: { deal_id: string }) => {
-        saves[row.deal_id] = (saves[row.deal_id] ?? 0) + 1;
-      });
-      setSavesByDeal(saves);
-    } else {
-      setParticipantsByDeal({});
-      setSavesByDeal({});
-    }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (isShowcase()) {
-      setSupplierId(SHOWCASE_SUPPLIER.id);
-      setApprovalStatus("approved");
-      setDeals(SHOWCASE_SUPPLIER_DEALS as unknown as DealRow[]);
-      setParticipantsByDeal(
-        Object.fromEntries(Object.entries(SHOWCASE_SUPPLIER_DEAL_COUNTS).map(([k, v]) => [k, v.interests])),
-      );
-      setSavesByDeal(
-        Object.fromEntries(Object.entries(SHOWCASE_SUPPLIER_DEAL_COUNTS).map(([k, v]) => [k, v.favorites])),
-      );
-      setLoading(false);
-      return;
-    }
-    (async () => {
-      try {
-        const { session, supplier } = await getCurrentSupplier<{ id: string; approval_status: string }>("id, approval_status");
-        if (!session) {
-          if (!cancelled) { setError("יש להתחבר כספק."); setLoading(false); }
-          return;
-        }
-        const sid = supplier?.id ?? null;
-        if (!cancelled) {
-          setSupplierId(sid);
-          setApprovalStatus(supplier?.approval_status ?? null);
-        }
-        if (!sid) { if (!cancelled) setLoading(false); return; }
-        await loadDeals(sid);
-      } catch (e) {
-        console.error("[SupplierOffers] load error", e);
-        if (!cancelled) setError(e instanceof Error ? e.message : "שגיאה בטעינה");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [loadDeals]);
-
-  const refresh = useCallback(() => {
-    if (supplierId) loadDeals(supplierId).catch((e) => console.error(e));
-  }, [supplierId, loadDeals]);
+  const result = useQuery({
+    queryKey: ["supplier-workspace", user?.id, "offers"],
+    enabled: !!user?.id && !showcase,
+    staleTime: 30000,
+    refetchOnMount: "always",
+    retry: false,
+    queryFn: () => withTimeout(loadOffers(user!.id, user!.email ?? ""), "טעינת הצעות", 12000),
+  });
+  const data = showcase ? {
+    supplierId: SHOWCASE_SUPPLIER.id, approvalStatus: "approved",
+    deals: SHOWCASE_SUPPLIER_DEALS as unknown as DealRow[],
+    participantsByDeal: Object.fromEntries(Object.entries(SHOWCASE_SUPPLIER_DEAL_COUNTS).map(([k, v]) => [k, v.interests])),
+    savesByDeal: Object.fromEntries(Object.entries(SHOWCASE_SUPPLIER_DEAL_COUNTS).map(([k, v]) => [k, v.favorites])),
+  } : result.data;
+  const loading = !showcase && !!user?.id && result.isPending;
+  const error = !showcase && !data && (result.error || !user?.id)
+    ? getFriendlyLoadError(result.error ?? new Error("יש להתחבר כספק.")) : null;
+  const supplierId = data?.supplierId ?? null;
+  const approvalStatus = data?.approvalStatus ?? null;
+  const deals = data?.deals ?? [];
+  const participantsByDeal = data?.participantsByDeal ?? {};
+  const savesByDeal = data?.savesByDeal ?? {};
+  const refresh = () => { if (!showcase && user?.id) void result.refetch(); };
 
   const unitPriceForDeal = (d: DealRow): number => {
     if (d.discounted_price && d.discounted_price > 0) return Number(d.discounted_price);
@@ -235,7 +198,8 @@ export default function SupplierOffers() {
       {/* CTA */}
       <div className="px-5 -mt-3 relative z-10 space-y-3">
         <SupplierPendingBanner status={approvalStatus} />
-        {!isSupplierLocked(approvalStatus) && (
+        {result.isError && data && <button className="text-sm text-muted-foreground" onClick={refresh}>מוצגים נתונים אחרונים — נסו לעדכן</button>}
+        {supplierId && !isSupplierLocked(approvalStatus) && (
           <Link to="/supplier/offers/new">
             <Button className={"w-full " + SUPPLIER.btnPrimary}>
               <Plus className="h-4 w-4 ml-1.5" /> הצעה חדשה
