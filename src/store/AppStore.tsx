@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { AppNotification, Category, Project, Role, User } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 import { withTimeout } from "@/lib/safeAsync";
+import { preloadRoute } from "@/lib/routePreload";
 import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { isAdminEmail, setAdminSession } from "@/lib/auth";
 
@@ -175,6 +176,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     let receivedAuthEvent = false;
+    // Download only the current screen's public code while the session is verified.
+    // No workspace data is fetched before authentication.
+    if (/^\/supplier(?:\/(?:leads|offers|revenue|account))?\/?$/.test(window.location.pathname)) {
+      void preloadRoute(window.location.pathname.replace(/\/$/, ""));
+    }
 
     const hydrate = async (uid: string, email: string) => {
       if (hydratingUserRef.current === uid) return;
@@ -183,7 +189,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setIdentityError(false);
       try {
         const supplierTab = /^\/supplier(?:\/(?:leads|offers|revenue|account))?\/?$/.test(window.location.pathname);
-        const knownSupplier = supplierTab;
+        const knownSupplier = supplierTab || /^\/auth\/supplier\/?$/.test(window.location.pathname);
         const supplierRequest = knownSupplier
           ? getWorkspaceSupplier(qc, uid, email).then(data => ({ data, error: null }))
           : withTimeout(supabase.from("suppliers").select("id").eq("user_id", uid).maybeSingle(), "טעינת ספק", 4500);
