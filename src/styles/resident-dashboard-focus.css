@@ -105,11 +105,6 @@
 .gb-resident-dashboard .gb-dash-referral p {font-size:10px;color:#304f39;margin:1px 0 0}
 .gb-resident-dashboard .gb-dash-referral>div>div:last-child>p {grid-column:1;margin:0;font-size:9px}
 .gb-resident-dashboard .gb-dash-referral button {grid-column:2;grid-row:1 / 3;width:auto;min-width:77px;height:38px;border-radius:8px;padding:0 7px;background:#0e4931;font-size:10px;white-space:normal}
-.gb-resident-dashboard .gb-dash-more-links {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:10px var(--dash-gutter) 0;padding:3px 0;background:#fffaf3;border:1px solid #eee8dc;box-shadow:var(--dash-shadow);border-radius:9px}
-.gb-resident-dashboard .gb-dash-more-links>button {font-size:11px;justify-content:center;gap:3px;min-height:34px;padding:3px;color:#173d2c;white-space:normal}
-.gb-resident-dashboard .gb-dash-more-links>button+button {border-inline-start:1px solid var(--dash-gold)}
-.gb-resident-dashboard .gb-dash-more-links svg {width:15px;height:15px;flex:none}
-.gb-resident-dashboard .gb-dock {bottom:env(safe-area-inset-bottom);width:100%;max-width:100%;height:62px;background:#fcf7ef;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-top:1px solid #e8e0d5;border-radius:0;box-shadow:0 -2px 5px #493c240b;padding:4px 10px}
 .gb-resident-dashboard .gb-dock-item {height:47px;border-radius:9px;color:#183329;gap:1px;min-width:0}
 .gb-resident-dashboard .gb-dock-item.is-active {background:#0b412c;color:white;border:0;box-shadow:none}
 .gb-resident-dashboard .gb-dock-item>span:last-child {white-space:nowrap;font-size:clamp(9px,2.6vw,12px)}
@@ -128,7 +123,6 @@
   .gb-resident-dashboard .gb-dash-budget-ring {height:94px;width:94px}
   .gb-resident-dashboard .gb-dash-budget-ring b {height:72px;width:72px;font-size:19px}
   .gb-resident-dashboard .gb-dash-feed-single .gb-dash-deal {max-width:600px}
-  .gb-resident-dashboard .gb-dock {display:none}
 }
 @media(max-width:360px) {
   .gb-resident-dashboard {--dash-gutter:9px}
@@ -141,3 +135,20 @@
 
 .gb-resident-dashboard .gb-project-card {background:var(--dash-paper);border:1px solid #e4dfd5;box-shadow:var(--dash-shadow);border-radius:13px}
 .gb-resident-dashboard .gb-project-title {font-size:17px;font-weight:800;color:var(--text-primary)}
+
+/* Compact, accessible header menu; the Radix popup is portaled outside the page. */
+.gb-resident-dashboard .gb-dash-topbar > div:last-child > .gb-dash-more-trigger {
+  width:38px;height:44px;min-height:44px;border-radius:10px;color:#123d2e;
+}
+.gb-resident-dashboard .gb-dash-more-trigger[data-state=open] {background:#e4e8d8!important}
+.gb-dash-shortcut-menu {z-index:110;min-width:190px;max-width:calc(100vw - 24px);padding:5px;background:#fffaf3;color:#123d2e;border:1px solid #e5dfd0;border-radius:13px;box-shadow:0 8px 25px #163d2520}
+.gb-dash-shortcut-menu [role=menuitem] {display:flex;gap:10px;min-height:44px;padding:8px 12px;font-size:14px;font-weight:600;border-radius:8px;text-align:start;cursor:pointer}
+.gb-dash-shortcut-menu [role=menuitem][data-highlighted] {background:#e4e8d8;color:#123d2e}
+.gb-dash-shortcut-menu svg {flex:none;color:#16543b}
+@media(max-width:380px) {
+  .gb-resident-dashboard .gb-dash-topbar {padding-inline:9px;gap:4px}
+  .gb-resident-dashboard .gb-dash-topbar > div:first-child {font-size:16px;gap:3px}
+  .gb-resident-dashboard .gb-dash-topbar > div:first-child img {width:29px;height:29px}
+  .gb-resident-dashboard .gb-dash-topbar > div:last-child {gap:0}
+  .gb-resident-dashboard .gb-dash-topbar > div:last-child > :is(button,a) {width:34px}
+}
