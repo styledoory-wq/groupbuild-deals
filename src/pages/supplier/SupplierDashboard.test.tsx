@@ -5,6 +5,7 @@ import { Home, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { LocaleProvider, LANGUAGE_KEY } from "@/lib/i18n/LocaleProvider";
 import { PremiumFloatingNav } from "@/components/premium/PremiumFloatingNav";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SupplierDashboard from "./SupplierDashboard";
 
 vi.mock("@/lib/showcase", async (importOriginal) => ({
@@ -20,10 +21,10 @@ afterEach(() => { cleanup(); localStorage.removeItem(LANGUAGE_KEY); });
 function LocationProbe() { return <output data-testid="pathname">{useLocation().pathname}</output>; }
 function showDashboard(language: "he" | "en" | "ar" = "he") {
   localStorage.setItem(LANGUAGE_KEY, language);
-  return render(<LocaleProvider><MemoryRouter initialEntries={["/supplier"]}><Routes>
+  return render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><LocaleProvider><MemoryRouter initialEntries={["/supplier"]}><Routes>
     <Route path="/supplier" element={<SupplierDashboard/>}/>
     <Route path="*" element={<LocationProbe/>}/>
-  </Routes></MemoryRouter></LocaleProvider>);
+  </Routes></MemoryRouter></LocaleProvider></QueryClientProvider>);
 }
 
 describe("approved supplier dashboard", () => {
