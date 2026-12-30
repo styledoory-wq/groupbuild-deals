@@ -147,3 +147,15 @@ describe("project cover editor", () => {
     cleanup();
   });
 });
+
+it("keeps the Hebrew project dock label compact and accessible", () => {
+  render(<MemoryRouter initialEntries={["/resident/project-management"]}>
+    <PremiumFloatingNav residentDock items={[{to:"/resident/project-management",label:"הפרויקט שלי",icon:Home}]} />
+  </MemoryRouter>);
+  const link = screen.getByRole("link", {name:"הפרויקט שלי"});
+  expect(link).toHaveAttribute("aria-current", "page");
+  const label = link.querySelector(".gb-dock-label--he-project");
+  expect(label?.textContent).toBe("הפרויקט שלי");
+  expect(label?.children).toHaveLength(2);
+  cleanup();
+});
