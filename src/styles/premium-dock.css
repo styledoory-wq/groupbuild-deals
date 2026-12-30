@@ -100,7 +100,7 @@
 
 /* Resident navigation stays attached to the actual viewport, including the iOS home-indicator area. */
 @media (max-width: 1023.98px) {
-  .gb-dock.gb-dock--resident,
+  .gb-dock:is(.gb-dock--resident,.gb-dock--supplier),
   .gb-reference-app[data-workspace="resident"] .gb-dock,
   .gb-resident-dashboard .gb-dock {
     position:fixed;
@@ -123,9 +123,9 @@
     box-shadow:0 -2px 5px #493c240b;
     z-index:90;
   }
-  .gb-dock--resident .gb-dock-item, .gb-reference-app[data-workspace="resident"] .gb-dock-item {height:47px;border-radius:9px;color:#183329;gap:1px;min-width:0}
-  .gb-dock--resident .gb-dock-item.is-active, .gb-reference-app[data-workspace="resident"] .gb-dock-item.is-active {background:#0b412c;color:#fff;border:0;box-shadow:none}
-  .gb-dock--resident .gb-dock-item>span:last-child, .gb-reference-app[data-workspace="resident"] .gb-dock-item>span:last-child {
+  :is(.gb-dock--resident,.gb-dock--supplier) .gb-dock-item, .gb-reference-app[data-workspace="resident"] .gb-dock-item {height:47px;border-radius:9px;color:#183329;gap:1px;min-width:0}
+  :is(.gb-dock--resident,.gb-dock--supplier) .gb-dock-item.is-active, .gb-reference-app[data-workspace="resident"] .gb-dock-item.is-active {background:#0b412c;color:#fff;border:0;box-shadow:none}
+  :is(.gb-dock--resident,.gb-dock--supplier) .gb-dock-item>span:last-child, .gb-reference-app[data-workspace="resident"] .gb-dock-item>span:last-child {
     white-space:nowrap;font-size:clamp(9px,2.6vw,12px);
     text-align:center;letter-spacing:normal;word-spacing:normal;font-feature-settings:normal;
     -webkit-text-size-adjust:100%;text-size-adjust:100%;
@@ -134,8 +134,8 @@
     display:inline-flex;align-items:center;justify-content:center;gap:3px;
     direction:rtl;white-space:nowrap;max-width:100%;font-size:clamp(9px,2.5vw,12px);
   }
-  .gb-dock--resident .gb-dock-item svg, .gb-reference-app[data-workspace="resident"] .gb-dock-item svg {width:19px;height:19px}
-  .keyboard-open .gb-dock.gb-dock--resident,
+  :is(.gb-dock--resident,.gb-dock--supplier) .gb-dock-item svg, .gb-reference-app[data-workspace="resident"] .gb-dock-item svg {width:19px;height:19px}
+  .keyboard-open .gb-dock:is(.gb-dock--resident,.gb-dock--supplier),
   .keyboard-open .gb-reference-app[data-workspace="resident"] .gb-dock,
   .keyboard-open .gb-resident-dashboard .gb-dock {visibility:hidden;pointer-events:none}
 }
