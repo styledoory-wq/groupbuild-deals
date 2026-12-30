@@ -6,9 +6,9 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { LoadingState, ErrorState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { SupplierPendingBanner, isSupplierLocked } from "@/components/supplier/SupplierWorkspace";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useApp } from "@/store/AppStore";
 import { withTimeout, getFriendlyLoadError } from "@/lib/safeAsync";
 import { SUPPLIER } from "@/lib/supplierUi";
@@ -44,8 +44,8 @@ function timeAgo(iso: string): string {
 const empty = { transactions: [] as Tx[], monthly: Array(6).fill(0) as number[],
   totals: { revenue: 0, redemptions: 0, pending: 0 }, approvalStatus: null as string | null, hasDeals: false };
 
-async function loadRevenue(uid: string, email: string) {
-  const sup = await resolveSupplierForUser(uid, email, "id, approval_status");
+async function loadRevenue(uid: string, email: string, client: QueryClient) {
+  const sup = await getWorkspaceSupplier(client, uid, email);
   if (!sup) throw new Error("לא נמצא פרופיל ספק לחשבון.");
   const { data: dealsData, error: dealsError } = await supabase
     .from("deals")
@@ -131,10 +131,11 @@ async function loadRevenue(uid: string, email: string) {
 export default function SupplierRevenue() {
   const navigate = useNavigate();
   const { user } = useApp();
+  const client = useQueryClient();
   const result = useQuery({
     queryKey: ["supplier-workspace", user?.id, "revenue"],
-    enabled: !!user?.id, retry: false, staleTime: 30000, refetchOnMount: "always",
-    queryFn: () => withTimeout(loadRevenue(user!.id, user!.email ?? ""), "טעינת הכנסות", 12000),
+    enabled: !!user?.id, retry: false, networkMode: "always", staleTime: 30000, refetchOnMount: "always",
+    queryFn: () => withTimeout(loadRevenue(user!.id, user!.email ?? "", client), "טעינת הכנסות", 12000),
   });
   const loading = !!user?.id && result.isPending;
   const error = !result.data && (result.error || !user?.id);
