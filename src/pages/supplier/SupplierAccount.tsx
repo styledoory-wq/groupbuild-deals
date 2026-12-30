@@ -1,6 +1,7 @@
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { withTimeout } from "@/lib/safeAsync";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft, Building2, CreditCard, Settings, Bell, LifeBuoy, LogOut,
@@ -12,7 +13,7 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { resolveSupplierForUser } from "@/lib/supplierAuth";
-import { loadSupplierCompletenessForUser, type SupplierCompleteness } from "@/lib/supplierCompleteness";
+import { loadSupplierCompletenessForUser } from "@/lib/supplierCompleteness";
 import { SupplierPendingBanner, isSupplierLive } from "@/components/supplier/SupplierWorkspace";
 import { SUPPLIER } from "@/lib/supplierUi";
 
@@ -29,32 +30,19 @@ export default function SupplierAccount() {
   const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
   const { user, logout } = useApp();
-  const [approvalStatus, setApprovalStatus] = useState<string | null>(null);
-  const [businessName, setBusinessName] = useState<string | null>(null);
-  const [completeness, setCompleteness] = useState<SupplierCompleteness | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data: session } = await supabase.auth.getSession();
-        const uid = session.session?.user?.id;
-        const email = session.session?.user?.email ?? "";
-        if (!uid) return;
-        const sup = await resolveSupplierForUser<{ id: string; business_name: string; approval_status: string }>(
-          uid, email, "id, business_name, approval_status",
-        );
-        if (cancelled || !sup) return;
-        setApprovalStatus(sup.approval_status);
-        setBusinessName(sup.business_name);
-        try {
-          const { completeness: comp } = await loadSupplierCompletenessForUser(uid);
-          if (!cancelled) setCompleteness(comp);
-        } catch { /* ignore */ }
-      } catch { /* ignore */ }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const identity = useQuery({
+    queryKey: ["supplier-workspace", user?.id, "account"],
+    enabled: !!user?.id, retry: false, staleTime: 30000, refetchOnMount: "always",
+    queryFn: () => withTimeout(resolveSupplierForUser(user!.id, user!.email, "id, business_name, approval_status"), "טעינת חשבון", 10000),
+  });
+  const details = useQuery({
+    queryKey: ["supplier-workspace", user?.id, "completeness"],
+    enabled: !!user?.id && !!identity.data?.id, retry: false, staleTime: 30000, refetchOnMount: "always",
+    queryFn: () => withTimeout(loadSupplierCompletenessForUser(user!.id), "טעינת פרופיל", 6000),
+  });
+  const approvalStatus = identity.data?.approval_status ?? null;
+  const businessName = identity.data?.business_name ?? null;
+  const completeness = details.data?.completeness ?? null;
 
   const handleLogout = async () => {
     try { await supabase.auth.signOut(); } catch { /* ignore */ }
@@ -99,7 +87,7 @@ export default function SupplierAccount() {
                 <div className="font-bold text-[16px] text-foreground truncate">{displayName === "החשבון שלי" ? tr(displayName) : displayName}</div>
                 <div className="text-[12px] text-muted-foreground truncate mt-0.5">{user?.email ?? tr("ספק")}</div>
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
-                  <span
+                  {approvalStatus && <span
                     className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full ${
                       live
                         ? "bg-[#EAE5DC] text-[#31594B]"
@@ -110,7 +98,8 @@ export default function SupplierAccount() {
                   >
                     {live ? <ShieldCheck className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
                     {live ? tr("מאושר") : approvalStatus === "rejected" ? tr("נדחה") : tr("ממתין לאישור")}
-                  </span>
+                  </span>}
+                  {identity.isError && !identity.data && <button onClick={() => void identity.refetch()} className="text-xs text-destructive">{tr("טעינת החשבון נכשלה — נסה שוב")}</button>}
                   {percent != null && (
                     <span className="text-[11px] font-semibold text-muted-foreground">
                       {tr("פרופיל")} {percent}%
