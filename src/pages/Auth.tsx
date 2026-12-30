@@ -19,8 +19,9 @@ import { toast } from "sonner";
 import type { Role } from "@/types";
 import { getFriendlyLoadError, withTimeout } from "@/lib/safeAsync";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
-import { resolveSupplierForUser } from "@/lib/supplierAuth";
-import { loadSupplierCompletenessForUser } from "@/lib/supplierCompleteness";
+import { useQueryClient } from "@tanstack/react-query";
+import { getWorkspaceSupplier, supplierCompletenessOptions } from "@/lib/supplierIdentityQuery";
+import { preloadRoute } from "@/lib/routePreload";
 import { translateAuthError } from "@/lib/authErrors";
 import { Seo } from "@/components/seo/Seo";
 import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
@@ -38,6 +39,8 @@ type Mode = "signin" | "signup";
 export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin"> } = {}) {
   const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const routing = useRef<{ uid: string; promise: Promise<void> } | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const { setUser, projects } = useApp();
   // Native builds hard-lock the role so the auth screen can never expose the other flow.
@@ -91,25 +94,37 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
 
   // If already logged in → redirect by role
   useEffect(() => {
+    let active = true;
     withTimeout(supabase.auth.getSession(), "בדיקת התחברות").then(async ({ data: { session } }) => {
-      if (!session) return;
+      if (!active || !session) return;
       await routeForUser(session.user.id, session.user.email ?? "");
     }).catch((error) => setAuthError(getFriendlyLoadError(error, "לא הצלחנו לבדוק את מצב ההתחברות.")));
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) {
+      if (active && session) {
         // Defer to avoid recursion
         setTimeout(() => {
+          if (!active) return;
           routeForUser(session.user.id, session.user.email ?? "")
             .catch((error) => setAuthError(getFriendlyLoadError(error, "לא הצלחנו לטעון את החשבון.")));
         }, 0);
       }
     });
-    return () => sub.subscription.unsubscribe();
+    return () => { active = false; sub.subscription.unsubscribe(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const routeForUser = async (userId: string, userEmail: string) => {
+  const routeForUser = (userId: string, userEmail: string) => {
+    if (routing.current?.uid === userId) return routing.current.promise;
+    const promise = performRouteForUser(userId, userEmail).finally(() => {
+      if (routing.current?.promise === promise) routing.current = null;
+    });
+    routing.current = { uid: userId, promise };
+    return promise;
+  };
+
+  const performRouteForUser = async (userId: string, userEmail: string) => {
+    if (effectiveLockedRole === "supplier") void preloadRoute("/supplier");
     void requestPendingWelcome(userId, userEmail);
     // Load profile + roles + supplier record in parallel.
     // user_roles is the source of truth for role; profile.user_type is fallback only.
@@ -117,7 +132,7 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
     const [{ data: profile, error: profileError }, { data: roles, error: rolesError }, supplierRow] = await Promise.all([
       withTimeout(supabase.from("profiles").select("*").eq("id", userId).maybeSingle(), "טעינת פרופיל"),
       withTimeout(supabase.from("user_roles").select("role").eq("user_id", userId), "טעינת הרשאות"),
-      withTimeout(resolveSupplierForUser(userId, userEmail, "id"), "טעינת ספק"),
+      getWorkspaceSupplier(qc, userId, userEmail),
     ]);
     if (profileError || rolesError) throw profileError ?? rolesError;
 
@@ -205,7 +220,8 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
     if (resolvedRole === "supplier") {
       // Gate: force onboarding until profile is complete
       try {
-        const { completeness } = await loadSupplierCompletenessForUser(userId);
+        void preloadRoute("/supplier");
+        const { completeness } = await qc.fetchQuery(supplierCompletenessOptions(userId));
         if (!completeness.complete) {
           navigate("/supplier/onboarding");
           return;
