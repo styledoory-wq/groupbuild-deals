@@ -1,7 +1,7 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "@/styles/resident-refinement.css";
 import "@/styles/resident-project-architectural.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -1274,12 +1274,7 @@ export function EditInfoModal({
                 />
               </Field>
               <Field label={tr("תאריך יעד")}>
-                <input
-                  type="date"
-                  value={form.targetDate}
-                  onChange={(e) => set("targetDate", e.target.value)}
-                  className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A]"
-                />
+                <ProjectDateInput value={form.targetDate} onChange={(v) => set("targetDate", v)} />
               </Field>
 
               {needsArea && (
@@ -1506,7 +1501,7 @@ export function EditInfoModal({
 
 /* ===================== Schedule Modal ===================== */
 
-function ScheduleModal({
+export function ScheduleModal({
   schedule, stages, onClose, onSave,
 }: {
   schedule: Record<string, ScheduleItem>;
@@ -1523,11 +1518,16 @@ function ScheduleModal({
     return next;
   });
 
+  const initialForm = useRef(form);
+  const closeSchedule = () => {
+    if (JSON.stringify(form) === JSON.stringify(initialForm.current) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose();
+  };
   const set = (key: string, field: keyof ScheduleItem, v: string) =>
     setForm((p) => ({ ...p, [key]: { ...p[key], [field]: v } }));
 
   return (
-    <ModalShell title={tr("לוח זמנים — שלבי הפרויקט")} onClose={() => { if (JSON.stringify(form) === JSON.stringify(schedule) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); }}>
+    <ModalShell title={tr("לוח זמנים — שלבי הפרויקט")} onClose={closeSchedule}
+      footer={<ModalActions onCancel={closeSchedule} onSave={() => onSave(form)} />}>
       <div className="space-y-3">
         {stages.map((s) => (
           <div key={s.key} className="bg-[#FAFAF7] rounded-2xl p-3 border border-border">
@@ -1537,28 +1537,17 @@ function ScheduleModal({
                 {s.num}. {tr(s.title)}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="gb-project-date-grid">
               <Field label={tr("התחלה")}>
-                <input
-                  type="date"
-                  value={form[s.key].start}
-                  onChange={(e) => set(s.key, "start", e.target.value)}
-                  className="w-full gb-premium-surface rounded-xl px-2.5 py-2 text-[13px] outline-none border border-border focus:border-[#0E6B5A]"
-                />
+                <ProjectDateInput value={form[s.key].start} onChange={(v) => set(s.key, "start", v)} />
               </Field>
               <Field label={tr("סיום")}>
-                <input
-                  type="date"
-                  value={form[s.key].end}
-                  onChange={(e) => set(s.key, "end", e.target.value)}
-                  className="w-full gb-premium-surface rounded-xl px-2.5 py-2 text-[13px] outline-none border border-border focus:border-[#0E6B5A]"
-                />
+                <ProjectDateInput value={form[s.key].end} onChange={(v) => set(s.key, "end", v)} />
               </Field>
             </div>
           </div>
         ))}
       </div>
-      <ModalActions onCancel={() => { if (JSON.stringify(form) === JSON.stringify(schedule) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); }} onSave={() => onSave(form)} />
     </ModalShell>
   );
 }
@@ -1791,12 +1780,7 @@ function AddExpenseSheet({
               />
             </Field>
             <Field label={tr("תאריך")}>
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-border focus:border-[#0E6B5A]"
-              />
+              <ProjectDateInput value={date} onChange={setDate} />
             </Field>
           </div>
           <Field label={tr("הערה / קבלה (לא חובה)")}>
@@ -1841,22 +1825,29 @@ function AddExpenseSheet({
 /* ===================== Shared bits ===================== */
 
 function ModalShell({
-  title, children, onClose,
-}: { title: string; children: React.ReactNode; onClose: () => void }) {
+  title, children, onClose, footer,
+}: { title: string; children: React.ReactNode; onClose: () => void; footer?: React.ReactNode }) {
   const { t: tr, dir } = useLocale();
-  return (
+  const titleId = useId();
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+  return createPortal(
     <div
       dir={dir}
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center"
+      className="gb-project-modal-overlay fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center"
       onClick={onClose}
       style={{ fontFamily: EPILOGUE }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md gb-premium-surface rounded-t-3xl sm:rounded-3xl max-h-[80dvh] flex flex-col"
+        role="dialog" aria-modal="true" aria-labelledby={titleId}
+        className="gb-project-modal-sheet w-full sm:max-w-md gb-premium-surface rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col"
       >
-        <div className="flex items-center justify-between p-5 pb-3 shrink-0">
-          <h3 className="text-[16px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
+        <div className="flex items-center justify-between gap-3 p-5 pb-3 shrink-0">
+          <h3 id={titleId} className="text-[16px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
             {title}
           </h3>
           <button
@@ -1868,16 +1859,35 @@ function ModalShell({
           </button>
         </div>
         <div
-          className="flex-1 overflow-y-auto min-h-0 px-5"
-          style={{
-            paddingBottom: "calc(env(safe-area-inset-bottom) + 120px)",
-            WebkitOverflowScrolling: "touch",
-          }}
+          className="gb-project-modal-scroll flex-1 overflow-y-auto min-h-0 px-5"
+          style={{ paddingBottom: footer ? 16 : "calc(env(safe-area-inset-bottom, 0px) + 16px)", WebkitOverflowScrolling: "touch" }}
         >
           {children}
         </div>
+        {footer && <div className="gb-project-modal-footer shrink-0 px-5">{footer}</div>}
       </div>
-    </div>
+    </div>, document.body
+  );
+}
+
+function ProjectDateInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t: tr, language } = useLocale();
+  // The native control covers the entire visual field so iOS opens its own date picker.
+  // Its intrinsic WebKit width never participates in the surrounding grid.
+  const date = value ? new Date(value + "T00:00:00Z") : null;
+  const formatted = date && !Number.isNaN(date.valueOf())
+    ? new Intl.DateTimeFormat(language, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(date)
+    : "";
+  return (
+    <span className="gb-project-date-control">
+      <span className="gb-project-date-display" aria-hidden="true">
+        <Calendar className="h-4 w-4 shrink-0 text-[#0E6B5A]" />
+        <span className={formatted ? "gb-project-date-value" : "gb-project-date-placeholder"}>{formatted || tr("לא הוגדר")}</span>
+      </span>
+      <input type="date" value={value || ""} onChange={e => onChange(e.target.value)}
+        onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* native focus/picker remains usable */ } }}
+        className="gb-project-date-native" />
+    </span>
   );
 }
 
@@ -1918,7 +1928,7 @@ function TextInput({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const { t: tr, dir } = useLocale();
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="block text-[11.5px] font-bold text-gray-600 mb-1">{tr(label)}</span>
       {children}
     </label>
