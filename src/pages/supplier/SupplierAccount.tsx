@@ -12,7 +12,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { supplierIdentityOptions } from "@/lib/supplierIdentityQuery";
 import { loadSupplierCompletenessForUser } from "@/lib/supplierCompleteness";
 import { SupplierPendingBanner, isSupplierLive } from "@/components/supplier/SupplierWorkspace";
 import { SUPPLIER } from "@/lib/supplierUi";
@@ -31,13 +31,12 @@ export default function SupplierAccount() {
   const navigate = useNavigate();
   const { user, logout } = useApp();
   const identity = useQuery({
-    queryKey: ["supplier-workspace", user?.id, "account"],
-    enabled: !!user?.id, retry: false, staleTime: 30000, refetchOnMount: "always",
-    queryFn: () => withTimeout(resolveSupplierForUser(user!.id, user!.email, "id, business_name, approval_status"), "טעינת חשבון", 10000),
+    ...supplierIdentityOptions(user?.id ?? "", user?.email ?? ""),
+    enabled: !!user?.id, refetchOnMount: true,
   });
   const details = useQuery({
     queryKey: ["supplier-workspace", user?.id, "completeness"],
-    enabled: !!user?.id && !!identity.data?.id, retry: false, staleTime: 30000, refetchOnMount: "always",
+    enabled: !!user?.id && !!identity.data?.id, retry: false, networkMode: "always", staleTime: 30000, refetchOnMount: "always",
     queryFn: () => withTimeout(loadSupplierCompletenessForUser(user!.id), "טעינת פרופיל", 6000),
   });
   const approvalStatus = identity.data?.approval_status ?? null;
