@@ -128,14 +128,21 @@ async function loadRevenue(uid: string, email: string, client: QueryClient) {
     approvalStatus: sup.approval_status ?? null, hasDeals: deals.length > 0 };
 }
 
+export function supplierRevenueOptions(uid: string, email: string, client: QueryClient) {
+  return {
+    queryKey: ["supplier-workspace", uid, "revenue"],
+    networkMode: "always", gcTime: 30 * 60_000, staleTime: 30000, refetchOnMount: "always", retry: false,
+    queryFn: () => withTimeout(loadRevenue(uid, email, client), "טעינת הכנסות", 12000),
+  } as const;
+}
+
 export default function SupplierRevenue() {
   const navigate = useNavigate();
   const { user } = useApp();
   const client = useQueryClient();
   const result = useQuery({
-    queryKey: ["supplier-workspace", user?.id, "revenue"],
-    enabled: !!user?.id, retry: false, networkMode: "always", staleTime: 30000, refetchOnMount: "always",
-    queryFn: () => withTimeout(loadRevenue(user!.id, user!.email ?? "", client), "טעינת הכנסות", 12000),
+    ...supplierRevenueOptions(user?.id ?? "", user?.email ?? "", client),
+    enabled: !!user?.id,
   });
   const loading = !!user?.id && result.isPending;
   const error = !result.data && (result.error || !user?.id);
