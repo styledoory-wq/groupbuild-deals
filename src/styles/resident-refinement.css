@@ -47,3 +47,18 @@
 .gb-project-art--opaque { mix-blend-mode:multiply; mask-image:linear-gradient(to right,transparent,#000 13%,#000 87%,transparent),linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent); mask-composite:intersect; -webkit-mask-image:linear-gradient(to right,transparent,#000 13%,#000 87%,transparent),linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent); -webkit-mask-composite:source-in; }
 .gb-project-edit { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; margin-top:5px; padding:0 4px; color:#19503e; font-size:12px; font-weight:600; }
 .gb-project-edit:disabled { opacity:.5; }
+
+/* Project editors are portalled above the viewport dock, not inside its route. */
+.gb-project-modal-overlay { z-index: 110; padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+.gb-project-modal-sheet { background: #fffefa; min-width: 0; overflow: hidden; box-shadow: 0 -6px 30px #182d221f; }
+.gb-project-modal-scroll { overscroll-behavior: contain; }
+.gb-project-modal-footer { background: #fffefa; border-top: 1px solid #e0ddd2; padding-top: 10px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+.gb-project-modal-footer > div { margin-top: 0; }
+.gb-project-date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gb-project-date-control { position: relative; display: block; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; border: 1px solid #ddd6c8; border-radius: 10px; background: #fffefa; overflow: hidden; }
+.gb-project-date-control:focus-within { border-color: #0e6b5a; outline: 2px solid #0e6b5a; outline-offset: -2px; }
+.gb-project-date-display { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; min-height: 44px; padding: 8px; font-size: 12px; font-weight: 600; pointer-events: none; box-sizing: border-box; }
+.gb-project-date-value { white-space: nowrap; font-variant-numeric: tabular-nums; color: #183329; }
+.gb-project-date-placeholder { color: #59665c; }
+.gb-project-date-native { position: absolute; inset: 0; display: block; width: 100%; max-width: 100%; min-width: 0; height: 100%; padding: 0; margin: 0; border: 0; opacity: 0; box-sizing: border-box; cursor: pointer; font-size: 16px; }
+@media (max-width: 359px) { .gb-project-date-display { padding-inline: 6px; gap: 3px; font-size: 11px; } }
