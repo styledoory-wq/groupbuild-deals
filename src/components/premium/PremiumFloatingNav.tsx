@@ -56,10 +56,12 @@ export function resolveActiveNavIndex(pathname: string, items: PremiumNavItem[])
 function PremiumFloatingNavImpl({
   items,
   residentDock = false,
+  supplierDock = false,
   "aria-label": ariaLabel = "ניווט",
 }: {
   items: PremiumNavItem[];
   residentDock?: boolean;
+  supplierDock?: boolean;
   "aria-label"?: string;
 }) {
   const { t: tr, dir: localeDir } = useLocale();
@@ -74,7 +76,7 @@ function PremiumFloatingNavImpl({
     <nav
       dir={localeDir}
       aria-label={tr(ariaLabel)}
-      className={cn("gb-dock lg:hidden", residentDock ? "gb-dock--resident" : "[.keyboard-open_&]:translate-y-[120%] [.keyboard-open_&]:pointer-events-none")}
+      className={cn("gb-dock lg:hidden", residentDock ? "gb-dock--resident" : supplierDock ? "gb-dock--supplier" : "[.keyboard-open_&]:translate-y-[120%] [.keyboard-open_&]:pointer-events-none")}
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
     >
       {items.map(({ to, label, icon: Icon, badge }, index) => {
@@ -111,8 +113,8 @@ function PremiumFloatingNavImpl({
       })}
     </nav>
   );
-  // Portal the resident dock out of route/scroll/paint containers so it stays viewport-fixed on iOS.
-  return residentDock && typeof document !== "undefined" ? createPortal(nav, document.body) : nav;
+  // Portal the resident and supplier docks out of route/scroll/paint containers so it stays viewport-fixed on iOS.
+  return (residentDock || supplierDock) && typeof document !== "undefined" ? createPortal(nav, document.body) : nav;
 }
 
 export const PremiumFloatingNav = memo(PremiumFloatingNavImpl);
