@@ -75,7 +75,7 @@ function BottomNavImpl({ role }: { role: Role }) {
   return (
     <>
       <DesktopSidebar role={role} />
-      <PremiumFloatingNav items={navItems} residentDock={role === "resident"} />
+      <PremiumFloatingNav items={navItems} residentDock={role === "resident"} supplierDock={role === "supplier"} />
     </>
   );
 }
