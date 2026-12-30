@@ -17,7 +17,7 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_SUPPLIER, SHOWCASE_SUPPLIER_DEALS, SHOWCASE_SUPPLIER_DEAL_COUNTS, SHOWCASE_WEEK_STATS } from "@/lib/showcase";
 import { getFriendlyLoadError } from "@/lib/safeAsync";
-import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { supplierIdentityOptions, type WorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { loadSupplierCompletenessForUser, type SupplierCompleteness } from "@/lib/supplierCompleteness";
 import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
@@ -26,14 +26,7 @@ import {
   SupplierPendingWorkspace,
   } from "@/components/supplier/SupplierWorkspace";
 
-type DbSupplier = {
-  id: string;
-  business_name: string;
-  approval_status: string;
-  is_active: boolean;
-  user_id?: string | null;
-  email?: string | null;
-};
+type DbSupplier = WorkspaceSupplier;
 
 type DbDeal = {
   id: string;
@@ -94,12 +87,8 @@ const emptyDashboard = () => ({
   customerSavings: 0, completeness: null as SupplierCompleteness | null, redirectToOnboarding: false,
 });
 
-async function loadDashboard(uid: string, email: string) {
+async function loadDashboard(uid: string, supplierRow: DbSupplier | null) {
   const snapshot = emptyDashboard();
-  const supplierRow = await resolveSupplierForUser<DbSupplier>(
-    uid, email,
-    "id, business_name, approval_status, is_active, user_id, email",
-  );
   if (!supplierRow || supplierRow.approval_status === "draft") {
     return { ...snapshot, redirectToOnboarding: true };
   }
@@ -109,6 +98,7 @@ async function loadDashboard(uid: string, email: string) {
     .then(({completeness}) => completeness).catch(() => null);
 
   if (supplierRow?.id && (supplierRow.approval_status === "approved" || supplierRow.approval_status === "active")) {
+    const directInquiryRequest = Promise.resolve(supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]));
     const { data: dealRows, error: dealsErr } = await supabase
       .from("deals")
       .select("id,title,status,original_price,discounted_price,discount_percentage,base_price,offer_type,target_participants,cover_image_url,gallery_images,ends_at,description")
@@ -121,7 +111,6 @@ async function loadDashboard(uid: string, email: string) {
 
     const dealIds = list.map(d => d.id);
 
-    const directInquiryRequest = Promise.resolve(supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]));
     const pendingRequest = dealIds.length ? Promise.resolve(supabase.from("deal_interests").select("id", { count: "exact", head: true }).in("deal_id", dealIds).eq("is_deleted", false).eq("is_demo", false).is("lead_status", null)) : null;
     const cMap: Record<string, { interests: number; paid: number; favorites: number }> = {};
     const countsRequest = Promise.all(list.filter(d => d.status === "active").map(async (d) => {
@@ -236,10 +225,16 @@ export default function SupplierDashboard() {
   const { user } = useApp();
   const qc = useQueryClient();
   const showcase = isShowcase();
+  const identity = useQuery({
+    ...supplierIdentityOptions(user?.id ?? "", user?.email ?? ""),
+    enabled: !!user?.id && !showcase,
+    refetchOnMount: true,
+  });
   const result = useQuery({
     queryKey: ["supplier-workspace", user?.id, "dashboard"],
-    queryFn: () => withTimeout(loadDashboard(user!.id, user!.email ?? ""), "טעינת סביבת הספק", 15000),
-    enabled: !!user?.id && !showcase,
+    queryFn: () => withTimeout(loadDashboard(user!.id, identity.data ?? null), "טעינת סביבת הספק", 10000),
+    enabled: !!user?.id && !showcase && identity.isSuccess,
+    networkMode: "always",
     staleTime: query => query.state.data?.redirectToOnboarding ? 0 : 30000, refetchOnMount: true, retry: false,
   });
   const data = showcase ? { ...emptyDashboard(), dbSupplier: SHOWCASE_SUPPLIER as unknown as DbSupplier,
@@ -247,25 +242,31 @@ export default function SupplierDashboard() {
     weekStats: { leads: SHOWCASE_WEEK_STATS.leads, favs: SHOWCASE_WEEK_STATS.views, paid: 18, revenue: 128400 },
     pendingLeads: 4, unrespondedLeads: 2, endingSoonOffers: 1, pendingOffers: 1,
   } : result.data;
-  const { dbSupplier, myDeals, counts, pendingLeads, unrespondedLeads, pendingOffers, endingSoonOffers,
+  const { myDeals, counts, pendingLeads, unrespondedLeads, pendingOffers, endingSoonOffers,
     activity, weekStats, customerSavings, completeness } = data ?? emptyDashboard();
-  const loading = !data && result.isPending;
-  const error = !data && result.error ? getFriendlyLoadError(result.error, "שגיאה בטעינת פרופיל הספק") : null;
+  const dbSupplier = showcase ? data?.dbSupplier : identity.isSuccess ? identity.data : data?.dbSupplier;
+  const loading = !showcase && !data && !dbSupplier && !!user?.id && (identity.isPending || (identity.isSuccess && result.isPending));
+  const error = !showcase && !dbSupplier && (identity.error || result.error || !user?.id)
+    ? getFriendlyLoadError(identity.error ?? result.error ?? new Error("יש להתחבר כספק."), "שגיאה בטעינת פרופיל הספק") : null;
+  const metricsPending = !showcase && !data && result.isPending;
+  const metricsFailed = !showcase && !data && result.isError;
+  const metricsUnavailable = metricsPending || metricsFailed;
+
   useEffect(() => {
-    if (result.isSuccess && !result.isFetching && data?.redirectToOnboarding) navigate("/supplier/onboarding", { replace: true });
-  }, [data?.redirectToOnboarding, result.isSuccess, result.isFetching, navigate]);
+    if (!showcase && ((identity.isSuccess && (!identity.data || identity.data.approval_status === "draft")) || (result.isSuccess && !result.isFetching && data?.redirectToOnboarding))) navigate("/supplier/onboarding", { replace: true });
+  }, [showcase, identity.isSuccess, identity.data, data?.redirectToOnboarding, result.isSuccess, result.isFetching, navigate]);
   useEffect(() => {
-    if (showcase || !user?.id || !dbSupplier || !["approved", "active"].includes(dbSupplier.approval_status)) return;
+    if (showcase || !user?.id || !dbSupplier || !result.isSuccess || !["approved", "active"].includes(dbSupplier.approval_status)) return;
     let cancelled = false;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
     const timer = window.setTimeout(() => {
       void import("./SupplierLeads").then(({ supplierLeadsOptions }) => {
-        if (!cancelled) return qc.prefetchQuery(supplierLeadsOptions(user.id, user.email ?? ""));
+        if (!cancelled) return qc.prefetchQuery(supplierLeadsOptions(user.id, user.email ?? "", qc));
       }).catch(() => {});
     }, 600);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [showcase, user?.id, user?.email, dbSupplier?.id, dbSupplier?.approval_status, qc]);
+  }, [showcase, user?.id, user?.email, dbSupplier?.id, dbSupplier?.approval_status, result.isSuccess, qc]);
 
   const topDeal = useMemo(() => {
     const active = myDeals.filter(d => d.status === "active");
@@ -312,7 +313,7 @@ export default function SupplierDashboard() {
             <div className="gb-sh-greeting"><div><h1>{tr("שלום,")} <bdi>{firstName}</bdi></h1></div></div>
             {error ? (
               <ErrorState title={tr("שגיאה בטעינה")} description={tr(error)}
-                onRetry={() => { void result.refetch(); }} />
+                onRetry={() => { void identity.refetch(); }} />
             ) : (
               <div role="status" aria-busy="true" aria-label={tr("טוען את המסך שלך...")} className="space-y-4">
                 <div className="gb-sh-action min-h-[150px] p-5 motion-safe:animate-pulse">
@@ -394,7 +395,14 @@ export default function SupplierDashboard() {
           {result.isError && data && !showcase && <p role="status" className="text-sm text-muted-foreground">{tr("לא הצלחנו לעדכן את הנתונים")} · <button className="underline" onClick={() => void result.refetch()}>{tr("נסו שוב")}</button></p>}
           <div className="gb-sh-layout">
             <div className="gb-sh-main">
-              {actionTotal > 0 ? (
+              {metricsUnavailable ? (
+                <section className="gb-sh-action gb-sh-action-empty" role="status">
+                  <ClipboardList size={28} aria-hidden="true"/>
+                  <div><h2>{language === "en" ? "Actions" : language === "ar" ? "الإجراءات" : "מרכז פעולות"}</h2><p>{tr(metricsFailed ? "שגיאה בטעינה" : "טוען…")}</p>
+                    {metricsFailed && <button type="button" className="underline" onClick={() => void result.refetch()}>{tr("נסו שוב")}</button>}
+                  </div>
+                </section>
+              ) : actionTotal > 0 ? (
                 <section className="gb-sh-action" aria-labelledby="supplier-action-title">
                   <div className="gb-sh-action-heading">
                     <div className="gb-sh-action-title">
@@ -440,10 +448,10 @@ export default function SupplierDashboard() {
                   <button type="button" onClick={() => navigate("/supplier/analytics")}>{tr("לנתונים המלאים")}<ChevronLeft className="gb-sh-chevron" size={16} aria-hidden="true"/></button>
                 </div>
                 <div className="gb-sh-card gb-sh-stats">
-                  <WeekStat icon={Users} value={weekStats.leads.toLocaleString()} label={tr("לידים")} />
-                  <WeekStat icon={Heart} value={weekStats.paid.toLocaleString()} label={tr("הצטרפויות")} />
-                  <WeekStat icon={Eye} value={weekStats.favs.toLocaleString()} label={tr("שמירות")} />
-                  <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label={tr("פיקדונות")} fullValue={moneyILS(weekStats.revenue)} />
+                  <WeekStat icon={Users} value={metricsUnavailable ? "—" : weekStats.leads.toLocaleString()} label={tr("לידים")} />
+                  <WeekStat icon={Heart} value={metricsUnavailable ? "—" : weekStats.paid.toLocaleString()} label={tr("הצטרפויות")} />
+                  <WeekStat icon={Eye} value={metricsUnavailable ? "—" : weekStats.favs.toLocaleString()} label={tr("שמירות")} />
+                  <WeekStat icon={Wallet} value={metricsUnavailable ? "—" : shortILS(weekStats.revenue)} label={tr("פיקדונות")} fullValue={metricsUnavailable ? undefined : moneyILS(weekStats.revenue)} />
                 </div>
               </section>
             </div>
