@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import {
   MapPin, Sparkles, Users, Search,
   PencilRuler, Hammer, Plug, ShieldCheck, Palette, ChefHat, Trees, KeyRound, Calculator,
-  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText, Folder, Inbox, PiggyBank, Database, MoreHorizontal,
+  TrendingUp, Check, ChevronLeft, Heart, Ticket, Building2, Plus, ClipboardList, HelpCircle, FileText, Folder, Inbox, PiggyBank, Database, Menu,
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SupportButton } from "@/components/SupportButton";
@@ -407,8 +407,9 @@ export default function ResidentDashboard() {
       >
         <header className="gb-dash-header px-4 pt-4 pb-2 sm:px-5">
           <div className="gb-dash-topbar flex items-center justify-between gap-2">
-            <div dir="ltr" className="flex items-center gap-1.5 text-[#153e30] text-lg font-bold tracking-tight">
-              <BrandMark className="h-8 w-8" /> GroupBuild
+            <div className="gb-dash-brand-group flex items-center gap-1.5">
+              <ResidentQuickMenu />
+              <span dir="ltr" className="gb-dash-brand flex items-center gap-1.5 text-[#153e30] text-lg font-bold tracking-tight"><BrandMark className="h-8 w-8" /> GroupBuild</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button type="button" onClick={() => navigate("/resident/notifications")} className="h-11 w-11 rounded-full border border-[#ddd9ca] bg-[#fffdf8] flex items-center justify-center text-[#153e30]" aria-label={tr("התראות")}>
@@ -416,7 +417,6 @@ export default function ResidentDashboard() {
               </button>
               <SupportButton />
               <ProfileAvatar fallbackName={fullName || user?.name} />
-              <ResidentQuickMenu />
             </div>
           </div>
         </header>
@@ -432,6 +432,21 @@ export default function ResidentDashboard() {
           onRetry={() => void cloudProject.refetch()}
           onOpen={() => navigate("/resident/project-management")} />
 
+        <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
+          <button onClick={() => navigate("/resident/my-offers")} className="gb-dash-savings-top">
+            <span className="gb-dash-savings-icon"><PiggyBank size={26} aria-hidden="true"/></span>
+            <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong></span>
+            <ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/>
+          </button>
+          <button className="gb-dash-joined" onClick={() => navigate("/resident/my-offers")}><Users size={20} aria-hidden="true"/><span>{tr("הצטרפויות לעסקאות")}<b>{dataReady ? joinedCount : loadError ? tr("לא זמין") : "—"}</b></span><ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
+        </section>
+
+        <section className="gb-dash-quick grid grid-cols-3 gap-1" aria-label={tr("פעולות מהירות")}>
+        <QuickAction icon={Inbox} label={tr("הבקשות שלי")} onClick={() => navigate("/resident/demands")} />
+        <QuickAction icon={FileText} label={tr("ההצעות שלי")} onClick={() => navigate("/resident/my-offers")} />
+        <QuickAction icon={Folder} label={tr("המסמכים שלי")} onClick={() => navigate("/resident/documents")} />
+        </section>
+
         <section className="gb-dash-actions mx-4 mt-3" aria-label={tr("פתיחת בקשה")}>
           <div className="flex gap-2">
             <button type="button" onClick={() => navigate("/resident/demand/new")} className="gb-dash-primary flex-1 min-h-12 rounded-xl text-white font-bold text-[15px] inline-flex items-center justify-center gap-2">
@@ -442,20 +457,6 @@ export default function ResidentDashboard() {
             </button>
           </div>
           {requestHelpOpen && <p id="request-help" className="gb-premium-surface rounded-2xl p-4 mt-2 text-sm leading-relaxed text-[var(--text-primary)]">ספרו מה אתם צריכים, כדי שספקים רלוונטיים יוכלו להציע לכם מחיר. אפשר לצרף שכנים וחברים לבקשה כדי לרכז ביקוש ולהגדיל את כוח הקנייה.</p>}
-          <div className="gb-dash-quick grid grid-cols-3 gap-1" role="group" aria-label={tr("פעולות מהירות")}>
-          <QuickAction icon={Inbox} label={tr("הבקשות שלי")} onClick={() => navigate("/resident/demands")} />
-          <QuickAction icon={FileText} label={tr("ההצעות שלי")} onClick={() => navigate("/resident/my-offers")} />
-          <QuickAction icon={Folder} label={tr("המסמכים שלי")} onClick={() => navigate("/resident/documents")} />
-          </div>
-        </section>
-
-        <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
-          <button onClick={() => navigate("/resident/my-offers")} className="gb-dash-savings-top">
-            <span className="gb-dash-savings-icon"><PiggyBank size={26} aria-hidden="true"/></span>
-            <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong></span>
-            <ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/>
-          </button>
-          <button className="gb-dash-joined" onClick={() => navigate("/resident/my-offers")}><Users size={20} aria-hidden="true"/><span>{tr("הצטרפויות לעסקאות")}<b>{dataReady ? joinedCount : loadError ? tr("לא זמין") : "—"}</b></span><ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </section>
 
         {/* === FEED === */}
@@ -633,10 +634,10 @@ export function ResidentQuickMenu() {
       <DropdownMenu dir={dir} modal={false}>
         <DropdownMenuTrigger asChild>
           <button type="button" className="gb-dash-more-trigger inline-flex items-center justify-center shrink-0" aria-label={tr("קיצורי דרך נוספים")}>
-            <MoreHorizontal size={23} aria-hidden="true" />
+            <Menu size={24} aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" align="end" sideOffset={7} collisionPadding={12} className="gb-dash-shortcut-menu">
+        <DropdownMenuContent side="bottom" align="start" sideOffset={7} collisionPadding={12} className="gb-dash-shortcut-menu">
           <DropdownMenuItem onSelect={() => navigate("/resident/search")}><Search size={19} aria-hidden="true" />{tr("חיפוש")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate("/resident/favorites")}><Heart size={19} aria-hidden="true" />{tr("מועדפים")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate("/resident/my-vouchers")}><Ticket size={19} aria-hidden="true" />{voucherLabel}</DropdownMenuItem>
