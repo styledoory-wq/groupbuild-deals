@@ -1,8 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { MyProjectCard, DealFeedCard, ResidentQuickMenu } from "./ResidentDashboard";
-import { summarizeProject } from "@/lib/projectStore";
+import { summarizeProject, projectCover } from "@/lib/projectStore";
+import * as projectStore from "@/lib/projectStore";
+import { EditInfoModal } from "./ProjectManagement";
 import { PremiumFloatingNav } from "@/components/premium/PremiumFloatingNav";
 import { Home, Tag } from "lucide-react";
 
@@ -100,5 +102,48 @@ describe("resident dock viewport isolation", () => {
     expect(screen.getByRole("link",{name:"עסקאות"})).toHaveAttribute("aria-current","page");
     cleanup();
     expect(screen.queryByRole("navigation")).toBeNull();
+  });
+});
+
+describe("private project cover", () => {
+  const cover = "data:image/jpeg;base64,AA==";
+  it("uses the selected project cover on the dashboard", () => {
+    const p = summarizeProject({info:{name:"בית בדיקה",projectType:"new_build",coverImage:cover}, budget:[], budget_total:0, progress:{}});
+    render(<MemoryRouter><MyProjectCard p={p} onOpen={vi.fn()} onRetry={vi.fn()} /></MemoryRouter>);
+    expect(screen.getByRole("img", {name:"תמונת הפרויקט"})).toHaveAttribute("src", cover);
+    cleanup();
+  });
+  it("rejects external URLs, SVG and oversized thumbnails", () => {
+    expect(projectCover(cover)).toBe(cover);
+    expect(projectCover("https://example.com/private.jpg")).toBeUndefined();
+    expect(projectCover("data:image/svg+xml;base64,AA==")).toBeUndefined();
+    expect(projectCover("data:image/jpeg;base64,"+"A".repeat(80000))).toBeUndefined();
+  });
+});
+
+describe("project cover editor", () => {
+  const info = { name:"בית בדיקה", subtitle:"", manager:"", targetDate:"", groupSavings:0, projectType:"new_build" as const };
+  const cover = "data:image/jpeg;base64,AA==";
+  it("previews a selected image, then submits it only when saving", async () => {
+    const prepare = vi.spyOn(projectStore, "prepareProjectCover").mockResolvedValue(cover);
+    const save = vi.fn();
+    render(<EditInfoModal info={info} onClose={vi.fn()} onSave={save} onReset={vi.fn()}/>);
+    fireEvent.change(screen.getByLabelText("בחירת קובץ תמונת הפרויקט"), {target:{files:[new File(["test"],"photo.jpg",{type:"image/jpeg"})]}});
+    await waitFor(() => expect(screen.getByAltText("תצוגה מקדימה של תמונת הפרויקט")).toHaveAttribute("src", cover));
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button",{name:"שמירה"}));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({name:info.name,coverImage:cover}));
+    cleanup();
+    prepare.mockRestore();
+  });
+  it("removes the custom cover while preserving the remaining details", () => {
+    const save = vi.fn();
+    render(<EditInfoModal info={{...info,coverImage:cover}} onClose={vi.fn()} onSave={save} onReset={vi.fn()}/>);
+    fireEvent.click(screen.getByRole("button",{name:"חזרה לתמונת ברירת המחדל"}));
+    expect(screen.getByAltText("תמונת ברירת המחדל")).toBeVisible();
+    fireEvent.click(screen.getByRole("button",{name:"שמירה"}));
+    expect(save.mock.calls[0][0].coverImage).toBeUndefined();
+    expect(save.mock.calls[0][0].name).toBe(info.name);
+    cleanup();
   });
 });
