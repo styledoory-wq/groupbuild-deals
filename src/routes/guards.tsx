@@ -6,6 +6,7 @@ import { isAdminEmail } from "@/lib/auth";
 import { setPendingReturnUrl, isSafeReturnUrl } from "@/lib/returnUrl";
 import { IS_RESIDENTS_BUILD, IS_SUPPLIERS_BUILD } from "@/config/appMode";
 import { isShowcase } from "@/lib/showcase";
+import { ErrorState } from "@/components/ds";
 import { StartupLoading } from "@/components/StartupLoading";
 
 const roleHome = (role: "resident" | "supplier" | "admin") => {
@@ -41,13 +42,15 @@ export function RequireRole({
   role: "resident" | "supplier";
   children: React.ReactNode;
 }) {
-  const { user, authReady } = useApp();
-  const notSignedIn = authReady && !user;
+  const { user, authReady, identityReady, identityError } = useApp();
+  const notSignedIn = authReady && !user && !identityError;
   useCaptureReturnUrl(notSignedIn);
   // Showcase (App Store screenshots) — render demo screens without a session.
   if (isShowcase()) return <>{children}</>;
   if (!authReady) return <StartupLoading />;
+  if (identityError) return <ErrorState title="לא הצלחנו לאמת את החשבון" description="בדקו את החיבור ונסו שוב." onRetry={() => window.location.reload()} />;
   if (!user) return <Navigate to={authRouteFor(role)} replace />;
+  if (identityReady === false) return <StartupLoading />;
   const previewRole = getPreviewRole();
   if (isAdminEmail(user.email) || user.role === "admin") {
     if (previewRole === role) return <>{children}</>;
@@ -61,11 +64,13 @@ export function RequireRole({
 }
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { user, authReady } = useApp();
-  const notSignedIn = authReady && !user;
+  const location = useLocation();
+  const { user, authReady, identityReady, identityError } = useApp();
+  const notSignedIn = authReady && !user && !identityError;
   useCaptureReturnUrl(notSignedIn);
   if (isShowcase()) return <>{children}</>;
   if (!authReady) return <StartupLoading />;
-  if (!user) return <Navigate to={IS_SUPPLIERS_BUILD ? "/auth/supplier" : "/auth/resident"} replace />;
+  if (identityError) return <ErrorState title="לא הצלחנו לאמת את החשבון" description="בדקו את החיבור ונסו שוב." onRetry={() => window.location.reload()} />;
+  if (!user) return <Navigate to={authRouteFor(location.pathname.startsWith("/supplier") ? "supplier" : "resident")} replace />;
   return <>{children}</>;
 }
