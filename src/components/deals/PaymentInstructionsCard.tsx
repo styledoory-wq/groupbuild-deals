@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useState } from "react";
 import { Copy, Check, Smartphone, Building2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ const ils = (v: number) =>
   new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(v);
 
 export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo, onDeclared }: Props) {
+  const { t: tr, dir } = useLocale();
   const hasBit = Boolean(supplierPaymentInfo?.bit_phone);
   const hasBank = Boolean(
     supplierPaymentInfo?.bank_account_number ||
@@ -43,9 +45,9 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 1400);
-      toast.success("הועתק");
+      toast.success(tr("הועתק"));
     } catch {
-      toast.error("ההעתקה נכשלה");
+      toast.error(tr("ההעתקה נכשלה"));
     }
   };
 
@@ -58,34 +60,31 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
         _method: hasSupplierPay ? method : "manual",
       });
       if (error) throw error;
-      toast.success("דמי ההשתתפות סומנו כשולמו — ממתין לאישור");
+      toast.success(tr("דמי ההשתתפות סומנו כשולמו — ממתין לאישור"));
       onDeclared?.();
     } catch (e) {
       console.error("[declare_deposit_paid]", e);
-      toast.error(e instanceof Error ? e.message : "אירעה שגיאה, נסה שנית");
+      toast.error(e instanceof Error ? e.message : tr("אירעה שגיאה, נסה שנית"));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-4" dir="rtl">
-      <div className="rounded-2xl bg-[#EAF2FF] p-4 text-right">
+    <div className="space-y-4" dir={dir}>
+      <div className="rounded-2xl bg-[#EAF2FF] p-4 text-start">
         <div className="text-[11px] font-semibold text-[#0E6B5A]">{PARTICIPATION_FEE_LABEL}</div>
         <div className="text-[26px] font-extrabold text-[#0F172A] mt-0.5">{ils(amount)}</div>
         <p className="text-[12px] text-muted-foreground mt-2 leading-relaxed">
           {PARTICIPATION_FEE_DESCRIPTION}
         </p>
         {supplierPaymentInfo?.business_name && hasSupplierPay && (
-          <div className="text-[12px] text-muted-foreground mt-1">לטובת: {supplierPaymentInfo.business_name}</div>
+          <div className="text-[12px] text-muted-foreground mt-1">{tr("לטובת:")}{" "}{supplierPaymentInfo.business_name}</div>
         )}
       </div>
 
       {!hasSupplierPay && (
-        <div className="rounded-2xl border border-border bg-muted/40 p-4 text-[13px] leading-relaxed text-foreground">
-          התשלום מתבצע דרך מסך הסליקה של הפלטפורמה (Stripe). אם לא נפתח מסך תשלום —
-          נסו שוב מ״המשך לתשלום״ בעמוד העסקה, או פנו לתמיכה.
-        </div>
+        <div className="rounded-2xl border border-border bg-muted/40 p-4 text-[13px] leading-relaxed text-foreground">{tr("התשלום מתבצע דרך מסך הסליקה של הפלטפורמה (Stripe). אם לא נפתח מסך תשלום — נסו שוב מ״המשך לתשלום״ בעמוד העסקה, או פנו לתמיכה.")}</div>
       )}
 
       {hasSupplierPay && (
@@ -103,7 +102,7 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
             }
           >
             <Smartphone className="h-5 w-5" strokeWidth={2.2} />
-            <span className="text-[13px] font-bold">ביט</span>
+            <span className="text-[13px] font-bold">{tr("ביט")}</span>
           </button>
           <button
             type="button"
@@ -118,14 +117,14 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
             }
           >
             <Building2 className="h-5 w-5" strokeWidth={2.2} />
-            <span className="text-[13px] font-bold">העברה בנקאית</span>
+            <span className="text-[13px] font-bold">{tr("העברה בנקאית")}</span>
           </button>
         </div>
       )}
 
       {hasSupplierPay && method === "bit" && hasBit && (
         <div className="rounded-2xl border border-border p-4 space-y-2">
-          <div className="text-[12px] font-bold">מספר ביט לתשלום</div>
+          <div className="text-[12px] font-bold">{tr("מספר ביט לתשלום")}</div>
           <div className="flex items-center justify-between gap-2">
             <span className="font-extrabold text-[16px] gb-num" dir="ltr">
               {supplierPaymentInfo?.bit_phone}
@@ -135,9 +134,7 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
               onClick={() => void copy("bit", supplierPaymentInfo?.bit_phone)}
               className="h-9 px-3 rounded-xl bg-muted text-xs font-bold flex items-center gap-1"
             >
-              {copiedKey === "bit" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              העתק
-            </button>
+              {copiedKey === "bit" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{tr("העתק")}</button>
           </div>
         </div>
       )}
@@ -145,16 +142,16 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
       {hasSupplierPay && method === "bank" && hasBank && (
         <div className="rounded-2xl border border-border p-4 space-y-2 text-[13px]">
           {supplierPaymentInfo?.bank_account_holder && (
-            <Row label="שם בעל החשבון" value={supplierPaymentInfo.bank_account_holder} onCopy={() => void copy("holder", supplierPaymentInfo.bank_account_holder)} copied={copiedKey === "holder"} />
+            <Row label={tr("שם בעל החשבון")} value={supplierPaymentInfo.bank_account_holder} onCopy={() => void copy("holder", supplierPaymentInfo.bank_account_holder)} copied={copiedKey === "holder"} />
           )}
           {supplierPaymentInfo?.bank_name && (
-            <Row label="בנק" value={supplierPaymentInfo.bank_name} onCopy={() => void copy("bank", supplierPaymentInfo.bank_name)} copied={copiedKey === "bank"} />
+            <Row label={tr("בנק")} value={supplierPaymentInfo.bank_name} onCopy={() => void copy("bank", supplierPaymentInfo.bank_name)} copied={copiedKey === "bank"} />
           )}
           {supplierPaymentInfo?.bank_branch && (
-            <Row label="סניף" value={supplierPaymentInfo.bank_branch} onCopy={() => void copy("branch", supplierPaymentInfo.bank_branch)} copied={copiedKey === "branch"} />
+            <Row label={tr("סניף")} value={supplierPaymentInfo.bank_branch} onCopy={() => void copy("branch", supplierPaymentInfo.bank_branch)} copied={copiedKey === "branch"} />
           )}
           {supplierPaymentInfo?.bank_account_number && (
-            <Row label="מספר חשבון" value={supplierPaymentInfo.bank_account_number} onCopy={() => void copy("account", supplierPaymentInfo.bank_account_number)} copied={copiedKey === "account"} />
+            <Row label={tr("מספר חשבון")} value={supplierPaymentInfo.bank_account_number} onCopy={() => void copy("account", supplierPaymentInfo.bank_account_number)} copied={copiedKey === "account"} />
           )}
           {supplierPaymentInfo?.note && (
             <p className="text-[12px] text-muted-foreground pt-1">{supplierPaymentInfo.note}</p>
@@ -168,7 +165,7 @@ export function PaymentInstructionsCard({ depositId, amount, supplierPaymentInfo
         disabled={submitting}
         className="w-full h-12 rounded-2xl bg-[#0E6B5A] font-extrabold"
       >
-        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "סימנתי ששילמתי"}
+        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : tr("סימנתי ששילמתי")}
       </Button>
     </div>
   );
@@ -185,6 +182,7 @@ function Row({
   onCopy: () => void;
   copied: boolean;
 }) {
+  const { t: tr } = useLocale();
   return (
     <div className="flex items-center justify-between gap-2">
       <div>
@@ -196,9 +194,8 @@ function Row({
         onClick={onCopy}
         className="h-8 px-2.5 rounded-lg bg-muted text-[11px] font-bold flex items-center gap-1"
       >
-        {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-        העתק
-      </button>
+        {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}{tr("העתק")}</button>
     </div>
   );
 }
+
