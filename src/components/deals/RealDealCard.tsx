@@ -126,7 +126,7 @@ function RealDealCardImpl({
           ) : (
             <>
               <img src={premiumCategoryImage(deal.category_id, deal.title)} alt="" className="absolute inset-0 h-full w-full object-cover" width={320} height={320} loading="lazy" decoding="async" />
-              <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[11px] text-foreground">תמונת תחום להמחשה</span>
+              <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[11px] text-foreground">{tr("תמונת תחום להמחשה")}</span>
             </>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
@@ -139,7 +139,7 @@ function RealDealCardImpl({
                 isRegular ? "bg-white text-[var(--text-primary)] border border-[#ECEEF2]" : "bg-[var(--champagne-light)] text-[#725221] border border-[var(--champagne)]"
               }`}
             >
-              {isRegular ? "הצעה רגילה" : "קבוצת רכישה"}
+              {isRegular ? tr("הצעה רגילה") : tr("קבוצת רכישה")}
             </span>
             {isHot && (
               <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF1E4] text-[#E8742C]">
@@ -167,7 +167,7 @@ function RealDealCardImpl({
 
           {isClosed && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <span className="text-white font-extrabold text-sm px-3 py-1 rounded-full bg-emerald-600">נסגרה</span>
+              <span className="text-white font-extrabold text-sm px-3 py-1 rounded-full bg-emerald-600">{tr("נסגרה")}</span>
             </div>
           )}
         </div>
@@ -181,10 +181,10 @@ function RealDealCardImpl({
               ) : (
                 <ShieldCheck className="h-3 w-3 text-[#31594B]" strokeWidth={2.5} />
               )}
-              <span className="truncate font-medium">{deal.supplier_name}</span>
+              <span dir="auto" className="truncate font-medium">{deal.supplier_name}</span>
             </div>
           )}
-          <h3 className={`font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 ${featured ? "text-[17px]" : "text-[13px] min-h-[2.4em]"}`}>
+          <h3 dir="auto" className={`font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 ${featured ? "text-[17px]" : "text-[13px] min-h-[2.4em]"}`}>
             {deal.title}
           </h3>
 
@@ -193,7 +193,7 @@ function RealDealCardImpl({
               <div className="text-[14px] font-extrabold text-[var(--text-primary)] leading-tight break-words">{conditionalDiscount && discountBadge ? discountBadge : display.headline}</div>
               {bestSavings && bestSavings > 0 ? (
                 <div className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-0.5 mt-0.5">
-                  <TrendingDown className="h-2.5 w-2.5" /> חוסכים עד {ils(bestSavings)}
+                  <TrendingDown className="h-2.5 w-2.5" />{tr("חוסכים עד")} {ils(bestSavings)}
                 </div>
               ) : conditionalDiscount && discountBadge ? (
                 <div className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-0.5 mt-0.5">
@@ -209,7 +209,7 @@ function RealDealCardImpl({
               )}
               {!isClosed && left && (
                 <span className="inline-flex items-center gap-0.5 text-[var(--text-secondary)]">
-                  <Clock className="h-2.5 w-2.5" /> {left}
+                  <Clock className="h-2.5 w-2.5" /> {left.replace("ימים", tr("ימים")).replace("שעות", tr("שעות"))}
                 </span>
               )}
             </div>
