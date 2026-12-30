@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useApp } from "@/store/AppStore";
 import { Link } from "react-router-dom";
 import {
@@ -30,7 +30,7 @@ import { ils } from "@/lib/offerPricing";
 import { normalizeWhatsappUrl } from "@/lib/whatsapp";
 import { isAdminEmail } from "@/lib/auth";
 import { getFriendlyLoadError, withTimeout } from "@/lib/safeAsync";
-import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { SupplierPendingBanner, isSupplierLocked } from "@/components/supplier/SupplierWorkspace";
 import { SUPPLIER } from "@/lib/supplierUi";
@@ -140,12 +140,10 @@ const emptyLeads = () => ({
   isAdmin: false, approvalStatus: null as string | null,
 });
 type LeadsData = ReturnType<typeof emptyLeads>;
-async function loadLeads(userId: string, email: string): Promise<LeadsData> {
+async function loadLeads(userId: string, email: string, client: QueryClient): Promise<LeadsData> {
   const snapshot = emptyLeads();
   snapshot.isAdmin = isAdminEmail(email);
-  const sup = await resolveSupplierForUser<{ id: string; approval_status: string }>(
-    userId, email, "id, approval_status",
-  );
+  const sup = await getWorkspaceSupplier(client, userId, email);
   if (!sup) {
     throw new Error("לא נמצא פרופיל ספק. השלם את הפרטים תחילה.");
   }
@@ -193,23 +191,23 @@ async function loadLeads(userId: string, email: string): Promise<LeadsData> {
 
   return snapshot;
 }
-export function supplierLeadsOptions(uid: string, email: string) {
+export function supplierLeadsOptions(uid: string, email: string, client: QueryClient) {
   return { queryKey: ["supplier-workspace", uid, "leads"], queryFn: () =>
-    withTimeout(loadLeads(uid, email), "טעינת לידים", 12000),
-    staleTime: 30000, refetchOnMount: true, retry: false } as const;
+    withTimeout(loadLeads(uid, email, client), "טעינת לידים", 12000),
+    staleTime: 30000, refetchOnMount: true, retry: false, networkMode: "always" } as const;
 }
 
 export default function SupplierLeads() {
   const { user } = useApp();
   const qc = useQueryClient();
   const showcase = isShowcase();
-  const options = supplierLeadsOptions(user?.id ?? "", user?.email ?? "");
+  const options = supplierLeadsOptions(user?.id ?? "", user?.email ?? "", qc);
   const result = useQuery({ ...options, enabled: !!user?.id && !showcase });
   const data = showcase ? { ...emptyLeads(), approvalStatus: "approved",
     deals: SHOWCASE_SUPPLIER_DEALS as unknown as DealLite[], interests: SHOWCASE_LEADS as unknown as InterestRow[] } : result.data;
   const { deals, directInquiries, interests, trashedInterests, profiles, isAdmin, approvalStatus } = data ?? emptyLeads();
-  const loading = !data && result.isPending;
-  const error = !data && result.error ? getFriendlyLoadError(result.error, "שגיאה בטעינת הלידים") : null;
+  const loading = !data && !!user?.id && result.isPending;
+  const error = !data && (result.error || !user?.id) ? getFriendlyLoadError(result.error ?? new Error("יש להתחבר כספק."), "שגיאה בטעינת הלידים") : null;
   const change = (fn: (prev: LeadsData) => LeadsData) => {
     void qc.cancelQueries({ queryKey: options.queryKey, exact: true });
     qc.setQueryData<LeadsData>(options.queryKey, prev => prev ? fn(prev) : prev);
@@ -656,7 +654,7 @@ export default function SupplierLeads() {
 
       <div className="px-4 -mt-2 relative z-10 pb-24 space-y-3">
         {loading ? (
-          <LoadingState />
+          <LoadingState label="טוען פניות..." fullHeight={false} />
         ) : error ? (
           <ErrorState title="שגיאה בטעינה" description={error} onRetry={() => { void result.refetch(); }} />
         ) : (
