@@ -8,17 +8,20 @@ import { withTimeout } from "@/lib/safeAsync";
 export type ProjectRow = Database["public"]["Tables"]["user_project_data"]["Row"];
 export type ProjectPatch = Partial<Pick<ProjectRow, "info" | "schedule" | "tasks" | "budget" | "budget_total" | "current_idx" | "progress">>;
 type ProjectData = { row: ProjectRow; role: MemberRole };
-const keyFor = (userId: string | undefined, create: boolean) => ["project-data", userId, create] as const;
+const keyFor = (userId: string | undefined, create: boolean) => ["project-data", userId, create, userId ? getActiveProjectId(userId) : null] as const;
 
 export function canEditProject(role: MemberRole | undefined) {
   return role === "owner" || role === "partner";
 }
 
-async function readProject(userId: string, create: boolean): Promise<ProjectData | null> {
+async function readProject(userId: string, create: boolean, activeHint: string | null): Promise<ProjectData | null> {
   const { data: members, error } = await withTimeout(supabase.from("user_project_members")
-    .select("project_id, role").eq("user_id", userId).order("joined_at"), "טעינת הרשאות", 10000);
+    .select("project_id, role, user_projects(user_project_data(*))").eq("user_id", userId).order("joined_at"), "טעינת הרשאות", 10000);
   if (error) throw error;
-  let membership = members?.find(m => m.project_id === getActiveProjectId(userId)) ?? members?.[0];
+  const selected = members?.find(m => m.project_id === activeHint) ?? members?.[0];
+  let membership: { project_id: string; role: MemberRole } | undefined = selected;
+  const embedded = selected?.user_projects?.user_project_data;
+  if (selected && embedded && embedded.project_id === selected.project_id) return { row: embedded, role: selected.role };
   if (!membership && create) {
     const { data: auth, error: authError } = await withTimeout(supabase.auth.getUser(), "בדיקת חשבון", 10000);
     if (authError || auth.user?.id !== userId) throw new Error("project_edit_denied");
@@ -42,12 +45,19 @@ export function useProjectData(userId: string | undefined, create = false) {
   const qc = useQueryClient();
   const activeUser = useRef(userId);
   activeUser.current = userId;
+  const queryKey = keyFor(userId, create);
+  const sibling = qc.getQueryState<ProjectData | null>(keyFor(userId, !create));
+  const seed = sibling?.status === "success" && sibling.data && Date.now() - sibling.dataUpdatedAt < 60_000 ? sibling : undefined;
   const query = useQuery({
-    queryKey: keyFor(userId, create),
-    queryFn: () => readProject(userId!, create),
+    queryKey,
+    initialData: seed?.data ?? undefined,
+    initialDataUpdatedAt: seed?.dataUpdatedAt,
+    queryFn: () => readProject(userId!, create, queryKey[3]),
     enabled: !!userId,
+    // Keep the last authorized snapshot in memory only, never on disk.
+    // Revalidate on every route entry and reconnect.
     staleTime: 0,
-    gcTime: 0,
+    gcTime: 60_000,
     retry: false,
     refetchOnWindowFocus: true,
     refetchOnMount: "always",
@@ -79,7 +89,10 @@ export function useProjectData(userId: string | undefined, create = false) {
     }
     await qc.cancelQueries({ queryKey: ["project-data", userId] });
     if (activeUser.current === userId) {
-      qc.setQueryData(keyFor(userId, create), { row: data, role: snapshot.role });
+      qc.setQueryData(queryKey, { row: data, role: snapshot.role });
+      // Synchronize an already-authorized reader of the same project only.
+      qc.setQueriesData<ProjectData | null>({ queryKey: ["project-data", userId] }, old =>
+        old?.row.project_id === data.project_id ? { row: data, role: snapshot.role } : old);
     }
     void qc.invalidateQueries({ queryKey: ["project-data", userId] });
     return data;
