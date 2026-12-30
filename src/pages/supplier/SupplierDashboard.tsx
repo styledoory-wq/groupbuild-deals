@@ -17,8 +17,7 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_SUPPLIER, SHOWCASE_SUPPLIER_DEALS, SHOWCASE_SUPPLIER_DEAL_COUNTS, SHOWCASE_WEEK_STATS } from "@/lib/showcase";
 import { getFriendlyLoadError } from "@/lib/safeAsync";
-import { supplierIdentityOptions, type WorkspaceSupplier } from "@/lib/supplierIdentityQuery";
-import { loadSupplierCompletenessForUser, type SupplierCompleteness } from "@/lib/supplierCompleteness";
+import { supplierIdentityOptions, supplierCompletenessOptions, type WorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
 import {
@@ -84,18 +83,15 @@ const emptyDashboard = () => ({
   counts: {} as Record<string, { interests: number; paid: number; favorites: number }>,
   pendingLeads: 0, unrespondedLeads: 0, pendingOffers: 0, endingSoonOffers: 0,
   activity: [] as ActivityItem[], weekStats: { leads: 0, favs: 0, paid: 0, revenue: 0 },
-  customerSavings: 0, completeness: null as SupplierCompleteness | null, redirectToOnboarding: false,
+  customerSavings: 0, redirectToOnboarding: false,
 });
 
-async function loadDashboard(uid: string, supplierRow: DbSupplier | null) {
+async function loadDashboard(supplierRow: DbSupplier | null) {
   const snapshot = emptyDashboard();
   if (!supplierRow || supplierRow.approval_status === "draft") {
     return { ...snapshot, redirectToOnboarding: true };
   }
   snapshot.dbSupplier = supplierRow;
-
-  const completenessRequest = withTimeout(loadSupplierCompletenessForUser(uid), "טעינת פרופיל", 4500)
-    .then(({completeness}) => completeness).catch(() => null);
 
   if (supplierRow?.id && (supplierRow.approval_status === "approved" || supplierRow.approval_status === "active")) {
     const directInquiryRequest = Promise.resolve(supabase.from("supplier_inquiries").select("id", { count: "exact", head: true }).eq("supplier_id", supplierRow.id).eq("is_deleted", false).in("status", ["new", "pending"]));
@@ -213,8 +209,6 @@ async function loadDashboard(uid: string, supplierRow: DbSupplier | null) {
     snapshot.counts = cMap;
   }
 
-  snapshot.completeness = await completenessRequest;
-  snapshot.redirectToOnboarding = snapshot.completeness?.complete === false;
   return snapshot;
 }
 
@@ -229,9 +223,15 @@ export default function SupplierDashboard() {
     enabled: !!user?.id && !showcase,
     refetchOnMount: true,
   });
+  const details = useQuery({
+    ...supplierCompletenessOptions(user?.id ?? ""),
+    enabled: !!user?.id && !showcase && !!identity.data?.id && identity.data.approval_status !== "draft",
+    refetchOnMount: true,
+  });
+  const completeness = details.data?.completeness ?? null;
   const result = useQuery({
     queryKey: ["supplier-workspace", user?.id, "dashboard"],
-    queryFn: () => withTimeout(loadDashboard(user!.id, identity.data ?? null), "טעינת סביבת הספק", 10000),
+    queryFn: () => withTimeout(loadDashboard(identity.data ?? null), "טעינת סביבת הספק", 10000),
     enabled: !!user?.id && !showcase && identity.isSuccess,
     networkMode: "always",
     gcTime: 30 * 60_000, staleTime: query => query.state.data?.redirectToOnboarding ? 0 : 30000, refetchOnMount: true, retry: false,
@@ -242,7 +242,7 @@ export default function SupplierDashboard() {
     pendingLeads: 4, unrespondedLeads: 2, endingSoonOffers: 1, pendingOffers: 1,
   } : result.data;
   const { myDeals, counts, pendingLeads, unrespondedLeads, pendingOffers, endingSoonOffers,
-    activity, weekStats, customerSavings, completeness } = data ?? emptyDashboard();
+    activity, weekStats, customerSavings } = data ?? emptyDashboard();
   const dbSupplier = showcase ? data?.dbSupplier : identity.isSuccess ? identity.data : data?.dbSupplier;
   const loading = !showcase && !data && !dbSupplier && !!user?.id && (identity.isPending || (identity.isSuccess && result.isPending));
   const error = !showcase && !dbSupplier && (identity.error || result.error || !user?.id)
@@ -252,15 +252,15 @@ export default function SupplierDashboard() {
   const metricsUnavailable = metricsPending || metricsFailed;
 
   useEffect(() => {
-    if (!showcase && ((identity.isSuccess && (!identity.data || identity.data.approval_status === "draft")) || (result.isSuccess && !result.isFetching && data?.redirectToOnboarding))) navigate("/supplier/onboarding", { replace: true });
-  }, [showcase, identity.isSuccess, identity.data, data?.redirectToOnboarding, result.isSuccess, result.isFetching, navigate]);
+    if (!showcase && ((identity.isSuccess && (!identity.data || identity.data.approval_status === "draft")) || (details.isSuccess && !details.isFetching && completeness?.complete === false))) navigate("/supplier/onboarding", { replace: true });
+  }, [showcase, identity.isSuccess, identity.data, completeness?.complete, details.isSuccess, details.isFetching, navigate]);
   useEffect(() => {
-    if (showcase || !user?.id || !dbSupplier || !result.isSuccess || !["approved", "active"].includes(dbSupplier.approval_status)) return;
+    if (showcase || !user?.id || !dbSupplier || !["approved", "active"].includes(dbSupplier.approval_status)) return;
     let cancelled = false;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
     const timer = window.setTimeout(() => {
-      // Warm one tab at a time, only after the foreground screen has loaded.
+      // Warm one tab at a time, after the workspace identity has loaded.
       // Stop scheduling further requests when navigation or account changes.
       void (async () => {
         const uid = user.id, email = user.email ?? "";
@@ -275,9 +275,9 @@ export default function SupplierDashboard() {
         const { supplierRevenueOptions } = await import("./SupplierRevenue");
         if (!cancelled) await qc.prefetchQuery(supplierRevenueOptions(uid, email, qc));
       })().catch(() => {});
-    }, 600);
+    }, 350);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [showcase, user?.id, user?.email, dbSupplier?.id, dbSupplier?.approval_status, result.isSuccess, qc]);
+  }, [showcase, user?.id, user?.email, dbSupplier?.id, dbSupplier?.approval_status, qc]);
 
   const topDeal = useMemo(() => {
     const active = myDeals.filter(d => d.status === "active");
