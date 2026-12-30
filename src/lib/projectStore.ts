@@ -17,6 +17,7 @@ export type LocalProjectInfo = {
   targetDate?: string;
   groupSavings?: number;
   projectType?: string;
+  coverImage?: string;
 };
 export type LocalBudgetItem = { id: string; label: string; planned: number; actual: number; catId?: string; category?: string; date?: string; note?: string };
 
@@ -64,4 +65,43 @@ export function summarizeProject(row?: Pick<ProjectRow, "info" | "budget" | "bud
     stagesCount: progress?.stagesCount ?? 0,
     currentStageTitle: progress?.currentStageTitle ?? "",
   } as ProjectSummary;
+}
+
+/** A single small raster thumbnail travels with the existing private project snapshot. */
+const MAX_PROJECT_COVER_LENGTH = 80_000;
+export function projectCover(value: unknown): string | undefined {
+  return typeof value === "string" && value.length <= MAX_PROJECT_COVER_LENGTH &&
+    /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : undefined;
+}
+
+/** Decode device photos, strip metadata, and bound the size of the shared JSON field. */
+export async function prepareProjectCover(file: File): Promise<string> {
+  if (file.size > 25 * 1024 * 1024 || (file.type && !file.type.startsWith("image/")) ||
+      /svg/i.test(file.type) || /\.svgz?$/i.test(file.name)) throw new Error("invalid_photo");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("invalid_photo"));
+      img.src = url;
+    });
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error("invalid_photo");
+    const canvas = document.createElement("canvas");
+    for (const [side, quality] of [[720, .80], [640, .72], [480, .65], [360, .55]]) {
+      const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("invalid_photo");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const value = canvas.toDataURL("image/jpeg", quality);
+      if (projectCover(value)) return value;
+    }
+    throw new Error("photo_too_large");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
