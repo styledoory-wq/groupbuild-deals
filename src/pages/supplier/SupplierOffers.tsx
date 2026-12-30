@@ -10,8 +10,8 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_SUPPLIER, SHOWCASE_SUPPLIER_DEALS, SHOWCASE_SUPPLIER_DEAL_COUNTS } from "@/lib/showcase";
-import { resolveSupplierForUser } from "@/lib/supplierAuth";
-import { useQuery } from "@tanstack/react-query";
+import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useApp } from "@/store/AppStore";
 import { withTimeout, getFriendlyLoadError } from "@/lib/safeAsync";
 import { describeOffer, type OfferTier, type OfferType } from "@/lib/offerPricing";
@@ -93,8 +93,8 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
-async function loadOffers(uid: string, email: string) {
-  const supplier = await resolveSupplierForUser(uid, email, "id, approval_status");
+async function loadOffers(uid: string, email: string, client: QueryClient) {
+  const supplier = await getWorkspaceSupplier(client, uid, email);
   const counts: Record<string, number> = {};
   const saves: Record<string, number> = {};
   const base = { supplierId: supplier?.id ?? null, approvalStatus: supplier?.approval_status ?? null,
@@ -122,16 +122,17 @@ async function loadOffers(uid: string, email: string) {
 // ---------- page ----------
 export default function SupplierOffers() {
   const { user } = useApp();
+  const client = useQueryClient();
   const showcase = isShowcase();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusKey>("all");
   const result = useQuery({
     queryKey: ["supplier-workspace", user?.id, "offers"],
     enabled: !!user?.id && !showcase,
-    staleTime: 30000,
+    networkMode: "always", staleTime: 30000,
     refetchOnMount: "always",
     retry: false,
-    queryFn: () => withTimeout(loadOffers(user!.id, user!.email ?? ""), "טעינת הצעות", 12000),
+    queryFn: () => withTimeout(loadOffers(user!.id, user!.email ?? "", client), "טעינת הצעות", 12000),
   });
   const data = showcase ? {
     supplierId: SHOWCASE_SUPPLIER.id, approvalStatus: "approved",
