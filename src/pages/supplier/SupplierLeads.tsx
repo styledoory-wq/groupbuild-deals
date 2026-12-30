@@ -59,6 +59,9 @@ type InterestRow = {
   resident_marked_paid_at?: string | null;
   supplier_confirmed_at?: string | null;
 };
+type DirectInquiry = { id: string; supplier_id: string; full_name: string | null; phone: string | null; email: string | null; city: string | null; project_name: string | null; message: string | null; status: string; created_at: string };
+const directClosed = (i: DirectInquiry) => ["closed", "rejected", "completed"].includes(i.status);
+const directNew = (i: DirectInquiry) => ["new", "pending"].includes(i.status);
 type ProfileLite = { id: string; full_name: string | null; phone: string | null; email: string | null };
 
 const TRASH_DAYS = 30;
@@ -133,6 +136,8 @@ export default function SupplierLeads() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deals, setDeals] = useState<DealLite[]>([]);
+  const [directInquiries, setDirectInquiries] = useState<DirectInquiry[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
   const [interests, setInterests] = useState<InterestRow[]>([]);
   const [trashedInterests, setTrashedInterests] = useState<InterestRow[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
@@ -302,7 +307,7 @@ export default function SupplierLeads() {
   useEffect(() => {
     let cancelled = false;
     const safety = window.setTimeout(() => {
-      if (!cancelled) { setError("טעינת הלידים נמשכת יותר מדי זמן. נסו לרענן."); setLoading(false); }
+      if (!cancelled) { cancelled = true; setError("טעינת הלידים נמשכת יותר מדי זמן. נסו לרענן."); setLoading(false); }
     }, 12000);
     if (isShowcase()) {
       setApprovalStatus("approved");
@@ -333,8 +338,14 @@ export default function SupplierLeads() {
         }
         if (!cancelled) setApprovalStatus(sup.approval_status);
 
-        const { data: dealsData } = await supabase
-          .from("deals").select("id,title,cover_image_url,gallery_images,is_deleted").eq("supplier_id", sup.id);
+        const [dealsResult, inquiriesResult] = await Promise.all([
+          supabase.from("deals").select("id,title,cover_image_url,gallery_images,is_deleted").eq("supplier_id", sup.id),
+          supabase.from("supplier_inquiries").select("id,supplier_id,full_name,phone,email,city,project_name,message,status,created_at").eq("supplier_id", sup.id).eq("is_deleted", false).order("created_at", { ascending: false }),
+        ]);
+        if (dealsResult.error) throw dealsResult.error;
+        if (inquiriesResult.error) throw inquiriesResult.error;
+        const dealsData = dealsResult.data;
+        if (!cancelled) setDirectInquiries(inquiriesResult.data ?? []);
         const allDeals = (dealsData ?? []) as Array<DealLite & { is_deleted?: boolean }>;
         if (!cancelled) setDeals(allDeals);
 
@@ -355,6 +366,7 @@ export default function SupplierLeads() {
           if (!cancelled) { setInterests(activeList); setTrashedInterests(trashedList); }
         }
 
+        if (!cancelled) { setInterests(activeList); setTrashedInterests(trashedList); }
         const userIds = Array.from(new Set([
           ...activeList.map((i) => i.user_id), ...trashedList.map((i) => i.user_id),
         ]));
@@ -374,7 +386,7 @@ export default function SupplierLeads() {
       }
     })();
     return () => { cancelled = true; window.clearTimeout(safety); };
-  }, []);
+  }, [reloadKey]);
 
   const dealTitle = (id: string) => deals.find((d) => d.id === id)?.title ?? "עסקה שנמחקה";
   const dealCover = (id: string): string | null => {
@@ -399,15 +411,20 @@ export default function SupplierLeads() {
       else if (st === "offer_sent") s_off++;
       else s_closed++;
     }
+    for (const i of directInquiries) {
+      if (directClosed(i)) s_closed++;
+      else if (directNew(i)) s_new++;
+      else s_in++;
+    }
     return {
-      total: interests.length,
+      total: interests.length + directInquiries.length,
       open: s_new + s_in + s_off,
       closed: s_closed,
       new: s_new,
       in_progress: s_in,
       offer_sent: s_off,
     };
-  }, [interests]);
+  }, [interests, directInquiries]);
 
   // === Filter + search + sort ===
   const visible = useMemo(() => {
@@ -439,6 +456,43 @@ export default function SupplierLeads() {
     sorted.sort((a, b) => Number(!!b.supplier_starred) - Number(!!a.supplier_starred));
     return sorted;
   }, [interests, profiles, tab, query, sort, deals]);
+
+  const visibleDirect = useMemo(() => directInquiries.filter(i => {
+    if (tab === "closed" && !directClosed(i)) return false;
+    if (tab === "open" && directClosed(i)) return false;
+    const q = query.trim().toLowerCase();
+    return !q || [i.full_name, i.phone, i.email, i.city, i.project_name, i.message, "פנייה ישירה"].some(v => v?.toLowerCase().includes(q));
+  }).sort((a, b) => sort === "status" ? Number(directClosed(a)) - Number(directClosed(b)) || Number(directNew(b)) - Number(directNew(a)) : sort === "oldest" ? +new Date(a.created_at) - +new Date(b.created_at) : +new Date(b.created_at) - +new Date(a.created_at)), [directInquiries, query, sort, tab]);
+
+  const updateDirect = async (i: DirectInquiry, status: string) => {
+    setStatusBusy(i.id);
+    try {
+      const { error } = await supabase.from("supplier_inquiries").update({ status }).eq("id", i.id).eq("supplier_id", i.supplier_id).select("id").single();
+      if (error) throw error;
+      setDirectInquiries(prev => prev.map(row => row.id === i.id ? { ...row, status } : row));
+      toast.success("סטטוס הפנייה עודכן");
+    } catch { toast.error("לא ניתן לעדכן את הפנייה. נסו שוב."); }
+    finally { setStatusBusy(null); }
+  };
+
+  const renderDirect = (i: DirectInquiry) => {
+    const wa = normalizeWhatsappUrl(i.phone);
+    return <article key={i.id} className={SUPPLIER.card + " p-4 !rounded-2xl space-y-3"}>
+      <div className="flex items-start gap-3">
+        <div className="h-11 w-11 rounded-xl bg-[#E6EDE2] text-[#164536] flex items-center justify-center shrink-0"><MessageCircle size={22}/></div>
+        <div className="min-w-0 flex-1"><h3 dir="auto" className="text-[16px] font-bold break-words">{i.full_name?.trim() || "דייר"}</h3><p className="text-xs text-muted-foreground">פנייה ישירה · {timeAgoHe(i.created_at)}</p></div>
+        <span className="rounded-full bg-[#E6EDE2] text-[#164536] px-2 py-1 text-xs font-bold shrink-0">{directClosed(i) ? "נסגרה" : directNew(i) ? "חדשה" : "בטיפול"}</span>
+      </div>
+      {(i.city || i.project_name) && <p dir="auto" className="text-xs text-muted-foreground">{[i.city, i.project_name].filter(Boolean).join(" · ")}</p>}
+      {i.message && <p dir="auto" className="text-sm whitespace-pre-wrap break-words">{i.message}</p>}
+      <div className="flex flex-wrap gap-2 items-center">
+        {i.phone && <a href={"tel:" + i.phone} className="inline-flex gap-1.5 items-center rounded-lg border px-3 min-h-10 text-sm"><Phone size={15}/><bdi dir="ltr">{i.phone}</bdi></a>}
+        {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex gap-1.5 items-center rounded-lg border px-3 min-h-10 text-sm"><MessageCircle size={15}/> WhatsApp</a>}
+        {i.email && <a href={"mailto:" + i.email} className="inline-flex gap-1.5 items-center min-w-0 rounded-lg border px-3 min-h-10 text-sm"><Mail size={15} className="shrink-0"/><bdi dir="ltr" className="break-all">{i.email}</bdi></a>}
+      </div>
+      {!directClosed(i) && <button type="button" disabled={statusBusy !== null} onClick={() => updateDirect(i, directNew(i) ? "contacted" : "closed")} className="w-full min-h-11 rounded-xl bg-[#164536] text-white font-bold text-sm">{statusBusy === i.id ? "מעדכן..." : directNew(i) ? "סמן שנענה" : "סגור פנייה"}</button>}
+    </article>;
+  };
 
   const renderLead = (i: InterestRow, trashed: boolean) => {
     const p = profiles[i.user_id];
@@ -613,7 +667,7 @@ export default function SupplierLeads() {
         {loading ? (
           <LoadingState />
         ) : error ? (
-          <ErrorState title="שגיאה בטעינה" description={error} />
+          <ErrorState title="שגיאה בטעינה" description={error} onRetry={() => { setError(null); setLoading(true); setReloadKey(k => k + 1); }} />
         ) : (
           <>
             <SupplierPendingBanner status={approvalStatus} />
@@ -711,7 +765,7 @@ export default function SupplierLeads() {
                   {trashedInterests.map((i) => renderLead(i, true))}
                 </div>
               )
-            ) : visible.length === 0 ? (
+            ) : visible.length === 0 && visibleDirect.length === 0 ? (
               <div className={SUPPLIER.card + " p-7 text-center !rounded-2xl"}>
                 <div className="mx-auto h-14 w-14 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
                   <Inbox className="h-6 w-6 text-[#31594B]" />
@@ -751,6 +805,7 @@ export default function SupplierLeads() {
               </div>
             ) : (
               <div className="space-y-2">
+                {visibleDirect.map(renderDirect)}
                 {visible.map((i) => renderLead(i, false))}
               </div>
             )}
