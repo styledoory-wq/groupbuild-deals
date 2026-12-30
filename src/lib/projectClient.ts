@@ -157,8 +157,39 @@ export function useMyProject(userId: string | null | undefined) {
 
 // ---------- Members / invitations helpers ----------
 
+export type ProjectMemberDisplay = ProjectMember & {
+  email?: string;
+  full_name?: string;
+  avatarUrl?: string;
+};
+
+/** Minimal, server-authorized directory. Avatar links expire after five minutes. */
+export async function fetchProjectMemberDirectory(projectId: string): Promise<ProjectMemberDisplay[]> {
+  const { data, error } = await supabase.rpc("get_project_member_directory", { p_project_id: projectId });
+  if (error) throw error;
+  const rows = data ?? [];
+  const paths = [...new Set(rows.map((r) => r.avatar_url).filter((path): path is string => Boolean(path && !path.startsWith("https://"))))];
+  const signed = new Map<string, string>();
+  if (paths.length) {
+    try {
+      const { data: images } = await supabase.storage.from("avatars").createSignedUrls(paths, 300);
+      for (const image of images ?? []) {
+        if (image.path && image.signedUrl && !image.error) signed.set(image.path, image.signedUrl);
+      }
+    } catch {
+      // An unavailable image must not block the member directory.
+    }
+  }
+  return rows.map(({ avatar_url, email, full_name, ...member }) => ({
+    ...member,
+    email: email || undefined,
+    full_name: full_name || undefined,
+    avatarUrl: avatar_url?.startsWith("https://") ? avatar_url : signed.get(avatar_url ?? ""),
+  }));
+}
+
 export function useProjectMembers(projectId: string | null) {
-  const [members, setMembers] = useState<(ProjectMember & { email?: string; full_name?: string })[]>([]);
+  const [members, setMembers] = useState<ProjectMemberDisplay[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -166,37 +197,24 @@ export function useProjectMembers(projectId: string | null) {
   useEffect(() => {
     if (!projectId) { setMembers([]); setLoading(false); setError(null); return; }
     let cancelled = false;
+    let request = 0;
+    setMembers([]);
 
     const load = async () => {
+      const current = ++request;
       setLoading(true);
       setError(null);
-      const { data, error: membersError } = await supabase
-        .from("user_project_members")
-        .select("id, project_id, user_id, role, joined_at")
-        .eq("project_id", projectId)
-        .order("joined_at", { ascending: true });
-      if (cancelled) return;
-      if (membersError) {
-        setMembers([]);
-        setError(membersError);
-        setLoading(false);
-        console.warn("[ProjectMembers] members error", { projectId, error: membersError.message });
-        return;
+      try {
+        const rows = await fetchProjectMemberDirectory(projectId);
+        if (!cancelled && current === request) setMembers(rows);
+      } catch (e) {
+        if (!cancelled && current === request) {
+          setMembers([]);
+          setError(e instanceof Error ? e : new Error("project_members_load_failed"));
+        }
+      } finally {
+        if (!cancelled && current === request) setLoading(false);
       }
-      const rows = (data || []) as ProjectMember[];
-      // Fetch profile names/emails
-      const userIds = rows.map((r) => r.user_id);
-      let profiles: Record<string, { email?: string; full_name?: string }> = {};
-      if (userIds.length) {
-        const { data: profs } = await supabase
-          .from("profiles")
-          .select("id, email, full_name")
-          .in("id", userIds);
-        profiles = Object.fromEntries((profs || []).map((p) => [p.id, { email: p.email ?? undefined, full_name: p.full_name ?? undefined }]));
-      }
-      setMembers(rows.map((r) => ({ ...r, ...(profiles[r.user_id] || {}) })));
-      setLoading(false);
-      console.info("[ProjectMembers] members loaded", { projectId, count: rows.length, error: null });
     };
 
     void load();
@@ -206,7 +224,6 @@ export function useProjectMembers(projectId: string | null) {
         { event: "*", schema: "public", table: "user_project_members", filter: `project_id=eq.${projectId}` },
         () => { void load(); })
       .subscribe();
-
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [projectId, reloadKey]);
 
