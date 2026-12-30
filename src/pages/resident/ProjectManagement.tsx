@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "@/styles/resident-refinement.css";
 import "@/styles/resident-project-architectural.css";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -504,6 +505,7 @@ export default function ProjectManagement() {
   return <ProjectManagementWorkspace key={user?.id ?? "signed-out"} />;
 }
 function ProjectManagementWorkspace() {
+  const { t: tr, dir } = useLocale();
   const location = useLocation();
   const navigate = useNavigate();
   const { categories, user } = useApp();
@@ -660,7 +662,7 @@ function ProjectManagementWorkspace() {
   if (projectLoading || projectError) {
     return (
       <div
-        dir="rtl"
+        dir={dir}
         className="gb-resident-project min-h-screen min-h-[100dvh] w-full"
         style={{ background: "#f8f7f2", fontFamily: EPILOGUE, color: "#2D2D2D" }}
       >
@@ -670,12 +672,12 @@ function ProjectManagementWorkspace() {
         >
           {projectError ? (
             <ErrorState
-              title="לא הצלחנו לטעון את הפרויקט"
-              description="ייתכן שהחיבור לרשת נקטע. אפשר לנסות שוב."
+              title={tr("לא הצלחנו לטעון את הפרויקט")}
+              description={tr("ייתכן שהחיבור לרשת נקטע. אפשר לנסות שוב.")}
               onRetry={retryProjectLoad}
             />
           ) : (
-            <LoadingState label="טוען את הפרויקט..." />
+            <LoadingState label={tr("טוען את הפרויקט...")} />
           )}
         </div>
         <BottomNav role="resident" />
@@ -685,7 +687,7 @@ function ProjectManagementWorkspace() {
 
   return (
     <div
-      dir="rtl"
+      dir={dir}
       className="gb-resident-project min-h-screen min-h-[100dvh] w-full"
       style={{ background: "#f8f7f2", fontFamily: EPILOGUE, color: "#2D2D2D" }}
     >
@@ -694,17 +696,17 @@ function ProjectManagementWorkspace() {
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <header className="gb-pm-header flex items-center gap-3 mb-3">
-          <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full border border-[#dedbd1] bg-white flex items-center justify-center text-[#19503e] shrink-0" aria-label="חזרה">
-            <ChevronLeft className="h-5 w-5 rotate-180" />
+          <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full border border-[#dedbd1] bg-white flex items-center justify-center text-[#19503e] shrink-0" aria-label={tr("חזרה")}>
+            <ChevronLeft className={`h-5 w-5 ${dir === "rtl" ? "rotate-180" : ""}`} />
           </button>
-          <h1 className="text-[21px] font-semibold text-[#153e30]">ניהול הפרויקט</h1>
+          <h1 className="text-[21px] font-semibold text-[#153e30]">{tr("ניהול הפרויקט")}</h1>
         </header>
 
-        {saving && <div role="status" className="mb-2 text-sm text-muted-foreground">שומר שינויים...</div>}
+        {saving && <div role="status" className="mb-2 text-sm text-muted-foreground">{tr("שומר שינויים...")}</div>}
         {isViewer && (
           <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-900 flex items-center gap-2">
             <Eye className="h-4.5 w-4.5" strokeWidth={1.9} aria-hidden />
-            <span>מצב צפייה בלבד — כחבר Viewer בפרויקט תוכל לראות אך לא לערוך.</span>
+            <span>{tr("מצב צפייה בלבד — כחבר Viewer בפרויקט תוכל לראות אך לא לערוך.")}</span>
           </div>
         )}
 
@@ -716,43 +718,40 @@ function ProjectManagementWorkspace() {
             <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-[36px]" style={{ background: "linear-gradient(135deg,#0E6B5A 0%,#3aa089 100%)" }}>
               <Home className="h-6 w-6" strokeWidth={1.75} aria-hidden />
             </div>
-            <h2 className="text-[16px] font-extrabold text-foreground mt-4" style={{ fontFamily: URBANIST }}>
-              פרטי הפרויקט
+            <h2 className="text-[16px] font-extrabold text-foreground mt-4" style={{ fontFamily: URBANIST }}>{tr("פרטי הפרויקט")}
             </h2>
-            <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">
-              הזינו את שם הפרויקט, שם מנהל הפרויקט ותאריך צפי סיום כדי לנהל את הבנייה בצורה מסודרת
+            <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">{tr("הזינו את שם הפרויקט, שם מנהל הפרויקט ותאריך צפי סיום כדי לנהל את הבנייה בצורה מסודרת")}
             </p>
             <button
               disabled={isViewer || saving} onClick={() => openEditor(setEditInfoOpen)}
               className="mt-5 w-full py-3 rounded-2xl text-white text-[14px] font-bold active:scale-[0.98] transition-transform"
               style={{ background: BRAND, fontFamily: URBANIST }}
-            >
-              מילוי פרטי פרויקט
+            >{tr("מילוי פרטי פרויקט")}
             </button>
           </div>
         ) : (
           <section className="gb-project-panel gb-pm-summary p-4">
             <div className="gb-pm-summary-main">
               <div className="gb-pm-summary-copy min-w-0">
-                <h2 className="text-[18px] font-semibold text-[#153e30] break-words">{info.name || "שם הפרויקט"}</h2>
+                <h2 className="text-[18px] font-semibold text-[#153e30] break-words">{info.name || tr("שם הפרויקט")}</h2>
                 {info.subtitle && <p className="text-[13px] text-[#59685e] break-words">{info.subtitle}</p>}
-                <div className="gb-pm-stage-tag">שלב {autoIdx + 1} מתוך {stages.length}</div>
-                <div className="font-semibold text-[15px] text-[#19503e]">{stages[autoIdx]?.title || current.title}</div>
-                {!isViewer && <button type="button" disabled={saving} onClick={() => openEditor(setEditInfoOpen)} className="gb-project-edit" aria-label="עריכת פרטי פרויקט"><Pencil size={15} aria-hidden/>עריכת פרטים</button>}
+                <div className="gb-pm-stage-tag">{tr("שלב {current} מתוך {total}").replace("{current}", String(autoIdx + 1)).replace("{total}", String(stages.length))}</div>
+                <div className="font-semibold text-[15px] text-[#19503e]">{tr(stages[autoIdx]?.title || current.title)}</div>
+                {!isViewer && <button type="button" disabled={saving} onClick={() => openEditor(setEditInfoOpen)} className="gb-project-edit" aria-label={tr("עריכת פרטי פרויקט")}><Pencil size={15} aria-hidden/>{tr("עריכת פרטים")}</button>}
               </div>
               <div className="gb-pm-photo">
                 <img src={projectPhoto} alt="" width={480} height={480} decoding="async"/>
               </div>
             </div>
             <div className="gb-pm-progress-label flex justify-between items-center mt-3 text-[12px] text-[#59685e]">
-              <span>התקדמות הפרויקט · {overallDone} מתוך {overallTotal} משימות</span><strong dir="ltr" className="font-semibold text-[#19503e]">{overallPct}%</strong>
+              <span>{tr("התקדמות הפרויקט · {done} מתוך {total} משימות").replace("{done}", String(overallDone)).replace("{total}", String(overallTotal))}</span><strong dir="ltr" className="font-semibold text-[#19503e]">{overallPct}%</strong>
             </div>
-            <div className="h-1.5 mt-1 rounded-full bg-[#e3e6dc] overflow-hidden" role="progressbar" aria-label="התקדמות הפרויקט" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPct}>
+            <div className="h-1.5 mt-1 rounded-full bg-[#e3e6dc] overflow-hidden" role="progressbar" aria-label={tr("התקדמות הפרויקט")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPct}>
               <div className="h-full bg-[#19503e] rounded-full" style={{width: `${overallPct}%`}}/>
             </div>
             <div className="gb-pm-meta grid grid-cols-2 gap-3 mt-3 pt-2 border-t border-[#e6e2d8]">
-              <div className="min-w-0"><div className="text-[11px] text-[#59685e]">מנהל הפרויקט</div><p className="font-semibold text-[13px] break-words">{info.manager || "לא הוגדר"}</p></div>
-              <div><div className="text-[11px] text-[#59685e]">תאריך יעד</div><p className="font-semibold text-[13px]">{info.targetDate ? formatDateShort(info.targetDate) : "לא הוגדר"}</p></div>
+              <div className="min-w-0"><div className="text-[11px] text-[#59685e]">{tr("מנהל הפרויקט")}</div><p className="font-semibold text-[13px] break-words">{info.manager || tr("לא הוגדר")}</p></div>
+              <div><div className="text-[11px] text-[#59685e]">{tr("תאריך יעד")}</div><p className="font-semibold text-[13px]">{info.targetDate ? formatDateShort(info.targetDate) : tr("לא הוגדר")}</p></div>
             </div>
           </section>
         )}
@@ -761,30 +760,30 @@ function ProjectManagementWorkspace() {
         {/* Budget management — persistent primary action */}
         <button type="button"
           disabled={saving} onClick={() => { if (row) { modalVersion.current = row.updated_at; setBudgetOpen(true); } }}
-          className="gb-pm-budget w-full text-right"
+          className="gb-pm-budget w-full text-start"
         >
           <div className="gb-pm-budget-head">
             <Wallet size={19} aria-hidden="true"/>
-            <h3>ניהול תקציב</h3>
-            <span className="gb-pm-budget-status">{budgetTotal <= 0 ? "לא הוגדר" : overPct === 0 ? "בתקציב" : `${overPct}% חריגה`}</span>
-            <ChevronLeft size={18} aria-hidden="true"/>
+            <h3>{tr("ניהול תקציב")}</h3>
+            <span className="gb-pm-budget-status">{budgetTotal <= 0 ? tr("לא הוגדר") : overPct === 0 ? tr("בתקציב") : tr("{percent}% חריגה").replace("{percent}", String(overPct))}</span>
+            <ChevronLeft size={18} className="ltr:rotate-180" aria-hidden="true"/>
           </div>
           <div className="gb-pm-budget-main">
             <div className="min-w-0">
-              <p>{budgetTotal <= 0 ? "תקציב כולל" : budgetUsed > budgetTotal ? "חריגה מהתקציב" : "יתרה בתקציב"}</p>
+              <p>{budgetTotal <= 0 ? tr("תקציב כולל") : budgetUsed > budgetTotal ? tr("חריגה מהתקציב") : tr("יתרה בתקציב")}</p>
               <strong dir="ltr">₪{(budgetTotal > 0 ? Math.abs(budgetTotal - budgetUsed) : budgetTotal).toLocaleString("he-IL")}</strong>
             </div>
             <div className="gb-pm-budget-usage">
               <strong dir="ltr">{budgetTotal > 0 ? `${budgetUsage}%` : "—"}</strong>
-              <span>ניצול תקציב</span>
+              <span>{tr("ניצול תקציב")}</span>
             </div>
           </div>
           <div className="gb-pm-budget-track" aria-hidden="true"><span style={{width: `${Math.max(0, Math.min(100, budgetUsage))}%`}}/></div>
           <div className="gb-pm-budget-foot">
-            <span>הוצאות <bdi dir="ltr">₪{budgetUsed.toLocaleString("he-IL")}</bdi></span>
-            <span>מתוך <bdi dir="ltr">₪{budgetTotal.toLocaleString("he-IL")}</bdi></span>
+            <span>{tr("הוצאות")} <bdi dir="ltr">₪{budgetUsed.toLocaleString("he-IL")}</bdi></span>
+            <span>{tr("מתוך")} <bdi dir="ltr">₪{budgetTotal.toLocaleString("he-IL")}</bdi></span>
           </div>
-          {groupSavings > 0 && <span className="gb-pm-budget-saving">חיסכון קבוצתי <bdi dir="ltr">₪{groupSavings.toLocaleString("he-IL")}</bdi></span>}
+          {groupSavings > 0 && <span className="gb-pm-budget-saving">{tr("חיסכון קבוצתי")} <bdi dir="ltr">₪{groupSavings.toLocaleString("he-IL")}</bdi></span>}
         </button>
 
         {!demo && <ProjectMembersCard
@@ -818,7 +817,7 @@ function ProjectManagementWorkspace() {
                 },
               })
             }
-            className="mt-3 w-full gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-right active:scale-[0.99] transition-transform flex items-center gap-3"
+            className="mt-3 w-full gb-premium-surface rounded-3xl p-4 border border-border shadow-[0_8px_24px_-12px_rgba(14,107,90,0.18)] text-start active:scale-[0.99] transition-transform flex items-center gap-3"
           >
             <div
               className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-[28px]"
@@ -829,17 +828,16 @@ function ProjectManagementWorkspace() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="text-[14.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-                  אומדן עלות AI
+                <h3 className="text-[14.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>{tr("אומדן עלות AI")}
                 </h3>
                 <span className="text-[9.5px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-1.5 py-0.5 rounded-full">
-                  {info.projectType ? "מותאם אישית" : "שלב תכנון"}
+                  {info.projectType ? tr("מותאם אישית") : tr("שלב תכנון")}
                 </span>
               </div>
               <p className="text-[11.5px] text-muted-foreground mt-1 leading-snug">
                 {info.projectType
-                  ? "אומדן חכם לפי סוג הפרויקט והנתונים שהזנת בפרטי הפרויקט."
-                  : "מלא/י תחילה את פרטי הפרויקט לקבלת אומדן מדויק ואישי."}
+                  ? tr("אומדן חכם לפי סוג הפרויקט והנתונים שהזנת בפרטי הפרויקט.")
+                  : tr("מלא/י תחילה את פרטי הפרויקט לקבלת אומדן מדויק ואישי.")}
               </p>
             </div>
             <ChevronLeft className="h-4 w-4 text-gray-400 shrink-0" />
@@ -848,11 +846,11 @@ function ProjectManagementWorkspace() {
 
         <div className="gb-pm-stages-heading mt-5 mb-2 flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-[17px] font-semibold text-[#153e30]">שלבי הפרויקט</h3>
-            <p className="text-[12px] text-[#59685e]">{stagesDone} מתוך {stages.length} הושלמו</p>
+            <h3 className="text-[17px] font-semibold text-[#153e30]">{tr("שלבי הפרויקט")}</h3>
+            <p className="text-[12px] text-[#59685e]">{tr("{done} מתוך {total} הושלמו").replace("{done}", String(stagesDone)).replace("{total}", String(stages.length))}</p>
           </div>
           <button disabled={isViewer || saving} onClick={() => openEditor(setScheduleOpen)} className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-[#dedbd1] bg-white text-[12px] font-semibold text-[#19503e] whitespace-nowrap">
-            <Calendar size={16} /> לוח זמנים
+            <Calendar size={16} />{tr("לוח זמנים")}
           </button>
         </div>
         <ProjectStagesStepper stages={stages} currentIdx={currentIdx} doneBeforeIdx={autoIdx} completedKeys={stages.filter(stage => stage.tasks.length > 0 && stage.tasks.every(task => completed[`${stage.key}::${task}`])).map(stage => stage.key)} onSelect={setStage} className="gb-pm-stepper" />
@@ -866,22 +864,21 @@ function ProjectManagementWorkspace() {
               </span>
               <div>
                 <div className="text-[15px] font-extrabold text-foreground leading-tight" style={{ fontFamily: URBANIST }}>
-                  {currentIdx === autoIdx ? "השלב הנוכחי: " : ""}{current.title}
+                  {currentIdx === autoIdx ? tr("השלב הנוכחי: ") : ""}{tr(current.title)}
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  {doneTasks} מתוך {current.tasks.length} משימות הושלמו
+                  {tr("{done} מתוך {total} משימות הושלמו").replace("{done}", String(doneTasks)).replace("{total}", String(current.tasks.length))}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="gb-pm-task-progress" role="progressbar" aria-label="התקדמות משימות בשלב" aria-valuemin={0} aria-valuemax={100} aria-valuenow={current.tasks.length ? Math.round(doneTasks / current.tasks.length * 100) : 0}>
+          <div className="gb-pm-task-progress" role="progressbar" aria-label={tr("התקדמות משימות בשלב")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={current.tasks.length ? Math.round(doneTasks / current.tasks.length * 100) : 0}>
             <span style={{width: `${current.tasks.length ? doneTasks / current.tasks.length * 100 : 0}%`}}/>
           </div>
           {/* Tasks */}
           <div className="gb-pm-task-list rounded-xl border border-[#edeae2] p-2.5 mb-3">
-            <div className="text-[12px] font-extrabold text-gray-700 mb-2" style={{ fontFamily: URBANIST }}>
-              משימות בשלב זה
+            <div className="text-[12px] font-extrabold text-gray-700 mb-2" style={{ fontFamily: URBANIST }}>{tr("משימות בשלב זה")}
             </div>
             <ul className="space-y-1.5">
               {current.tasks.map((t) => {
@@ -891,10 +888,10 @@ function ProjectManagementWorkspace() {
                   <li key={t}>
                     <button
                       disabled={isViewer || saving} onClick={() => toggleTask(key)}
-                      aria-pressed={done} className="gb-pm-task w-full min-h-11 flex flex-row-reverse items-center justify-end gap-3 py-2 px-2 rounded-lg text-right hover:bg-[#f2f5ef]"
+                      aria-pressed={done} className="gb-pm-task w-full min-h-11 flex flex-row-reverse items-center justify-end gap-3 py-2 px-2 rounded-lg text-start hover:bg-[#f2f5ef]"
                     >
                       <span className={`text-[13px] font-medium ${done ? "text-gray-400 line-through" : "text-gray-800"}`}>
-                        {t}
+                        {tr(t)}
                       </span>
                       <span
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
@@ -914,26 +911,23 @@ function ProjectManagementWorkspace() {
           {/* Suppliers in this stage */}
           {suppliersError && suppliers.length === 0 && (
             <div className="rounded-2xl gb-premium-surface border border-[#EDEAE3] p-4 text-center">
-              <p className="text-[13px] font-semibold text-foreground">לא הצלחנו לטעון ספקים לשלב זה</p>
+              <p className="text-[13px] font-semibold text-foreground">{tr("לא הצלחנו לטעון ספקים לשלב זה")}</p>
               <button
                 onClick={() => setSuppliersTick((t) => t + 1)}
                 className="mt-3 h-10 px-5 rounded-xl bg-[#0E6B5A] text-white text-[13px] font-bold active:scale-95 transition"
-              >
-                נסו שוב
+              >{tr("נסו שוב")}
               </button>
             </div>
           )}
           {stageSuppliers.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <div className="text-[12px] font-extrabold text-gray-700" style={{ fontFamily: URBANIST }}>
-                  ספקים בשלב זה
+                <div className="text-[12px] font-extrabold text-gray-700" style={{ fontFamily: URBANIST }}>{tr("ספקים בשלב זה")}
                 </div>
                 <button
                   onClick={() => navigate(`/resident/categories/${current.catIds[0]}`)}
                   className="text-[11px] font-bold text-[#0E6B5A] flex items-center gap-0.5 active:scale-95"
-                >
-                  לכל הספקים <ChevronLeft className="h-3 w-3" />
+                >{tr("לכל הספקים")} <ChevronLeft className="h-3 w-3" />
                 </button>
               </div>
               <div className="space-y-2">
@@ -941,7 +935,7 @@ function ProjectManagementWorkspace() {
                   <button
                     key={s.id}
                     onClick={() => navigate(`/suppliers/${s.id}`)}
-                    className="w-full flex items-center gap-3 p-2.5 bg-[#FAFAF7] rounded-xl text-right active:scale-[0.99] transition-transform"
+                    className="w-full flex items-center gap-3 p-2.5 bg-[#FAFAF7] rounded-xl text-start active:scale-[0.99] transition-transform"
                   >
                     <SupplierLogo name={s.business_name} logoUrl={s.logo_url} size="sm" />
                     <div className="flex-1 min-w-0">
@@ -949,10 +943,10 @@ function ProjectManagementWorkspace() {
                         {s.business_name}
                       </div>
                       <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
-                        <span className="truncate">{s.short_description || "ספק בתחום"}</span>
+                        <span className="truncate">{s.short_description || tr("ספק בתחום")}</span>
                       </div>
                     </div>
-                    <ChevronLeft className="h-4 w-4 text-[#19503e] shrink-0" aria-hidden="true"/>
+                    <ChevronLeft className="h-4 w-4 text-[#19503e] shrink-0 ltr:rotate-180" aria-hidden="true"/>
                   </button>
                 ))}
               </div>
@@ -963,8 +957,7 @@ function ProjectManagementWorkspace() {
         {/* Recommendations */}
         <div className="mt-6 mb-3 flex items-center gap-1.5">
           <Sparkles className="h-4 w-4 text-amber-500" />
-          <h3 className="text-[14px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-            מומלץ לבצע עכשיו
+          <h3 className="text-[14px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>{tr("מומלץ לבצע עכשיו")}
           </h3>
         </div>
         <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1">
@@ -980,13 +973,12 @@ function ProjectManagementWorkspace() {
                 <CategoryIcon categoryId={r.catId} label={r.title} size={20} />
               </div>
               <div className="text-[12.5px] font-extrabold text-foreground leading-tight" style={{ fontFamily: URBANIST }}>
-                {r.title}
+                {tr(r.title)}
               </div>
               <div className="text-[10.5px] text-muted-foreground mt-0.5 leading-tight">
-                {r.subtitle}
+                {tr(r.subtitle)}
               </div>
-              <button onClick={() => navigate(`/resident/categories/${r.catId}`)} className="mt-2 min-h-11 text-[12px] font-semibold text-[#19503e] flex items-center gap-0.5">
-                לצפייה <ChevronLeft className="h-3 w-3" />
+              <button onClick={() => navigate(`/resident/categories/${r.catId}`)} className="mt-2 min-h-11 text-[12px] font-semibold text-[#19503e] flex items-center gap-0.5">{tr("לצפייה")} <ChevronLeft className="h-3 w-3" />
               </button>
             </div>
           ))}
@@ -1045,6 +1037,7 @@ function ProjectManagementWorkspace() {
 function InfoChip({
   icon, label, value, onClick,
 }: { icon: React.ReactNode; label: string; value: string; onClick?: () => void }) {
+  const { t: tr } = useLocale();
   const Comp = onClick ? "button" : "div";
   return (
     <Comp
@@ -1053,7 +1046,7 @@ function InfoChip({
     >
       <div className="flex items-center justify-center gap-1 text-[#0E6B5A] mb-0.5">
         {icon}
-        <span className="text-[10px] font-bold">{label}</span>
+        <span className="text-[10px] font-bold">{tr(label)}</span>
       </div>
       <div className="text-[11.5px] font-extrabold text-foreground truncate" style={{ fontFamily: URBANIST }}>
         {value}
@@ -1073,6 +1066,7 @@ export function EditInfoModal({
   onSave: (info: ProjectInfo) => void;
   onReset: () => void;
 }) {
+  const { t: tr, dir } = useLocale();
   const [form, setForm] = useState<ProjectInfo>({ ...info });
   const [step, setStep] = useState<1 | 2>(info.projectType ? 2 : 1);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -1137,8 +1131,7 @@ export function EditInfoModal({
     <ModalShell title={title} onClose={closeForm}>
       {step === 1 ? (
         <div className="space-y-2">
-          <p className="text-[12.5px] text-muted-foreground leading-snug mb-2">
-            בחר/י את סוג הפרויקט כדי שנציג רק את השדות הרלוונטיים ואומדן ה-AI יהיה מדויק לתחום שלך.
+          <p className="text-[12.5px] text-muted-foreground leading-snug mb-2">{tr("בחר/י את סוג הפרויקט כדי שנציג רק את השדות הרלוונטיים ואומדן ה-AI יהיה מדויק לתחום שלך.")}
           </p>
           {PROJECT_TYPES.map((pt) => {
             const sel = form.projectType === pt.key;
@@ -1146,7 +1139,7 @@ export function EditInfoModal({
               <button
                 key={pt.key}
                 onClick={() => pickType(pt.key)}
-                className="w-full flex items-center gap-3 p-3 rounded-2xl border-2 text-right active:scale-[0.99] transition"
+                className="w-full flex items-center gap-3 p-3 rounded-2xl border-2 text-start active:scale-[0.99] transition"
                 style={{
                   background: sel ? "#F0F9F6" : "#FFFFFF",
                   borderColor: sel ? BRAND : "#E5E7EB",
@@ -1161,9 +1154,9 @@ export function EditInfoModal({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[13.5px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-                    {pt.label}
+                    {tr(pt.label)}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{pt.desc}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{tr(pt.desc)}</div>
                 </div>
                 {sel && (
                   <span className="w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0" style={{ background: BRAND }}>
@@ -1177,7 +1170,7 @@ export function EditInfoModal({
       ) : (
         <div className="space-y-4">
           {/* Section: סוג פרויקט (chips) */}
-          <SectionTitle>סוג הפרויקט</SectionTitle>
+          <SectionTitle>{tr("סוג הפרויקט")}</SectionTitle>
           <div className="flex flex-wrap gap-1.5">
             {PROJECT_TYPES.map((pt) => {
               const sel = form.projectType === pt.key;
@@ -1193,59 +1186,59 @@ export function EditInfoModal({
                   }}
                 >
                   <pt.icon size={14} strokeWidth={1.9} aria-hidden />
-                  <span>{pt.label}</span>
+                  <span>{tr(pt.label)}</span>
                 </button>
               );
             })}
           </div>
 
-          <SectionTitle>תמונת הפרויקט</SectionTitle>
+          <SectionTitle>{tr("תמונת הפרויקט")}</SectionTitle>
           <div className="flex gap-3 items-center p-3 rounded-2xl border border-[#e3e0d5] bg-[#faf9f5]">
             <img
               src={projectCover(form.coverImage) ?? (t === "renovation" ? renovationPhoto : t === "committee" ? buildingPhoto : t === "mamad" ? "/assets/catalog-realistic/foundation.webp" : homePhoto)}
-              alt={projectCover(form.coverImage) ? "תצוגה מקדימה של תמונת הפרויקט" : "תמונת ברירת המחדל"}
+              alt={projectCover(form.coverImage) ? tr("תצוגה מקדימה של תמונת הפרויקט") : tr("תמונת ברירת המחדל")}
               className="w-24 h-24 rounded-xl object-cover shrink-0"
               width={96} height={96}
             />
             <div className="flex-1 min-w-0 space-y-2">
               <button type="button" disabled={photoBusy || saving} onClick={() => photoInput.current?.click()}
                 className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl bg-[#19503e] text-white text-sm font-bold disabled:opacity-50">
-                <ImagePlus size={17} aria-hidden />{photoBusy ? "מעבד תמונה…" : projectCover(form.coverImage) ? "החלפת תמונה" : "בחירת תמונה"}
+                <ImagePlus size={17} aria-hidden />{photoBusy ? tr("מעבד תמונה…") : projectCover(form.coverImage) ? tr("החלפת תמונה") : tr("בחירת תמונה")}
               </button>
               <input ref={photoInput} type="file" accept="image/*" className="sr-only" tabIndex={-1}
-                aria-label="בחירת קובץ תמונת הפרויקט" disabled={photoBusy || saving}
+                aria-label={tr("בחירת קובץ תמונת הפרויקט")} disabled={photoBusy || saving}
                 onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; void choosePhoto(file); }} />
               {projectCover(form.coverImage) && <button type="button" disabled={photoBusy || saving}
                 onClick={() => setForm(prev => { const { coverImage: _, ...rest } = prev; return rest; })}
-                className="w-full min-h-10 text-sm text-[#19503e] font-medium underline disabled:opacity-50">חזרה לתמונת ברירת המחדל</button>}
-              <p className="text-xs text-[#59685e]">התמונה תופיע גם בדף הבית של הפרויקט.</p>
+                className="w-full min-h-10 text-sm text-[#19503e] font-medium underline disabled:opacity-50">{tr("חזרה לתמונת ברירת המחדל")}</button>}
+              <p className="text-xs text-[#59685e]">{tr("התמונה תופיע גם בדף הבית של הפרויקט.")}</p>
             </div>
           </div>
 
           {/* Section: מידע בסיסי */}
-          <SectionTitle>מידע בסיסי</SectionTitle>
-          <Field label="שם הפרויקט">
+          <SectionTitle>{tr("מידע בסיסי")}</SectionTitle>
+          <Field label={tr("שם הפרויקט")}>
             <TextInput
               value={form.name}
               onChange={(v) => set("name", v)}
-              placeholder="לדוגמה: הבית שלנו ברחוב הרצל"
+              placeholder={tr("לדוגמה: הבית שלנו ברחוב הרצל")}
             />
           </Field>
 
           {/* Section: מיקום */}
-          <SectionTitle>מיקום</SectionTitle>
-          <Field label="יישוב">
+          <SectionTitle>{tr("מיקום")}</SectionTitle>
+          <Field label={tr("יישוב")}>
             <TextInput
               value={form.city ?? ""}
               onChange={(v) => set("city", v)}
-              placeholder="לדוגמה: תל אביב"
+              placeholder={tr("לדוגמה: תל אביב")}
             />
           </Field>
-          <Field label="כתובת (רשות)">
+          <Field label={tr("כתובת (רשות)")}>
             <TextInput
               value={form.address ?? ""}
               onChange={(v) => set("address", v)}
-              placeholder="לדוגמה: הרצל 25, קומה 3"
+              placeholder={tr("לדוגמה: הרצל 25, קומה 3")}
             />
           </Field>
 
@@ -1257,8 +1250,7 @@ export function EditInfoModal({
             style={{ fontFamily: URBANIST }}
           >
             <span className="flex items-center gap-1.5">
-              <Settings className="h-4 w-4" strokeWidth={1.9} aria-hidden />
-              פרטים נוספים
+              <Settings className="h-4 w-4" strokeWidth={1.9} aria-hidden />{tr("פרטים נוספים")}
             </span>
             <ChevronDown
               className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
@@ -1267,21 +1259,21 @@ export function EditInfoModal({
 
           {showAdvanced && (
             <div className="space-y-3 pt-1">
-              <Field label="תיאור קצר (רשות)">
+              <Field label={tr("תיאור קצר (רשות)")}>
                 <TextInput
                   value={form.subtitle}
                   onChange={(v) => set("subtitle", v)}
-                  placeholder="לדוגמה: דירת 4 חדרים עם מרפסת"
+                  placeholder={tr("לדוגמה: דירת 4 חדרים עם מרפסת")}
                 />
               </Field>
-              <Field label="מנהל הפרויקט">
+              <Field label={tr("מנהל הפרויקט")}>
                 <TextInput
                   value={form.manager}
                   onChange={(v) => set("manager", v)}
-                  placeholder="לדוגמה: דנה כהן"
+                  placeholder={tr("לדוגמה: דנה כהן")}
                 />
               </Field>
-              <Field label="תאריך יעד">
+              <Field label={tr("תאריך יעד")}>
                 <input
                   type="date"
                   value={form.targetDate}
@@ -1291,43 +1283,43 @@ export function EditInfoModal({
               </Field>
 
               {needsArea && (
-                <Field label={t === "mamad" ? 'גודל ממ״ד (מ״ר)' : 'שטח (מ״ר)'}>
+                <Field label={t === "mamad" ? tr("גודל ממ״ד (מ״ר)") : tr("שטח (מ״ר)")}>
                   <input
                     type="number" inputMode="numeric" min={1}
                     value={form.area ?? ""}
                     onChange={(e) => set("area", e.target.value ? Number(e.target.value) : undefined)}
-                    placeholder="לדוגמה: 120"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
+                    placeholder={tr("לדוגמה: 120")}
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-start"
                   />
                 </Field>
               )}
 
               {needsRooms && (
-                <Field label="מספר חדרים">
+                <Field label={tr("מספר חדרים")}>
                   <input
                     type="number" inputMode="numeric" min={1}
                     value={form.rooms ?? ""}
                     onChange={(e) => set("rooms", e.target.value ? Number(e.target.value) : undefined)}
-                    placeholder="לדוגמה: 4"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
+                    placeholder={tr("לדוגמה: 4")}
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-start"
                   />
                 </Field>
               )}
 
               {needsFloors && (
-                <Field label="מספר קומות">
+                <Field label={tr("מספר קומות")}>
                   <input
                     type="number" inputMode="numeric" min={1}
                     value={form.floors ?? ""}
                     onChange={(e) => set("floors", e.target.value ? Number(e.target.value) : undefined)}
-                    placeholder="לדוגמה: 2"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
+                    placeholder={tr("לדוגמה: 2")}
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-start"
                   />
                 </Field>
               )}
 
               {needsStandard && (
-                <Field label="רמת גמר">
+                <Field label={tr("רמת גמר")}>
                   <div className="grid grid-cols-3 gap-2">
                     {STANDARD_OPTS.map((o) => {
                       const sel = form.standard === o.id;
@@ -1342,7 +1334,7 @@ export function EditInfoModal({
                             color: sel ? BRAND_DARK : "#374151",
                           }}
                         >
-                          {o.label}
+                          {tr(o.label)}
                         </button>
                       );
                     })}
@@ -1351,7 +1343,7 @@ export function EditInfoModal({
               )}
 
               {needsScope && (
-                <Field label="היקף השיפוץ (ניתן לבחור כמה)">
+                <Field label={tr("היקף השיפוץ (ניתן לבחור כמה)")}>
                   <div className="flex flex-wrap gap-2">
                     {RENOVATION_SCOPE_OPTS.map((o) => {
                       const sel = (form.scope ?? []).includes(o.id);
@@ -1366,7 +1358,7 @@ export function EditInfoModal({
                             color: sel ? "#FFFFFF" : "#374151",
                           }}
                         >
-                          {o.label}
+                          {tr(o.label)}
                         </button>
                       );
                     })}
@@ -1375,7 +1367,7 @@ export function EditInfoModal({
               )}
 
               {needsMamadType && (
-                <Field label="סוג העבודה">
+                <Field label={tr("סוג העבודה")}>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       { id: "new" as const, label: 'בניית ממ״ד חדש' },
@@ -1393,7 +1385,7 @@ export function EditInfoModal({
                             color: sel ? BRAND_DARK : "#374151",
                           }}
                         >
-                          {o.label}
+                          {tr(o.label)}
                         </button>
                       );
                     })}
@@ -1402,47 +1394,47 @@ export function EditInfoModal({
               )}
 
               {needsUnits && (
-                <Field label="מס׳ יחידות דיור בבניין">
+                <Field label={tr("מס׳ יחידות דיור בבניין")}>
                   <input
                     type="number" inputMode="numeric" min={1}
                     value={form.units ?? ""}
                     onChange={(e) => set("units", e.target.value ? Number(e.target.value) : undefined)}
-                    placeholder="לדוגמה: 12"
-                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
+                    placeholder={tr("לדוגמה: 12")}
+                    className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-start"
                   />
                 </Field>
               )}
 
               {needsCommitteeService && (
-                <Field label="סוג השירות המבוקש">
+                <Field label={tr("סוג השירות המבוקש")}>
                   <select
                     value={form.committeeService ?? ""}
                     onChange={(e) => set("committeeService", e.target.value || undefined)}
                     className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A]"
                   >
-                    <option value="">בחר/י…</option>
-                    {COMMITTEE_SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    <option value="">{tr("בחר/י…")}</option>
+                    {COMMITTEE_SERVICES.map((s) => <option key={s} value={s}>{tr(s)}</option>)}
                   </select>
                 </Field>
               )}
 
               {needsPointService && (
                 <>
-                  <Field label="קטגוריית שירות">
+                  <Field label={tr("קטגוריית שירות")}>
                     <select
                       value={form.serviceCategory ?? ""}
                       onChange={(e) => set("serviceCategory", e.target.value || undefined)}
                       className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2 text-[13.5px] outline-none border border-border focus:border-[#0E6B5A]"
                     >
-                      <option value="">בחר/י…</option>
-                      {POINT_SERVICE_CATS.map((s) => <option key={s} value={s}>{s}</option>)}
+                      <option value="">{tr("בחר/י…")}</option>
+                      {POINT_SERVICE_CATS.map((s) => <option key={s} value={s}>{tr(s)}</option>)}
                     </select>
                   </Field>
-                  <Field label="פירוט קצר">
+                  <Field label={tr("פירוט קצר")}>
                     <TextInput
                       value={form.serviceDetails ?? ""}
                       onChange={(v) => set("serviceDetails", v)}
-                      placeholder="לדוגמה: החלפת דוד שמש"
+                      placeholder={tr("לדוגמה: החלפת דוד שמש")}
                     />
                   </Field>
                 </>
@@ -1460,7 +1452,7 @@ export function EditInfoModal({
             className="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-[13px] font-bold text-red-600 bg-red-50 border border-red-100 active:scale-[0.98]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span className="inline-flex items-center gap-1"><RefreshCw className="h-4 w-4" strokeWidth={1.9} aria-hidden /> איפוס פרויקט</span>
+            <span className="inline-flex items-center gap-1"><RefreshCw className="h-4 w-4" strokeWidth={1.9} aria-hidden />{tr("איפוס פרויקט")}</span>
           </button>
         </>
       )}
@@ -1468,7 +1460,7 @@ export function EditInfoModal({
       {confirmReset && typeof document !== "undefined" && createPortal(
         <div
           className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center overflow-y-auto"
-          dir="rtl"
+          dir={dir}
           style={{
             fontFamily: EPILOGUE,
             paddingTop: "max(16px, env(safe-area-inset-top))",
@@ -1484,26 +1476,22 @@ export function EditInfoModal({
           >
             <div className="flex items-center gap-2 mb-2">
               <RefreshCw className="h-5 w-5 text-[#0E6B5A]" strokeWidth={1.8} aria-hidden />
-              <h4 className="text-[15px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-                איפוס פרויקט
+              <h4 className="text-[15px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>{tr("איפוס פרויקט")}
               </h4>
             </div>
-            <p className="text-[12.5px] text-gray-600 leading-relaxed">
-              האם אתה בטוח שברצונך לאפס את נתוני הפרויקט? פעולה זו תאפס את פרטי הפרויקט, אומדן ה-AI, שלבי הפרויקט ונתוני ניהול התקציב.
+            <p className="text-[12.5px] text-gray-600 leading-relaxed">{tr("האם אתה בטוח שברצונך לאפס את נתוני הפרויקט? פעולה זו תאפס את פרטי הפרויקט, אומדן ה-AI, שלבי הפרויקט ונתוני ניהול התקציב.")}
             </p>
             <div className="flex gap-2 mt-4 sticky bottom-0 bg-white pt-2">
               <button
                 onClick={() => setConfirmReset(false)}
                 className="flex-1 py-2.5 rounded-2xl text-[13.5px] font-bold text-gray-700 bg-gray-100 active:scale-[0.98]"
-              >
-                ביטול
+              >{tr("ביטול")}
               </button>
               <button
                 onClick={() => { setConfirmReset(false); onReset(); }}
                 className="flex-1 py-2.5 rounded-2xl text-[13.5px] font-extrabold text-white bg-red-600 active:scale-[0.98]"
                 style={{ fontFamily: URBANIST }}
-              >
-                אפס פרויקט
+              >{tr("אפס פרויקט")}
               </button>
             </div>
           </div>
@@ -1526,6 +1514,7 @@ function ScheduleModal({
   onClose: () => void;
   onSave: (s: Record<string, ScheduleItem>) => void;
 }) {
+  const { t: tr, dir } = useLocale();
   const [form, setForm] = useState<Record<string, ScheduleItem>>(() => {
     const next: Record<string, ScheduleItem> = {};
     stages.forEach((s) => {
@@ -1538,18 +1527,18 @@ function ScheduleModal({
     setForm((p) => ({ ...p, [key]: { ...p[key], [field]: v } }));
 
   return (
-    <ModalShell title="לוח זמנים — שלבי הפרויקט" onClose={() => { if (JSON.stringify(form) === JSON.stringify(schedule) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); }}>
+    <ModalShell title={tr("לוח זמנים — שלבי הפרויקט")} onClose={() => { if (JSON.stringify(form) === JSON.stringify(schedule) || window.confirm("לצאת בלי לשמור את השינויים?")) onClose(); }}>
       <div className="space-y-3">
         {stages.map((s) => (
           <div key={s.key} className="bg-[#FAFAF7] rounded-2xl p-3 border border-border">
             <div className="flex items-center gap-2 mb-2">
               <StageIcon stageKey={s.key} size={16} />
               <div className="text-[13px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-                {s.num}. {s.title}
+                {s.num}. {tr(s.title)}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Field label="התחלה">
+              <Field label={tr("התחלה")}>
                 <input
                   type="date"
                   value={form[s.key].start}
@@ -1557,7 +1546,7 @@ function ScheduleModal({
                   className="w-full gb-premium-surface rounded-xl px-2.5 py-2 text-[13px] outline-none border border-border focus:border-[#0E6B5A]"
                 />
               </Field>
-              <Field label="סיום">
+              <Field label={tr("סיום")}>
                 <input
                   type="date"
                   value={form[s.key].end}
@@ -1590,6 +1579,7 @@ function BudgetModal({
   onClose: () => void;
   onSave: (items: BudgetItem[], total: number) => void;
 }) {
+  const { t: tr, dir } = useLocale();
   const [items, setItems] = useState<BudgetItem[]>(budget);
   const [total, setTotal] = useState<string>(budgetTotal ? String(budgetTotal) : "");
   const [addOpen, setAddOpen] = useState(false);
@@ -1619,7 +1609,7 @@ function BudgetModal({
   const fmt = (n: number) => `₪${Math.abs(n).toLocaleString()}`;
 
   return (
-    <ModalShell title="ניהול תקציב" onClose={closeBudget}>
+    <ModalShell title={tr("ניהול תקציב")} onClose={closeBudget}>
       {/* Summary */}
       <div
         className="rounded-2xl p-4 mb-3 text-white"
@@ -1627,45 +1617,42 @@ function BudgetModal({
       >
         {editTotal && !readOnly ? (
           <div>
-            <label className="block text-[11px] font-bold opacity-90 mb-1">תקציב כולל (₪)</label>
+            <label className="block text-[11px] font-bold opacity-90 mb-1">{tr("תקציב כולל (₪)")}</label>
             <div className="flex gap-2">
               <input
                 type="text" inputMode="numeric" dir="ltr" autoFocus
                 value={total}
                 onChange={(e) => setTotal(onlyDigits(e.target.value))}
                 placeholder="0"
-                className="flex-1 bg-white/95 text-foreground rounded-xl px-3 py-2 text-[15px] font-extrabold tabular-nums outline-none text-right"
+                className="flex-1 bg-white/95 text-foreground rounded-xl px-3 py-2 text-[15px] font-extrabold tabular-nums outline-none text-start"
               />
               <button
                 onClick={() => setEditTotal(false)}
                 className="px-4 rounded-xl gb-premium-surface text-[#0E6B5A] text-[13px] font-extrabold active:scale-95"
-              >
-                שמור
+              >{tr("שמור")}
               </button>
             </div>
           </div>
         ) : (
           <>
             <div className="flex items-center justify-between">
-              <span className="text-[12px] opacity-90">תקציב כולל</span>
+              <span className="text-[12px] opacity-90">{tr("תקציב כולל")}</span>
               {!readOnly && <button
                 onClick={() => setEditTotal(true)}
                 className="text-[11px] font-bold bg-white/15 px-2 py-0.5 rounded-full active:scale-95"
-              >
-                עריכה
+              >{tr("עריכה")}
               </button>}
             </div>
             <div className="text-[24px] font-extrabold tabular-nums leading-tight" style={{ fontFamily: URBANIST }}>
               {fmt(totalNum)}
             </div>
             <div className="grid grid-cols-3 gap-2 mt-3">
-              <SummaryChip label="הוצאות" value={fmt(used)} />
-              <SummaryChip label={remaining >= 0 ? "יתרה" : "חריגה"} value={fmt(remaining)} tone={remaining < 0 ? "warn" : "ok"} />
-              <SummaryChip label="פריטים" value={String(items.length)} />
+              <SummaryChip label={tr("הוצאות")} value={fmt(used)} />
+              <SummaryChip label={remaining >= 0 ? tr("יתרה") : tr("חריגה")} value={fmt(remaining)} tone={remaining < 0 ? "warn" : "ok"} />
+              <SummaryChip label={tr("פריטים")} value={String(items.length)} />
             </div>
             {over > 0 && (
-              <div className="mt-2 text-[11.5px] bg-white/15 rounded-lg px-2 py-1.5 text-center">
-                חריגה של {fmt(over)} מהתקציב
+              <div className="mt-2 text-[11.5px] bg-white/15 rounded-lg px-2 py-1.5 text-center">{tr("חריגה של {amount} מהתקציב").replace("{amount}", fmt(over))}
               </div>
             )}
           </>
@@ -1678,15 +1665,13 @@ function BudgetModal({
         className="w-full flex items-center justify-center gap-2 text-[14px] font-extrabold text-white rounded-2xl py-3 mb-3 active:scale-[0.98]"
         style={{ background: BRAND, fontFamily: URBANIST }}
       >
-        <Plus className="h-4 w-4" />
-        הוסף הוצאה
+        <Plus className="h-4 w-4" />{tr("הוסף הוצאה")}
       </button>}
 
       {/* Expenses list */}
       {items.length === 0 ? (
-        <div className="text-center py-8 text-[13px] text-muted-foreground">
-          עדיין לא נוספו הוצאות.
-          {!readOnly && <span> לחצו על "הוסף הוצאה" כדי להתחיל.</span>}
+        <div className="text-center py-8 text-[13px] text-muted-foreground">{tr("עדיין לא נוספו הוצאות.")}
+          {!readOnly && <span>{tr("לחצו על \"הוסף הוצאה\" כדי להתחיל.")}</span>}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -1706,7 +1691,7 @@ function BudgetModal({
               {!readOnly && <button
                 onClick={() => remove(it.id)}
                 className="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center active:scale-95 shrink-0"
-                aria-label="מחיקה"
+                aria-label={tr("מחיקה")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>}
@@ -1715,8 +1700,7 @@ function BudgetModal({
         </div>
       )}
 
-      <p className="text-[11px] text-gray-400 text-center mt-4">
-        התקציב מתעדכן לפי העסקאות וההוצאות שלך
+      <p className="text-[11px] text-gray-400 text-center mt-4">{tr("התקציב מתעדכן לפי העסקאות וההוצאות שלך")}
       </p>
 
       {!readOnly && <ModalActions onCancel={closeBudget} onSave={handleClose} />}
@@ -1731,9 +1715,10 @@ function BudgetModal({
 }
 
 function SummaryChip({ label, value, tone = "ok" }: { label: string; value: string; tone?: "ok" | "warn" }) {
+  const { t: tr, dir } = useLocale();
   return (
     <div className={`rounded-xl px-2 py-1.5 text-center ${tone === "warn" ? "bg-white/25" : "bg-white/15"}`}>
-      <div className="text-[10px] opacity-90">{label}</div>
+      <div className="text-[10px] opacity-90">{tr(label)}</div>
       <div className="text-[13px] font-extrabold tabular-nums leading-tight mt-0.5">{value}</div>
     </div>
   );
@@ -1742,6 +1727,7 @@ function SummaryChip({ label, value, tone = "ok" }: { label: string; value: stri
 function AddExpenseSheet({
   onClose, onAdd,
 }: { onClose: () => void; onAdd: (e: BudgetItem) => void }) {
+  const { t: tr, dir } = useLocale();
   const [label, setLabel] = useState("");
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [amount, setAmount] = useState("");
@@ -1753,7 +1739,7 @@ function AddExpenseSheet({
 
   return createPortal(
     <div
-      dir="rtl"
+      dir={dir}
       className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center"
       onClick={onClose}
       style={{ fontFamily: EPILOGUE }}
@@ -1763,13 +1749,12 @@ function AddExpenseSheet({
         className="w-full sm:max-w-md gb-premium-surface rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col"
       >
         <div className="flex items-center justify-between p-5 pb-3 shrink-0">
-          <h3 className="text-[16px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>
-            הוסף הוצאה
+          <h3 className="text-[16px] font-extrabold text-foreground" style={{ fontFamily: URBANIST }}>{tr("הוסף הוצאה")}
           </h3>
           <button
             onClick={onClose}
             className="tap-target w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center active:scale-95"
-            aria-label="סגירה"
+            aria-label={tr("סגירה")}
           >
             <X className="h-4 w-4 text-gray-600" />
           </button>
@@ -1778,34 +1763,34 @@ function AddExpenseSheet({
           className="flex-1 overflow-y-auto min-h-0 px-5 space-y-3"
           style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)" }}
         >
-          <Field label="שם ההוצאה">
+          <Field label={tr("שם ההוצאה")}>
             <input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="לדוגמה: אלומיניום"
+              placeholder={tr("לדוגמה: אלומיניום")}
               className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-border focus:border-[#0E6B5A]"
             />
           </Field>
-          <Field label="קטגוריה">
+          <Field label={tr("קטגוריה")}>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] outline-none border border-border focus:border-[#0E6B5A]"
             >
-              {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{tr(c)}</option>)}
             </select>
           </Field>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="סכום (₪)">
+            <Field label={tr("סכום (₪)")}>
               <input
                 type="text" inputMode="numeric" dir="ltr"
                 value={amount}
                 onChange={(e) => setAmount(onlyDigits(e.target.value))}
                 placeholder="0"
-                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-right"
+                className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[14px] tabular-nums outline-none border border-border focus:border-[#0E6B5A] text-start"
               />
             </Field>
-            <Field label="תאריך">
+            <Field label={tr("תאריך")}>
               <input
                 type="date"
                 value={date}
@@ -1814,12 +1799,12 @@ function AddExpenseSheet({
               />
             </Field>
           </div>
-          <Field label="הערה / קבלה (לא חובה)">
+          <Field label={tr("הערה / קבלה (לא חובה)")}>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={2}
-              placeholder="מס' קבלה, פרטים נוספים…"
+              placeholder={tr("מס' קבלה, פרטים נוספים…")}
               className="w-full bg-[#FAFAF7] rounded-xl px-3 py-2.5 text-[13px] outline-none border border-border focus:border-[#0E6B5A] resize-none"
             />
           </Field>
@@ -1827,8 +1812,7 @@ function AddExpenseSheet({
             <button
               onClick={onClose}
               className="flex-1 py-3 rounded-2xl text-[14px] font-bold text-gray-700 bg-gray-100 active:scale-[0.98]"
-            >
-              ביטול
+            >{tr("ביטול")}
             </button>
             <button
               disabled={!canSave}
@@ -1843,8 +1827,7 @@ function AddExpenseSheet({
               })}
               className="flex-1 py-3 rounded-2xl text-[14px] font-extrabold text-white active:scale-[0.98] disabled:opacity-50"
               style={{ background: BRAND, fontFamily: URBANIST }}
-            >
-              שמור הוצאה
+            >{tr("שמור הוצאה")}
             </button>
           </div>
         </div>
@@ -1860,9 +1843,10 @@ function AddExpenseSheet({
 function ModalShell({
   title, children, onClose,
 }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  const { t: tr, dir } = useLocale();
   return (
     <div
-      dir="rtl"
+      dir={dir}
       className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center"
       onClick={onClose}
       style={{ fontFamily: EPILOGUE }}
@@ -1878,7 +1862,7 @@ function ModalShell({
           <button
             onClick={onClose}
             className="tap-target w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center active:scale-95"
-            aria-label="סגירה"
+            aria-label={tr("סגירה")}
           >
             <X className="h-4 w-4 text-gray-600" />
           </button>
@@ -1898,22 +1882,21 @@ function ModalShell({
 }
 
 function ModalActions({ onCancel, onSave, disabled = false }: { onCancel: () => void; onSave: () => void; disabled?: boolean }) {
+  const { t: tr, dir } = useLocale();
   return (
     <div className="flex gap-2 mt-5">
       <button
         onClick={onCancel}
         disabled={disabled}
         className="flex-1 disabled:opacity-50 py-3 rounded-2xl text-[14px] font-bold text-gray-700 bg-gray-100 active:scale-[0.98]"
-      >
-        ביטול
+      >{tr("ביטול")}
       </button>
       <button
         onClick={onSave}
         disabled={disabled}
         className="flex-1 disabled:opacity-50 py-3 rounded-2xl text-[14px] font-extrabold text-white active:scale-[0.98]"
         style={{ background: BRAND, fontFamily: URBANIST }}
-      >
-        שמירה
+      >{tr("שמירה")}
       </button>
     </div>
   );
@@ -1933,9 +1916,10 @@ function TextInput({
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const { t: tr, dir } = useLocale();
   return (
     <label className="block">
-      <span className="block text-[11.5px] font-bold text-gray-600 mb-1">{label}</span>
+      <span className="block text-[11.5px] font-bold text-gray-600 mb-1">{tr(label)}</span>
       {children}
     </label>
   );

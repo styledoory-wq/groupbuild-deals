@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Check } from "lucide-react";
 
 const URBANIST = "'Heebo', system-ui, sans-serif";
@@ -36,6 +37,7 @@ export function ProjectStagesStepper({
   compact = false,
   className = "",
 }: Props) {
+  const { t: tr, dir } = useLocale();
   const doneBefore = doneBeforeIdx ?? currentIdx;
   return (
     <div
@@ -86,7 +88,7 @@ export function ProjectStagesStepper({
                   isCurrent ? "text-[#0E6B5A]" : "text-gray-500"
                 }`}
               >
-                {s.short}
+                {tr(s.short)}
               </div>
             </Node>
           );

@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import "@/styles/resident-refinement.css";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -31,6 +32,7 @@ const STAGE_TITLES: Record<string, string> = {
 };
 
 export default function DealsList() {
+  const { t: tr, dir } = useLocale();
   const { categoryId } = useParams();
   const [searchParams] = useSearchParams();
   const stageId = searchParams.get("stage") || "";
@@ -110,11 +112,11 @@ export default function DealsList() {
   }, [deals, tab, q, favIds]);
 
   return (
-    <div dir="rtl" className="gb-resident-deals min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
+    <div dir={dir} className="gb-resident-deals min-h-screen min-h-[100dvh] w-full" style={{ background: "var(--page-bg)" }}>
       <PullToRefreshIndicator {...ptr} />
       <Seo
-        title="הצעות פעילות מספקים לדיירים חדשים — מבצעים ורכישה קבוצתית | GroupBuild"
-        description="עשרות הצעות פעילות מספקים מובילים לפרויקטים חדשים. הצטרפו לרכישה קבוצתית וחסכו אלפי שקלים."
+        title={tr("הצעות פעילות מספקים לדיירים חדשים — מבצעים ורכישה קבוצתית | GroupBuild")}
+        description={tr("עשרות הצעות פעילות מספקים מובילים לפרויקטים חדשים. הצטרפו לרכישה קבוצתית וחסכו אלפי שקלים.")}
         path="/deals"
       />
       <div
@@ -122,14 +124,14 @@ export default function DealsList() {
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 24px)" }}
       >
         <BackHeader
-          title={cat ? `${cat.icon} ${cat.name}` : stageTitle ? stageTitle : "כל ההצעות"}
-          subtitle={loading ? "טוען..." : `${filtered.length === 1 ? "הצעה אחת" : filtered.length + " הצעות"} ${tab === "active" ? (filtered.length === 1 ? "פעילה" : "פעילות") : tab === "favorites" ? "במועדפים" : "בארכיון"}`}
+          title={cat ? `${cat.icon} ${tr(cat.name)}` : stageTitle ? tr(stageTitle) : tr("כל ההצעות")}
+          subtitle={loading ? tr("טוען...") : tr(tab === "active" ? (filtered.length === 1 ? "הצעה אחת פעילה" : "{count} הצעות פעילות") : tab === "favorites" ? "{count} הצעות במועדפים" : "{count} הצעות בארכיון").replace("{count}", String(filtered.length))}
         />
         <h1 className="sr-only">
-          {cat ? `הצעות בקטגוריית ${cat.name}` : stageTitle ? `הצעות בשלב ${stageTitle}` : "כל ההצעות הפעילות לדיירים חדשים"}
+          {cat ? `הצעות בקטגוריית ${cat.name}` : stageTitle ? `הצעות בשלב ${stageTitle}` : tr("כל ההצעות הפעילות לדיירים חדשים")}
         </h1>
 
-        <WorkspaceHero className="gb-deals-hero" title="מוצאים את העסקה הבאה" subtitle="מבצעים ורכישות קבוצתיות לבית ולפרויקט." image="/assets/catalog-realistic/kitchen.webp" />
+        <WorkspaceHero className="gb-deals-hero" title={tr("מוצאים את העסקה הבאה")} subtitle={tr("מבצעים ורכישות קבוצתיות לבית ולפרויקט.")} image="/assets/catalog-realistic/kitchen.webp" />
 
         {/* Tabs — segmented control (gold accent) */}
         <div className="px-5 mt-3">
@@ -153,7 +155,7 @@ export default function DealsList() {
                   }`}
                 >
                   {t.icon && <Heart className={`h-3.5 w-3.5 ${isActive ? "fill-white" : ""}`} strokeWidth={2.2} />}
-                  {t.label}
+                  {tr(t.label)}
                 </button>
               );
             })}
@@ -163,15 +165,15 @@ export default function DealsList() {
         {/* Search */}
         <div className="px-5 mt-3">
           <div className="relative">
-            <SearchIcon className="absolute right-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground" strokeWidth={2} />
+            <SearchIcon className="absolute start-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground" strokeWidth={2} />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
-              aria-label="חיפוש הצעה לפי שם"
-              placeholder="חפש הצעה לפי שם..."
-              className="w-full h-12 rounded-[18px] gb-premium-surface pr-11 pl-4 text-[14px] font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#31594B] focus:ring-[3px] focus:ring-[#31594B]/15 transition"
-              dir="rtl"
+              aria-label={tr("חיפוש הצעה לפי שם")}
+              placeholder={tr("חפש הצעה לפי שם...")}
+              className="w-full h-12 rounded-[18px] gb-premium-surface ps-11 pe-4 text-[14px] font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#31594B] focus:ring-[3px] focus:ring-[#31594B]/15 transition"
+              dir={dir}
             />
           </div>
         </div>
@@ -182,7 +184,7 @@ export default function DealsList() {
 
             {!loading && error && (
               <div className="col-span-full">
-                <ErrorState title="שגיאה בטעינה" description={error} />
+                <ErrorState title={tr("שגיאה בטעינה")} description={tr(error)} />
               </div>
             )}
 
@@ -190,11 +192,11 @@ export default function DealsList() {
               <div className="col-span-full">
                 <EmptyState
                   icon={tab === "favorites" ? <Heart className="h-7 w-7 text-[#31594B]" strokeWidth={2} /> : <Tag className="h-7 w-7 text-[#9CA3AF]" />}
-                  title={tab === "active" ? "אין עדיין הצעות פעילות" : tab === "favorites" ? "עדיין אין הצעות במועדפים" : "אין הצעות בארכיון"}
+                  title={tab === "active" ? tr("אין עדיין הצעות פעילות") : tab === "favorites" ? tr("עדיין אין הצעות במועדפים") : tr("אין הצעות בארכיון")}
                   description={
                     tab === "favorites"
-                      ? "לחצו על הלב בכל הצעה כדי לשמור אותה כאן."
-                      : cat ? `בקטגוריה ${cat.name} עוד אין הצעות זמינות.` : "חזרו בקרוב לבדוק הצעות חדשות."
+                      ? tr("לחצו על הלב בכל הצעה כדי לשמור אותה כאן.")
+                      : cat ? tr("בקטגוריה {category} עוד אין הצעות זמינות.").replace("{category}", tr(cat.name)) : tr("חזרו בקרוב לבדוק הצעות חדשות.")
                   }
                 />
               </div>

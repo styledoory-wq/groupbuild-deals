@@ -2746,5 +2746,1313 @@
   "לפרטים": {
     "en": "Details",
     "ar": "التفاصيل"
+  },
+  "טוען את הפרויקט...": {
+    "en": "Loading project…",
+    "ar": "جارٍ تحميل المشروع…"
+  },
+  "ניהול הפרויקט": {
+    "en": "Project management",
+    "ar": "إدارة المشروع"
+  },
+  "שומר שינויים...": {
+    "en": "Saving changes…",
+    "ar": "جارٍ حفظ التغييرات…"
+  },
+  "מצב צפייה בלבד — כחבר Viewer בפרויקט תוכל לראות אך לא לערוך.": {
+    "en": "View-only access — you can view but cannot edit the project.",
+    "ar": "وضع العرض فقط — يمكنك عرض المشروع دون تعديله."
+  },
+  "פרטי הפרויקט": {
+    "en": "Project details",
+    "ar": "تفاصيل المشروع"
+  },
+  "הזינו את שם הפרויקט, שם מנהל הפרויקט ותאריך צפי סיום כדי לנהל את הבנייה בצורה מסודרת": {
+    "en": "Enter the project name, manager and target date to organize your build.",
+    "ar": "أدخل اسم المشروع والمدير وتاريخ الإنجاز المتوقع لتنظيم البناء."
+  },
+  "מילוי פרטי פרויקט": {
+    "en": "Add project details",
+    "ar": "إدخال تفاصيل المشروع"
+  },
+  "שם הפרויקט": {
+    "en": "Project name",
+    "ar": "اسم المشروع"
+  },
+  "שלב {current} מתוך {total}": {
+    "en": "Stage {current} of {total}",
+    "ar": "المرحلة {current} من {total}"
+  },
+  "עריכת פרטי פרויקט": {
+    "en": "Edit project details",
+    "ar": "تعديل تفاصيل المشروع"
+  },
+  "עריכת פרטים": {
+    "en": "Edit details",
+    "ar": "تعديل التفاصيل"
+  },
+  "התקדמות הפרויקט · {done} מתוך {total} משימות": {
+    "en": "Project progress · {done} of {total} tasks",
+    "ar": "تقدم المشروع · {done} من {total} مهام"
+  },
+  "מנהל הפרויקט": {
+    "en": "Project manager",
+    "ar": "مدير المشروع"
+  },
+  "בתקציב": {
+    "en": "Within budget",
+    "ar": "ضمن الميزانية"
+  },
+  "{percent}% חריגה": {
+    "en": "{percent}% over budget",
+    "ar": "تجاوز الميزانية بنسبة {percent}%"
+  },
+  "ניצול תקציב": {
+    "en": "Budget used",
+    "ar": "الميزانية المستخدمة"
+  },
+  "מתוך": {
+    "en": "of",
+    "ar": "من"
+  },
+  "חיסכון קבוצתי": {
+    "en": "Group savings",
+    "ar": "التوفير الجماعي"
+  },
+  "אומדן עלות AI": {
+    "en": "AI cost estimate",
+    "ar": "تقدير التكلفة بالذكاء الاصطناعي"
+  },
+  "מותאם אישית": {
+    "en": "Personalized",
+    "ar": "مخصص"
+  },
+  "שלב תכנון": {
+    "en": "Planning stage",
+    "ar": "مرحلة التخطيط"
+  },
+  "אומדן חכם לפי סוג הפרויקט והנתונים שהזנת בפרטי הפרויקט.": {
+    "en": "Smart estimate based on your project type and details.",
+    "ar": "تقدير ذكي وفق نوع المشروع وتفاصيله."
+  },
+  "מלא/י תחילה את פרטי הפרויקט לקבלת אומדן מדויק ואישי.": {
+    "en": "Complete your project details for a personalized estimate.",
+    "ar": "أكمل تفاصيل المشروع للحصول على تقدير مخصص."
+  },
+  "שלבי הפרויקט": {
+    "en": "Project stages",
+    "ar": "مراحل المشروع"
+  },
+  "{done} מתוך {total} הושלמו": {
+    "en": "{done} of {total} completed",
+    "ar": "اكتمل {done} من {total}"
+  },
+  "לוח זמנים": {
+    "en": "Schedule",
+    "ar": "الجدول الزمني"
+  },
+  "השלב הנוכחי: ": {
+    "en": "Current stage: ",
+    "ar": "المرحلة الحالية: "
+  },
+  "{done} מתוך {total} משימות הושלמו": {
+    "en": "{done} of {total} tasks completed",
+    "ar": "اكتملت {done} من {total} مهام"
+  },
+  "התקדמות משימות בשלב": {
+    "en": "Stage task progress",
+    "ar": "تقدم مهام المرحلة"
+  },
+  "משימות בשלב זה": {
+    "en": "Tasks in this stage",
+    "ar": "مهام هذه المرحلة"
+  },
+  "לא הצלחנו לטעון ספקים לשלב זה": {
+    "en": "Could not load suppliers for this stage",
+    "ar": "تعذر تحميل الموردين لهذه المرحلة"
+  },
+  "נסו שוב": {
+    "en": "Try again",
+    "ar": "حاول مجددًا"
+  },
+  "ספקים בשלב זה": {
+    "en": "Suppliers for this stage",
+    "ar": "موردو هذه المرحلة"
+  },
+  "לכל הספקים": {
+    "en": "All suppliers",
+    "ar": "جميع الموردين"
+  },
+  "ספק בתחום": {
+    "en": "Service provider",
+    "ar": "مزود خدمة"
+  },
+  "מומלץ לבצע עכשיו": {
+    "en": "Recommended next steps",
+    "ar": "الخطوات التالية الموصى بها"
+  },
+  "לצפייה": {
+    "en": "View",
+    "ar": "عرض"
+  },
+  "בחר/י את סוג הפרויקט כדי שנציג רק את השדות הרלוונטיים ואומדן ה-AI יהיה מדויק לתחום שלך.": {
+    "en": "Choose your project type to see relevant fields and a tailored AI estimate.",
+    "ar": "اختر نوع المشروع لعرض الحقول المناسبة وتقدير مخصص."
+  },
+  "סוג הפרויקט": {
+    "en": "Project type",
+    "ar": "نوع المشروع"
+  },
+  "תמונת הפרויקט": {
+    "en": "Project image",
+    "ar": "صورة المشروع"
+  },
+  "תצוגה מקדימה של תמונת הפרויקט": {
+    "en": "Project image preview",
+    "ar": "معاينة صورة المشروع"
+  },
+  "תמונת ברירת המחדל": {
+    "en": "Default image",
+    "ar": "الصورة الافتراضية"
+  },
+  "מעבד תמונה…": {
+    "en": "Processing image…",
+    "ar": "جارٍ معالجة الصورة…"
+  },
+  "החלפת תמונה": {
+    "en": "Change image",
+    "ar": "تغيير الصورة"
+  },
+  "בחירת תמונה": {
+    "en": "Choose image",
+    "ar": "اختيار صورة"
+  },
+  "בחירת קובץ תמונת הפרויקט": {
+    "en": "Choose project image file",
+    "ar": "اختيار ملف صورة المشروع"
+  },
+  "חזרה לתמונת ברירת המחדל": {
+    "en": "Restore default image",
+    "ar": "استعادة الصورة الافتراضية"
+  },
+  "התמונה תופיע גם בדף הבית של הפרויקט.": {
+    "en": "The image will also appear on your home screen.",
+    "ar": "ستظهر الصورة أيضًا على الصفحة الرئيسية."
+  },
+  "מידע בסיסי": {
+    "en": "Basic information",
+    "ar": "المعلومات الأساسية"
+  },
+  "לדוגמה: הבית שלנו ברחוב הרצל": {
+    "en": "e.g. Our home on Herzl Street",
+    "ar": "مثال: منزلنا في شارع هرتسل"
+  },
+  "מיקום": {
+    "en": "Location",
+    "ar": "الموقع"
+  },
+  "יישוב": {
+    "en": "City or town",
+    "ar": "البلدة"
+  },
+  "לדוגמה: תל אביב": {
+    "en": "e.g. Tel Aviv",
+    "ar": "مثال: تل أبيب"
+  },
+  "כתובת (רשות)": {
+    "en": "Address (optional)",
+    "ar": "العنوان (اختياري)"
+  },
+  "לדוגמה: הרצל 25, קומה 3": {
+    "en": "e.g. 25 Herzl St., floor 3",
+    "ar": "مثال: هرتسل 25، الطابق 3"
+  },
+  "פרטים נוספים": {
+    "en": "Additional details",
+    "ar": "تفاصيل إضافية"
+  },
+  "תיאור קצר (רשות)": {
+    "en": "Short description (optional)",
+    "ar": "وصف مختصر (اختياري)"
+  },
+  "לדוגמה: דירת 4 חדרים עם מרפסת": {
+    "en": "e.g. 4-room apartment with balcony",
+    "ar": "مثال: شقة من 4 غرف مع شرفة"
+  },
+  "לדוגמה: דנה כהן": {
+    "en": "e.g. Dana Cohen",
+    "ar": "مثال: دانا كوهين"
+  },
+  "גודל ממ״ד (מ״ר)": {
+    "en": "Safe room size (m²)",
+    "ar": "مساحة الغرفة المحصنة (م²)"
+  },
+  "שטח (מ״ר)": {
+    "en": "Area (m²)",
+    "ar": "المساحة (م²)"
+  },
+  "לדוגמה: 120": {
+    "en": "e.g. 120",
+    "ar": "مثال: 120"
+  },
+  "מספר חדרים": {
+    "en": "Number of rooms",
+    "ar": "عدد الغرف"
+  },
+  "לדוגמה: 4": {
+    "en": "e.g. 4",
+    "ar": "مثال: 4"
+  },
+  "מספר קומות": {
+    "en": "Number of floors",
+    "ar": "عدد الطوابق"
+  },
+  "לדוגמה: 2": {
+    "en": "e.g. 2",
+    "ar": "مثال: 2"
+  },
+  "רמת גמר": {
+    "en": "Finish level",
+    "ar": "مستوى التشطيب"
+  },
+  "היקף השיפוץ (ניתן לבחור כמה)": {
+    "en": "Renovation scope (select multiple)",
+    "ar": "نطاق التجديد (اختيارات متعددة)"
+  },
+  "סוג העבודה": {
+    "en": "Type of work",
+    "ar": "نوع العمل"
+  },
+  "מס׳ יחידות דיור בבניין": {
+    "en": "Number of units in building",
+    "ar": "عدد الوحدات السكنية"
+  },
+  "לדוגמה: 12": {
+    "en": "e.g. 12",
+    "ar": "مثال: 12"
+  },
+  "סוג השירות המבוקש": {
+    "en": "Requested service",
+    "ar": "الخدمة المطلوبة"
+  },
+  "בחר/י…": {
+    "en": "Select…",
+    "ar": "اختر…"
+  },
+  "קטגוריית שירות": {
+    "en": "Service category",
+    "ar": "فئة الخدمة"
+  },
+  "פירוט קצר": {
+    "en": "Brief details",
+    "ar": "تفاصيل مختصرة"
+  },
+  "לדוגמה: החלפת דוד שמש": {
+    "en": "e.g. Replace solar water heater",
+    "ar": "مثال: استبدال سخان المياه الشمسي"
+  },
+  "איפוס פרויקט": {
+    "en": "Reset project",
+    "ar": "إعادة ضبط المشروع"
+  },
+  "האם אתה בטוח שברצונך לאפס את נתוני הפרויקט? פעולה זו תאפס את פרטי הפרויקט, אומדן ה-AI, שלבי הפרויקט ונתוני ניהול התקציב.": {
+    "en": "Reset project data? This clears project details, AI estimate, stages and budget data.",
+    "ar": "هل تريد إعادة ضبط بيانات المشروع؟ سيؤدي ذلك إلى مسح التفاصيل والتقدير والمراحل والميزانية."
+  },
+  "ביטול": {
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  "אפס פרויקט": {
+    "en": "Reset project",
+    "ar": "إعادة ضبط المشروع"
+  },
+  "לוח זמנים — שלבי הפרויקט": {
+    "en": "Schedule — project stages",
+    "ar": "الجدول الزمني — مراحل المشروع"
+  },
+  "התחלה": {
+    "en": "Start",
+    "ar": "البداية"
+  },
+  "סיום": {
+    "en": "Finish",
+    "ar": "النهاية"
+  },
+  "תקציב כולל (₪)": {
+    "en": "Total budget (₪)",
+    "ar": "الميزانية الإجمالية (₪)"
+  },
+  "שמור": {
+    "en": "Save",
+    "ar": "حفظ"
+  },
+  "יתרה": {
+    "en": "Remaining",
+    "ar": "المتبقي"
+  },
+  "חריגה": {
+    "en": "Over budget",
+    "ar": "تجاوز الميزانية"
+  },
+  "פריטים": {
+    "en": "Items",
+    "ar": "العناصر"
+  },
+  "חריגה של {amount} מהתקציב": {
+    "en": "{amount} over budget",
+    "ar": "تجاوز الميزانية بمبلغ {amount}"
+  },
+  "הוסף הוצאה": {
+    "en": "Add expense",
+    "ar": "إضافة مصروف"
+  },
+  "עדיין לא נוספו הוצאות.": {
+    "en": "No expenses added yet.",
+    "ar": "لم تتم إضافة مصروفات بعد."
+  },
+  "לחצו על \"הוסף הוצאה\" כדי להתחיל.": {
+    "en": "Select “Add expense” to get started.",
+    "ar": "اختر «إضافة مصروف» للبدء."
+  },
+  "התקציב מתעדכן לפי העסקאות וההוצאות שלך": {
+    "en": "Budget updates according to your deals and expenses",
+    "ar": "تتحدث الميزانية حسب صفقاتك ومصروفاتك"
+  },
+  "סגירה": {
+    "en": "Close",
+    "ar": "إغلاق"
+  },
+  "שם ההוצאה": {
+    "en": "Expense name",
+    "ar": "اسم المصروف"
+  },
+  "לדוגמה: אלומיניום": {
+    "en": "e.g. Aluminum",
+    "ar": "مثال: ألمنيوم"
+  },
+  "קטגוריה": {
+    "en": "Category",
+    "ar": "الفئة"
+  },
+  "סכום (₪)": {
+    "en": "Amount (₪)",
+    "ar": "المبلغ (₪)"
+  },
+  "תאריך": {
+    "en": "Date",
+    "ar": "التاريخ"
+  },
+  "הערה / קבלה (לא חובה)": {
+    "en": "Note / receipt (optional)",
+    "ar": "ملاحظة / إيصال (اختياري)"
+  },
+  "מס' קבלה, פרטים נוספים…": {
+    "en": "Receipt number, additional details…",
+    "ar": "رقم الإيصال، تفاصيل إضافية…"
+  },
+  "שמור הוצאה": {
+    "en": "Save expense",
+    "ar": "حفظ المصروف"
+  },
+  "שמירה": {
+    "en": "Save",
+    "ar": "حفظ"
+  },
+  "כל ההצעות": {
+    "en": "All deals",
+    "ar": "جميع العروض"
+  },
+  "טוען...": {
+    "en": "Loading…",
+    "ar": "جارٍ التحميل…"
+  },
+  "הצעה אחת פעילה": {
+    "en": "1 active deal",
+    "ar": "عرض نشط واحد"
+  },
+  "{count} הצעות פעילות": {
+    "en": "{count} active deals",
+    "ar": "{count} عروض نشطة"
+  },
+  "{count} הצעות במועדפים": {
+    "en": "{count} favorite deals",
+    "ar": "{count} عروض مفضلة"
+  },
+  "{count} הצעות בארכיון": {
+    "en": "{count} archived deals",
+    "ar": "{count} عروض مؤرشفة"
+  },
+  "ארכיון": {
+    "en": "Archive",
+    "ar": "الأرشيف"
+  },
+  "כל ההצעות הפעילות לדיירים חדשים": {
+    "en": "All active deals for residents",
+    "ar": "جميع العروض النشطة للسكان"
+  },
+  "מוצאים את העסקה הבאה": {
+    "en": "Find your next deal",
+    "ar": "اعثر على عرضك التالي"
+  },
+  "מבצעים ורכישות קבוצתיות לבית ולפרויקט.": {
+    "en": "Offers and group purchases for your home and project.",
+    "ar": "عروض ومشتريات جماعية للمنزل والمشروع."
+  },
+  "חיפוש הצעה לפי שם": {
+    "en": "Search deals by name",
+    "ar": "البحث عن عرض بالاسم"
+  },
+  "חפש הצעה לפי שם...": {
+    "en": "Search deals by name…",
+    "ar": "ابحث عن عرض بالاسم…"
+  },
+  "אין עדיין הצעות פעילות": {
+    "en": "No active deals yet",
+    "ar": "لا توجد عروض نشطة بعد"
+  },
+  "עדיין אין הצעות במועדפים": {
+    "en": "No favorites yet",
+    "ar": "لا توجد عروض مفضلة بعد"
+  },
+  "אין הצעות בארכיון": {
+    "en": "No archived deals",
+    "ar": "لا توجد عروض مؤرشفة"
+  },
+  "לחצו על הלב בכל הצעה כדי לשמור אותה כאן.": {
+    "en": "Tap the heart on a deal to save it here.",
+    "ar": "اضغط على القلب لحفظ العرض هنا."
+  },
+  "בקטגוריה {category} עוד אין הצעות זמינות.": {
+    "en": "No available deals in {category} yet.",
+    "ar": "لا توجد عروض متاحة في {category} بعد."
+  },
+  "חזרו בקרוב לבדוק הצעות חדשות.": {
+    "en": "Check back soon for new deals.",
+    "ar": "عد قريبًا للاطلاع على عروض جديدة."
+  },
+  "הצעות פעילות מספקים לדיירים חדשים — מבצעים ורכישה קבוצתית ": {
+    "en": "Active supplier offers and group deals for residents",
+    "ar": "عروض الموردين والمشتريات الجماعية للسكان"
+  },
+  "חברי הפרויקט": {
+    "en": "Project members",
+    "ar": "أعضاء المشروع"
+  },
+  "{count} חברים בפרויקט": {
+    "en": "{count} project members",
+    "ar": "{count} أعضاء في المشروع"
+  },
+  "ניהול": {
+    "en": "Manage",
+    "ar": "إدارة"
+  },
+  "לא הצלחנו לטעון את חברי הפרויקט": {
+    "en": "Could not load project members",
+    "ar": "تعذر تحميل أعضاء المشروع"
+  },
+  "אפשר לנסות שוב, אנחנו נטען מחדש את הפרויקט והרשימה.": {
+    "en": "Try again to reload the project and member list.",
+    "ar": "حاول مجددًا لإعادة تحميل المشروع والأعضاء."
+  },
+  "אנחנו מכינים את הפרויקט שלך...": {
+    "en": "Preparing your project…",
+    "ar": "جارٍ إعداد مشروعك…"
+  },
+  "אתה החבר היחיד בפרויקט. הזמן שותף כדי לשתף את הנתונים.": {
+    "en": "You are the only project member. Invite a partner to share the project.",
+    "ar": "أنت العضو الوحيد. ادعُ شريكًا لمشاركة المشروع."
+  },
+  "משתמש": {
+    "en": "User",
+    "ar": "مستخدم"
+  },
+  "(אתה)": {
+    "en": "(You)",
+    "ar": "(أنت)"
+  },
+  "הסר": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "הזמן חבר": {
+    "en": "Invite member",
+    "ar": "دعوة عضو"
+  },
+  "יוצר קישור...": {
+    "en": "Creating link…",
+    "ar": "جارٍ إنشاء الرابط…"
+  },
+  "צור קישור הזמנה": {
+    "en": "Create invitation link",
+    "ar": "إنشاء رابط دعوة"
+  },
+  "העתק": {
+    "en": "Copy",
+    "ar": "نسخ"
+  },
+  "וואטסאפ": {
+    "en": "WhatsApp",
+    "ar": "واتساب"
+  },
+  "הקישור בתוקף ל-30 יום. כל מי שילחץ יצטרף כ-": {
+    "en": "The link is valid for 30 days. Anyone using it joins as: ",
+    "ar": "الرابط صالح لمدة 30 يومًا. ينضم المستخدم بصفة: "
+  },
+  "רק בעלים או שותפים יכולים להזמין חברים חדשים.": {
+    "en": "Only owners and partners can invite new members.",
+    "ar": "يمكن للمالكين والشركاء فقط دعوة أعضاء جدد."
+  },
+  "מגדיר פרויקט...": {
+    "en": "Setting up project…",
+    "ar": "جارٍ إعداد المشروع…"
+  },
+  "טוען חברים...": {
+    "en": "Loading members…",
+    "ar": "جارٍ تحميل الأعضاء…"
+  },
+  "עדיין אין חברים משותפים — הזמן שותף": {
+    "en": "No other members yet — invite a partner",
+    "ar": "لا يوجد أعضاء آخرون بعد — ادعُ شريكًا"
+  },
+  "חבר אחד בפרויקט": {
+    "en": "1 project member",
+    "ar": "عضو واحد في المشروع"
+  },
+  "בעלים": {
+    "en": "Owner",
+    "ar": "مالك"
+  },
+  "שותף": {
+    "en": "Partner",
+    "ar": "شريك"
+  },
+  "צופה": {
+    "en": "Viewer",
+    "ar": "مشاهد"
+  },
+  "מכירים בעל מקצוע?": {
+    "en": "Know a professional?",
+    "ar": "تعرف صاحب مهنة؟"
+  },
+  "הזמינו אותו ל־GroupBuild וקבלו {amount} ₪ קרדיט.": {
+    "en": "Invite them to GroupBuild and get ₪{amount} credit.",
+    "ar": "ادعه إلى GroupBuild واحصل على رصيد {amount} ₪."
+  },
+  "הקרדיט יינתן לאחר שהספק ישלים הרשמה ויאושר למערכת.": {
+    "en": "Credit is awarded once the supplier completes registration and is approved.",
+    "ar": "يُمنح الرصيد بعد اكتمال تسجيل المورد والموافقة عليه."
+  },
+  "למדריך": {
+    "en": "Read guide",
+    "ar": "اقرأ الدليل"
+  },
+  "כל המדריכים": {
+    "en": "All guides",
+    "ar": "جميع الأدلة"
+  },
+  "תכנון ורישוי – מה לסגור לפני הבנייה?": {
+    "en": "Planning and permits — what to finalize before construction?",
+    "ar": "التخطيط والتراخيص — ما يجب إنهاؤه قبل البناء؟"
+  },
+  "רכזו את המתכננים ואת הגרסה העדכנית של התכניות לפני שקונים חומרים.": {
+    "en": "Coordinate your planners and latest plans before buying materials.",
+    "ar": "نسّق مع المصممين واعتمد أحدث المخططات قبل شراء المواد."
+  },
+  "תמונת תחום להמחשה": {
+    "en": "Illustrative image",
+    "ar": "صورة توضيحية"
+  },
+  "הצעה רגילה": {
+    "en": "Regular offer",
+    "ar": "عرض عادي"
+  },
+  "קבוצת רכישה": {
+    "en": "Group buy",
+    "ar": "شراء جماعي"
+  },
+  "נסגרה": {
+    "en": "Closed",
+    "ar": "مغلق"
+  },
+  "חוסכים עד": {
+    "en": "Save up to",
+    "ar": "وفر حتى"
+  },
+  "ימים": {
+    "en": "days",
+    "ar": "أيام"
+  },
+  "שעות": {
+    "en": "hours",
+    "ar": "ساعات"
+  },
+  "תכנון והיתרים": {
+    "en": "Planning and permits",
+    "ar": "التخطيط والتراخيص"
+  },
+  "תכנון": {
+    "en": "Planning",
+    "ar": "التخطيط"
+  },
+  "מדידות ראשוניות": {
+    "en": "Initial measurements",
+    "ar": "القياسات الأولية"
+  },
+  "תכנון אדריכלי": {
+    "en": "Architectural planning",
+    "ar": "التخطيط المعماري"
+  },
+  "הגשת היתר בנייה": {
+    "en": "Submit building permit",
+    "ar": "تقديم طلب رخصة البناء"
+  },
+  "אישור ועדה מקומית": {
+    "en": "Local committee approval",
+    "ar": "موافقة اللجنة المحلية"
+  },
+  "שלד וביסוס": {
+    "en": "Structure and foundations",
+    "ar": "الهيكل والأساسات"
+  },
+  "חפירות וביסוס": {
+    "en": "Excavation and foundations",
+    "ar": "الحفر والأساسات"
+  },
+  "יציקת רצפה": {
+    "en": "Floor casting",
+    "ar": "صب الأرضية"
+  },
+  "שלד קומה א'": {
+    "en": "First-floor structure",
+    "ar": "هيكل الطابق الأول"
+  },
+  "שלד קומה ב'": {
+    "en": "Second-floor structure",
+    "ar": "هيكل الطابق الثاني"
+  },
+  "מעטפת הבית": {
+    "en": "Building envelope",
+    "ar": "غلاف المبنى"
+  },
+  "איטום גגות": {
+    "en": "Roof waterproofing",
+    "ar": "عزل الأسطح"
+  },
+  "התקנת חלונות": {
+    "en": "Window installation",
+    "ar": "تركيب النوافذ"
+  },
+  "חיפוי חיצוני": {
+    "en": "Exterior cladding",
+    "ar": "كسوة خارجية"
+  },
+  "סיוד חוץ": {
+    "en": "Exterior plastering",
+    "ar": "لياسة خارجية"
+  },
+  "מערכות": {
+    "en": "Systems",
+    "ar": "الأنظمة"
+  },
+  "הכנת תשתיות חשמל": {
+    "en": "Electrical infrastructure",
+    "ar": "البنية التحتية الكهربائية"
+  },
+  "תשתיות אינסטלציה": {
+    "en": "Plumbing infrastructure",
+    "ar": "البنية التحتية للسباكة"
+  },
+  "התקנת צנרת מיזוג": {
+    "en": "Install HVAC piping",
+    "ar": "تركيب أنابيب التكييف"
+  },
+  "התקנת קופסאות ופנלים": {
+    "en": "Install boxes and panels",
+    "ar": "تركيب الصناديق واللوحات"
+  },
+  "מערכת חכמה": {
+    "en": "Smart home system",
+    "ar": "نظام المنزل الذكي"
+  },
+  "תאורה ראשונית": {
+    "en": "Initial lighting",
+    "ar": "الإضاءة الأولية"
+  },
+  "בדיקות מערכת": {
+    "en": "System checks",
+    "ar": "فحص الأنظمة"
+  },
+  "גמרים": {
+    "en": "Finishes",
+    "ar": "التشطيبات"
+  },
+  "צביעה פנימית": {
+    "en": "Interior painting",
+    "ar": "الدهان الداخلي"
+  },
+  "נגרות ודלתות": {
+    "en": "Carpentry and doors",
+    "ar": "النجارة والأبواب"
+  },
+  "פיתוח": {
+    "en": "Landscaping",
+    "ar": "تهيئة الموقع"
+  },
+  "הכשרת חצר": {
+    "en": "Yard preparation",
+    "ar": "تهيئة الفناء"
+  },
+  "התקנת פרגולה": {
+    "en": "Pergola installation",
+    "ar": "تركيب مظلة"
+  },
+  "תאורת חוץ": {
+    "en": "Outdoor lighting",
+    "ar": "الإضاءة الخارجية"
+  },
+  "בדק ואיכלוס": {
+    "en": "Inspection and occupancy",
+    "ar": "الفحص والإشغال"
+  },
+  "בדק": {
+    "en": "Inspection",
+    "ar": "الفحص"
+  },
+  "בדיקת קבלן": {
+    "en": "Contractor inspection",
+    "ar": "فحص المقاول"
+  },
+  "תיקוני ליקויים": {
+    "en": "Defect repairs",
+    "ar": "إصلاح العيوب"
+  },
+  "ניקיון יסודי": {
+    "en": "Deep cleaning",
+    "ar": "تنظيف شامل"
+  },
+  "מסירה רשמית": {
+    "en": "Official handover",
+    "ar": "التسليم الرسمي"
+  },
+  "קבלת מפתח": {
+    "en": "Receive keys",
+    "ar": "استلام المفتاح"
+  },
+  "חיבור חברות תשתית": {
+    "en": "Connect utilities",
+    "ar": "ربط المرافق"
+  },
+  "מעבר דירה": {
+    "en": "Move in",
+    "ar": "الانتقال للسكن"
+  },
+  "סיום פרויקט": {
+    "en": "Complete project",
+    "ar": "إكمال المشروع"
+  },
+  "אדריכל מומלץ": {
+    "en": "Recommended architect",
+    "ar": "مهندس معماري موصى به"
+  },
+  "תכנון פנים ומבנה": {
+    "en": "Interior and structural planning",
+    "ar": "تصميم داخلي وإنشائي"
+  },
+  "יועץ קונסטרוקציה": {
+    "en": "Structural consultant",
+    "ar": "استشاري إنشائي"
+  },
+  "ליווי מקצועי": {
+    "en": "Professional support",
+    "ar": "دعم مهني"
+  },
+  "ביטוח תכנון": {
+    "en": "Planning insurance",
+    "ar": "تأمين التخطيط"
+  },
+  "כיסוי שלב התכנון": {
+    "en": "Planning-stage coverage",
+    "ar": "تغطية مرحلة التخطيط"
+  },
+  "תכנון ואפיון": {
+    "en": "Planning and scope",
+    "ar": "التخطيط وتحديد النطاق"
+  },
+  "פירוקים והכנות": {
+    "en": "Demolition and preparation",
+    "ar": "الهدم والتحضير"
+  },
+  "פירוקים": {
+    "en": "Demolition",
+    "ar": "الهدم"
+  },
+  "מערכות ותשתיות": {
+    "en": "Systems and infrastructure",
+    "ar": "الأنظمة والبنية التحتية"
+  },
+  "ריצוף וצבע": {
+    "en": "Flooring and paint",
+    "ar": "الأرضيات والدهان"
+  },
+  "סיום ומסירה": {
+    "en": "Completion and handover",
+    "ar": "الإنجاز والتسليم"
+  },
+  "מסירה": {
+    "en": "Handover",
+    "ar": "التسليم"
+  },
+  "תכנון תוספת": {
+    "en": "Extension planning",
+    "ar": "تخطيط التوسعة"
+  },
+  "שלד וחיזוקים": {
+    "en": "Structure and reinforcement",
+    "ar": "الهيكل والتدعيم"
+  },
+  "מערכות וגמרים": {
+    "en": "Systems and finishes",
+    "ar": "الأنظمة والتشطيبات"
+  },
+  "מסירה ואיכלוס": {
+    "en": "Handover and occupancy",
+    "ar": "التسليم والإشغال"
+  },
+  "תכנון ואישורים": {
+    "en": "Planning and approvals",
+    "ar": "التخطيط والموافقات"
+  },
+  "בנייה ויציקה": {
+    "en": "Construction and casting",
+    "ar": "البناء والصب"
+  },
+  "יציקה": {
+    "en": "Casting",
+    "ar": "الصب"
+  },
+  "דלת וחלון ממ״ד": {
+    "en": "Safe room door and window",
+    "ar": "باب ونافذة الغرفة المحصنة"
+  },
+  "גמרים ואישור": {
+    "en": "Finishes and approval",
+    "ar": "التشطيبات والموافقة"
+  },
+  "אישור": {
+    "en": "Approval",
+    "ar": "الموافقة"
+  },
+  "אפיון צרכים": {
+    "en": "Requirements",
+    "ar": "تحديد الاحتياجات"
+  },
+  "אפיון": {
+    "en": "Scope",
+    "ar": "النطاق"
+  },
+  "בקשת הצעות": {
+    "en": "Request offers",
+    "ar": "طلب عروض"
+  },
+  "בחירת ספק וחוזה": {
+    "en": "Supplier selection and contract",
+    "ar": "اختيار المورد والعقد"
+  },
+  "חוזה": {
+    "en": "Contract",
+    "ar": "العقد"
+  },
+  "ביצוע ופיקוח": {
+    "en": "Execution and supervision",
+    "ar": "التنفيذ والإشراف"
+  },
+  "ביצוע": {
+    "en": "Execution",
+    "ar": "التنفيذ"
+  },
+  "מסירה וסיכום": {
+    "en": "Handover and summary",
+    "ar": "التسليم والملخص"
+  },
+  "סיכום": {
+    "en": "Summary",
+    "ar": "الملخص"
+  },
+  "הגדרת השירות": {
+    "en": "Define service",
+    "ar": "تحديد الخدمة"
+  },
+  "הגדרה": {
+    "en": "Definition",
+    "ar": "التحديد"
+  },
+  "הצעות מחיר": {
+    "en": "Quotes",
+    "ar": "عروض أسعار"
+  },
+  "ביצוע השירות": {
+    "en": "Service execution",
+    "ar": "تنفيذ الخدمة"
+  },
+  "תשלום וסיום": {
+    "en": "Payment and completion",
+    "ar": "الدفع والإنجاز"
+  },
+  "הגדרת היקף השיפוץ": {
+    "en": "Define renovation scope",
+    "ar": "تحديد نطاق التجديد"
+  },
+  "תכנון פנים": {
+    "en": "Interior design",
+    "ar": "التصميم الداخلي"
+  },
+  "הכנת כתב כמויות": {
+    "en": "Prepare bill of quantities",
+    "ar": "إعداد جدول الكميات"
+  },
+  "בחירת ספקים": {
+    "en": "Select suppliers",
+    "ar": "اختيار الموردين"
+  },
+  "פינוי תכולה": {
+    "en": "Clear contents",
+    "ar": "إخلاء المحتويات"
+  },
+  "פירוק ריצוף וקירות": {
+    "en": "Remove flooring and walls",
+    "ar": "إزالة الأرضيات والجدران"
+  },
+  "פינוי פסולת": {
+    "en": "Waste removal",
+    "ar": "إزالة النفايات"
+  },
+  "הכנת השטח": {
+    "en": "Prepare site",
+    "ar": "تهيئة الموقع"
+  },
+  "החלפת חשמל": {
+    "en": "Replace electrical systems",
+    "ar": "استبدال الكهرباء"
+  },
+  "החלפת אינסטלציה": {
+    "en": "Replace plumbing",
+    "ar": "استبدال السباكة"
+  },
+  "התקנת מיזוג": {
+    "en": "Install air conditioning",
+    "ar": "تركيب التكييف"
+  },
+  "בדיקות תקינות": {
+    "en": "Functionality checks",
+    "ar": "فحوصات السلامة"
+  },
+  "התקנת מטבח": {
+    "en": "Install kitchen",
+    "ar": "تركيب المطبخ"
+  },
+  "חיפוי אמבטיה": {
+    "en": "Bathroom tiling",
+    "ar": "تبليط الحمام"
+  },
+  "התקנת כלים סניטריים": {
+    "en": "Install sanitary fixtures",
+    "ar": "تركيب الأدوات الصحية"
+  },
+  "חיבור מים וחשמל": {
+    "en": "Connect water and electricity",
+    "ar": "توصيل المياه والكهرباء"
+  },
+  "צביעה וגבס": {
+    "en": "Painting and drywall",
+    "ar": "الدهان والجبس"
+  },
+  "התקנת דלתות פנים": {
+    "en": "Install interior doors",
+    "ar": "تركيب الأبواب الداخلية"
+  },
+  "נגרות פנים": {
+    "en": "Interior carpentry",
+    "ar": "النجارة الداخلية"
+  },
+  "ניקיון פוסט-שיפוץ": {
+    "en": "Post-renovation cleaning",
+    "ar": "التنظيف بعد التجديد"
+  },
+  "בדיקת ליקויים": {
+    "en": "Defect inspection",
+    "ar": "فحص العيوب"
+  },
+  "תיקונים אחרונים": {
+    "en": "Final repairs",
+    "ar": "الإصلاحات النهائية"
+  },
+  "החזרת תכולה": {
+    "en": "Return contents",
+    "ar": "إعادة المحتويات"
+  },
+  "בדיקת התכנות": {
+    "en": "Feasibility check",
+    "ar": "فحص الجدوى"
+  },
+  "הגשת היתר": {
+    "en": "Submit permit",
+    "ar": "تقديم طلب الترخيص"
+  },
+  "אישור שכנים": {
+    "en": "Neighbors' approval",
+    "ar": "موافقة الجيران"
+  },
+  "חיזוק שלד קיים": {
+    "en": "Reinforce existing structure",
+    "ar": "تدعيم الهيكل القائم"
+  },
+  "יציקת יסודות תוספת": {
+    "en": "Cast extension foundations",
+    "ar": "صب أساسات التوسعة"
+  },
+  "בניית שלד חדש": {
+    "en": "Build new structure",
+    "ar": "بناء الهيكل الجديد"
+  },
+  "חיבור למבנה": {
+    "en": "Connect to building",
+    "ar": "الربط بالمبنى"
+  },
+  "איטום גג ותפרים": {
+    "en": "Waterproof roof and joints",
+    "ar": "عزل السقف والفواصل"
+  },
+  "התאמה לחזית": {
+    "en": "Match facade",
+    "ar": "مطابقة الواجهة"
+  },
+  "הרחבת חשמל": {
+    "en": "Extend electrical system",
+    "ar": "توسيع النظام الكهربائي"
+  },
+  "הרחבת אינסטלציה": {
+    "en": "Extend plumbing",
+    "ar": "توسيع السباكة"
+  },
+  "התאמה לחלל הקיים": {
+    "en": "Match existing space",
+    "ar": "التنسيق مع المساحة القائمة"
+  },
+  "ניקיון סופי": {
+    "en": "Final cleaning",
+    "ar": "التنظيف النهائي"
+  },
+  "קבלת טופס 4": {
+    "en": "Obtain Form 4",
+    "ar": "الحصول على نموذج 4"
+  },
+  "איכלוס": {
+    "en": "Occupancy",
+    "ar": "الإشغال"
+  },
+  "תכנון לפי תקן פיקוד העורף": {
+    "en": "Plan to Home Front Command standards",
+    "ar": "التخطيط وفق معايير قيادة الجبهة الداخلية"
+  },
+  "הגשת בקשה להיתר": {
+    "en": "Submit permit application",
+    "ar": "تقديم طلب الترخيص"
+  },
+  "אישור מהנדס": {
+    "en": "Engineer approval",
+    "ar": "موافقة المهندس"
+  },
+  "אישור פיקוד העורף": {
+    "en": "Home Front Command approval",
+    "ar": "موافقة قيادة الجبهة الداخلية"
+  },
+  "חפירה וביסוס": {
+    "en": "Excavation and foundations",
+    "ar": "الحفر والأساسات"
+  },
+  "יציקת רצפה מזוינת": {
+    "en": "Cast reinforced floor",
+    "ar": "صب أرضية مسلحة"
+  },
+  "יציקת קירות בטון": {
+    "en": "Cast concrete walls",
+    "ar": "صب الجدران الخرسانية"
+  },
+  "יציקת תקרה": {
+    "en": "Cast ceiling",
+    "ar": "صب السقف"
+  },
+  "התקנת דלת ממ״ד תקנית": {
+    "en": "Install certified safe-room door",
+    "ar": "تركيب باب غرفة محصنة معتمد"
+  },
+  "התקנת חלון אטום": {
+    "en": "Install sealed window",
+    "ar": "تركيب نافذة محكمة"
+  },
+  "מערכת סינון אוויר": {
+    "en": "Air filtration system",
+    "ar": "نظام تنقية الهواء"
+  },
+  "בדיקת אטימות": {
+    "en": "Airtightness test",
+    "ar": "اختبار الإحكام"
+  },
+  "חשמל ותאורה": {
+    "en": "Electricity and lighting",
+    "ar": "الكهرباء والإضاءة"
+  },
+  "בדיקת פיקוד העורף": {
+    "en": "Home Front Command inspection",
+    "ar": "فحص قيادة الجبهة الداخلية"
+  },
+  "קבלת אישור סופי": {
+    "en": "Obtain final approval",
+    "ar": "الحصول على الموافقة النهائية"
+  },
+  "איסוף פניות דיירים": {
+    "en": "Collect residents' requests",
+    "ar": "جمع طلبات السكان"
+  },
+  "קביעת סדרי עדיפויות": {
+    "en": "Set priorities",
+    "ar": "تحديد الأولويات"
+  },
+  "אישור אסיפת דיירים": {
+    "en": "Residents' meeting approval",
+    "ar": "موافقة اجتماع السكان"
+  },
+  "פנייה לספקים": {
+    "en": "Contact suppliers",
+    "ar": "التواصل مع الموردين"
+  },
+  "השוואת הצעות": {
+    "en": "Compare offers",
+    "ar": "مقارنة العروض"
+  },
+  "בדיקת המלצות": {
+    "en": "Check recommendations",
+    "ar": "التحقق من التوصيات"
+  },
+  "הצגה לדיירים": {
+    "en": "Present to residents",
+    "ar": "العرض على السكان"
+  },
+  "הצבעת דיירים": {
+    "en": "Residents' vote",
+    "ar": "تصويت السكان"
+  },
+  "משא ומתן על תנאים": {
+    "en": "Negotiate terms",
+    "ar": "التفاوض على الشروط"
+  },
+  "חתימה על הסכם": {
+    "en": "Sign agreement",
+    "ar": "توقيع الاتفاقية"
+  },
+  "גיבוש לוח זמנים": {
+    "en": "Finalize schedule",
+    "ar": "إعداد الجدول الزمني"
+  },
+  "התחלת עבודות": {
+    "en": "Start work",
+    "ar": "بدء الأعمال"
+  },
+  "פיקוח שוטף": {
+    "en": "Ongoing supervision",
+    "ar": "الإشراف المستمر"
+  },
+  "עדכון דיירים": {
+    "en": "Update residents",
+    "ar": "إبلاغ السكان"
+  },
+  "אישור אבני דרך": {
+    "en": "Approve milestones",
+    "ar": "اعتماد المراحل الرئيسية"
+  },
+  "בדיקת עבודות": {
+    "en": "Inspect work",
+    "ar": "فحص الأعمال"
+  },
+  "אישור סיום": {
+    "en": "Approve completion",
+    "ar": "اعتماد الإنجاز"
+  },
+  "תשלום סופי": {
+    "en": "Final payment",
+    "ar": "الدفعة النهائية"
+  },
+  "הפצת דו״ח לדיירים": {
+    "en": "Distribute report to residents",
+    "ar": "توزيع التقرير على السكان"
+  },
+  "פירוט הצורך": {
+    "en": "Describe requirements",
+    "ar": "وصف الاحتياج"
+  },
+  "בחירת קטגוריה": {
+    "en": "Choose category",
+    "ar": "اختيار الفئة"
+  },
+  "הגדרת לוח זמנים": {
+    "en": "Set schedule",
+    "ar": "تحديد الجدول الزمني"
+  },
+  "קביעת תקציב": {
+    "en": "Set budget",
+    "ar": "تحديد الميزانية"
+  },
+  "פנייה ל-3 ספקים": {
+    "en": "Contact 3 suppliers",
+    "ar": "التواصل مع 3 موردين"
+  },
+  "בדיקת ביקורות": {
+    "en": "Check reviews",
+    "ar": "التحقق من التقييمات"
+  },
+  "בחירת ספק": {
+    "en": "Select supplier",
+    "ar": "اختيار المورد"
+  },
+  "תיאום מועד": {
+    "en": "Arrange appointment",
+    "ar": "تنسيق الموعد"
+  },
+  "ביצוע העבודה": {
+    "en": "Perform work",
+    "ar": "تنفيذ العمل"
+  },
+  "בדיקה בזמן אמת": {
+    "en": "Real-time inspection",
+    "ar": "الفحص أثناء العمل"
+  },
+  "אישור השלמה": {
+    "en": "Confirm completion",
+    "ar": "تأكيد الإنجاز"
+  },
+  "קבלת חשבונית": {
+    "en": "Receive invoice",
+    "ar": "استلام الفاتورة"
+  },
+  "ביצוע תשלום": {
+    "en": "Make payment",
+    "ar": "إجراء الدفع"
+  },
+  "כתיבת ביקורת": {
+    "en": "Write review",
+    "ar": "كتابة تقييم"
+  },
+  "שמירת מסמכים": {
+    "en": "Save documents",
+    "ar": "حفظ المستندات"
+  },
+  "הצעות פעילות מספקים לדיירים חדשים — מבצעים ורכישה קבוצתית | GroupBuild": {
+    "en": "Active supplier deals and group buying | GroupBuild",
+    "ar": "عروض الموردين والشراء الجماعي | GroupBuild"
+  },
+  "עשרות הצעות פעילות מספקים מובילים לפרויקטים חדשים. הצטרפו לרכישה קבוצתית וחסכו אלפי שקלים.": {
+    "en": "Discover supplier offers for new projects. Join group purchases and save thousands.",
+    "ar": "اكتشف عروض الموردين للمشاريع الجديدة وانضم للشراء الجماعي ووفر آلاف الشواكل."
   }
 }
