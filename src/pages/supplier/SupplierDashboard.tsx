@@ -1,10 +1,13 @@
+import "@/styles/supplier-dashboard-focus.css";
+import { BrandMark } from "@/components/BrandLogo";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { withTimeout } from "@/lib/safeAsync";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus, Users, TrendingUp, Bell, Wallet, Eye,
-  ArrowLeft, Heart, ChevronLeft, Tag, Store, PencilLine, ClipboardList, Megaphone,
+  Heart, ChevronLeft, Tag, Store, PencilLine, ClipboardList, Megaphone,
+  Headphones, User, MessageCircle, Clock, FileText, CheckCircle2, type LucideIcon,
 } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -20,11 +23,8 @@ import { HelpButton } from "@/components/OnboardingFlow";
 import { SmartImg } from "@/components/ui/SmartImg";
 import {
   SUPPLIER_PAGE_BG as BG,
-  SUPPLIER_GREEN as GREEN,
   SupplierPendingWorkspace,
   } from "@/components/supplier/SupplierWorkspace";
-import { SUPPLIER } from "@/lib/supplierUi";
-import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
 
 type DbSupplier = {
   id: string;
@@ -67,24 +67,27 @@ function priceFor(d: DbDeal): number {
   return Number(d.base_price ?? d.original_price ?? 0);
 }
 
-function shortILS(n: number): string {
-  if (n >= 1_000_000) return `₪${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `₪${Math.round(n / 1_000)}K`;
+function moneyILS(n: number): string {
   return `₪${Math.round(n).toLocaleString("he-IL")}`;
 }
 
-function timeAgo(iso: string): string {
-  const m = Math.floor((Date.now() - +new Date(iso)) / 60000);
-  if (m < 1) return "עכשיו";
-  if (m < 60) return `לפני ${m} ד׳`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `לפני ${h} שע׳`;
-  const d = Math.floor(h / 24);
-  return `לפני ${d} ימים`;
+function shortILS(n: number): string {
+  if (n >= 1_000_000) return `₪${Number((n / 1_000_000).toFixed(1))}M`;
+  if (n >= 1_000) return `₪${Number((n / 1_000).toFixed(1))}K`;
+  return moneyILS(n);
+}
+
+function timeAgo(iso: string, language: string): string {
+  const minutes = Math.max(0, Math.floor((Date.now() - +new Date(iso)) / 60000));
+  if (!Number.isFinite(minutes)) return "";
+  const format = new Intl.RelativeTimeFormat(language, { numeric: "auto", style: "short" });
+  if (minutes < 60) return format.format(-minutes, "minute");
+  if (minutes < 1440) return format.format(-Math.floor(minutes / 60), "hour");
+  return format.format(-Math.floor(minutes / 1440), "day");
 }
 
 export default function SupplierDashboard() {
-  const { t: tr, dir: localeDir } = useLocale();
+  const { t: tr, dir: localeDir, language } = useLocale();
   const navigate = useNavigate();
   const { user, logout } = useApp();
   const [loading, setLoading] = useState(true);
@@ -316,7 +319,7 @@ export default function SupplierDashboard() {
     return (
       <MobileShell>
         <div className="min-h-[60vh] flex items-center justify-center" style={{ background: BG }}>
-          <ErrorState title={tr("שגיאה בטעינה")} description={error} onRetry={handleLogout} retryLabel="חזרה למסך התחברות" />
+          <ErrorState title={tr("שגיאה בטעינה")} description={tr(error)} onRetry={handleLogout} retryLabel={tr("חזרה למסך התחברות")} />
         </div>
       </MobileShell>
     );
@@ -324,38 +327,17 @@ export default function SupplierDashboard() {
 
   const isPending = dbSupplier?.approval_status === "pending";
   const isRejected = dbSupplier?.approval_status === "rejected";
-  const businessName = dbSupplier?.business_name || user?.name || "החשבון שלי";
+  const businessName = dbSupplier?.business_name || user?.name || tr("החשבון שלי");
   const firstName = businessName.split(/[ ,]/)[0];
-  const initial = (firstName?.[0] ?? "ס").toUpperCase();
-
-  const TopBar = () => (
-    <header className="px-5 pt-6 pb-2">
-      <div className="flex items-center justify-between gap-3">
-        <button
-          onClick={() => navigate("/settings/notifications")}
-          className="shrink-0 h-11 w-11 rounded-2xl gb-premium-surface border border-[#D9D0C1] shadow-sm flex items-center justify-center relative"
-          aria-label={tr("התראות")}
-        >
-          <Bell className="h-[18px] w-[18px] text-foreground" strokeWidth={2} />
-          {pendingLeads > 0 && (
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#EA6A3A] ring-2 ring-white" />
-          )}
+  const topBar = (
+    <header className="gb-sh-topbar" dir={localeDir}>
+      <span className="gb-sh-brand" dir="ltr" aria-label="GroupBuild"><BrandMark className="gb-sh-mark"/>GroupBuild</span>
+      <div className="gb-sh-header-actions">
+        <button type="button" onClick={() => navigate("/settings/notifications")} aria-label={tr("התראות")}>
+          <Bell size={23} aria-hidden="true"/>{pendingLeads + unrespondedLeads > 0 && <span className="gb-sh-notification-dot"/>}
         </button>
-        <div className="flex items-center gap-3 flex-1 justify-end min-w-0">
-          <div className="text-right min-w-0">
-            <h1 className="text-[20px] font-bold text-foreground leading-tight tracking-tight truncate">
-              {tr("שלום,")} {firstName}
-            </h1>
-            <div className="text-[12px] text-muted-foreground mt-0.5 truncate">{businessName}</div>
-          </div>
-          <button
-            onClick={() => navigate("/supplier/account")}
-            className="shrink-0 h-11 w-11 rounded-full bg-gradient-to-br from-[#31594B] to-[#537463] text-white font-bold text-[15px] flex items-center justify-center shadow-sm"
-            aria-label={tr("חשבון")}
-          >
-            {initial}
-          </button>
-        </div>
+        <button type="button" onClick={() => navigate("/support")} aria-label={tr("תמיכה")}><Headphones size={23} aria-hidden="true"/></button>
+        <button type="button" className="gb-sh-account" onClick={() => navigate("/supplier/account")} aria-label={tr("חשבון")}><User size={21} aria-hidden="true"/></button>
       </div>
     </header>
   );
@@ -364,7 +346,7 @@ export default function SupplierDashboard() {
     return (
       <MobileShell>
         <div className="min-h-screen" style={{ background: BG }}>
-          <TopBar />
+          {topBar}
           <div className="mt-4">
             <SupplierPendingWorkspace
               businessName={businessName}
@@ -386,218 +368,161 @@ export default function SupplierDashboard() {
   const topProgress = topCounts ? Math.min(100, Math.round((topCounts.interests / topGoal) * 100)) : 0;
   const topRevenue = topDeal && topCounts ? topCounts.interests * priceFor(topDeal) : 0;
 
+  const actionItems = [
+    { label: "לידים חדשים", count: pendingLeads, icon: Users, path: "/supplier/leads" },
+    { label: "לקוחות ללא מענה", count: unrespondedLeads, icon: MessageCircle, path: "/supplier/leads" },
+    { label: "הצעות לקראת סיום", count: endingSoonOffers, icon: Clock, path: "/supplier/offers" },
+    { label: "הצעות בטיוטה", count: pendingOffers, icon: FileText, path: "/supplier/offers" },
+  ].filter(item => item.count > 0);
+  const businessActions = [
+    { label: "עריכת דף העסק", icon: PencilLine, path: "/supplier/profile/edit" },
+    ...(dbSupplier.is_active && ["active", "approved"].includes(dbSupplier.approval_status)
+      ? [{ label: "דף ציבורי", icon: Store, path: "/suppliers/" + dbSupplier.id }] : []),
+    { label: "פניות מלקוחות", icon: Users, path: "/supplier/leads" },
+    { label: "ביקושים פתוחים", icon: ClipboardList, path: "/supplier/demand-inbox" },
+    { label: "הצעות ופרסום", icon: Megaphone, path: "/supplier/offers" },
+    { label: "פיקדונות", icon: Wallet, path: "/supplier/deposits" },
+  ];
+
   return (
     <MobileShell>
-      <div className="min-h-screen w-full overflow-x-hidden pb-8" style={{ background: BG }}>
-        <TopBar />
-
-        <WorkspaceHero className="gb-supplier-dashboard-hero" eyebrow="מרכז הספקים" title={businessName} subtitle={tr("ניהול העסק וההצעות שלך")} image="/assets/catalog-approved/business-floating.webp">
-          <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-gold-surface inline-flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-[14px]">
-            <Plus className="h-4 w-4" /> יצירת הצעה חדשה
-          </button>
-        </WorkspaceHero>
-
-        <section dir={localeDir} className="px-5 mt-5">
-          <h2 className="text-base font-bold mb-3">ניהול העסק</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {[
-              { label: "עריכת דף העסק", icon: PencilLine, path: "/supplier/profile/edit" },
-              ...(dbSupplier.is_active && ["active", "approved"].includes(dbSupplier.approval_status) ? [{ label: "צפייה בדף הציבורי", icon: Store, path: "/suppliers/" + dbSupplier.id }] : []),
-              { label: "פניות מלקוחות", icon: Users, path: "/supplier/leads" },
-              { label: "ביקושים פתוחים", icon: ClipboardList, path: "/supplier/demand-inbox" },
-              { label: "הצעות ופרסום", icon: Megaphone, path: "/supplier/offers" },
-              { label: "פיקדונות", icon: Wallet, path: "/supplier/deposits" },
-            ].map(action => <button key={action.path} type="button" onClick={() => navigate(action.path)} className="gb-premium-surface rounded-2xl min-h-[88px] flex flex-col items-start text-right justify-center gap-2 p-3 font-semibold text-sm">
-              <action.icon className="h-5 w-5 text-[#31594B]" aria-hidden="true" />{tr(action.label)}
-            </button>)}
+      <div dir={localeDir} className="gb-supplier-home min-h-[100dvh]">
+        {topBar}
+        <div className="gb-sh-content">
+          <div className="gb-sh-greeting">
+            <div className="min-w-0">
+              <h1>{tr("שלום,")} <bdi>{firstName}</bdi></h1>
+              <p dir="auto">{businessName}</p>
+            </div>
+            {dbSupplier.is_active && ["active", "approved"].includes(dbSupplier.approval_status) && (
+              <span className="gb-sh-active">{tr("עסק פעיל")}</span>
+            )}
           </div>
-        </section>
 
-        {/* ===== Action Center — rich list on elevated card ===== */}
-        {actionTotal > 0 && (
-        <section className="px-5 mt-5">
-          <div className={SUPPLIER.cardPad}>
-            <div className="flex items-center justify-between mb-4">
-              <span className="inline-flex items-center justify-center min-w-[28px] h-[28px] px-2 rounded-full bg-[#31594B] text-white text-[12px] font-bold">
-                {actionTotal}
-              </span>
-              <div className="text-right">
-                <h2 className="text-[16px] font-bold text-foreground tracking-tight">מרכז פעולות</h2>
-                <div className="text-[12px] text-muted-foreground mt-0.5">דברים שמחכים לטיפול שלך</div>
-              </div>
-            </div>
-
-            <div className="gb-supplier-action-list rounded-2xl bg-[#F5F1EA] border border-[#D9D0C1] divide-y divide-[#D9D0C1]/80 overflow-hidden">
-              {pendingLeads > 0 && <ActionRow label={tr("לידים חדשים")} count={pendingLeads} accent={GREEN} onClick={() => navigate("/supplier/leads")} />}
-              {unrespondedLeads > 0 && <ActionRow label={tr("לקוחות ללא מענה")} count={unrespondedLeads} accent="#31594B" onClick={() => navigate("/supplier/leads")} />}
-              {endingSoonOffers > 0 && <ActionRow label={tr("הצעות לקראת סיום")} count={endingSoonOffers} accent="#C2410C" onClick={() => navigate("/supplier/offers")} />}
-              {pendingOffers > 0 && <ActionRow label={tr("הצעות בטיוטה")} count={pendingOffers} accent="#475569" onClick={() => navigate("/supplier/offers")} />}
-            </div>
-
-            <button
-              onClick={() => navigate(primaryAction.to)}
-              className={"mt-4 w-full " + SUPPLIER.btnPrimary}
-            >
-              {primaryAction.label}
-              <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
-            </button>
-          </div>
-        </section>
-        )}
-
-        {/* ===== Top Offer ===== */}
-        {topDeal && topCounts && (
-          <section className="px-5 mt-5">
-            <div className="flex items-center justify-between mb-3">
-              <button onClick={() => navigate("/supplier/offers")} className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5">
-                הכל <ChevronLeft className="h-3 w-3" />
-              </button>
-              <h2 className="text-[15px] font-bold text-foreground tracking-tight">ההצעה המובילה</h2>
-            </div>
-            <div className={SUPPLIER.card + " overflow-hidden"}>
-              <div className="relative h-[168px] gb-premium-cta">
-                {topImage ? (
-                  <SmartImg src={topImage} size="card" alt={topDeal.title} className="absolute inset-0 w-full h-full object-cover" />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Tag className="h-10 w-10 text-white/40" />
+          <div className="gb-sh-layout">
+            <div className="gb-sh-main">
+              {actionTotal > 0 ? (
+                <section className="gb-sh-action" aria-labelledby="supplier-action-title">
+                  <div className="gb-sh-action-heading">
+                    <div className="gb-sh-action-title">
+                      <ClipboardList aria-hidden="true" size={26} />
+                      <div><h2 id="supplier-action-title">{tr("ממתין לטיפול")}</h2><p>{tr("הפעולות החשובות שלך")}</p></div>
+                    </div>
+                    <strong className="gb-sh-count" aria-label={tr("ממתין לטיפול")}>{actionTotal}</strong>
                   </div>
-                )}
-                <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-[#31594B]/95">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white" /> פעילה
+                  <div className="gb-sh-action-grid">
+                    {actionItems.map(({ label, count, icon: Icon, path }) => (
+                      <button type="button" key={label} onClick={() => navigate(path)} className="gb-sh-action-tile">
+                        <Icon aria-hidden="true" size={18}/><span>{tr(label)}</span><strong>{count}</strong>
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => navigate(primaryAction.to)} className="gb-sh-action-next">
+                    {tr(primaryAction.label)}<ChevronLeft className="gb-sh-chevron" aria-hidden="true" size={21}/>
+                  </button>
+                </section>
+              ) : (
+                <section className="gb-sh-action gb-sh-action-empty" role="status">
+                  <CheckCircle2 size={28} aria-hidden="true"/>
+                  <div><h2>{tr("הכול מעודכן")}</h2><p>{tr("אין פעולות לטיפול כרגע")}</p></div>
+                </section>
+              )}
+
+              <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-sh-create">
+                <Plus size={23} aria-hidden="true"/>{tr("יצירת הצעה חדשה")}
+              </button>
+
+              <section aria-labelledby="supplier-management-title">
+                <div className="gb-sh-section-heading"><h2 id="supplier-management-title">{tr("ניהול העסק")}</h2></div>
+                <div className="gb-sh-card gb-sh-tools">
+                  {businessActions.map(({ label, icon: Icon, path }) => (
+                    <button type="button" key={path} onClick={() => navigate(path)}><Icon size={23} aria-hidden="true"/><span>{tr(label)}</span></button>
+                  ))}
                 </div>
-              </div>
-              <div className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="text-left shrink-0">
-                    <div className="text-[10px] text-muted-foreground font-medium">מחיר נוכחי</div>
-                    <div className="font-bold text-[22px] tracking-tight tabular-nums" style={{ color: GREEN }}>
-                      {shortILS(priceFor(topDeal))}
+              </section>
+
+              <section aria-labelledby="supplier-week-title">
+                <div className="gb-sh-section-heading">
+                  <h2 id="supplier-week-title">{tr("ביצועי השבוע")}</h2>
+                  <button type="button" onClick={() => navigate("/supplier/analytics")}>{tr("לנתונים המלאים")}<ChevronLeft className="gb-sh-chevron" size={16} aria-hidden="true"/></button>
+                </div>
+                <div className="gb-sh-card gb-sh-stats">
+                  <WeekStat icon={Users} value={weekStats.leads.toLocaleString()} label={tr("לידים")} />
+                  <WeekStat icon={Heart} value={weekStats.paid.toLocaleString()} label={tr("הצטרפויות")} />
+                  <WeekStat icon={Eye} value={weekStats.favs.toLocaleString()} label={tr("שמירות")} />
+                  <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label={tr("פיקדונות")} fullValue={moneyILS(weekStats.revenue)} />
+                </div>
+              </section>
+            </div>
+
+            <div className="gb-sh-secondary">
+              {topDeal && topCounts && (
+                <section aria-labelledby="supplier-top-title">
+                  <div className="gb-sh-section-heading">
+                    <h2 id="supplier-top-title">{tr("ההצעה המובילה")}</h2>
+                    <button type="button" onClick={() => navigate("/supplier/offers")}>{tr("כל ההצעות")}<ChevronLeft className="gb-sh-chevron" size={16} aria-hidden="true"/></button>
+                  </div>
+                  <div className="gb-sh-card gb-sh-offer">
+                    <div className="gb-sh-offer-image">
+                      {topImage ? <SmartImg src={topImage} size="detail" sizes="(max-width: 1023px) 96vw, 520px" alt={topDeal.title} className="w-full h-full object-cover" /> : <Tag size={36} aria-hidden="true"/>}
+                      <span className="gb-sh-offer-active">{tr("פעילה")}</span>
+                    </div>
+                    <div className="gb-sh-offer-info">
+                      <h3 dir="auto">{topDeal.title}</h3>
+                      <div className="gb-sh-price"><strong><bdi dir="ltr">{moneyILS(priceFor(topDeal))}</bdi></strong><span>{tr("מחיר נוכחי")}</span></div>
+                    </div>
+                    <div className="gb-sh-progress-label">
+                      <span>{tr("מתעניינים")} <bdi dir="ltr">{topCounts.interests} / {topGoal}</bdi></span>
+                      <strong><bdi dir="ltr">{topProgress}%</bdi></strong>
+                    </div>
+                    <div className="gb-sh-progress" role="progressbar" aria-label={tr("מתעניינים")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={topProgress}><div style={{ width: `${topProgress}%` }}/></div>
+                    <div className="gb-sh-offer-footer">
+                      <div><span>{tr("שווי פוטנציאלי לפי מתעניינים")}</span><strong><bdi dir="ltr">{moneyILS(topRevenue)}</bdi></strong></div>
+                      <button type="button" onClick={() => navigate(`/supplier/offers/${topDeal.id}/edit`)}>{tr("ניהול הצעה")}</button>
                     </div>
                   </div>
-                  <h3 className="font-bold text-[16px] text-foreground tracking-tight flex-1 text-right line-clamp-2 leading-snug">
-                    {topDeal.title}
-                  </h3>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-foreground shrink-0">{topProgress}%</span>
-                  <div className="flex-1 h-2 rounded-full bg-[#EAE5DC] overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${topProgress}%`, background: GREEN }} />
-                  </div>
-                  <span className="text-[11px] text-muted-foreground font-semibold shrink-0">{topCounts.interests}/{topGoal}</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <div className="text-left">
-                    <div className="text-[10px] text-muted-foreground">שווי פוטנציאלי לפי מתעניינים</div>
-                    <div className="font-bold text-[14px] text-foreground">{shortILS(topRevenue)}</div>
-                  </div>
-                  <button
-                    onClick={() => navigate(`/supplier/offers/${topDeal.id}/edit`)}
-                    className="h-10 px-4 rounded-xl bg-[#31594B] text-white text-[13px] font-bold"
-                  >
-                    ניהול הצעה
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+                </section>
+              )}
 
-        {/* ===== Recent activity ===== */}
-        {activity.length > 0 && (
-          <section className="px-5 mt-5">
-            <div className="flex items-center justify-between mb-3">
-              <button onClick={() => navigate("/supplier/leads")} className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5">
-                הכל <ChevronLeft className="h-3 w-3" />
-              </button>
-              <h2 className="text-[15px] font-bold text-foreground tracking-tight">פעילות אחרונה</h2>
-            </div>
-            <div className={SUPPLIER.card + " p-2"}>
-              {activity.map((a, i) => (
-                <div key={a.id} className="flex items-center gap-3 px-3 py-3 relative">
-                  <div className="text-[10px] text-muted-foreground font-medium shrink-0 w-14 text-left">{timeAgo(a.at)}</div>
-                  <div className="flex-1 min-w-0 text-right">
-                    <div className="font-semibold text-[13px] text-foreground truncate">{tr(a.title)}</div>
-                    <div className="text-[11px] text-muted-foreground truncate mt-0.5">{a.subtitle}</div>
+              {activity.length > 0 && (
+                <section aria-labelledby="supplier-activity-title">
+                  <div className="gb-sh-section-heading">
+                    <h2 id="supplier-activity-title">{tr("פעילות אחרונה")}</h2>
+                    <button type="button" onClick={() => navigate("/supplier/leads")}>{tr("הכל")}<ChevronLeft className="gb-sh-chevron" size={16} aria-hidden="true"/></button>
                   </div>
-                  <div
-                    className="h-2 w-2 rounded-full shrink-0"
-                    style={{ background: a.type === "lead" ? GREEN : a.type === "paid" ? "#31594B" : "#C2410C" }}
-                  />
-                  {i < activity.length - 1 && (
-                    <div className="absolute bottom-0 right-3 left-3 h-px bg-[#EAE5DC]" />
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+                  <div className="gb-sh-card gb-sh-activity">
+                    {activity.map(a => {
+                      const Icon = a.type === "lead" ? Users : a.type === "paid" ? Wallet : Heart;
+                      return <div key={a.id} className="gb-sh-activity-row">
+                        <Icon size={20} aria-hidden="true"/>
+                        <div className="min-w-0 flex-1"><strong dir="auto">{a.type === "lead" ? tr("ליד חדש:") + " " + (a.title.split(": ").slice(1).join(": ") || tr("דייר")) : tr(a.title)}</strong><p dir="auto">{a.subtitle}</p></div>
+                        <time dateTime={a.at}>{timeAgo(a.at, language)}</time>
+                      </div>;
+                    })}
+                  </div>
+                </section>
+              )}
 
-        {/* ===== Week stats ===== */}
-        <section className="px-5 mt-5">
-          <div className="flex items-center justify-between mb-3">
-            <button
-              onClick={() => navigate("/supplier/analytics")}
-              className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5"
-            >
-              אנליטיקס <ChevronLeft className="h-3 w-3" />
-            </button>
-            <h2 className="text-[15px] font-bold text-foreground tracking-tight">ביצועי השבוע</h2>
-          </div>
-          <div className={SUPPLIER.cardPad}>
-            <div className="grid grid-cols-4 gap-2">
-              <WeekStat icon={Eye} value={weekStats.favs.toString()} label={tr("שמירות")} />
-              <WeekStat icon={Users} value={weekStats.leads.toString()} label={tr("לידים")} />
-              <WeekStat icon={Heart} value={weekStats.paid.toString()} label={tr("הצטרפויות")} />
-              <WeekStat icon={Wallet} value={shortILS(weekStats.revenue)} label={tr("פיקדונות")} />
+              {customerSavings > 0 && (
+                <section className="gb-sh-card gb-sh-savings">
+                  <TrendingUp size={24} aria-hidden="true"/>
+                  <div><span>{tr("חסכת ללקוחות שלך")}</span><strong><bdi dir="ltr">{moneyILS(customerSavings)}</bdi></strong></div>
+                </section>
+              )}
             </div>
           </div>
-        </section>
-
-        {customerSavings > 0 && (
-          <section className="px-5 mt-4">
-            <div className={SUPPLIER.card + " p-4 flex items-center gap-3"}>
-              <div className="h-10 w-10 rounded-xl bg-[#EAE5DC] flex items-center justify-center shrink-0">
-                <TrendingUp className="h-5 w-5" style={{ color: GREEN }} strokeWidth={2.2} />
-              </div>
-              <div className="flex-1 min-w-0 text-right">
-                <div className="text-[11px] text-muted-foreground font-medium">חסכת ללקוחות שלך</div>
-                <div className="font-bold text-[16px] text-foreground">{shortILS(customerSavings)}</div>
-              </div>
-            </div>
-          </section>
-        )}
-
-
+          <div className="gb-sh-help"><HelpButton role="supplier" inline inlineLabel={tr("מדריך שימוש")} /></div>
+        </div>
       </div>
-
       <BottomNav role="supplier" />
-      <HelpButton role="supplier" />
     </MobileShell>
   );
 }
 
-function ActionRow({
-  label, count, accent, onClick,
-}: { label: string; count: number; accent: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="tap-target w-full flex items-center justify-between py-3.5 px-3.5 text-right active:bg-white/70 transition">
-      <div className="font-bold text-[15px] tabular-nums" style={{ color: count > 0 ? accent : "#94A3B8" }}>
-        {count}
-      </div>
-      <div className="text-[14px] text-foreground font-semibold flex-1 mr-3">{label}</div>
-    </button>
-  );
-}
-
-function WeekStat({ icon: Icon, value, label }: { icon: typeof Users; value: string; label: string }) {
-  return (
-    <div className="flex flex-col items-center text-center py-1">
-      <div className="h-8 w-8 rounded-xl bg-[#EAE5DC] flex items-center justify-center mb-2">
-        <Icon className="h-4 w-4 text-[#31594B]" strokeWidth={2} />
-      </div>
-      <div className="font-bold text-[15px] text-foreground leading-none tracking-tight truncate w-full">{value}</div>
-      <div className="text-[10px] text-muted-foreground font-medium mt-1.5">{label}</div>
-    </div>
-  );
+function WeekStat({ icon: Icon, value, label, fullValue }: { icon: LucideIcon; value: string; label: string; fullValue?: string }) {
+  return <div className="gb-sh-stat">
+    <Icon size={22} aria-hidden="true"/>
+    <strong title={fullValue}><bdi dir="ltr">{value}</bdi></strong>
+    <span>{label}</span>
+  </div>;
 }
