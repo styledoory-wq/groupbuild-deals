@@ -636,7 +636,7 @@ export function ResidentQuickMenu() {
             <MoreHorizontal size={23} aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" align="end" sideOffset={7} collisionPadding={12} dir={dir} className="gb-dash-shortcut-menu">
+        <DropdownMenuContent side="bottom" align="end" sideOffset={7} collisionPadding={12} className="gb-dash-shortcut-menu">
           <DropdownMenuItem onSelect={() => navigate("/resident/search")}><Search size={19} aria-hidden="true" />{tr("חיפוש")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate("/resident/favorites")}><Heart size={19} aria-hidden="true" />{tr("מועדפים")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate("/resident/my-vouchers")}><Ticket size={19} aria-hidden="true" />{voucherLabel}</DropdownMenuItem>
