@@ -28,6 +28,19 @@ describe("resident home project summary", () => {
     expect(screen.getByRole("progressbar", {name:"ניצול התקציב"})).toHaveAttribute("aria-valuetext","150%");
     cleanup();
   });
+  it("keeps the approved card geometry on cold loading without fabricated amounts", () => {
+    const { container, rerender } = render(<MemoryRouter><MyProjectCard p={summarizeProject(null)} state="loading" onOpen={vi.fn()} onRetry={vi.fn()}/></MemoryRouter>);
+    expect(container.querySelector(".gb-dash-overview")).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelector(".gb-dash-project-hero")).toBeVisible();
+    expect(container.querySelector(".gb-dash-budget-main")).toBeVisible();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText("0%")).toBeNull();
+    rerender(<MemoryRouter><MyProjectCard p={summarizeProject({info:{name:"בית בדיקה"},budget_total:100000,budget:[],progress:{}})} onOpen={vi.fn()} onRetry={vi.fn()}/></MemoryRouter>);
+    expect(container.querySelector(".gb-dash-project-hero")).toBeVisible();
+    expect(container.querySelector(".gb-dash-budget-main")).toBeVisible();
+    expect(screen.getByText("בית בדיקה")).toBeVisible();
+    cleanup();
+  });
   it("distinguishes a failed project read from a new project", () => {
     const retry = vi.fn();
     render(<MemoryRouter><MyProjectCard p={summarizeProject(null)} state="error" onOpen={vi.fn()} onRetry={retry} /></MemoryRouter>);
