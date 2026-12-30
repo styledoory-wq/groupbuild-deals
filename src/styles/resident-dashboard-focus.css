@@ -168,3 +168,6 @@
   .gb-resident-dashboard .gb-dash-topbar .gb-dash-brand img {width:25px;height:25px}
   .gb-resident-dashboard .gb-dash-topbar .gb-dash-more-trigger {width:32px;min-width:32px}
 }
+
+/* Preserve card geometry during a cold data load. */
+.gb-resident-dashboard .gb-dash-skeleton {display:inline-block;height:1em;min-height:12px;border-radius:5px;background:currentColor;opacity:.23;vertical-align:middle}
