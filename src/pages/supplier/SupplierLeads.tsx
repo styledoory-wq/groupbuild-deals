@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useApp } from "@/store/AppStore";
 import { Link } from "react-router-dom";
 import {
   Inbox, Loader2, Phone, Mail, MessageCircle, Building2, CheckCircle2, Check, X,
@@ -27,7 +29,7 @@ import { isShowcase, SHOWCASE_LEADS, SHOWCASE_SUPPLIER_DEALS } from "@/lib/showc
 import { ils } from "@/lib/offerPricing";
 import { normalizeWhatsappUrl } from "@/lib/whatsapp";
 import { isAdminEmail } from "@/lib/auth";
-import { getFriendlyLoadError } from "@/lib/safeAsync";
+import { getFriendlyLoadError, withTimeout } from "@/lib/safeAsync";
 import { resolveSupplierForUser } from "@/lib/supplierAuth";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { SupplierPendingBanner, isSupplierLocked } from "@/components/supplier/SupplierWorkspace";
@@ -132,16 +134,91 @@ function StageChip({ stage, hot }: { stage: LeadStage; hot: boolean }) {
   );
 }
 
+const emptyLeads = () => ({
+  deals: [] as DealLite[], directInquiries: [] as DirectInquiry[], interests: [] as InterestRow[],
+  trashedInterests: [] as InterestRow[], profiles: {} as Record<string, ProfileLite>,
+  isAdmin: false, approvalStatus: null as string | null,
+});
+type LeadsData = ReturnType<typeof emptyLeads>;
+async function loadLeads(userId: string, email: string): Promise<LeadsData> {
+  const snapshot = emptyLeads();
+  snapshot.isAdmin = isAdminEmail(email);
+  const sup = await resolveSupplierForUser<{ id: string; approval_status: string }>(
+    userId, email, "id, approval_status",
+  );
+  if (!sup) {
+    throw new Error("לא נמצא פרופיל ספק. השלם את הפרטים תחילה.");
+  }
+  snapshot.approvalStatus = sup.approval_status;
+
+  const [dealsResult, inquiriesResult] = await Promise.all([
+    supabase.from("deals").select("id,title,cover_image_url,gallery_images,is_deleted").eq("supplier_id", sup.id),
+    supabase.from("supplier_inquiries").select("id,supplier_id,full_name,phone,email,city,project_name,message,status,created_at").eq("supplier_id", sup.id).eq("is_deleted", false).order("created_at", { ascending: false }),
+  ]);
+  if (dealsResult.error) throw dealsResult.error;
+  if (inquiriesResult.error) throw inquiriesResult.error;
+  const dealsData = dealsResult.data;
+  snapshot.directInquiries = inquiriesResult.data ?? [];
+  const allDeals = (dealsData ?? []) as Array<DealLite & { is_deleted?: boolean }>;
+  snapshot.deals = allDeals;
+
+  let activeList: InterestRow[] = [];
+  let trashedList: InterestRow[] = [];
+  if (allDeals.length) {
+    const dealIds = allDeals.map((d) => d.id);
+    const { data: ints, error: iErr } = await supabase
+      .from("deal_interests")
+      .select("id,user_id,deal_id,status,deposit_required,deposit_amount,deposit_status,created_at,is_demo,full_name,phone,city,project_name,estimated_quantity,lead_status,notes,supplier_notes,supplier_starred,is_deleted,deleted_at,direct_deposit_status,direct_deposit_amount,resident_marked_paid_at,supplier_confirmed_at")
+      .in("deal_id", dealIds)
+      .eq("is_demo", false)
+      .order("created_at", { ascending: false });
+    if (iErr) throw iErr;
+    const all = (ints ?? []) as InterestRow[];
+    activeList = all.filter((i) => !i.is_deleted);
+    trashedList = all.filter((i) => i.is_deleted);
+
+  }
+
+  snapshot.interests = activeList; snapshot.trashedInterests = trashedList;
+  const userIds = Array.from(new Set([
+    ...activeList.map((i) => i.user_id), ...trashedList.map((i) => i.user_id),
+  ]));
+  if (userIds.length) {
+    const { data: profs } = await withTimeout(supabase
+      .from("profiles").select("id,full_name,phone,email").in("id", userIds), "פרטי לידים", 3500).catch(() => ({ data: [] }));
+    const map: Record<string, ProfileLite> = {};
+    (profs ?? []).forEach((p) => { map[(p as ProfileLite).id] = p as ProfileLite; });
+    snapshot.profiles = map;
+  }
+
+  return snapshot;
+}
+export function supplierLeadsOptions(uid: string, email: string) {
+  return { queryKey: ["supplier-workspace", uid, "leads"], queryFn: () =>
+    withTimeout(loadLeads(uid, email), "טעינת לידים", 12000),
+    staleTime: 30000, refetchOnMount: true, retry: false } as const;
+}
+
 export default function SupplierLeads() {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [deals, setDeals] = useState<DealLite[]>([]);
-  const [directInquiries, setDirectInquiries] = useState<DirectInquiry[]>([]);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [interests, setInterests] = useState<InterestRow[]>([]);
-  const [trashedInterests, setTrashedInterests] = useState<InterestRow[]>([]);
-  const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { user } = useApp();
+  const qc = useQueryClient();
+  const showcase = isShowcase();
+  const options = supplierLeadsOptions(user?.id ?? "", user?.email ?? "");
+  const result = useQuery({ ...options, enabled: !!user?.id && !showcase });
+  const data = showcase ? { ...emptyLeads(), approvalStatus: "approved",
+    deals: SHOWCASE_SUPPLIER_DEALS as unknown as DealLite[], interests: SHOWCASE_LEADS as unknown as InterestRow[] } : result.data;
+  const { deals, directInquiries, interests, trashedInterests, profiles, isAdmin, approvalStatus } = data ?? emptyLeads();
+  const loading = !data && result.isPending;
+  const error = !data && result.error ? getFriendlyLoadError(result.error, "שגיאה בטעינת הלידים") : null;
+  const change = (fn: (prev: LeadsData) => LeadsData) => {
+    void qc.cancelQueries({ queryKey: options.queryKey, exact: true });
+    qc.setQueryData<LeadsData>(options.queryKey, prev => prev ? fn(prev) : prev);
+    void qc.invalidateQueries({ queryKey: ["supplier-workspace", user?.id, "dashboard"] });
+  };
+  const setInterests = (fn: (prev: InterestRow[]) => InterestRow[]) =>
+    change(prev => ({ ...prev, interests: fn(prev.interests) }));
+  const setDirectInquiries = (fn: (prev: DirectInquiry[]) => DirectInquiry[]) =>
+    change(prev => ({ ...prev, directInquiries: fn(prev.directInquiries) }));
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [statusBusy, setStatusBusy] = useState<string | null>(null);
   const [showTrash, setShowTrash] = useState(false);
@@ -151,7 +228,6 @@ export default function SupplierLeads() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [noteEdit, setNoteEdit] = useState<{ id: string; value: string } | null>(null);
-  const [approvalStatus, setApprovalStatus] = useState<string | null>(null);
   const touchStartX = useRef(0);
 
   const updateLeadStatus = async (interestId: string, status: "approved" | "rejected") => {
@@ -178,14 +254,13 @@ export default function SupplierLeads() {
 
   const toggleStar = async (i: InterestRow) => {
     const next = !i.supplier_starred;
-    setInterests((prev) => prev.map((x) => (x.id === i.id ? { ...x, supplier_starred: next } : x)));
     try {
       const { error } = await supabase.rpc("supplier_update_interest_meta", {
         _interest_id: i.id, _starred: next, _notes: null,
       });
       if (error) throw error;
+      setInterests((prev) => prev.map((x) => (x.id === i.id ? { ...x, supplier_starred: next } : x)));
     } catch (e) {
-      setInterests((prev) => prev.map((x) => (x.id === i.id ? { ...x, supplier_starred: !next } : x)));
       toast.error(e instanceof Error ? e.message : "פעולה נכשלה");
     }
   };
@@ -213,10 +288,10 @@ export default function SupplierLeads() {
     try {
       const { error } = await supabase.rpc("supplier_soft_delete_interest", { _interest_id: id });
       if (error) throw error;
-      setInterests((prev) => {
-        const removed = prev.find((i) => i.id === id);
-        if (removed) setTrashedInterests((t) => [{ ...removed, is_deleted: true, deleted_at: new Date().toISOString() }, ...t]);
-        return prev.filter((i) => i.id !== id);
+      change(prev => {
+        const removed = prev.interests.find(i => i.id === id);
+        return { ...prev, interests: prev.interests.filter(i => i.id !== id),
+          trashedInterests: removed ? [{ ...removed, is_deleted: true, deleted_at: new Date().toISOString() }, ...prev.trashedInterests] : prev.trashedInterests };
       });
       setSwipeId(null);
       toast.success(`הועבר לסל מחזור · ימחק בעוד ${TRASH_DAYS} ימים`);
@@ -231,10 +306,10 @@ export default function SupplierLeads() {
     try {
       const { error } = await supabase.rpc("supplier_restore_interest", { _interest_id: id });
       if (error) throw error;
-      setTrashedInterests((prev) => {
-        const restored = prev.find((i) => i.id === id);
-        if (restored) setInterests((arr) => [{ ...restored, is_deleted: false, deleted_at: null }, ...arr]);
-        return prev.filter((i) => i.id !== id);
+      change(prev => {
+        const restored = prev.trashedInterests.find(i => i.id === id);
+        return { ...prev, trashedInterests: prev.trashedInterests.filter(i => i.id !== id),
+          interests: restored ? [{ ...restored, is_deleted: false, deleted_at: null }, ...prev.interests] : prev.interests };
       });
       toast.success("הליד שוחזר");
     } catch (e) {
@@ -303,90 +378,6 @@ export default function SupplierLeads() {
       setStatusBusy(null);
     }
   };
-
-  useEffect(() => {
-    let cancelled = false;
-    const safety = window.setTimeout(() => {
-      if (!cancelled) { cancelled = true; setError("טעינת הלידים נמשכת יותר מדי זמן. נסו לרענן."); setLoading(false); }
-    }, 12000);
-    if (isShowcase()) {
-      setApprovalStatus("approved");
-      setDeals(SHOWCASE_SUPPLIER_DEALS as unknown as Array<DealLite & { is_deleted?: boolean }>);
-      setInterests(SHOWCASE_LEADS as unknown as InterestRow[]);
-      setTrashedInterests([]);
-      setLoading(false);
-      window.clearTimeout(safety);
-      return () => { cancelled = true; window.clearTimeout(safety); };
-    }
-    (async () => {
-      try {
-        const { data: session } = await supabase.auth.getSession();
-        if (!session.session) {
-          if (!cancelled) { setError("יש להתחבר כספק כדי לראות לידים."); setLoading(false); }
-          return;
-        }
-        const userId = session.session.user.id;
-        const email = session.session.user.email ?? "";
-        if (!cancelled) setIsAdmin(isAdminEmail(email));
-
-        const sup = await resolveSupplierForUser<{ id: string; approval_status: string }>(
-          userId, email, "id, approval_status",
-        );
-        if (!sup) {
-          if (!cancelled) { setError("לא נמצא פרופיל ספק. השלם את הפרטים תחילה."); setLoading(false); }
-          return;
-        }
-        if (!cancelled) setApprovalStatus(sup.approval_status);
-
-        const [dealsResult, inquiriesResult] = await Promise.all([
-          supabase.from("deals").select("id,title,cover_image_url,gallery_images,is_deleted").eq("supplier_id", sup.id),
-          supabase.from("supplier_inquiries").select("id,supplier_id,full_name,phone,email,city,project_name,message,status,created_at").eq("supplier_id", sup.id).eq("is_deleted", false).order("created_at", { ascending: false }),
-        ]);
-        if (dealsResult.error) throw dealsResult.error;
-        if (inquiriesResult.error) throw inquiriesResult.error;
-        const dealsData = dealsResult.data;
-        if (!cancelled) setDirectInquiries(inquiriesResult.data ?? []);
-        const allDeals = (dealsData ?? []) as Array<DealLite & { is_deleted?: boolean }>;
-        if (!cancelled) setDeals(allDeals);
-
-        let activeList: InterestRow[] = [];
-        let trashedList: InterestRow[] = [];
-        if (allDeals.length) {
-          const dealIds = allDeals.map((d) => d.id);
-          const { data: ints, error: iErr } = await supabase
-            .from("deal_interests")
-            .select("id,user_id,deal_id,status,deposit_required,deposit_amount,deposit_status,created_at,is_demo,full_name,phone,city,project_name,estimated_quantity,lead_status,notes,supplier_notes,supplier_starred,is_deleted,deleted_at,direct_deposit_status,direct_deposit_amount,resident_marked_paid_at,supplier_confirmed_at")
-            .in("deal_id", dealIds)
-            .eq("is_demo", false)
-            .order("created_at", { ascending: false });
-          if (iErr) throw iErr;
-          const all = (ints ?? []) as InterestRow[];
-          activeList = all.filter((i) => !i.is_deleted);
-          trashedList = all.filter((i) => i.is_deleted);
-          if (!cancelled) { setInterests(activeList); setTrashedInterests(trashedList); }
-        }
-
-        if (!cancelled) { setInterests(activeList); setTrashedInterests(trashedList); }
-        const userIds = Array.from(new Set([
-          ...activeList.map((i) => i.user_id), ...trashedList.map((i) => i.user_id),
-        ]));
-        if (userIds.length) {
-          const { data: profs } = await supabase
-            .from("profiles").select("id,full_name,phone,email").in("id", userIds);
-          const map: Record<string, ProfileLite> = {};
-          (profs ?? []).forEach((p) => { map[(p as ProfileLite).id] = p as ProfileLite; });
-          if (!cancelled) setProfiles(map);
-        }
-      } catch (e) {
-        console.error("[SupplierLeads] load error", e);
-        if (!cancelled) setError(getFriendlyLoadError(e, "שגיאה בטעינת הלידים"));
-      } finally {
-        window.clearTimeout(safety);
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; window.clearTimeout(safety); };
-  }, [reloadKey]);
 
   const dealTitle = (id: string) => deals.find((d) => d.id === id)?.title ?? "עסקה שנמחקה";
   const dealCover = (id: string): string | null => {
@@ -667,9 +658,10 @@ export default function SupplierLeads() {
         {loading ? (
           <LoadingState />
         ) : error ? (
-          <ErrorState title="שגיאה בטעינה" description={error} onRetry={() => { setError(null); setLoading(true); setReloadKey(k => k + 1); }} />
+          <ErrorState title="שגיאה בטעינה" description={error} onRetry={() => { void result.refetch(); }} />
         ) : (
           <>
+            {result.isError && data && !showcase && <p role="status" className="text-sm text-muted-foreground">לא הצלחנו לעדכן את הנתונים · <button className="underline" onClick={() => void result.refetch()}>נסו שוב</button></p>}
             <SupplierPendingBanner status={approvalStatus} />
 
             {/* Stage filters — 3 calm segments */}
