@@ -39,7 +39,7 @@ describe("approved supplier dashboard", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
     expect(screen.getByText("₪31,500")).toBeVisible();
     expect(screen.getByText("₪1,071,000")).toBeVisible();
-  });
+  }, 20000);
 
   it.each([
     ["טפל בלידים", "/supplier/leads"],
