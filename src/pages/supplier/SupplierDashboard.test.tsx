@@ -55,6 +55,7 @@ describe("approved supplier dashboard", () => {
     ["התראות", "/settings/notifications"],
     ["תמיכה", "/support"],
     ["חשבון", "/supplier/account"],
+    ["מימוש שובר", "/supplier/scan"],
   ])("routes %s to %s", async (label, path) => {
     showDashboard();
     fireEvent.click(await screen.findByRole("button", { name: label }));

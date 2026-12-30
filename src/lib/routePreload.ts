@@ -42,6 +42,8 @@ const routePreloads: Record<string, PreloadFn> = {
         "/supplier/scan": () => import("@/pages/supplier/SupplierScan"),
         "/supplier/redemptions": () => import("@/pages/supplier/SupplierRedemptions"),
         "/supplier/leads": () => import("@/pages/supplier/SupplierLeads"),
+        "/supplier/revenue": () => import("@/pages/supplier/SupplierRevenue"),
+        "/supplier/account": () => import("@/pages/supplier/SupplierAccount"),
         "/supplier/reviews": () => import("@/pages/supplier/SupplierReviews"),
       }
     : {}),
@@ -72,9 +74,11 @@ const roleRoutes: Record<Role, string[]> = {
   supplier: [
     "/supplier",
     "/supplier/offers",
+    "/supplier/leads",
+    "/supplier/revenue",
+    "/supplier/account",
     "/supplier/scan",
     "/supplier/redemptions",
-    "/supplier/leads",
   ],
   admin: ["/admin", "/admin/projects", "/admin/suppliers", "/admin/deals", "/admin/stats"],
 };

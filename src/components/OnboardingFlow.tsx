@@ -65,7 +65,7 @@ const SUPPLIER_SLIDES: Slide[] = [
   {
     icon: TicketCheck,
     title: "מימוש שוברים בלחיצה",
-    body: "כפתור המימוש הצף נמצא בכל מסך. מזינים את קוד השובר של הלקוח, מאשרים מימוש — וההכנסה נרשמת אוטומטית.",
+    body: "מימוש שובר זמין בתחתית דף הבית. מזינים את קוד השובר של הלקוח, מאשרים מימוש — וההכנסה נרשמת אוטומטית.",
   },
 ];
 
@@ -83,7 +83,7 @@ const SUPPLIER_TOUR: TourStep[] = [
   { selector: '[data-tour="nav-offers"]', title: "הצעות", body: "ניהול ההצעות — יצירה, עריכה, הפעלה והשהיה. מחיר מדורג לפי כמות מצטרפים." },
   { selector: '[data-tour="nav-revenue"]', title: "הכנסות", body: "כל ההכנסות והמימושים במקום אחד, כולל גרף חודשי והיסטוריית עסקאות." },
   { selector: '[data-tour="nav-account"]', title: "חשבון", body: "פרטי העסק, מנוי, התראות, תמיכה ויציאה." },
-  { selector: '[data-tour="fab-scan"]', title: "מימוש שובר", body: "הכפתור הצף הזה מלווה אתכם בכל מסך — מזינים את קוד השובר של הלקוח ומאשרים מימוש בלחיצה." },
+  { selector: '[data-tour="supplier-scan"]', title: "מימוש שובר", body: "בדף הבית, לחצו על מימוש שובר — מזינים את קוד השובר של הלקוח ומאשרים מימוש בלחיצה." },
 ];
 
 const storageKey = (role: Role) => `gb_onboarded_${role}_v1`;
@@ -141,12 +141,13 @@ export function OnboardingFlow({
       >
         <div
           className="w-full sm:max-w-[420px] bg-white sm:rounded-3xl rounded-t-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300"
+          style={role === "supplier" ? { wordSpacing: "normal", letterSpacing: "normal", fontFamily: "Heebo, Arial, sans-serif", WebkitTextSizeAdjust: "100%" } : undefined}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <span className="text-[12px] font-semibold text-[#6B7280]">
-              {slideIdx + 1} / {slides.length}
+              <bdi dir="ltr" style={{ wordSpacing: "normal", letterSpacing: "normal" }}>{slideIdx + 1} / {slides.length}</bdi>
             </span>
             <button
               onClick={finish}
@@ -165,10 +166,10 @@ export function OnboardingFlow({
             >
               <Icon size={38} strokeWidth={1.8} className="text-[#0E6B5A]" />
             </div>
-            <h2 className="text-[22px] font-extrabold text-[#0F172A] leading-tight mb-2">
+            <h2 className="text-[22px] font-extrabold text-[#0F172A] leading-tight mb-2" style={{ letterSpacing: "normal", wordSpacing: "normal", textAlign: "center", fontFamily: "Heebo, Arial, sans-serif", fontFeatureSettings: "normal", fontVariantNumeric: "normal" }}>
               {slide.title}
             </h2>
-            <p className="text-[15px] leading-[1.55] text-[#4B5563] max-w-[340px]">
+            <p className="text-[15px] leading-[1.55] text-[#4B5563] max-w-[340px]" style={{ letterSpacing: "normal", wordSpacing: "normal", textAlign: "center", fontFamily: "Heebo, Arial, sans-serif", fontFeatureSettings: "normal", fontVariantNumeric: "normal" }}>
               {slide.body}
             </p>
           </div>
@@ -242,10 +243,11 @@ function TourOverlay({
 
   useEffect(() => {
     const step = steps[index];
+    let scrolled = false;
     const measure = () => {
       const el = document.querySelector(step.selector) as HTMLElement | null;
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!scrolled) { el.scrollIntoView({ behavior: "smooth", block: "center" }); scrolled = true; }
         setRect(el.getBoundingClientRect());
       } else {
         setRect(null);
@@ -320,7 +322,7 @@ function TourOverlay({
               className="text-[11px] font-bold px-2 py-0.5 rounded-full"
               style={{ background: `${GREEN}14`, color: GREEN }}
             >
-              שלב {index + 1} / {steps.length}
+              שלב <bdi dir="ltr">{index + 1} / {steps.length}</bdi>
             </span>
           </div>
           <button
@@ -331,8 +333,8 @@ function TourOverlay({
             <X size={16} />
           </button>
         </div>
-        <h3 className="text-[16px] font-extrabold text-[#0F172A] mb-1">{step.title}</h3>
-        <p className="text-[13.5px] leading-[1.5] text-[#4B5563] mb-3">{step.body}</p>
+        <h3 className="text-[16px] font-extrabold text-[#0F172A] mb-1" style={{ wordSpacing: "normal", letterSpacing: "normal", textAlign: "start" }}>{step.title}</h3>
+        <p className="text-[13.5px] leading-[1.5] text-[#4B5563] mb-3" style={{ wordSpacing: "normal", letterSpacing: "normal", textAlign: "start" }}>{step.body}</p>
         <div className="flex items-center gap-2">
           <button
             onClick={onFinish}
