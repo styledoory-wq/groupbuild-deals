@@ -1,5 +1,6 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { resolveSupplierForUser } from "@/lib/supplierAuth";
+import { loadSupplierCompletenessForUser } from "@/lib/supplierCompleteness";
 import { withTimeout } from "@/lib/safeAsync";
 
 export type WorkspaceSupplier = {
@@ -23,4 +24,15 @@ export function supplierIdentityOptions(uid: string, email: string) {
 }
 export function getWorkspaceSupplier(client: QueryClient, uid: string, email: string) {
   return client.fetchQuery(supplierIdentityOptions(uid, email));
+}
+
+export function supplierCompletenessOptions(uid: string) {
+  return queryOptions({
+    queryKey: ["supplier-workspace", uid, "completeness"],
+    queryFn: () => withTimeout(loadSupplierCompletenessForUser(uid), "טעינת פרופיל", 6000),
+    networkMode: "always",
+    staleTime: query => query.state.data?.completeness.complete ? 30_000 : 0,
+    gcTime: 30 * 60_000,
+    retry: false,
+  });
 }
