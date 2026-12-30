@@ -17,8 +17,9 @@
 .gb-resident-dashboard[dir=ltr] .gb-home-next-chevron {transform:rotate(180deg)}
 .gb-resident-dashboard .gb-dash-header {padding:0;background:none}
 .gb-resident-dashboard .gb-dash-topbar {background:#fffaf3;min-height:48px;padding:4px 15px;box-shadow:0 3px 9px #493c2416;border-radius:0 0 12px 12px}
-.gb-resident-dashboard .gb-dash-topbar > div:first-child {font-size:19px;color:#0c3627;gap:5px;font-weight:800}
-.gb-resident-dashboard .gb-dash-topbar > div:first-child img {height:35px;width:35px;object-fit:contain}
+.gb-resident-dashboard .gb-dash-topbar .gb-dash-brand-group {flex:1;min-width:0;gap:5px}
+.gb-resident-dashboard .gb-dash-topbar .gb-dash-brand {font-size:19px;color:#0c3627;gap:5px;font-weight:800;white-space:nowrap}
+.gb-resident-dashboard .gb-dash-topbar .gb-dash-brand img {height:35px;width:35px;object-fit:contain}
 .gb-resident-dashboard .gb-dash-topbar > div:last-child {gap:3px}
 .gb-resident-dashboard .gb-dash-topbar > div:last-child > :is(button,a) {width:40px;height:40px;min-height:40px;border:none;background:transparent;box-shadow:none;color:#123d2e}
 .gb-resident-dashboard .gb-dash-standalone-greeting {padding:10px var(--dash-gutter) 7px}
@@ -61,11 +62,11 @@
 .gb-resident-dashboard .gb-dash-budget-details > div {display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;min-width:0}
 .gb-resident-dashboard .gb-dash-budget-details > div+div {border-inline-start:1px solid var(--dash-gold)}
 .gb-resident-dashboard .gb-dash-budget-details b {font-size:12px;font-weight:800;color:#142c20;overflow-wrap:anywhere}
-.gb-resident-dashboard .gb-dash-actions {margin:11px var(--dash-gutter) 0;padding:0}
+.gb-resident-dashboard .gb-dash-actions {margin:22px var(--dash-gutter) 0;padding:0}
 .gb-resident-dashboard .gb-dash-primary {background:#0c402b;border-radius:9px;min-height:42px;font-weight:750;box-shadow:none;color:white}
 .gb-resident-dashboard .gb-dash-help {width:37px;height:42px;border-radius:9px;background:#fffefa;border:1px solid #e2ded2}
 .gb-resident-dashboard .gb-dash-help svg {width:19px;height:19px}
-.gb-resident-dashboard .gb-dash-quick {margin-top:9px;gap:7px}
+.gb-resident-dashboard .gb-dash-quick {margin:22px var(--dash-gutter) 0;gap:9px}
 .gb-resident-dashboard .gb-dash-quick-action {display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 5px;min-height:43px;min-width:0;border-radius:9px;background:#fffaf4;box-shadow:var(--dash-shadow);border:1px solid #eee8dc}
 .gb-resident-dashboard .gb-dash-quick-icon {flex:none;display:grid;place-items:center;color:#12533b}
 .gb-resident-dashboard .gb-dash-quick-icon svg {width:19px;height:19px;color:#12533b}
@@ -78,7 +79,7 @@
 .gb-resident-dashboard .gb-dash-savings-icon {color:#175638}
 .gb-resident-dashboard .gb-dash-savings .gb-home-next-chevron {display:none}
 .gb-resident-dashboard .gb-dash-joined>svg:first-child {display:none}
-.gb-resident-dashboard .gb-dash-section-heading {margin-top:9px;padding-inline:var(--dash-gutter);align-items:center}
+.gb-resident-dashboard .gb-dash-section-heading {margin-top:20px;padding-inline:var(--dash-gutter);align-items:center}
 .gb-resident-dashboard .gb-dash-section-heading h2 {font-size:13px;font-weight:750}
 .gb-resident-dashboard .gb-dash-section-heading h2+div {font-size:10px}
 .gb-resident-dashboard .gb-dash-section-heading>button {font-size:12px;min-height:32px}
@@ -137,7 +138,7 @@
 .gb-resident-dashboard .gb-project-title {font-size:17px;font-weight:800;color:var(--text-primary)}
 
 /* Compact, accessible header menu; the Radix popup is portaled outside the page. */
-.gb-resident-dashboard .gb-dash-topbar > div:last-child > .gb-dash-more-trigger {
+.gb-resident-dashboard .gb-dash-topbar .gb-dash-more-trigger {
   width:38px;height:44px;min-height:44px;border-radius:10px;color:#123d2e;
 }
 .gb-resident-dashboard .gb-dash-more-trigger[data-state=open] {background:#e4e8d8!important}
@@ -147,8 +148,23 @@
 .gb-dash-shortcut-menu svg {flex:none;color:#16543b}
 @media(max-width:380px) {
   .gb-resident-dashboard .gb-dash-topbar {padding-inline:9px;gap:4px}
-  .gb-resident-dashboard .gb-dash-topbar > div:first-child {font-size:16px;gap:3px}
+  .gb-resident-dashboard .gb-dash-topbar .gb-dash-brand {font-size:16px;gap:3px}
   .gb-resident-dashboard .gb-dash-topbar > div:first-child img {width:29px;height:29px}
   .gb-resident-dashboard .gb-dash-topbar > div:last-child {gap:0}
   .gb-resident-dashboard .gb-dash-topbar > div:last-child > :is(button,a) {width:34px}
+}
+
+/* Right-hand hamburger, without crowding the original brand or account controls. */
+.gb-resident-dashboard .gb-dash-topbar .gb-dash-more-trigger {width:36px;min-width:36px;height:44px;flex:none;margin-inline-start:-4px}
+.gb-resident-dashboard .gb-dash-topbar .gb-dash-brand {flex-shrink:0}
+@media(max-width:420px) {
+  .gb-resident-dashboard .gb-dash-topbar {padding-inline:10px;gap:4px}
+  .gb-resident-dashboard .gb-dash-topbar .gb-dash-brand {font-size:17px;gap:3px}
+  .gb-resident-dashboard .gb-dash-topbar .gb-dash-brand img {width:30px;height:30px}
+  .gb-resident-dashboard .gb-dash-topbar > div:last-child {gap:1px}
+}
+@media(max-width:355px) {
+  .gb-resident-dashboard .gb-dash-topbar .gb-dash-brand {font-size:15px}
+  .gb-resident-dashboard .gb-dash-topbar .gb-dash-brand img {width:25px;height:25px}
+  .gb-resident-dashboard .gb-dash-topbar .gb-dash-more-trigger {width:32px;min-width:32px}
 }
