@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { AppNotification, Category, Project, Role, User } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 import { withTimeout } from "@/lib/safeAsync";
+import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { isAdminEmail, setAdminSession } from "@/lib/auth";
 
 const CACHE_TTL = 5 * 60_000;
@@ -181,10 +182,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setIdentityReady(!!readCachedRole(email, uid));
       setIdentityError(false);
       try {
+        const supplierTab = /^\/supplier(?:\/(?:leads|offers|revenue|account))?\/?$/.test(window.location.pathname);
+        const knownSupplier = supplierTab;
+        const supplierRequest = knownSupplier
+          ? getWorkspaceSupplier(qc, uid, email).then(data => ({ data, error: null }))
+          : withTimeout(supabase.from("suppliers").select("id").eq("user_id", uid).maybeSingle(), "טעינת ספק", 4500);
         const [profileRes, rolesRes, supplierRes] = await Promise.all([
           withTimeout(supabase.from("profiles").select("id,full_name,business_name,phone,email,project_id,user_type,onboarding_completed").eq("id", uid).maybeSingle(), "טעינת פרופיל", 4500),
           withTimeout(supabase.from("user_roles").select("role").eq("user_id", uid), "טעינת הרשאות", 4500),
-          withTimeout(supabase.from("suppliers").select("id").eq("user_id", uid).maybeSingle(), "טעינת ספק", 4500),
+          supplierRequest,
         ]);
 
         const profile = profileRes.data as { full_name?: string | null; business_name?: string | null; phone?: string | null; email?: string | null; project_id?: string | null; user_type?: string | null; onboarding_completed?: boolean | null } | null;
