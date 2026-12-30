@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ReactNode } from "react";
 import { useSmartBack } from "@/lib/backNavigation";
 import { ChevronRight } from "lucide-react";
@@ -17,6 +18,7 @@ interface BackHeaderProps {
  * Unified sticky header — Premium glass on page background.
  */
 export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeaderProps) {
+  const { t: tr } = useLocale();
   const smartBack = useSmartBack(backTo);
   const handleBack = () => {
     if (typeof onBack === "function") onBack();
@@ -37,7 +39,7 @@ export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeade
         {onBack !== false ? (
           <button
             onClick={handleBack}
-            className="h-11 w-11 -mr-2 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-150 touch-manipulation"
+            className="h-11 w-11 -me-2 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-150 touch-manipulation"
             style={{
               color: "var(--text-primary)",
               background: "var(--card-gradient)",
@@ -45,9 +47,9 @@ export function BackHeader({ title, subtitle, right, onBack, backTo }: BackHeade
                 "0 4px 8px rgba(38,75,66,.14), inset 0 1px 2px rgba(255,255,255,.95)",
               border: "1px solid rgba(255,255,255,.85)",
             }}
-            aria-label="חזרה"
+            aria-label={tr("חזרה")}
           >
-            <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.2} />
+            <ChevronRight className="h-[18px] w-[18px] ltr:rotate-180" strokeWidth={2.2} />
           </button>
         ) : (
           <div className="w-11 shrink-0" />
