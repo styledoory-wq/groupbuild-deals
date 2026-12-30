@@ -4054,5 +4054,693 @@
   "עשרות הצעות פעילות מספקים מובילים לפרויקטים חדשים. הצטרפו לרכישה קבוצתית וחסכו אלפי שקלים.": {
     "en": "Discover supplier offers for new projects. Join group purchases and save thousands.",
     "ar": "اكتشف عروض الموردين للمشاريع الجديدة وانضم للشراء الجماعي ووفر آلاف الشواكل."
+  },
+  "לא נמצא תשלום דמי השתתפות פעיל": {
+    "en": "No active participation fee payment found",
+    "ar": "لم يتم العثور على دفعة مشاركة نشطة"
+  },
+  "הבקשה נשלחה! הספק יקבל התראה על הביקוש": {
+    "en": "Request sent! The supplier will be notified of the demand.",
+    "ar": "تم إرسال الطلب! سيتلقى المورد إشعارًا بالطلب."
+  },
+  "נא למלא שם וטלפון": {
+    "en": "Enter your name and phone number",
+    "ar": "يرجى إدخال الاسم ورقم الهاتف"
+  },
+  "יש לאשר את התקנון ותנאי השימוש": {
+    "en": "Accept the terms and conditions",
+    "ar": "يجب قبول الشروط والأحكام"
+  },
+  "יש להתחבר כדי להצטרף להצעה": {
+    "en": "Sign in to join the offer",
+    "ar": "سجّل الدخول للانضمام إلى العرض"
+  },
+  "הצטרפת בהצלחה! הספק יצור איתך קשר בהקדם.": {
+    "en": "You've joined! The supplier will contact you shortly.",
+    "ar": "تم الانضمام بنجاح! سيتواصل معك المورد قريبًا."
+  },
+  "כבר הצטרפת לעסקה זו": {
+    "en": "You have already joined this deal",
+    "ar": "لقد انضممت إلى هذه الصفقة بالفعل"
+  },
+  "הצטרפת בהצלחה עם קרדיט!": {
+    "en": "Successfully joined using credit!",
+    "ar": "تم الانضمام بنجاح باستخدام الرصيد!"
+  },
+  "מעבירים למסך התשלום…": {
+    "en": "Opening checkout…",
+    "ar": "جارٍ فتح صفحة الدفع…"
+  },
+  "נרשמת בהצלחה! הספק יצור איתך קשר בהקדם.": {
+    "en": "Registered successfully! The supplier will contact you shortly.",
+    "ar": "تم التسجيل بنجاح! سيتواصل معك المورد قريبًا."
+  },
+  "שמירה נכשלה": {
+    "en": "Could not save",
+    "ar": "تعذر الحفظ"
+  },
+  "טוען עסקה...": {
+    "en": "Loading deal…",
+    "ar": "جارٍ تحميل الصفقة…"
+  },
+  "טוען פרטי עסקה...": {
+    "en": "Loading deal details…",
+    "ar": "جارٍ تحميل تفاصيل الصفقة…"
+  },
+  "עסקה לא נמצאה": {
+    "en": "Deal not found",
+    "ar": "الصفقة غير موجودة"
+  },
+  "העסקה לא נמצאה": {
+    "en": "Deal not found",
+    "ar": "الصفقة غير موجودة"
+  },
+  "חזרה לעסקאות": {
+    "en": "Back to deals",
+    "ar": "العودة إلى الصفقات"
+  },
+  "פרטי העסקה": {
+    "en": "Deal details",
+    "ar": "تفاصيل الصفقة"
+  },
+  "תצוגה מקדימה – כך הדייר רואה את ההצעה שלך": {
+    "en": "Preview – how residents see your offer",
+    "ar": "معاينة – كيف يرى السكان عرضك"
+  },
+  "פעולות הצטרפות ותשלום מוסתרות כאן": {
+    "en": "Joining and payment actions are hidden here",
+    "ar": "إجراءات الانضمام والدفع مخفية هنا"
+  },
+  "הצטרפת": {
+    "en": "Joined",
+    "ar": "تم الانضمام"
+  },
+  "ממתין לתשלום": {
+    "en": "Pending payment",
+    "ar": "في انتظار الدفع"
+  },
+  "% הנחה": {
+    "en": "% off",
+    "ar": "٪ خصم"
+  },
+  "מחיר רגיל ללא רכישה קבוצתית:": {
+    "en": "Regular price without group buying:",
+    "ar": "السعر العادي دون شراء جماعي:"
+  },
+  "מדרגות מחיר": {
+    "en": "Price tiers",
+    "ar": "مستويات الأسعار"
+  },
+  "הכוח שלנו הוא הקנייה המשותפת": {
+    "en": "Our strength is buying together",
+    "ar": "قوتنا في الشراء الجماعي"
+  },
+  "עד {v0}% הנחה קבוצתית": {
+    "en": "Up to {v0}% group discount",
+    "ar": "خصم جماعي يصل إلى {v0}٪"
+  },
+  "מחיר קבוצתי החל מ־{v0}": {
+    "en": "Group price from {v0}",
+    "ar": "سعر جماعي ابتداءً من {v0}"
+  },
+  "מחיר משתפר ככל שמצטרפים": {
+    "en": "Better prices as more people join",
+    "ar": "سعر أفضل مع زيادة المشاركين"
+  },
+  "כל מדרגות המחיר": {
+    "en": "All price tiers",
+    "ar": "جميع مستويات الأسعار"
+  },
+  "מצטרפים": {
+    "en": "participants",
+    "ar": "مشاركون"
+  },
+  "מחיר רגיל": {
+    "en": "Regular price",
+    "ar": "السعر العادي"
+  },
+  "כרגע": {
+    "en": "Current",
+    "ar": "حاليًا"
+  },
+  "היעד הבא": {
+    "en": "Next target",
+    "ar": "الهدف التالي"
+  },
+  "מדרגת מחיר": {
+    "en": "Price tier",
+    "ar": "مستوى السعر"
+  },
+  "חסרים {v0} מצטרפים ליעד הבא": {
+    "en": "{v0} more to reach the next target",
+    "ar": "نحتاج إلى {v0} مشاركين للهدف التالي"
+  },
+  "הגענו למדרגה הגבוהה ביותר": {
+    "en": "Top tier reached",
+    "ar": "تم الوصول إلى أعلى مستوى"
+  },
+  "התקדמות הקבוצה": {
+    "en": "Group progress",
+    "ar": "تقدم المجموعة"
+  },
+  "הזמינו מצטרפים": {
+    "en": "Invite participants",
+    "ar": "ادعُ مشاركين"
+  },
+  "ימים לסגירה": {
+    "en": "days left",
+    "ar": "أيام متبقية"
+  },
+  "המחיר מתעדכן לפי מספר המצטרפים. ההצטרפות אינה מחייבת רכישה.": {
+    "en": "The price updates based on participation. Joining does not obligate you to buy.",
+    "ar": "يتغير السعر حسب عدد المشاركين. الانضمام لا يلزمك بالشراء."
+  },
+  "עיקרי ההצעה": {
+    "en": "Offer highlights",
+    "ar": "أبرز تفاصيل العرض"
+  },
+  "לפרטים המלאים": {
+    "en": "Full details",
+    "ar": "التفاصيل الكاملة"
+  },
+  "מפרט מלא ותנאי העסקה": {
+    "en": "Full specifications and deal terms",
+    "ar": "المواصفات الكاملة وشروط الصفقة"
+  },
+  "תיאור": {
+    "en": "Description",
+    "ar": "الوصف"
+  },
+  "פירוט מוצר": {
+    "en": "Product details",
+    "ar": "تفاصيل المنتج"
+  },
+  "תנאי ההצעה": {
+    "en": "Offer terms",
+    "ar": "شروط العرض"
+  },
+  "הגבלות / חריגים": {
+    "en": "Restrictions / exclusions",
+    "ar": "القيود والاستثناءات"
+  },
+  "אזורי שירות": {
+    "en": "Service areas",
+    "ar": "مناطق الخدمة"
+  },
+  "תאריך אחרון להצטרפות": {
+    "en": "Joining deadline",
+    "ar": "آخر موعد للانضمام"
+  },
+  "תאריך אחרון למימוש": {
+    "en": "Redemption deadline",
+    "ar": "آخر موعد للاستفادة"
+  },
+  "נדרשת קביעת פגישה לפני המימוש": {
+    "en": "An appointment is required before redemption",
+    "ar": "يلزم حجز موعد قبل الاستفادة"
+  },
+  "למה כדאי להצטרף": {
+    "en": "Why join?",
+    "ar": "لماذا تنضم؟"
+  },
+  "איך ההצטרפות עובדת?": {
+    "en": "How does joining work?",
+    "ar": "كيف يتم الانضمام؟"
+  },
+  "תשלום דמי השתתפות": {
+    "en": "Pay participation fee",
+    "ar": "دفع رسوم المشاركة"
+  },
+  "העבר/י לספק בביט או בהעברה בנקאית, ואז סמן/י שביצעת.": {
+    "en": "Transfer to the supplier via Bit or bank transfer, then mark as paid.",
+    "ar": "حوّل المبلغ إلى المورد عبر Bit أو التحويل البنكي ثم أكّد الدفع."
+  },
+  "מידע על הספק": {
+    "en": "About the supplier",
+    "ar": "معلومات عن المورد"
+  },
+  "צפייה בפרופיל הספק": {
+    "en": "View supplier profile",
+    "ar": "عرض ملف المورد"
+  },
+  "דמי רצינות חד־פעמיים:": {
+    "en": "One-time commitment fee:",
+    "ar": "رسوم جدية لمرة واحدة:"
+  },
+  "הסכום מאשר את ההצטרפות. מחיר העסקה עצמו משולם לספק בהתאם לתנאי ההצעה.": {
+    "en": "This fee confirms participation. The deal price is paid to the supplier according to the offer terms.",
+    "ar": "تؤكد الرسوم انضمامك. يُدفع سعر الصفقة للمورد حسب شروط العرض."
+  },
+  "הצטרפת בהצלחה!": {
+    "en": "Successfully joined!",
+    "ar": "تم الانضمام بنجاح!"
+  },
+  "ממתין לתשלום דמי השתתפות": {
+    "en": "Awaiting participation fee payment",
+    "ar": "في انتظار دفع رسوم المشاركة"
+  },
+  "דמי השתתפות שולמו — המקום מובטח": {
+    "en": "Participation fee paid — your place is secured",
+    "ar": "تم دفع رسوم المشاركة — مكانك مضمون"
+  },
+  "ההצטרפות תושלם אוטומטית אחרי התשלום": {
+    "en": "Joining is completed automatically after payment",
+    "ar": "يكتمل الانضمام تلقائيًا بعد الدفع"
+  },
+  "הספק יצור קשר בהקדם": {
+    "en": "The supplier will contact you shortly",
+    "ar": "سيتواصل معك المورد قريبًا"
+  },
+  "לתשלום": {
+    "en": "Pay now",
+    "ar": "ادفع الآن"
+  },
+  "התחבר כדי להצטרף": {
+    "en": "Sign in to join",
+    "ar": "سجّل الدخول للانضمام"
+  },
+  "ההצטרפות אינה זמינה": {
+    "en": "Joining is unavailable",
+    "ar": "الانضمام غير متاح"
+  },
+  "הצטרף להצעה": {
+    "en": "Join offer",
+    "ar": "انضم إلى العرض"
+  },
+  "הצטרפות לקבוצה ·": {
+    "en": "Join group ·",
+    "ar": "انضم إلى المجموعة ·"
+  },
+  "דמי השתתפות בקנייה קבוצתית": {
+    "en": "Group buying participation fee",
+    "ar": "رسوم المشاركة في الشراء الجماعي"
+  },
+  "הבקשה נשלחה ✓": {
+    "en": "Request sent ✓",
+    "ar": "تم إرسال الطلب ✓"
+  },
+  "בקש קבוצת רכישה": {
+    "en": "Request a buying group",
+    "ar": "اطلب مجموعة شراء"
+  },
+  "צור קשר עם הספק": {
+    "en": "Contact supplier",
+    "ar": "تواصل مع المورد"
+  },
+  "עריכת ההצעה": {
+    "en": "Edit offer",
+    "ar": "تعديل العرض"
+  },
+  "פתיחת קבוצת רכישה": {
+    "en": "Start a buying group",
+    "ar": "إنشاء مجموعة شراء"
+  },
+  "זוהי הצעה רגילה. אם יהיו מספיק מתעניינים, ניתן להפוך אותה לקבוצת רכישה ולקבל מחיר טוב יותר.": {
+    "en": "This is a regular offer. With enough interest, it can become a group deal with a better price.",
+    "ar": "هذا عرض عادي. إذا توفر عدد كافٍ من المهتمين، يمكن تحويله إلى شراء جماعي بسعر أفضل."
+  },
+  "בלחיצה על שליחת הבקשה, הספק יקבל התראה שיש ביקוש לפתיחת קבוצת רכישה. ככל שיותר שכנים יבקשו — כך גדל הסיכוי שייפתח מבצע קבוצתי.": {
+    "en": "Sending the request notifies the supplier of interest in a buying group. More requests from neighbors increase the chance of a group deal.",
+    "ar": "بإرسال الطلب، يتلقى المورد إشعارًا بالرغبة في إنشاء مجموعة شراء. كلما زاد عدد طلبات الجيران، زادت فرصة فتح عرض جماعي."
+  },
+  "הבקשה כבר נשלחה ✓": {
+    "en": "Request already sent ✓",
+    "ar": "تم إرسال الطلب بالفعل ✓"
+  },
+  "שלח בקשה": {
+    "en": "Send request",
+    "ar": "إرسال الطلب"
+  },
+  "שתף עם שכנים כדי להגדיל את הסיכוי": {
+    "en": "Share with neighbors to improve the chances",
+    "ar": "شارك مع الجيران لزيادة الفرصة"
+  },
+  "הצטרפות להצעה": {
+    "en": "Join offer",
+    "ar": "الانضمام إلى العرض"
+  },
+  "שם מלא *": {
+    "en": "Full name *",
+    "ar": "الاسم الكامل *"
+  },
+  "ישראל ישראלי": {
+    "en": "Full name",
+    "ar": "الاسم الكامل"
+  },
+  "טלפון *": {
+    "en": "Phone *",
+    "ar": "الهاتف *"
+  },
+  "פרויקט": {
+    "en": "Project",
+    "ar": "المشروع"
+  },
+  "כמות משוערת": {
+    "en": "Estimated quantity",
+    "ar": "الكمية المقدرة"
+  },
+  "לדוגמה 8": {
+    "en": "e.g. 8",
+    "ar": "مثلاً 8"
+  },
+  "הערות / מה אני צריך": {
+    "en": "Notes / what I need",
+    "ar": "ملاحظات / ما أحتاج إليه"
+  },
+  "פרטים נוספים שיעזרו לספק להכין הצעת מחיר אישית": {
+    "en": "Additional details for a personalized quote",
+    "ar": "تفاصيل إضافية لإعداد عرض سعر مخصص"
+  },
+  "מחיר העסקה": {
+    "en": "Deal price",
+    "ar": "سعر الصفقة"
+  },
+  "לפי הצעה": {
+    "en": "As quoted",
+    "ar": "حسب العرض"
+  },
+  "יתרת קרדיט": {
+    "en": "Credit balance",
+    "ar": "الرصيد المتاح"
+  },
+  "שימוש בקרדיט לתשלום": {
+    "en": "Use credit to pay",
+    "ar": "استخدام الرصيد للدفع"
+  },
+  "יורד מהקרדיט": {
+    "en": "Deducted from credit",
+    "ar": "يُخصم من الرصيد"
+  },
+  "לתשלום באשראי": {
+    "en": "Card payment",
+    "ar": "الدفع بالبطاقة"
+  },
+  "נותר לתשלום באשראי": {
+    "en": "Remaining card payment",
+    "ar": "المبلغ المتبقي للدفع بالبطاقة"
+  },
+  "סה״כ לתשלום כעת": {
+    "en": "Total due now",
+    "ar": "الإجمالي المستحق الآن"
+  },
+  " הקרדיט אינו ניתן למשיכה או להעברה — לשימוש בדמי השתתפות בלבד.": {
+    "en": " Credit cannot be withdrawn or transferred; it is for participation fees only.",
+    "ar": " لا يمكن سحب الرصيد أو تحويله، ويُستخدم لرسوم المشاركة فقط."
+  },
+  "תנאי ההצטרפות שלי": {
+    "en": "My joining conditions",
+    "ar": "شروط انضمامي"
+  },
+  "הצטרפות גמישה": {
+    "en": "Flexible joining",
+    "ar": "انضمام مرن"
+  },
+  "אני מצטרף בכל מצב, גם אם מדרגת ההנחה תרד בהמשך.": {
+    "en": "I will join even if the discount tier drops later.",
+    "ar": "أنضم حتى لو انخفض مستوى الخصم لاحقًا."
+  },
+  "הצטרפות מותנית": {
+    "en": "Conditional joining",
+    "ar": "انضمام مشروط"
+  },
+  "אני מצטרף רק אם המדרגה הנוכחית": {
+    "en": "I will join only if the current tier",
+    "ar": "أنضم فقط إذا كان المستوى الحالي"
+  },
+  " ({v0} דיירים)": {
+    "en": " ({v0} residents)",
+    "ar": " ({v0} من السكان)"
+  },
+  "נשמרת או עולה. אם תרד — אעבור ל״ממתין לאישור מחדש״.": {
+    "en": "is maintained or increases. If it drops, I will be moved to pending reconfirmation.",
+    "ar": "ثابتًا أو يرتفع. إذا انخفض، سأنتقل إلى انتظار إعادة التأكيد."
+  },
+  "💡 המחיר הסופי נקבע לפי מספר המשתתפים הפעילים בעת סגירת הקבוצה.": {
+    "en": "💡 The final price is based on active participation when the group closes.",
+    "ar": "💡 يُحدد السعر النهائي حسب عدد المشاركين النشطين عند إغلاق المجموعة."
+  },
+  "אני מאשר/ת קריאת התקנון ותנאי השימוש, ויצירת קשר מצד הספק או מנהל המערכת. ההצטרפות אינה מחייבת רכישה — המחיר הסופי, האחריות והאספקה ייקבעו ישירות מול הספק.": {
+    "en": "I confirm that I have read the terms and agree to contact from the supplier or platform administrator. Joining does not obligate me to buy — final price, warranty and delivery are agreed directly with the supplier.",
+    "ar": "أؤكد قراءة الشروط والموافقة على تواصل المورد أو مدير المنصة معي. الانضمام لا يلزمني بالشراء — يتم الاتفاق على السعر النهائي والضمان والتسليم مباشرة مع المورد."
+  },
+  "אשר הצטרפות": {
+    "en": "Confirm joining",
+    "ar": "تأكيد الانضمام"
+  },
+  "הקישור הועתק": {
+    "en": "Link copied",
+    "ar": "تم نسخ الرابط"
+  },
+  "העתקה נכשלה": {
+    "en": "Copy failed",
+    "ar": "تعذر النسخ"
+  },
+  "שתפו את ההצעה": {
+    "en": "Share the offer",
+    "ar": "شارك العرض"
+  },
+  "שיתוף ההצעה": {
+    "en": "Share offer",
+    "ar": "مشاركة العرض"
+  },
+  "בחרו איך לשלוח את ההצעה לשכנים": {
+    "en": "Choose how to share the offer with neighbors",
+    "ar": "اختر طريقة مشاركة العرض مع الجيران"
+  },
+  "שיתוף בוואטסאפ": {
+    "en": "Share via WhatsApp",
+    "ar": "مشاركة عبر واتساب"
+  },
+  "שליחה ב-SMS": {
+    "en": "Send via SMS",
+    "ar": "إرسال عبر رسالة نصية"
+  },
+  "העתק קישור": {
+    "en": "Copy link",
+    "ar": "نسخ الرابط"
+  },
+  "{v0}% הנחה": {
+    "en": "{v0}% off",
+    "ar": "خصم {v0}٪"
+  },
+  "טרם הושגה מדרגת מחיר": {
+    "en": "No price tier reached yet",
+    "ar": "لم يتم الوصول إلى مستوى سعر بعد"
+  },
+  "הצעה מיוחדת": {
+    "en": "Special offer",
+    "ar": "عرض خاص"
+  },
+  "התחלת תשלום דמי שירות להצטרפות": {
+    "en": "Participation fee payment started",
+    "ar": "بدأ دفع رسوم المشاركة"
+  },
+  "מתעניין חדש בעסקה": {
+    "en": "New interest in deal",
+    "ar": "مهتم جديد بالصفقة"
+  },
+  "הסתיימה": {
+    "en": "Ended",
+    "ar": "انتهت"
+  },
+  "נסגרת בקרוב": {
+    "en": "Closing soon",
+    "ar": "تنتهي قريبًا"
+  },
+  "פעילה": {
+    "en": "Active",
+    "ar": "نشطة"
+  },
+  "מחיר משופר": {
+    "en": "Better price",
+    "ar": "سعر أفضل"
+  },
+  "תמחור קבוצתי שמשתפר ככל שמצטרפים": {
+    "en": "Group prices improve as more people join",
+    "ar": "تتحسن الأسعار الجماعية مع زيادة المشاركين"
+  },
+  "כוח קנייה": {
+    "en": "Buying power",
+    "ar": "قوة الشراء"
+  },
+  "דיירים מהפרויקט קונים יחד": {
+    "en": "Project residents buy together",
+    "ar": "يشتري سكان المشروع معًا"
+  },
+  "ספקים מאומתים": {
+    "en": "Verified suppliers",
+    "ar": "موردون موثّقون"
+  },
+  "כל ספק נבדק ומאושר ידנית": {
+    "en": "Every supplier is manually checked and approved",
+    "ar": "يتم التحقق من كل مورد واعتماده يدويًا"
+  },
+  "תנאים בלעדיים": {
+    "en": "Exclusive terms",
+    "ar": "شروط حصرية"
+  },
+  "הצעה זמינה רק לחברי הקהילה": {
+    "en": "Offer available only to community members",
+    "ar": "العرض متاح فقط لأعضاء المجتمع"
+  },
+  "משלמים דמי השתתפות": {
+    "en": "Pay participation fee",
+    "ar": "دفع رسوم المشاركة"
+  },
+  "ממלאים פרטים וההצטרפות מושלמת רק אחרי תשלום": {
+    "en": "Enter details; joining is completed after payment",
+    "ar": "أدخل التفاصيل، ويكتمل الانضمام بعد الدفع"
+  },
+  "מגיעים ליעד": {
+    "en": "Reach the target",
+    "ar": "الوصول إلى الهدف"
+  },
+  "הקבוצה ממלאת את מדרגת המחיר": {
+    "en": "The group reaches the price tier",
+    "ar": "تصل المجموعة إلى مستوى السعر"
+  },
+  "הספק יוצר קשר": {
+    "en": "The supplier contacts you",
+    "ar": "يتواصل معك المورد"
+  },
+  "תיאום פרטים והצעת מחיר אישית": {
+    "en": "Coordinate details and receive a personal quote",
+    "ar": "تنسيق التفاصيل والحصول على عرض سعر مخصص"
+  },
+  "ביצוע והתקנה": {
+    "en": "Work and installation",
+    "ar": "التنفيذ والتركيب"
+  },
+  "הספק מבצע את העבודה אצלכם": {
+    "en": "The supplier completes the work at your property",
+    "ar": "ينفذ المورد العمل في عقارك"
+  },
+  "שלם עם קרדיט · {v0}": {
+    "en": "Pay with credit · {v0}",
+    "ar": "ادفع بالرصيد · {v0}"
+  },
+  "המשך לתשלום · {v0}": {
+    "en": "Continue to payment · {v0}",
+    "ar": "متابعة الدفع · {v0}"
+  },
+  "דמי השתתפות": {
+    "en": "Participation fee",
+    "ar": "رسوم المشاركة"
+  },
+  "דמי השתתפות חד-פעמיים לפלטפורמה עבור ניהול הקבוצה, שמירת המקום ותמיכה. משולמים בעת ההצטרפות ואינם חלק מהתשלום לספק.": {
+    "en": "One-time platform participation fee for group management, securing your place and support. Paid when joining and separate from the payment to the supplier.",
+    "ar": "رسوم مشاركة للمنصة لمرة واحدة لإدارة المجموعة وحجز مكانك والدعم. تُدفع عند الانضمام وهي منفصلة عن دفعة المورد."
+  },
+  "הועתק": {
+    "en": "Copied",
+    "ar": "تم النسخ"
+  },
+  "ההעתקה נכשלה": {
+    "en": "Copy failed",
+    "ar": "تعذر النسخ"
+  },
+  "דמי ההשתתפות סומנו כשולמו — ממתין לאישור": {
+    "en": "Participation fee marked as paid — awaiting confirmation",
+    "ar": "تم تحديد رسوم المشاركة كمدفوعة — في انتظار التأكيد"
+  },
+  "אירעה שגיאה, נסה שנית": {
+    "en": "Something went wrong. Try again.",
+    "ar": "حدث خطأ، حاول مرة أخرى."
+  },
+  "לטובת:": {
+    "en": "Payable to:",
+    "ar": "لصالح:"
+  },
+  "התשלום מתבצע דרך מסך הסליקה של הפלטפורמה (Stripe). אם לא נפתח מסך תשלום — נסו שוב מ״המשך לתשלום״ בעמוד העסקה, או פנו לתמיכה.": {
+    "en": "Payment is processed through the platform checkout (Stripe). If checkout does not open, try Continue to payment again or contact support.",
+    "ar": "يتم الدفع عبر صفحة الدفع في المنصة (Stripe). إذا لم تُفتح، حاول متابعة الدفع مرة أخرى أو تواصل مع الدعم."
+  },
+  "ביט": {
+    "en": "Bit",
+    "ar": "Bit"
+  },
+  "העברה בנקאית": {
+    "en": "Bank transfer",
+    "ar": "تحويل بنكي"
+  },
+  "מספר ביט לתשלום": {
+    "en": "Bit payment number",
+    "ar": "رقم الدفع عبر Bit"
+  },
+  "שם בעל החשבון": {
+    "en": "Account holder",
+    "ar": "اسم صاحب الحساب"
+  },
+  "בנק": {
+    "en": "Bank",
+    "ar": "البنك"
+  },
+  "סניף": {
+    "en": "Branch",
+    "ar": "الفرع"
+  },
+  "מספר חשבון": {
+    "en": "Account number",
+    "ar": "رقم الحساب"
+  },
+  "סימנתי ששילמתי": {
+    "en": "I've paid",
+    "ar": "لقد دفعت"
+  },
+  "ספק חדש בפלטפורמה": {
+    "en": "New supplier on the platform",
+    "ar": "مورد جديد على المنصة"
+  },
+  "חוות דעת)": {
+    "en": "reviews)",
+    "ar": "تقييمات)"
+  },
+  "{v0} מצטרפים": {
+    "en": "{v0} participants",
+    "ar": "{v0} مشاركون"
+  },
+  "{v0} ימים לסגירה": {
+    "en": "{v0} days left",
+    "ar": "{v0} أيام متبقية"
+  },
+  "({v0} חוות דעת)": {
+    "en": "({v0} reviews)",
+    "ar": "({v0} تقييمات)"
+  },
+  "להצטרף להצעות קבוצתיות": {
+    "en": "join group offers",
+    "ar": "الانضمام إلى العروض الجماعية"
+  },
+  "לבקש קבוצת רכישה": {
+    "en": "request a buying group",
+    "ar": "طلب مجموعة شراء"
+  },
+  "ההצטרפות לעסקה אינה זמינה כרגע. נסו שוב מאוחר יותר.": {
+    "en": "Joining this deal is currently unavailable. Try again later.",
+    "ar": "الانضمام إلى هذه الصفقة غير متاح حاليًا. حاول لاحقًا."
+  },
+  "ההצטרפות לעסקאות אינה זמינה כרגע. נסו שוב מאוחר יותר.": {
+    "en": "Joining deals is currently unavailable. Try again later.",
+    "ar": "الانضمام إلى الصفقات غير متاح حاليًا. حاول لاحقًا."
+  },
+  "טעינת העסקה נמשכת יותר מדי זמן. נסו לרענן את המסך.": {
+    "en": "Loading the deal is taking too long. Try refreshing.",
+    "ar": "يستغرق تحميل الصفقة وقتًا طويلاً. حاول تحديث الصفحة."
+  },
+  "שגיאה בטעינת העסקה": {
+    "en": "Could not load deal",
+    "ar": "تعذر تحميل الصفقة"
+  },
+  "מצטרפים יחד למחיר משתלם: {v0}": {
+    "en": "Join together for a better price: {v0}",
+    "ar": "انضموا معًا للحصول على سعر أفضل: {v0}"
+  },
+  "עוד {v0} שכנים שמצטרפים = כולם חוסכים עוד{v1}!": {
+    "en": "{v0} more neighbors joining = more savings for everyone{v1}!",
+    "ar": "انضمام {v0} من الجيران يعني توفيرًا أكبر للجميع{v1}!"
+  },
+  "כבר {v0} שכנים בקבוצה — תצטרפו גם אתם!": {
+    "en": "{v0} neighbors have already joined — join them!",
+    "ar": "انضم {v0} من الجيران بالفعل — انضم إليهم!"
   }
 }
