@@ -25,11 +25,12 @@ function wrapper() {
 let currentUser = "a";
 let role = "owner";
 let readError = false;
+let embedded = false;
 let writeResult: { data: ProjectRow | null; error: null };
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  currentUser = "a"; role = "owner"; readError = false;
+  currentUser = "a"; role = "owner"; readError = false; embedded = false;
   writeResult = { data: row("p-a"), error: null };
   mocks.getUser.mockImplementation(async () => ({ data: { user: { id: currentUser } }, error: null }));
   mocks.channel.mockImplementation(() => { const ch = { on: vi.fn(), subscribe: vi.fn() }; ch.on.mockReturnValue(ch); ch.subscribe.mockReturnValue(ch); return ch; });
@@ -38,7 +39,7 @@ beforeEach(() => {
     let id = "";
     q.select.mockReturnValue(q);
     q.eq.mockImplementation((key, value) => { if (key === "project_id" || key === "user_id") id = value; return q; });
-    q.order.mockImplementation(async () => ({ data: [{ project_id: "p-" + id, role }], error: null }));
+    q.order.mockImplementation(async () => ({ data: [{ project_id: "p-" + id, role, ...(embedded ? { user_projects: { user_project_data: row("p-" + id) } } : {}) }], error: null }));
     q.single.mockImplementation(async () => readError ? { data: null, error: new Error("offline") } : { data: row(id), error: null });
     q.maybeSingle.mockImplementation(async () => writeResult);
     mocks.update.mockReturnValue(q);
@@ -57,6 +58,21 @@ describe("authorized project snapshots", () => {
     await waitFor(() => expect(result.current.row?.project_id).toBe("p-b"));
     expect(mocks.update).not.toHaveBeenCalled();
     expect(localStorage.getItem("gb:pm:info")).toContain("previous private project");
+  });
+  it("loads membership and project together and reuses an authorized snapshot on route entry", async () => {
+    embedded = true;
+    const wrap = wrapper();
+    const home = renderHook(() => useProjectData("a"), { wrapper: wrap });
+    await waitFor(() => expect(home.result.current.row?.project_id).toBe("p-a"));
+    expect(mocks.from).not.toHaveBeenCalledWith("user_project_data");
+    home.unmount();
+    const editor = renderHook(() => useProjectData("a", true), { wrapper: wrap });
+    expect(editor.result.current.row?.project_id).toBe("p-a");
+    expect(editor.result.current.isPending).toBe(false);
+    editor.unmount();
+    const reopened = renderHook(() => useProjectData("a"), { wrapper: wrap });
+    expect(reopened.result.current.row?.project_id).toBe("p-a");
+    expect(reopened.result.current.isPending).toBe(false);
   });
   it("does not write on failed initial read", async () => {
     readError = true;
