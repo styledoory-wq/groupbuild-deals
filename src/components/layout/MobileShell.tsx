@@ -3,7 +3,6 @@ import { ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ScanFAB } from "@/components/supplier/ScanFAB";
 import { IS_SUPPLIERS_BUILD } from "@/config/appMode";
 
 
@@ -121,7 +120,6 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
         </div>
       </main>
 
-      <ScanFAB />
     </div>
   );
 }
