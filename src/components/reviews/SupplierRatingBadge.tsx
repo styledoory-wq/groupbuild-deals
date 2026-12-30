@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Star } from "lucide-react";
 import { useSupplierRating } from "@/hooks/useSupplierRating";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,8 @@ export function SupplierRatingBadge({
   showEmpty = true,
   variant = "compact",
 }: Props) {
+  const { t: tr } = useLocale();
+  const tf = (key: string, values: unknown[]) => tr(key).replace(/\{v(\d+)\}/g, (_, i) => String(values[Number(i)] ?? ""));
   const { avg, count, loading } = useSupplierRating(supplierId);
 
   if (loading) {
@@ -31,8 +34,7 @@ export function SupplierRatingBadge({
     if (!showEmpty) return null;
     return (
       <span className={cn("inline-flex items-center gap-1 text-fs-xs text-muted-foreground", className)}>
-        <Star className="h-3 w-3 text-gold/60" /> ספק חדש בפלטפורמה
-      </span>
+        <Star className="h-3 w-3 text-gold/60" />{" "}{tr("ספק חדש בפלטפורמה")}</span>
     );
   }
 
@@ -61,7 +63,8 @@ export function SupplierRatingBadge({
     <span className={cn("inline-flex items-center gap-1 text-fs-xs", className)}>
       <Star className="h-3 w-3 fill-gold text-gold" />
       <b className="text-foreground">{avg.toFixed(1)}</b>
-      <span className="text-muted-foreground">({count} חוות דעת)</span>
+      <span className="text-muted-foreground">{tf("({v0} חוות דעת)", [count])}</span>
     </span>
   );
 }
+
