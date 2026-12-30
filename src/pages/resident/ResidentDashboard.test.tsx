@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { MyProjectCard, DealFeedCard, ResidentQuickMenu } from "./ResidentDashboard";
 import { summarizeProject, projectCover } from "@/lib/projectStore";
 import * as projectStore from "@/lib/projectStore";
-import { EditInfoModal } from "./ProjectManagement";
+import { EditInfoModal, ScheduleModal } from "./ProjectManagement";
 import { PremiumFloatingNav } from "@/components/premium/PremiumFloatingNav";
 import { Home, Tag } from "lucide-react";
 
@@ -158,4 +158,46 @@ it("keeps the Hebrew project dock label compact and accessible", () => {
   expect(label?.textContent).toBe("הפרויקט שלי");
   expect(label?.children).toHaveLength(2);
   cleanup();
+});
+
+describe("resident schedule sheet", () => {
+  const stages = [
+    { key: "planning", num: 1, title: "תכנון והיתרים", short: "תכנון", catIds: [], tasks: [], recommendations: [] },
+    { key: "structure", num: 2, title: "שלד וביסוס", short: "שלד", catIds: [], tasks: [], recommendations: [] },
+  ];
+  it("portals above navigation with visible empty dates and a separate save footer", () => {
+    const { container, unmount } = render(<ScheduleModal schedule={{}} stages={stages} onClose={vi.fn()} onSave={vi.fn()} />);
+    const dialog = screen.getByRole("dialog", {name:"לוח זמנים — שלבי הפרויקט"});
+    expect(container.contains(dialog)).toBe(false);
+    expect(dialog.parentElement?.parentElement).toBe(document.body);
+    expect(dialog.querySelectorAll(".gb-project-date-grid")).toHaveLength(2);
+    expect(screen.getAllByText("לא הוגדר")).toHaveLength(4);
+    expect(screen.getByRole("button", {name:"שמירה"}).closest(".gb-project-modal-footer")).not.toBeNull();
+    expect(document.body.style.overflow).toBe("hidden");
+    unmount();
+    expect(document.body.style.overflow).toBe("");
+  });
+  it("displays chosen dates and submits unchanged ISO values for every stage", () => {
+    const save = vi.fn();
+    render(<ScheduleModal schedule={{planning:{start:"2026-12-30",end:""}}} stages={stages} onClose={vi.fn()} onSave={save}/>);
+    const dialog = screen.getByRole("dialog");
+    const inputs = dialog.querySelectorAll<HTMLInputElement>("input[type=date]");
+    expect(inputs[0].value).toBe("2026-12-30");
+    expect(dialog.querySelector(".gb-project-date-value")?.textContent).toMatch(/30.*12.*2026/);
+    fireEvent.change(inputs[1], {target:{value:"2027-01-15"}});
+    expect(inputs[1].value).toBe("2027-01-15");
+    fireEvent.click(screen.getByRole("button", {name:"שמירה"}));
+    expect(save).toHaveBeenCalledWith({planning:{start:"2026-12-30",end:"2027-01-15"},structure:{start:"",end:""}});
+    cleanup();
+  });
+  it("closes an untouched empty schedule without an unnecessary confirmation", () => {
+    const close = vi.fn();
+    const confirm = vi.spyOn(window,"confirm").mockReturnValue(false);
+    render(<ScheduleModal schedule={{}} stages={stages} onClose={close} onSave={vi.fn()}/>);
+    fireEvent.click(screen.getByRole("button",{name:"סגירה"}));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledOnce();
+    confirm.mockRestore();
+    cleanup();
+  });
 });
