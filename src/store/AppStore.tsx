@@ -7,6 +7,7 @@ import { isAdminEmail, setAdminSession } from "@/lib/auth";
 
 const CACHE_TTL = 5 * 60_000;
 const LAST_ROLE_KEY = "gb:last-role";
+const LAST_UID_KEY = "gb:last-uid";
 const LAST_NAME_KEY = "gb:last-name";
 let projectsCache: { data: Project[]; at: number } | null = null;
 let categoriesCache: { data: Category[]; at: number } | null = null;
@@ -14,24 +15,27 @@ let projectsInflight: Promise<Project[]> | null = null;
 let categoriesInflight: Promise<Category[]> | null = null;
 const notificationsCache: Record<string, { data: AppNotification[]; at: number }> = {};
 
-function readCachedRole(email: string): Role {
+function readCachedRole(email: string, uid: string): Role | null {
+  if (isAdminEmail(email)) return "admin";
   try {
+    if (localStorage.getItem(LAST_UID_KEY) !== uid) return null;
     const r = localStorage.getItem(LAST_ROLE_KEY);
     if (r === "resident" || r === "supplier" || r === "admin") return r;
   } catch { /* noop */ }
-  return isAdminEmail(email) ? "admin" : "resident";
+  return null;
 }
 
-function persistIdentity(role: Role, name: string) {
+function persistIdentity(uid: string, role: Role, name: string) {
   try {
     localStorage.setItem(LAST_ROLE_KEY, role);
-    if (name) localStorage.setItem(LAST_NAME_KEY, name);
+    localStorage.setItem(LAST_UID_KEY, uid);
+    localStorage.setItem(LAST_NAME_KEY, name);
   } catch { /* noop */ }
 }
 
-function readCachedName(email: string) {
+function readCachedName(email: string, uid: string) {
   try {
-    return localStorage.getItem(LAST_NAME_KEY) || email;
+    return localStorage.getItem(LAST_UID_KEY) === uid ? localStorage.getItem(LAST_NAME_KEY) || email : email;
   } catch {
     return email;
   }
@@ -43,6 +47,7 @@ interface AppState {
   logout: () => Promise<void>;
   authReady: boolean;
   identityReady: boolean;
+  identityError: boolean;
   needsOnboarding: boolean;
 
   projects: Project[];
@@ -137,12 +142,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const clearResidentSnapshots = () => {
     qc.removeQueries({ queryKey: ["project-data"] });
     qc.removeQueries({ queryKey: ["resident-savings"] });
+    qc.removeQueries({ queryKey: ["supplier-workspace"] });
   };
   const hydratingUserRef = useRef<string | null>(null);
   const activeSessionIdRef = useRef<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [identityReady, setIdentityReady] = useState(false);
+  const [identityError, setIdentityError] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [projects, setProjects] = useState<Project[]>(() => projectsCache?.data ?? []);
   const [categories, setCategories] = useState<Category[]>(() => categoriesCache?.data ?? []);
@@ -158,6 +165,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     hydratingUserRef.current = null;
     activeSessionIdRef.current = null;
     setIdentityReady(true);
+    setIdentityError(false);
     setUser(null);
     setNotifications([]);
   };
@@ -170,7 +178,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const hydrate = async (uid: string, email: string) => {
       if (hydratingUserRef.current === uid) return;
       hydratingUserRef.current = uid;
-      setIdentityReady(false);
+      setIdentityReady(!!readCachedRole(email, uid));
+      setIdentityError(false);
       try {
         const [profileRes, rolesRes, supplierRes] = await Promise.all([
           withTimeout(supabase.from("profiles").select("id,full_name,business_name,phone,email,project_id,user_type,onboarding_completed").eq("id", uid).maybeSingle(), "טעינת פרופיל", 4500),
@@ -188,6 +197,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         else if (profile?.user_type === "supplier") resolvedRole = "supplier";
         else if (supplierRow?.id) resolvedRole = "supplier";
 
+        if (profileRes.error || rolesRes.error || supplierRes.error) throw profileRes.error || rolesRes.error || supplierRes.error;
         const isAdmin = resolvedRole === "admin";
         const onboarding =
           !isAdmin &&
@@ -205,7 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           projectId: profile?.project_id ?? undefined,
         };
         setUser(nextUser);
-        persistIdentity(resolvedRole, nextUser.name);
+        persistIdentity(uid, resolvedRole, nextUser.name);
         setNeedsOnboarding(onboarding);
         if (resolvedRole === "admin") setAdminSession(true);
       } catch (err) {
@@ -215,16 +225,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // to the fallback state until a full app restart.
         if (hydratingUserRef.current === uid) hydratingUserRef.current = null;
         if (cancelled || activeSessionIdRef.current !== uid) return;
-        // Fallback: set a minimal user so UI isn't stuck and logout button works
-        const fallbackRole = isAdminEmail(email) ? "admin" : "resident";
-        setUser({
-          id: uid,
-          role: fallbackRole,
-          name: email,
-          phone: "",
-          email,
+        // Never overwrite a verified role with a guessed resident role.
+        const cachedRole = readCachedRole(email, uid);
+        setIdentityError(!cachedRole);
+        if (cachedRole) setUser(prev => prev?.id === uid ? { ...prev, role: cachedRole } : {
+          id: uid, role: cachedRole, name: readCachedName(email, uid), phone: "", email,
         });
-        persistIdentity(fallbackRole, email);
       } finally {
         if (!cancelled && activeSessionIdRef.current === uid) { setAuthReady(true); setIdentityReady(true); }
       }
@@ -232,8 +238,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     void (async () => {
       try {
-        const { data } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות", 2500);
+        const { data, error } = await withTimeout(supabase.auth.getSession(), "בדיקת התחברות", 2500);
         if (cancelled || receivedAuthEvent) return;
+        if (error) throw error;
         const session = data.session;
         if (!session) {
           if (!cancelled) { setUser(null); setAuthReady(true); setIdentityReady(true); }
@@ -245,18 +252,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!cancelled) {
           setUser({
             id: session.user.id,
-            role: readCachedRole(email),
-            name: readCachedName(email),
+            role: readCachedRole(email, session.user.id) ?? "resident",
+            name: readCachedName(email, session.user.id),
             phone: "",
             email,
           });
+          setIdentityReady(!!readCachedRole(email, session.user.id));
           setAuthReady(true);
         }
         void hydrate(session.user.id, email);
         void import("@/lib/welcomeMail").then(m => m.requestPendingWelcome(session.user.id, email));
       } catch (err) {
         console.error("[AppStore] session check failed", err);
-        if (!cancelled && !receivedAuthEvent) { setUser(null); setAuthReady(true); setIdentityReady(true); }
+        if (!cancelled && !receivedAuthEvent) { setIdentityError(true); setAuthReady(true); setIdentityReady(true); }
       }
     })();
 
@@ -264,11 +272,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       receivedAuthEvent = true;
       const nextId = session?.user.id ?? null;
-      if (activeSessionIdRef.current !== nextId) clearResidentSnapshots();
+      if (activeSessionIdRef.current !== nextId) {
+        clearResidentSnapshots();
+        setIdentityReady(!!(session && readCachedRole(session.user.email ?? "", session.user.id)));
+        setIdentityError(false);
+      }
       activeSessionIdRef.current = nextId;
       if (!session) {
         hydratingUserRef.current = null;
         setUser(null);
+        setIdentityError(false);
         setAdminSession(false);
         setAuthReady(true);
         setIdentityReady(true);
@@ -278,22 +291,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Fresh sign-in: unlock immediately, then hydrate.
       setUser((prev) => prev?.id === session.user.id ? prev : {
         id: session.user.id,
-        role: readCachedRole(email),
-        name: readCachedName(email),
+        role: readCachedRole(email, session.user.id) ?? "resident",
+        name: readCachedName(email, session.user.id),
         phone: "",
         email,
       });
       setAuthReady(true);
-      void hydrate(session.user.id, email);
-      setTimeout(() => { void import("@/lib/welcomeMail").then(m => m.requestPendingWelcome(session.user.id, email)); }, 0);
-      // Apple/Google only expose the display name on first authorization — persist it once.
-      void import("@/lib/appleIdentity").then((m) =>
-        m.backfillOAuthProfileName(session.user.id)
-      ).catch(() => { /* ignore */ });
-      // Register push token (native only, safe no-op on web).
-      void import("@/lib/pushNotifications").then((m) =>
-        m.registerPushNotifications(session.user.id)
-      ).catch(() => { /* ignore */ });
+      // Supabase auth callbacks run under an auth lock. Defer all client calls.
+      window.setTimeout(() => {
+        if (cancelled || activeSessionIdRef.current !== session.user.id) return;
+        void hydrate(session.user.id, email);
+        void import("@/lib/welcomeMail").then(m => m.requestPendingWelcome(session.user.id, email));
+        void import("@/lib/appleIdentity").then(m => m.backfillOAuthProfileName(session.user.id)).catch(() => {});
+        void import("@/lib/pushNotifications").then(m => m.registerPushNotifications(session.user.id)).catch(() => {});
+      }, 0);
     });
     return () => { cancelled = true; sub.subscription.unsubscribe(); };
   }, []);
@@ -409,13 +420,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppState>(
     () => ({
-      user, setUser, logout, authReady, identityReady, needsOnboarding,
+      user, setUser, logout, authReady, identityReady, identityError, needsOnboarding,
       projects, setProjects,
       categories, setCategories,
       notifications, unreadCount, notificationsLoading, notificationsError,
       refreshNotifications, markNotificationsRead,
     }),
-    [user, authReady, identityReady, needsOnboarding, projects, categories, notifications, unreadCount,
+    [user, authReady, identityReady, identityError, needsOnboarding, projects, categories, notifications, unreadCount,
      notificationsLoading, notificationsError, refreshNotifications]
   );
 
