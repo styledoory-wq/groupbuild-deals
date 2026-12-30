@@ -1,5 +1,7 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { Route } from "react-router-dom";
+import { MobileShell } from "@/components/layout/MobileShell";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { RequireRole, RequireAuth } from "./guards";
 
 const SupplierDashboard = lazy(() => import("@/pages/supplier/SupplierDashboard"));
@@ -22,28 +24,29 @@ const SupplierDeposits = lazy(() => import("@/pages/supplier/SupplierDeposits"))
 const DeleteAccount = lazy(() => import("@/pages/resident/DeleteAccount"));
 
 const s = (el: React.ReactNode) => <RequireRole role="supplier">{el}</RequireRole>;
+const tab = (el: React.ReactNode) => s(<Suspense fallback={<MobileShell><div role="status" aria-busy="true" className="p-4 space-y-4 motion-safe:animate-pulse"><div className="h-8 w-40 rounded bg-[#31594B]/15"/><div className="h-36 rounded-2xl bg-[#31594B]/10"/><div className="h-24 rounded-2xl bg-[#31594B]/10"/><span className="sr-only">טוען...</span></div><BottomNav role="supplier"/></MobileShell>}>{el}</Suspense>);
 const a = (el: React.ReactNode) => <RequireAuth>{el}</RequireAuth>;
 
 /** Routes bundled in the suppliers build (and the full web build). */
 export const supplierRoutes = (
   <>
-    <Route path="/supplier" element={s(<SupplierDashboard />)} />
+    <Route path="/supplier" element={tab(<SupplierDashboard />)} />
     <Route path="/supplier/onboarding" element={a(<SupplierOnboarding />)} />
     <Route path="/supplier/profile/edit" element={s(<SupplierProfileEdit />)} />
-    <Route path="/supplier/offers" element={s(<SupplierOffers />)} />
+    <Route path="/supplier/offers" element={tab(<SupplierOffers />)} />
     <Route path="/supplier/offers/new" element={s(<OfferEditor />)} />
     <Route path="/supplier/offers/:dealId/edit" element={s(<OfferEditor />)} />
     <Route path="/supplier/offers/:dealId/marketing" element={s(<SupplierOfferMarketingEdit />)} />
     <Route path="/supplier/offers/:dealId/marketing-tools" element={s(<SupplierMarketingTools />)} />
     <Route path="/supplier/marketing-templates-preview" element={s(<MarketingTemplatesPreview />)} />
-    <Route path="/supplier/leads" element={s(<SupplierLeads />)} />
+    <Route path="/supplier/leads" element={tab(<SupplierLeads />)} />
     <Route path="/supplier/demand-inbox" element={s(<SupplierDemandInbox />)} />
     <Route path="/supplier/reviews" element={s(<SupplierReviews />)} />
     <Route path="/supplier/scan" element={s(<SupplierScan />)} />
     <Route path="/supplier/redemptions" element={s(<SupplierRedemptions />)} />
-    <Route path="/supplier/revenue" element={s(<SupplierRevenue />)} />
+    <Route path="/supplier/revenue" element={tab(<SupplierRevenue />)} />
     <Route path="/supplier/analytics" element={s(<SupplierAnalytics />)} />
-    <Route path="/supplier/account" element={s(<SupplierAccount />)} />
+    <Route path="/supplier/account" element={tab(<SupplierAccount />)} />
     <Route path="/supplier/deposits" element={s(<SupplierDeposits />)} />
     <Route path="/supplier/delete-account" element={s(<DeleteAccount />)} />
   </>
