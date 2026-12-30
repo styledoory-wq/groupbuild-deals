@@ -12,7 +12,7 @@ describe("route scroll", () => {
   it("resets new screens, preserves filter scroll, restores back position", async () => {
     let top = 0;
     vi.spyOn(window, "scrollY", "get").mockImplementation(() => top);
-    const scroll = vi.spyOn(window, "scrollTo").mockImplementation((o) => { top = o && typeof o === "object" ? o.top ?? 0 : 0; });
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation((o: number | ScrollToOptions | null) => { top = o && typeof o === "object" ? o.top ?? 0 : 0; });
     render(<MemoryRouter initialEntries={["/resident"]}><RouteTransition><Navigation/></RouteTransition></MemoryRouter>);
     top = 430; fireEvent.scroll(window);
     await act(async () => fireEvent.click(screen.getByText("categories")));
