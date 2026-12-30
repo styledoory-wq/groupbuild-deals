@@ -79,12 +79,17 @@ function PremiumFloatingNavImpl({
     >
       {items.map(({ to, label, icon: Icon, badge }, index) => {
         const active = index === activeIndex;
+        const translatedLabel = tr(label);
+        // Render the Hebrew project's two words with an explicit gap, independent
+        // of the font's space glyph and Safari's text sizing.
+        const compactProjectLabel = residentDock && translatedLabel === "הפרויקט שלי";
         return (
           <Link
             key={to}
             to={to}
             data-nav={to}
             aria-current={active ? "page" : undefined}
+            aria-label={compactProjectLabel ? translatedLabel : undefined}
             onFocus={() => preloadRoute(to)}
             onMouseEnter={() => preloadRoute(to)}
             onPointerDown={() => preloadRoute(to)}
@@ -98,7 +103,9 @@ function PremiumFloatingNavImpl({
                 </span>
               )}
             </span>
-            <span>{tr(label)}</span>
+            <span className={cn("gb-dock-label", compactProjectLabel && "gb-dock-label--he-project")}>
+              {compactProjectLabel ? <><span>הפרויקט</span>{" "}<span>שלי</span></> : translatedLabel}
+            </span>
           </Link>
         );
       })}
