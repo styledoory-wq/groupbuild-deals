@@ -5,6 +5,8 @@ import { ContextGuideCard } from "@/components/resident/ContextGuideCard";
 import { guideForProject } from "@/lib/guides/guideCatalog";
 import "@/styles/resident-refinement.css";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { withTimeout } from "@/lib/safeAsync";
 import { useNavigate } from "react-router-dom";
 import {
   MapPin, Sparkles, Users, Search,
@@ -82,6 +84,33 @@ type FeedItem =
   | { kind: "deal"; deal: MiniDeal }
   | { kind: "activity"; dealId: string; dealTitle: string; joiners: number };
 
+// Financial cards must not wait for the regional offer feed or supplier images.
+async function loadResidentSavings(uid: string, pid: string | null) {
+  const paid = supabase.from("deposits").select("deal_id").eq("status", "paid").eq("is_deleted", false);
+  const interests = supabase.from("deal_interests").select("deal_id").eq("is_deleted", false).in("status", ["interested", "approved", "committed", "joined"]);
+  const vouchers = supabase.from("vouchers").select("deal_id").in("status", ["issued", "active", "redeemed"]);
+  const [paidResult, interestResult, voucherResult] = await Promise.all([
+    pid ? paid.eq("project_id", pid) : paid.eq("user_id", uid),
+    pid ? interests.eq("project_id", pid) : interests.eq("user_id", uid),
+    pid ? vouchers.eq("project_id", pid) : vouchers.eq("user_id", uid),
+  ]);
+  for (const result of [paidResult, interestResult, voucherResult]) if (result.error) throw result.error;
+  const freeIds = [...new Set((interestResult.data ?? []).map(d => d.deal_id))];
+  const voucherIds = [...new Set((voucherResult.data ?? []).map(d => d.deal_id))];
+  const [freeResult, closedResult] = await Promise.all([
+    freeIds.length ? supabase.from("deals").select("id,deposit_required,deposit_amount").in("id", freeIds).eq("is_deleted", false) : { data: [], error: null },
+    voucherIds.length ? supabase.from("deals").select("original_price,discounted_price").in("id", voucherIds) : { data: [], error: null },
+  ]);
+  if (freeResult.error) throw freeResult.error;
+  if (closedResult.error) throw closedResult.error;
+  const joined = new Set([
+    ...(paidResult.data ?? []).map(d => d.deal_id),
+    ...(freeResult.data ?? []).filter(d => !d.deposit_required || Number(d.deposit_amount ?? 0) <= 0).map(d => d.id),
+  ]).size;
+  const savings = (closedResult.data ?? []).reduce((sum, d) => sum + Math.max(0, Number(d.original_price ?? 0) - Number(d.discounted_price ?? 0)), 0);
+  return { joined, savings };
+}
+
 export default function ResidentDashboard() {
   const { t: tr, dir: localeDir } = useLocale();
   const navigate = useNavigate();
@@ -96,10 +125,7 @@ export default function ResidentDashboard() {
   const [areaDeals, setAreaDeals] = useState<MiniDeal[]>(() => seedAreaDeals());
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const [dataReady, setDataReady] = useState(false);
   const [feedLoading, setFeedLoading] = useState(() => seedAreaDeals().length === 0);
-  const [joinedCount, setJoinedCount] = useState(0);
-  const [estimatedSavings, setEstimatedSavings] = useState(0);
   const [isCommittee, setIsCommittee] = useState(false);
   const [committeeStats, setCommitteeStats] = useState<{ active_deals: number; joiners: number; savings: number } | null>(null);
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -120,7 +146,6 @@ export default function ResidentDashboard() {
     (async () => {
       try {
         setLoadError(false);
-        setDataReady(false);
         if (areaDeals.length === 0) setFeedLoading(true);
         const uid = user.id;
         const { data: prof, error: profileError } = await supabase
@@ -136,20 +161,13 @@ export default function ResidentDashboard() {
         const cityName = prof?.city ?? "";
         if (cancelled) return;
         setFullName(fname); setCity(cityName); setJourney(jr);
-        let regionId: string | null = (prof?.region_id as string | null) ?? null;
-
-        const [cityResult, projectResult] = await Promise.all([
-          prof?.city_id
-            ? supabase.from("cities").select("council_id,region_id").eq("id", prof.city_id).maybeSingle()
-            : Promise.resolve({ data: null }),
-          prof?.project_id
-            ? supabase.from("projects").select("current_stage").eq("id", prof.project_id).maybeSingle()
-            : Promise.resolve({ data: null }),
-        ]);
-
-        const cityRow = cityResult.data;
-        const councilId: string | null = (cityRow?.council_id as string | null) ?? null;
-        if (cityRow?.region_id) regionId = (cityRow.region_id as string | null) ?? regionId;
+        const projectResult = prof?.project_id
+          ? await supabase.from("projects").select("current_stage,name").eq("id", prof.project_id).maybeSingle()
+          : { data: null, error: null };
+        if (projectResult.error) throw projectResult.error;
+        if (cancelled) return;
+        setProjectName(projectResult.data?.name ?? "");
+        setProjectId(prof?.project_id ?? null);
 
         const journeyMeta = getJourney(jr);
         const journeyStageIds = journeyMeta.stages as string[];
@@ -165,12 +183,7 @@ export default function ResidentDashboard() {
         // all matching-by-location deals and let the user browse.
         void stage;
 
-        const { resolveMyProjectId } = await import("@/lib/projectClient");
-        const sharedPid = await resolveMyProjectId(uid);
-        const paidDepositsQ = supabase.from("deposits").select("deal_id").eq("status", "paid").eq("is_deleted", false);
-        const freeInterestsQ = supabase.from("deal_interests").select("deal_id").eq("is_deleted", false).in("status", ["interested", "approved", "committed", "joined"]);
-
-        const [matchesResult, directCityDealsResult, citySupResult, councilSupResult, regionSupResult, nationwideResult, paidDepositsResult, freeInterestsResult] = await Promise.all([
+        const [matchesResult, directCityDealsResult] = await Promise.all([
           supabase.rpc("get_matching_deals_for_user", { _limit: 12 }),
           // Deal-level coverage is the strongest signal. This also supports older
           // resident profiles that have a city name but no normalized city_id.
@@ -184,23 +197,15 @@ export default function ResidentDashboard() {
                 .order("created_at", { ascending: false })
                 .limit(12)
             : Promise.resolve({ data: [] }),
-          prof?.city_id ? supabase.from("supplier_cities").select("supplier_id").eq("city_id", prof.city_id) : Promise.resolve({ data: [] }),
-          councilId ? supabase.from("supplier_councils").select("supplier_id").eq("council_id", councilId) : Promise.resolve({ data: [] }),
-          regionId ? supabase.from("supplier_regions").select("supplier_id").eq("region_id", regionId) : Promise.resolve({ data: [] }),
-          supabase.from("suppliers").select("id").eq("serves_all_country", true).eq("is_active", true).eq("is_deleted", false).in("approval_status", ["approved", "active"]),
-          sharedPid ? paidDepositsQ.eq("project_id", sharedPid) : paidDepositsQ.eq("user_id", uid),
-          sharedPid ? freeInterestsQ.eq("project_id", sharedPid) : freeInterestsQ.eq("user_id", uid),
         ]);
-
-
-        for (const result of [cityResult, projectResult, matchesResult, directCityDealsResult, citySupResult, councilSupResult, regionSupResult, nationwideResult, paidDepositsResult, freeInterestsResult]) {
+        for (const result of [matchesResult, directCityDealsResult]) {
           if ("error" in result && result.error) throw result.error;
         }
         const directCityDealIds = ((directCityDealsResult.data ?? []) as { id: string }[]).map((d) => d.id);
         const rpcDealIds = ((matchesResult.data ?? []) as { deal_id: string }[]).map((m) => m.deal_id);
         // Exact deal-area matches come first, followed by broader supplier/location matches.
         const dealIds = Array.from(new Set([...directCityDealIds, ...rpcDealIds]));
-        console.log("[Dashboard/ForYou] user location", { cityId: prof?.city_id, councilId, regionId, cityName });
+        
         console.log("[Dashboard/ForYou] matched deals:", { directCity: directCityDealIds.length, total: dealIds.length, rpcError: matchesResult.error ?? "" });
 
         // Fallback: if location match returns nothing, surface latest active deals so the card
@@ -220,61 +225,8 @@ export default function ResidentDashboard() {
           usedFallback = effectiveDealIds.length > 0;
           console.log("[Dashboard/ForYou] fallback active deals:", effectiveDealIds.length);
         }
-        const supplierIds = new Set<string>();
-        (citySupResult.data ?? []).forEach((r: { supplier_id: string }) => supplierIds.add(r.supplier_id));
-        (councilSupResult.data ?? []).forEach((r: { supplier_id: string }) => supplierIds.add(r.supplier_id));
-        (regionSupResult.data ?? []).forEach((r: { supplier_id: string }) => supplierIds.add(r.supplier_id));
-        (nationwideResult.data ?? []).forEach((r: { id: string }) => supplierIds.add(r.id));
-        const paidDealIds = ((paidDepositsResult.data ?? []) as { deal_id: string }[]).map((i) => i.deal_id);
-        const candidateFreeDealIds = Array.from(new Set(((freeInterestsResult.data ?? []) as { deal_id: string }[]).map((i) => i.deal_id)));
-        let freeDealIds: string[] = [];
-        if (candidateFreeDealIds.length) {
-          const { data: freeDeals, error: freeDealsError } = await supabase
-            .from("deals")
-            .select("id,deposit_required,deposit_amount")
-            .in("id", candidateFreeDealIds)
-            .eq("is_deleted", false);
-          if (freeDealsError) throw freeDealsError;
-          freeDealIds = ((freeDeals ?? []) as { id: string; deposit_required: boolean | null; deposit_amount: number | null }[])
-            .filter((d) => !d.deposit_required || Number(d.deposit_amount ?? 0) <= 0)
-            .map((d) => d.id);
-        }
-        const joinedIds = Array.from(new Set([...paidDealIds, ...freeDealIds]));
-        const joined = joinedIds.length;
-
-        const [supCountRes, dealsRes, vouchersRes] = await Promise.all([
-          supplierIds.size
-            ? supabase.from("suppliers").select("id", { count: "exact", head: true })
-                .in("id", Array.from(supplierIds)).eq("is_active", true).eq("is_deleted", false).in("approval_status", ["approved", "active"])
-            : Promise.resolve({ count: 0 }),
-          effectiveDealIds.length ? supabase.from("deals").select("id,title,supplier_id,cover_image_url,discount_percentage,deposit_required,deposit_amount,created_at,original_price,discounted_price,offer_type,listing_type,tiers").in("id", effectiveDealIds).eq("is_deleted", false).eq("status", "active") : Promise.resolve({ data: [] }),
-          (sharedPid
-            ? supabase.from("vouchers").select("deal_id").eq("project_id", sharedPid).in("status", ["issued", "active", "redeemed"])
-            : supabase.from("vouchers").select("deal_id").eq("user_id", uid).in("status", ["issued", "active", "redeemed"])
-          ),
-        ]);
-
-        for (const result of [supCountRes, dealsRes, vouchersRes]) {
-          if ("error" in result && result.error) throw result.error;
-        }
-        // Savings count only deals that actually closed (voucher was issued to the resident).
-        const voucherDealIds = Array.from(new Set(((vouchersRes.data ?? []) as { deal_id: string }[]).map((v) => v.deal_id)));
-        let savings = 0;
-        if (voucherDealIds.length) {
-          const { data: completedDeals, error: completedDealsError } = await supabase
-            .from("deals")
-            .select("original_price,discounted_price")
-            .in("id", voucherDealIds);
-          if (completedDealsError) throw completedDealsError;
-          savings = ((completedDeals ?? []) as { discounted_price: number | null; original_price: number | null }[])
-            .reduce((sum, d) => {
-              const before = Number(d.original_price ?? 0);
-              const after = Number(d.discounted_price ?? 0);
-              const diff = before > after ? before - after : 0;
-              return sum + diff;
-            }, 0);
-        }
-
+        const dealsRes = effectiveDealIds.length ? await supabase.from("deals").select("id,title,supplier_id,cover_image_url,discount_percentage,deposit_required,deposit_amount,created_at,original_price,discounted_price,offer_type,listing_type,tiers").in("id", effectiveDealIds).eq("is_deleted", false).eq("status", "active") : { data: [], error: null };
+        if (dealsRes.error) throw dealsRes.error;
         const deals = (dealsRes.data ?? []) as (MiniDeal & { supplier_id: string })[];
         let nextDeals: MiniDeal[] = [];
         if (deals.length) {
@@ -300,18 +252,11 @@ export default function ResidentDashboard() {
         }
         console.log("[Dashboard/ForYou] final deals shown:", nextDeals.length, usedFallback ? "(fallback: latest active)" : "(location-matched)");
 
-        const pid = (prof?.project_id as string | null) ?? null;
-        if (pid) {
-          const { data: proj } = await supabase.from("projects").select("name").eq("id", pid).maybeSingle();
-          if (!cancelled) setProjectName((proj as { name?: string } | null)?.name ?? "");
-        }
         if (cancelled) return;
-        setFullName(fname); setCity(cityName); setProjectId(pid);
+        setFullName(fname); setCity(cityName);
         setCurrentStage(stage);
         setJourney(jr);
-        setAreaDeals(nextDeals); setJoinedCount(joined);
-        setEstimatedSavings(savings);
-        setDataReady(true);
+        setAreaDeals(nextDeals);
         setFeedLoading(false);
       } catch (e) {
         console.error("[ResidentDashboard] load error", e);
@@ -321,7 +266,7 @@ export default function ResidentDashboard() {
     return () => { cancelled = true; window.clearTimeout(timeout); };
     // areaDeals seed is only for first paint — omit from deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authReady, user?.id, user?.name, retryCount]);
+  }, [authReady, user?.id, retryCount]);
 
   // Detect committee role + load building stats
   useEffect(() => {
@@ -382,6 +327,18 @@ export default function ResidentDashboard() {
   const currentIdx = useMemo(() => Math.max(0, journeyStages.findIndex((s) => s.id === currentStage)), [currentStage, journeyStages]);
   const demo = isShowcase();
   const cloudProject = useProjectData(demo ? undefined : user?.id);
+  const sharedPid = cloudProject.data?.row.project_id ?? null;
+  const savingsQuery = useQuery({
+    queryKey: ["resident-savings", user?.id, sharedPid],
+    queryFn: () => withTimeout(loadResidentSavings(user!.id, sharedPid), "טעינת החיסכון", 10000),
+    enabled: !!user?.id && authReady && cloudProject.isSuccess && !demo,
+    staleTime: 0, gcTime: 60_000, retry: false,
+    refetchOnMount: "always", refetchOnWindowFocus: true, refetchOnReconnect: true,
+  });
+  const savingsError = cloudProject.isError || savingsQuery.isError;
+  const dataReady = demo || (!savingsError && cloudProject.isSuccess && savingsQuery.isSuccess);
+  const joinedCount = savingsQuery.data?.joined ?? 0;
+  const estimatedSavings = savingsQuery.data?.savings ?? 0;
   const projectSummary = summarizeProject(demo ? { info: SHOWCASE_PROJECT_INFO, budget: SHOWCASE_BUDGET, budget_total: 320000, progress: {} } : cloudProject.isError ? null : cloudProject.row);
   const completionPct = projectSummary.tasksTotal > 0
     ? projectSummary.progressPct
@@ -432,13 +389,13 @@ export default function ResidentDashboard() {
           onRetry={() => void cloudProject.refetch()}
           onOpen={() => navigate("/resident/project-management")} />
 
-        <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")}>
-          <button onClick={() => navigate("/resident/my-offers")} className="gb-dash-savings-top">
+        <section className="gb-dash-savings mx-4 mt-3" aria-label={tr("חיסכון ופעילות")} aria-busy={!dataReady && !savingsError}>
+          <button onClick={() => savingsError ? void (cloudProject.isError ? cloudProject.refetch() : savingsQuery.refetch()) : navigate("/resident/my-offers")} className="gb-dash-savings-top">
             <span className="gb-dash-savings-icon"><PiggyBank size={26} aria-hidden="true"/></span>
-            <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : loadError ? tr("לא זמין") : tr("טוען…")}</strong></span>
+            <span className="gb-dash-savings-title">{tr("חיסכון מצטבר")}<strong dir={dataReady ? "ltr" : localeDir}>{dataReady ? formatILS(estimatedSavings) : savingsError ? tr("לא זמין") : "—"}</strong></span>
             <ChevronLeft size={19} className="gb-home-next-chevron" aria-hidden="true"/>
           </button>
-          <button className="gb-dash-joined" onClick={() => navigate("/resident/my-offers")}><Users size={20} aria-hidden="true"/><span>{tr("הצטרפויות לעסקאות")}<b>{dataReady ? joinedCount : loadError ? tr("לא זמין") : "—"}</b></span><ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
+          <button className="gb-dash-joined" onClick={() => navigate("/resident/my-offers")}><Users size={20} aria-hidden="true"/><span>{tr("הצטרפויות לעסקאות")}<b>{dataReady ? joinedCount : savingsError ? tr("לא זמין") : "—"}</b></span><ChevronLeft size={15} className="gb-home-next-chevron" aria-hidden="true"/></button>
         </section>
 
         <section className="gb-dash-quick grid grid-cols-3 gap-1" aria-label={tr("פעולות מהירות")}>
@@ -654,6 +611,34 @@ export function ResidentQuickMenu() {
 export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }: { greeting?: React.ReactNode; p: ProjectSummary; onOpen: () => void; onRetry: () => void; state?: "ready" | "loading" | "error" }) {
   const { t: tr, language } = useLocale();
   const navigate = useNavigate();
+  if (state === "loading") return (
+    <>
+      {greeting && <div className="gb-dash-standalone-greeting">{greeting}</div>}
+      <section className="gb-dash-overview px-4 mt-3 grid gap-3 lg:grid-cols-2" aria-label={tr("סיכום הפרויקט והתקציב")} aria-busy="true">
+        <article className="gb-dash-project">
+          <div className="gb-dash-project-hero">
+            <div className="gb-dash-project-hero-copy">
+              <h2 className="sr-only">{tr("הפרויקט שלי")}</h2>
+              <h3>{tr("הפרויקט שלי")}</h3>
+              <h4><FileText size={17} aria-hidden="true"/><span className="gb-dash-skeleton w-20" /></h4>
+              <span className="gb-dash-stage gb-dash-skeleton w-12" aria-hidden="true"/>
+            </div>
+            <img src="/assets/catalog-approved/house-floating.webp" alt="" width={480} height={480} className="gb-dash-project-image"/>
+          </div>
+          <div className="gb-dash-project-body">
+            <div className="gb-dash-progress-line"><div className="gb-dash-project-progress"/><strong>—</strong></div>
+            <div className="gb-dash-project-metrics"><div className="gb-dash-target"><span className="gb-dash-skeleton w-24"/></div><div className="gb-dash-target"><span className="gb-dash-skeleton w-20"/></div></div>
+            <div className="gb-dash-project-next" role="status">{tr("טוען את הפרויקט…")}</div>
+          </div>
+        </article>
+        <article className="gb-dash-budget">
+          <header className="gb-dash-budget-heading"><h2><Database size={19} aria-hidden="true"/>{tr("התקציב שלי")}</h2><button type="button" disabled>{tr("ניהול תקציב")} <ChevronLeft size={15} aria-hidden="true"/></button></header>
+          <div className="gb-dash-budget-main"><div className="min-w-0"><strong>—</strong><p>{tr("יתרה בתקציב")}</p></div><div className="gb-dash-budget-meter"><div className="gb-dash-budget-ring" style={{background:"#b5c09f"}}><b>—</b></div></div></div>
+          <div className="gb-dash-budget-details"><div><span>{tr("תקציב כולל")}</span><b>—</b></div><div><span>{tr("הוצאות")}</span><b>—</b></div></div>
+        </article>
+      </section>
+    </>
+  );
   if (state !== "ready" || !p.hasProject) return (
     <>
     {greeting && <div className="gb-dash-standalone-greeting">{greeting}</div>}
@@ -662,16 +647,16 @@ export function MyProjectCard({ p, onOpen, onRetry, state = "ready", greeting }:
         <h2 className="gb-project-title">{tr("הפרויקט שלי")}</h2>
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,.68fr)] gap-2 items-center mt-3">
           <div>
-            <h3 className="font-semibold text-[17px] leading-snug">{state === "loading" ? tr("טוען את הפרויקט…") : state === "error" ? tr("לא הצלחנו לטעון את הפרויקט") : tr("מתחילים את הפרויקט שלך")}</h3>
-            <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">{state === "loading" ? tr("מביא את הנתונים מהחשבון שלך") : state === "error" ? tr("אפשר לנסות שוב בלי לאבד נתונים.") : tr("הגדרת הפרויקט תאפשר לעקוב אחר השלבים, המשימות והמסמכים.")}</p>
+            <h3 className="font-semibold text-[17px] leading-snug">{state === "error" ? tr("לא הצלחנו לטעון את הפרויקט") : tr("מתחילים את הפרויקט שלך")}</h3>
+            <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">{state === "error" ? tr("אפשר לנסות שוב בלי לאבד נתונים.") : tr("הגדרת הפרויקט תאפשר לעקוב אחר השלבים, המשימות והמסמכים.")}</p>
           </div>
           <img src={PROJECT_ARTWORK.new} alt="" width="144" height="144" className="w-full max-h-32 object-contain" />
         </div>
-        {state !== "loading" && <button type="button" onClick={state === "error" ? onRetry : onOpen} className="mt-3 min-h-11 rounded-xl px-4 bg-[#e7ede5] text-[#153e30] font-semibold text-sm">{state === "error" ? tr("נסה שוב") : tr("הגדרת הפרויקט")} <span aria-hidden="true">←</span></button>}
+        {<button type="button" onClick={state === "error" ? onRetry : onOpen} className="mt-3 min-h-11 rounded-xl px-4 bg-[#e7ede5] text-[#153e30] font-semibold text-sm">{state === "error" ? tr("נסה שוב") : tr("הגדרת הפרויקט")} <span aria-hidden="true">←</span></button>}
       </div>
       <div className="gb-dash-budget rounded-3xl p-4">
         <h2 className="text-lg font-semibold">{tr("התקציב שלי")}</h2>
-        <p className="text-sm text-[var(--text-secondary)] mt-3 leading-relaxed">{state === "loading" ? tr("טוען את נתוני התקציב…") : state === "error" ? tr("נתוני התקציב אינם זמינים כרגע.") : tr("לאחר הגדרת הפרויקט אפשר לתכנן את התקציב ולעקוב אחר ההוצאות.")}</p>
+        <p className="text-sm text-[var(--text-secondary)] mt-3 leading-relaxed">{state === "error" ? tr("נתוני התקציב אינם זמינים כרגע.") : tr("לאחר הגדרת הפרויקט אפשר לתכנן את התקציב ולעקוב אחר ההוצאות.")}</p>
         {state === "ready" && <button type="button" onClick={onOpen} className="mt-3 min-h-11 rounded-xl bg-[#e6ede3] text-[#173e31] px-4 text-sm font-medium">{tr("הגדרת תקציב")}</button>}
       </div>
     </section>
@@ -863,5 +848,6 @@ function ActivityFeedCard({ title, joiners, onClick }: { title: string; joiners:
     </button>
   );
 }
+
 
 
