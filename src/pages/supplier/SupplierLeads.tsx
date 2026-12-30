@@ -178,23 +178,12 @@ async function loadLeads(userId: string, email: string, client: QueryClient): Pr
   }
 
   snapshot.interests = activeList; snapshot.trashedInterests = trashedList;
-  const userIds = Array.from(new Set([
-    ...activeList.map((i) => i.user_id), ...trashedList.map((i) => i.user_id),
-  ]));
-  if (userIds.length) {
-    const { data: profs } = await withTimeout(supabase
-      .from("profiles").select("id,full_name,phone,email").in("id", userIds), "פרטי לידים", 3500).catch(() => ({ data: [] }));
-    const map: Record<string, ProfileLite> = {};
-    (profs ?? []).forEach((p) => { map[(p as ProfileLite).id] = p as ProfileLite; });
-    snapshot.profiles = map;
-  }
-
   return snapshot;
 }
 export function supplierLeadsOptions(uid: string, email: string, client: QueryClient) {
   return { queryKey: ["supplier-workspace", uid, "leads"], queryFn: () =>
     withTimeout(loadLeads(uid, email, client), "טעינת לידים", 12000),
-    staleTime: 30000, refetchOnMount: true, retry: false, networkMode: "always" } as const;
+    gcTime: 30 * 60_000, staleTime: 30000, refetchOnMount: true, retry: false, networkMode: "always" } as const;
 }
 
 export default function SupplierLeads() {
@@ -205,7 +194,21 @@ export default function SupplierLeads() {
   const result = useQuery({ ...options, enabled: !!user?.id && !showcase });
   const data = showcase ? { ...emptyLeads(), approvalStatus: "approved",
     deals: SHOWCASE_SUPPLIER_DEALS as unknown as DealLite[], interests: SHOWCASE_LEADS as unknown as InterestRow[] } : result.data;
-  const { deals, directInquiries, interests, trashedInterests, profiles, isAdmin, approvalStatus } = data ?? emptyLeads();
+  const { deals, directInquiries, interests, trashedInterests, isAdmin, approvalStatus } = data ?? emptyLeads();
+  const profileIds = Array.from(new Set([...interests, ...trashedInterests].map(i => i.user_id).filter(Boolean))).sort();
+  // Secondary enrichment must never block the actual lead list or direct inquiries.
+  const profileResult = useQuery({
+    queryKey: ["supplier-workspace", user?.id, "lead-profiles", profileIds],
+    enabled: !!user?.id && !showcase && profileIds.length > 0,
+    networkMode: "always", staleTime: 30000, retry: false,
+    queryFn: async () => {
+      const { data: profs, error } = await withTimeout(supabase
+        .from("profiles").select("id,full_name,phone,email").in("id", profileIds), "פרטי לידים", 3500);
+      if (error) throw error;
+      return Object.fromEntries((profs ?? []).map(p => [p.id, p as ProfileLite]));
+    },
+  });
+  const profiles = profileResult.data ?? data?.profiles ?? {};
   const loading = !data && !!user?.id && result.isPending;
   const error = !data && (result.error || !user?.id) ? getFriendlyLoadError(result.error ?? new Error("יש להתחבר כספק."), "שגיאה בטעינת הלידים") : null;
   const change = (fn: (prev: LeadsData) => LeadsData) => {

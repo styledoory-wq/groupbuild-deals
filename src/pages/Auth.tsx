@@ -114,12 +114,12 @@ export default function Auth({ lockedRole }: { lockedRole?: Exclude<Role, "admin
     // Load profile + roles + supplier record in parallel.
     // user_roles is the source of truth for role; profile.user_type is fallback only.
     setAuthError(null);
-    const [{ data: profile, error: profileError }, { data: roles, error: rolesError }] = await Promise.all([
+    const [{ data: profile, error: profileError }, { data: roles, error: rolesError }, supplierRow] = await Promise.all([
       withTimeout(supabase.from("profiles").select("*").eq("id", userId).maybeSingle(), "טעינת פרופיל"),
       withTimeout(supabase.from("user_roles").select("role").eq("user_id", userId), "טעינת הרשאות"),
+      withTimeout(resolveSupplierForUser(userId, userEmail, "id"), "טעינת ספק"),
     ]);
     if (profileError || rolesError) throw profileError ?? rolesError;
-    const supplierRow = await withTimeout(resolveSupplierForUser(userId, userEmail, "id"), "טעינת ספק");
 
     // Admin access is granted ONLY by verified email match.
     const isAdmin = isAdminEmail(userEmail);

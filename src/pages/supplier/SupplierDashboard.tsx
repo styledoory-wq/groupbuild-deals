@@ -135,9 +135,6 @@ async function loadDashboard(uid: string, supplierRow: DbSupplier | null) {
     snapshot.pendingOffers = list.filter((d) => d.status === "pending" || d.status === "draft").length;
 
     // Direct inquiries exist independently of published deals.
-    const { count: directInquiries, error: inquiryError } = await directInquiryRequest;
-    if (inquiryError) throw inquiryError;
-    snapshot.unrespondedLeads = directInquiries ?? 0;
     if (dealIds.length > 0) {
       // Pending leads (new + unanswered)
       const pendingResult = pendingRequest!;
@@ -210,7 +207,9 @@ async function loadDashboard(uid: string, supplierRow: DbSupplier | null) {
       }, 0);
       snapshot.customerSavings = savings;
     }
-    await countsRequest;
+    const [directResult] = await Promise.all([directInquiryRequest, countsRequest]);
+    if (directResult.error) throw directResult.error;
+    snapshot.unrespondedLeads = directResult.count ?? 0;
     snapshot.counts = cMap;
   }
 
@@ -235,7 +234,7 @@ export default function SupplierDashboard() {
     queryFn: () => withTimeout(loadDashboard(user!.id, identity.data ?? null), "טעינת סביבת הספק", 10000),
     enabled: !!user?.id && !showcase && identity.isSuccess,
     networkMode: "always",
-    staleTime: query => query.state.data?.redirectToOnboarding ? 0 : 30000, refetchOnMount: true, retry: false,
+    gcTime: 30 * 60_000, staleTime: query => query.state.data?.redirectToOnboarding ? 0 : 30000, refetchOnMount: true, retry: false,
   });
   const data = showcase ? { ...emptyDashboard(), dbSupplier: SHOWCASE_SUPPLIER as unknown as DbSupplier,
     myDeals: SHOWCASE_SUPPLIER_DEALS as unknown as DbDeal[], counts: SHOWCASE_SUPPLIER_DEAL_COUNTS,
@@ -261,9 +260,21 @@ export default function SupplierDashboard() {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
     const timer = window.setTimeout(() => {
-      void import("./SupplierLeads").then(({ supplierLeadsOptions }) => {
-        if (!cancelled) return qc.prefetchQuery(supplierLeadsOptions(user.id, user.email ?? "", qc));
-      }).catch(() => {});
+      // Warm one tab at a time, only after the foreground screen has loaded.
+      // Stop scheduling further requests when navigation or account changes.
+      void (async () => {
+        const uid = user.id, email = user.email ?? "";
+        const { supplierLeadsOptions } = await import("./SupplierLeads");
+        if (cancelled) return;
+        await qc.prefetchQuery(supplierLeadsOptions(uid, email, qc));
+        if (cancelled) return;
+        const { supplierOffersOptions } = await import("./SupplierOffers");
+        if (cancelled) return;
+        await qc.prefetchQuery(supplierOffersOptions(uid, email, qc));
+        if (cancelled) return;
+        const { supplierRevenueOptions } = await import("./SupplierRevenue");
+        if (!cancelled) await qc.prefetchQuery(supplierRevenueOptions(uid, email, qc));
+      })().catch(() => {});
     }, 600);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [showcase, user?.id, user?.email, dbSupplier?.id, dbSupplier?.approval_status, result.isSuccess, qc]);

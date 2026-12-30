@@ -16,7 +16,8 @@ export function supplierIdentityOptions(uid: string, email: string) {
       uid, email, "id,business_name,approval_status,is_active,user_id,email"
     ), "טעינת פרופיל ספק", 6000),
     networkMode: "always",
-    staleTime: 30_000,
+    staleTime: query => !query.state.data || query.state.data.approval_status === "draft" ? 0 : 30_000,
+    gcTime: 30 * 60_000,
     retry: false,
   });
 }

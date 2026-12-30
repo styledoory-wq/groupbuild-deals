@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import SupplierOffers from "./SupplierOffers";
-import SupplierRevenue from "./SupplierRevenue";
+import SupplierOffers, { supplierOffersOptions } from "./SupplierOffers";
+import SupplierRevenue, { supplierRevenueOptions } from "./SupplierRevenue";
 const { identity, response } = vi.hoisted(() => ({ identity: { id: "supplier-user", email: "test@example.test" }, response: vi.fn() }));
 vi.mock("@/store/AppStore", () => ({ useApp: () => ({ user: identity }) }));
 vi.mock("@/lib/showcase", async original => ({ ...(await original<typeof import("@/lib/showcase")>()), isShowcase: () => false }));
@@ -24,6 +24,18 @@ function renderTab(Component: () => JSX.Element, client = new QueryClient()) {
   return render(<QueryClientProvider client={client}><MemoryRouter><Component/></MemoryRouter></QueryClientProvider>);
 }
 describe("supplier tab loading", () => {
+  it("opens a preloaded tab immediately without waiting for a new network response", async () => {
+    response.mockResolvedValue({ data: [], error: null });
+    const client = new QueryClient();
+    await client.prefetchQuery(supplierOffersOptions(identity.id, identity.email, client));
+    await client.prefetchQuery(supplierRevenueOptions(identity.id, identity.email, client));
+    response.mockImplementation(() => new Promise(() => {}));
+    const first = renderTab(SupplierOffers, client);
+    expect(screen.getByText("אין הצעות עדיין")).toBeVisible();
+    first.unmount();
+    renderTab(SupplierRevenue, client);
+    expect(screen.getByText("סה״כ הכנסות")).toBeVisible();
+  });
   it("keeps successful offers visible on re-entry even while refresh is waiting, isolated by account", async () => {
     response.mockResolvedValue({ data: [], error: null });
     const client = new QueryClient();
