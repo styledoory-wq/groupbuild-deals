@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { TrendingUp, Wallet, CheckCircle2, Ticket, ChevronLeft, Plus, Briefcase } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
-import { LoadingState } from "@/components/ds";
+import { LoadingState, ErrorState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveSupplierForUser } from "@/lib/supplierAuth";
 import { SupplierPendingBanner, isSupplierLocked } from "@/components/supplier/SupplierWorkspace";
+import { useQuery } from "@tanstack/react-query";
+import { useApp } from "@/store/AppStore";
+import { withTimeout, getFriendlyLoadError } from "@/lib/safeAsync";
 import { SUPPLIER } from "@/lib/supplierUi";
 
 type Tx = {
@@ -38,123 +41,104 @@ function timeAgo(iso: string): string {
   return `לפני ${d} ימים`;
 }
 
+const empty = { transactions: [] as Tx[], monthly: Array(6).fill(0) as number[],
+  totals: { revenue: 0, redemptions: 0, pending: 0 }, approvalStatus: null as string | null, hasDeals: false };
+
+async function loadRevenue(uid: string, email: string) {
+  const sup = await resolveSupplierForUser(uid, email, "id, approval_status");
+  if (!sup) throw new Error("לא נמצא פרופיל ספק לחשבון.");
+  const { data: dealsData, error: dealsError } = await supabase
+    .from("deals")
+    .select("id,title,discounted_price,original_price,base_price,offer_type,discount_percentage")
+    .eq("supplier_id", sup.id)
+    .eq("is_deleted", false);
+  if (dealsError) throw dealsError;
+  const deals = dealsData ?? [];
+
+  const dealMap = new Map(deals.map((d) => [d.id, d]));
+  const priceOf = (d: typeof deals[0]) => {
+    if (d.offer_type === "price_comparison" && d.discounted_price != null) return Number(d.discounted_price);
+    if (d.offer_type === "percentage" && d.original_price != null && d.discount_percentage != null) {
+      return Number(d.original_price) * (1 - Number(d.discount_percentage) / 100);
+    }
+    return Number(d.base_price ?? d.original_price ?? 0);
+  };
+
+  const dealIds = deals.map((d) => d.id);
+  if (dealIds.length === 0) {
+    return { ...empty, approvalStatus: sup.approval_status ?? null };
+  }
+
+  const { data: depositRows, error: depositError } = await supabase
+    .from("deposits")
+    .select("id,deal_id,user_id,status,amount,created_at,paid_at")
+    .in("deal_id", dealIds)
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (depositError) throw depositError;
+  const rows = depositRows ?? [];
+  const paid = rows.filter((r) => r.status === "paid");
+  const pending = rows.filter((r) => r.status === "pending");
+
+  const totalRevenue = paid.reduce((s, r) => {
+    const d = dealMap.get(r.deal_id);
+    return s + (Number(r.amount) || (d ? priceOf(d) : 0));
+  }, 0);
+
+  // 6-month series
+  const series = Array(6).fill(0);
+  const now = new Date();
+  const refMonth = now.getFullYear() * 12 + now.getMonth();
+  paid.forEach((r) => {
+    const t = new Date((r.paid_at ?? r.created_at) as string);
+    const mIdx = 5 - (refMonth - (t.getFullYear() * 12 + t.getMonth()));
+    if (mIdx >= 0 && mIdx < 6) {
+      const d = dealMap.get(r.deal_id);
+      series[mIdx] += Number(r.amount) || (d ? priceOf(d) : 0);
+    }
+  });
+
+  // Customer names lookup
+  const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter(Boolean)));
+  let profileMap = new Map<string, string>();
+  if (userIds.length > 0) {
+    const { data: profs } = await supabase
+      .from("profiles")
+      .select("id,full_name")
+      .in("id", userIds);
+    profileMap = new Map((profs ?? []).map((p) => [p.id, p.full_name || "לקוח"]));
+  }
+
+  const txs: Tx[] = rows.slice(0, 25).map((r) => {
+    const d = dealMap.get(r.deal_id);
+    return {
+      id: r.id,
+      title: d?.title ?? "עסקה",
+      amount: Number(r.amount) || (d ? priceOf(d) : 0),
+      status: r.status,
+      at: (r.paid_at ?? r.created_at) as string,
+      customer: profileMap.get(r.user_id) ?? "לקוח",
+    };
+  });
+
+
+  return { transactions: txs, monthly: series as number[], totals: { revenue: totalRevenue, redemptions: paid.length, pending: pending.length },
+    approvalStatus: sup.approval_status ?? null, hasDeals: deals.length > 0 };
+}
+
 export default function SupplierRevenue() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [transactions, setTransactions] = useState<Tx[]>([]);
-  const [monthly, setMonthly] = useState<number[]>(Array(6).fill(0));
-  const [totals, setTotals] = useState({ revenue: 0, redemptions: 0, pending: 0 });
-  const [approvalStatus, setApprovalStatus] = useState<string | null>(null);
-  const [hasDeals, setHasDeals] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data: session } = await supabase.auth.getSession();
-        if (!session.session) {
-          if (!cancelled) setLoading(false);
-          return;
-        }
-        const sup = await resolveSupplierForUser<{ id: string; approval_status: string }>(
-          session.session.user.id,
-          session.session.user.email ?? "",
-          "id, approval_status",
-        );
-        if (!sup) {
-          if (!cancelled) setLoading(false);
-          return;
-        }
-        if (!cancelled) setApprovalStatus(sup.approval_status);
-
-        const { data: dealsData } = await supabase
-          .from("deals")
-          .select("id,title,discounted_price,original_price,base_price,offer_type,discount_percentage")
-          .eq("supplier_id", sup.id)
-          .eq("is_deleted", false);
-        const deals = dealsData ?? [];
-        if (!cancelled) setHasDeals(deals.length > 0);
-        const dealMap = new Map(deals.map((d) => [d.id, d]));
-        const priceOf = (d: typeof deals[0]) => {
-          if (d.offer_type === "price_comparison" && d.discounted_price != null) return Number(d.discounted_price);
-          if (d.offer_type === "percentage" && d.original_price != null && d.discount_percentage != null) {
-            return Number(d.original_price) * (1 - Number(d.discount_percentage) / 100);
-          }
-          return Number(d.base_price ?? d.original_price ?? 0);
-        };
-
-        const dealIds = deals.map((d) => d.id);
-        if (dealIds.length === 0) {
-          if (!cancelled) setLoading(false);
-          return;
-        }
-
-        const { data: depositRows } = await supabase
-          .from("deposits")
-          .select("id,deal_id,user_id,status,amount,created_at,paid_at")
-          .in("deal_id", dealIds)
-          .eq("is_deleted", false)
-          .order("created_at", { ascending: false })
-          .limit(50);
-
-        const rows = depositRows ?? [];
-        const paid = rows.filter((r) => r.status === "paid");
-        const pending = rows.filter((r) => r.status === "pending");
-
-        const totalRevenue = paid.reduce((s, r) => {
-          const d = dealMap.get(r.deal_id);
-          return s + (Number(r.amount) || (d ? priceOf(d) : 0));
-        }, 0);
-
-        // 6-month series
-        const series = Array(6).fill(0);
-        const now = new Date();
-        const refMonth = now.getFullYear() * 12 + now.getMonth();
-        paid.forEach((r) => {
-          const t = new Date((r.paid_at ?? r.created_at) as string);
-          const mIdx = 5 - (refMonth - (t.getFullYear() * 12 + t.getMonth()));
-          if (mIdx >= 0 && mIdx < 6) {
-            const d = dealMap.get(r.deal_id);
-            series[mIdx] += Number(r.amount) || (d ? priceOf(d) : 0);
-          }
-        });
-
-        // Customer names lookup
-        const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter(Boolean)));
-        let profileMap = new Map<string, string>();
-        if (userIds.length > 0) {
-          const { data: profs } = await supabase
-            .from("profiles")
-            .select("id,full_name")
-            .in("id", userIds);
-          profileMap = new Map((profs ?? []).map((p) => [p.id, p.full_name || "לקוח"]));
-        }
-
-        const txs: Tx[] = rows.slice(0, 25).map((r) => {
-          const d = dealMap.get(r.deal_id);
-          return {
-            id: r.id,
-            title: d?.title ?? "עסקה",
-            amount: Number(r.amount) || (d ? priceOf(d) : 0),
-            status: r.status,
-            at: (r.paid_at ?? r.created_at) as string,
-            customer: profileMap.get(r.user_id) ?? "לקוח",
-          };
-        });
-
-        if (!cancelled) {
-          setTransactions(txs);
-          setMonthly(series);
-          setTotals({ revenue: totalRevenue, redemptions: paid.length, pending: pending.length });
-        }
-      } catch (e) {
-        console.error("[SupplierRevenue]", e);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const { user } = useApp();
+  const result = useQuery({
+    queryKey: ["supplier-workspace", user?.id, "revenue"],
+    enabled: !!user?.id, retry: false, staleTime: 30000, refetchOnMount: "always",
+    queryFn: () => withTimeout(loadRevenue(user!.id, user!.email ?? ""), "טעינת הכנסות", 12000),
+  });
+  const loading = !!user?.id && result.isPending;
+  const error = !result.data && (result.error || !user?.id);
+  const { transactions, monthly, totals, approvalStatus, hasDeals } = result.data ?? empty;
 
   const maxBar = useMemo(() => Math.max(...monthly, 1), [monthly]);
   const monthLabels = useMemo(() => {
@@ -181,6 +165,14 @@ export default function SupplierRevenue() {
     );
   }
 
+  if (error) return (
+    <MobileShell className="bg-[#E8E3DB]">
+      <ErrorState description={getFriendlyLoadError(result.error ?? new Error("יש להתחבר כספק."))}
+        onRetry={() => { if (user?.id) void result.refetch(); }} />
+      <BottomNav role="supplier" />
+    </MobileShell>
+  );
+
   return (
     <MobileShell className="bg-[#E8E3DB]">
       <div className="min-h-screen pb-8" style={{ background: SUPPLIER.pageBg }} dir="rtl">
@@ -191,6 +183,7 @@ export default function SupplierRevenue() {
 
         <div className="px-5 mb-4">
           <SupplierPendingBanner status={approvalStatus} />
+          {result.isError && <button className="text-sm text-muted-foreground" onClick={() => void result.refetch()}>מוצגים נתונים אחרונים — נסו לעדכן</button>}
         </div>
 
         {/* Hero revenue card */}
