@@ -119,6 +119,14 @@ async function loadOffers(uid: string, email: string, client: QueryClient) {
   return { ...base, deals };
 }
 
+export function supplierOffersOptions(uid: string, email: string, client: QueryClient) {
+  return {
+    queryKey: ["supplier-workspace", uid, "offers"],
+    networkMode: "always", gcTime: 30 * 60_000, staleTime: 30000, refetchOnMount: "always", retry: false,
+    queryFn: () => withTimeout(loadOffers(uid, email, client), "טעינת הצעות", 12000),
+  } as const;
+}
+
 // ---------- page ----------
 export default function SupplierOffers() {
   const { user } = useApp();
@@ -127,12 +135,8 @@ export default function SupplierOffers() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusKey>("all");
   const result = useQuery({
-    queryKey: ["supplier-workspace", user?.id, "offers"],
+    ...supplierOffersOptions(user?.id ?? "", user?.email ?? "", client),
     enabled: !!user?.id && !showcase,
-    networkMode: "always", staleTime: 30000,
-    refetchOnMount: "always",
-    retry: false,
-    queryFn: () => withTimeout(loadOffers(user!.id, user!.email ?? "", client), "טעינת הצעות", 12000),
   });
   const data = showcase ? {
     supplierId: SHOWCASE_SUPPLIER.id, approvalStatus: "approved",
