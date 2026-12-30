@@ -1,0 +1,30 @@
+/* This sheet is portalled to body, outside the resident typography scope.
+   Use the platform's cohesive font, not the split Heebo webfont subsets:
+   avoid mixed space/digit metrics and optional font swaps on iOS WebKit. */
+.gb-project-members-sheet,
+.gb-project-members-sheet * {
+  font-family: system-ui, -apple-system, Arial, sans-serif;
+  font-feature-settings: normal;
+  font-variant: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.gb-project-members-sheet {
+  text-align: start;
+}
+
+.gb-project-members-sheet .gb-member-name,
+.gb-project-members-sheet .gb-member-email {
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.gb-project-members-sheet .gb-member-email {
+  margin-block-start: 2px;
+}
