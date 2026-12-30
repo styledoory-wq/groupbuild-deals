@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { AppNotification, Category, Project, Role, User } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 import { withTimeout } from "@/lib/safeAsync";
@@ -132,6 +133,11 @@ const loadCategoriesOnce = async () => {
 };
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient();
+  const clearResidentSnapshots = () => {
+    qc.removeQueries({ queryKey: ["project-data"] });
+    qc.removeQueries({ queryKey: ["resident-savings"] });
+  };
   const hydratingUserRef = useRef<string | null>(null);
   const activeSessionIdRef = useRef<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -146,6 +152,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 
   const logout = async () => {
+    clearResidentSnapshots();
     try { await supabase.auth.signOut(); } catch (e) { console.warn("[AppStore] signOut", e); }
     setAdminSession(false);
     hydratingUserRef.current = null;
@@ -256,7 +263,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (cancelled) return;
       receivedAuthEvent = true;
-      activeSessionIdRef.current = session?.user.id ?? null;
+      const nextId = session?.user.id ?? null;
+      if (activeSessionIdRef.current !== nextId) clearResidentSnapshots();
+      activeSessionIdRef.current = nextId;
       if (!session) {
         hydratingUserRef.current = null;
         setUser(null);
