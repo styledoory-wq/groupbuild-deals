@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ export function ProjectMembersCard({
   projectError?: Error | null;
   onRetryProject?: () => void;
 }) {
+  const { t: tr, dir } = useLocale();
   const { user } = useApp();
   const { members, loading, error: membersError, refetch } = useProjectMembers(projectId);
   const myRole = useMyProjectRole(projectId, user?.id);
@@ -57,7 +59,7 @@ export function ProjectMembersCard({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="mt-2.5 w-full gb-project-panel p-3 text-right flex items-center gap-3"
+        className="mt-2.5 w-full gb-project-panel p-3 text-start flex items-center gap-3"
       >
         <div
           className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-[#19503e]"
@@ -67,13 +69,11 @@ export function ProjectMembersCard({
           <Users className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-[14.5px] font-extrabold text-[#1A1A1A]">
-            חברי הפרויקט
+          <h3 className="text-[14.5px] font-extrabold text-[#1A1A1A]">{tr("חברי הפרויקט")}
           </h3>
-          <p className="text-[11.5px] text-gray-500 mt-1 leading-snug truncate">{subtitle}</p>
+          <p className="text-[11.5px] text-gray-500 mt-1 leading-snug truncate">{memberCount > 1 && projectId && !loading ? tr("{count} חברים בפרויקט").replace("{count}", String(memberCount)) : tr(subtitle)}</p>
         </div>
-        <span className="text-[12px] font-semibold text-[#19503e] shrink-0 inline-flex items-center gap-1">
-          ניהול <ChevronLeft size={16}/>
+        <span className="text-[12px] font-semibold text-[#19503e] shrink-0 inline-flex items-center gap-1">{tr("ניהול")} <ChevronLeft size={16} className="ltr:rotate-180"/>
         </span>
       </button>
 
@@ -115,6 +115,7 @@ function MembersSheet({
   membersError: Error | null;
   onRetry: () => void;
 }) {
+  const { t: tr, dir } = useLocale();
   const askConfirm = useConfirm();
   const [inviteRole, setInviteRole] = useState<MemberRole>("partner");
   const [creating, setCreating] = useState(false);
@@ -187,7 +188,7 @@ function MembersSheet({
 
   return createPortal(
     <div
-      dir="rtl"
+      dir={dir}
       className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/50 overflow-y-auto"
       style={{
         paddingTop: "max(env(safe-area-inset-top),16px)",
@@ -201,7 +202,7 @@ function MembersSheet({
       >
         {/* header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-          <h2 className="text-[17px] font-extrabold text-[#1A1A1A]">חברי הפרויקט</h2>
+          <h2 className="text-[17px] font-extrabold text-[#1A1A1A]">{tr("חברי הפרויקט")}</h2>
           <button onClick={onClose} className="tap-target w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center">
             <X className="h-4 w-4 text-gray-600" />
           </button>
@@ -214,21 +215,20 @@ function MembersSheet({
                 <Users className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[13.5px] font-extrabold text-[#1A1A1A]">לא הצלחנו לטעון את חברי הפרויקט</p>
-                <p className="text-[12px] text-gray-500 mt-1">אפשר לנסות שוב, אנחנו נטען מחדש את הפרויקט והרשימה.</p>
+                <p className="text-[13.5px] font-extrabold text-[#1A1A1A]">{tr("לא הצלחנו לטעון את חברי הפרויקט")}</p>
+                <p className="text-[12px] text-gray-500 mt-1">{tr("אפשר לנסות שוב, אנחנו נטען מחדש את הפרויקט והרשימה.")}</p>
               </div>
               <button
                 onClick={handleRetry}
                 className="px-4 py-2.5 rounded-xl bg-[#0E6B5A] text-white text-[12.5px] font-bold active:scale-[0.98] transition-transform"
-              >
-                נסה שוב
+              >{tr("נסה שוב")}
               </button>
             </div>
           )}
           {!blockingError && !timedOut && waitingForProject && (
             <div className="flex flex-col items-center text-center py-8 gap-3">
               <div className="h-9 w-9 rounded-full border-2 border-[#0E6B5A] border-t-transparent animate-spin" />
-              <p className="text-[13px] font-medium text-gray-600">אנחנו מכינים את הפרויקט שלך...</p>
+              <p className="text-[13px] font-medium text-gray-600">{tr("אנחנו מכינים את הפרויקט שלך...")}</p>
               <div className="w-full space-y-2 pt-2">
                 {[0, 1].map((i) => (
                   <div key={i} className="h-14 rounded-2xl bg-gray-100 animate-pulse" />
@@ -244,8 +244,7 @@ function MembersSheet({
             </div>
           )}
           {!blockingError && !timedOut && projectId && !loading && members.length === 0 && (
-            <div className="text-center text-[12.5px] text-gray-500 py-3">
-              אתה החבר היחיד בפרויקט. הזמן שותף כדי לשתף את הנתונים.
+            <div className="text-center text-[12.5px] text-gray-500 py-3">{tr("אתה החבר היחיד בפרויקט. הזמן שותף כדי לשתף את הנתונים.")}
             </div>
           )}
           {/* members */}
@@ -262,14 +261,14 @@ function MembersSheet({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-[13.5px] font-bold text-[#1A1A1A] truncate">
-                      {m.full_name || m.email || "משתמש"} {isMe && <span className="text-[10.5px] text-gray-500 font-medium">(אתה)</span>}
+                      {m.full_name || m.email || tr("משתמש")} {isMe && <span className="text-[10.5px] text-gray-500 font-medium">{tr("(אתה)")}</span>}
                     </div>
                     {m.email && (
                       <div className="text-[11px] text-gray-500 truncate">{m.email}</div>
                     )}
                   </div>
                   <span className={`text-[10.5px] font-bold px-2 py-1 rounded-full flex items-center gap-1 ${meta.tone}`}>
-                    {meta.icon} {meta.label}
+                    {meta.icon} {tr(meta.label)}
                   </span>
                   {canRemove && (
                     <button
@@ -284,7 +283,7 @@ function MembersSheet({
                         await removeMember(m.id);
                       }}
                       className="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center shrink-0"
-                      aria-label="הסר"
+                      aria-label={tr("הסר")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -302,7 +301,7 @@ function MembersSheet({
                 <div className="w-8 h-8 rounded-full bg-[#0E6B5A] text-white flex items-center justify-center">
                   <Plus className="h-4 w-4" />
                 </div>
-                <div className="text-[13.5px] font-extrabold text-[#1A1A1A]">הזמן חבר</div>
+                <div className="text-[13.5px] font-extrabold text-[#1A1A1A]">{tr("הזמן חבר")}</div>
               </div>
 
               <div className="flex gap-2">
@@ -327,7 +326,7 @@ function MembersSheet({
                   disabled={creating}
                   className="tap-target w-full py-3 rounded-xl bg-[#0E6B5A] text-white font-bold text-[13.5px] active:scale-[0.99] transition-transform disabled:opacity-60"
                 >
-                  {creating ? "יוצר קישור..." : "צור קישור הזמנה"}
+                  {creating ? tr("יוצר קישור...") : tr("צור קישור הזמנה")}
                 </button>
               ) : (
                 <div className="space-y-2">
@@ -338,7 +337,7 @@ function MembersSheet({
                     <button
                       onClick={handleCopy}
                       className="tap-target px-3 rounded-xl bg-white border border-gray-200 flex items-center justify-center"
-                      aria-label="העתק"
+                      aria-label={tr("העתק")}
                     >
                       {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4 text-gray-600" />}
                     </button>
@@ -348,24 +347,22 @@ function MembersSheet({
                       onClick={shareWhatsApp}
                       className="py-2.5 rounded-xl bg-[#25D366] text-white text-[12.5px] font-bold flex items-center justify-center gap-1.5"
                     >
-                      <MessageCircle className="h-4 w-4" /> וואטסאפ
+                      <MessageCircle className="h-4 w-4" />{tr("וואטסאפ")}
                     </button>
                     <button
                       onClick={shareEmail}
                       className="py-2.5 rounded-xl bg-white border border-gray-200 text-[12.5px] font-bold flex items-center justify-center gap-1.5"
                     >
-                      <Mail className="h-4 w-4" /> אימייל
+                      <Mail className="h-4 w-4" />{tr("אימייל")}
                     </button>
                   </div>
-                  <p className="text-[10.5px] text-gray-500 text-center">
-                    הקישור בתוקף ל-30 יום. כל מי שילחץ יצטרף כ-{ROLE_META[inviteRole].label}.
+                  <p className="text-[10.5px] text-gray-500 text-center">{tr("הקישור בתוקף ל-30 יום. כל מי שילחץ יצטרף כ-")}{tr(ROLE_META[inviteRole].label)}.
                   </p>
                 </div>
               )}
             </div>
           ) : !blockingError && !timedOut && projectId ? (
-            <div className="text-center text-[12px] text-gray-500 py-3">
-              רק בעלים או שותפים יכולים להזמין חברים חדשים.
+            <div className="text-center text-[12px] text-gray-500 py-3">{tr("רק בעלים או שותפים יכולים להזמין חברים חדשים.")}
             </div>
           ) : null}
         </div>
