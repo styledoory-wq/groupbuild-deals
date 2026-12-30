@@ -3,6 +3,8 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { MyProjectCard, DealFeedCard, ResidentQuickMenu } from "./ResidentDashboard";
 import { summarizeProject } from "@/lib/projectStore";
+import { PremiumFloatingNav } from "@/components/premium/PremiumFloatingNav";
+import { Home, Tag } from "lucide-react";
 
 describe("resident home project summary", () => {
   it("keeps project and budget accessible for an account without a configured project", () => {
@@ -84,3 +86,19 @@ describe("resident header shortcuts", () => {
   });
 });
 function LocationProbe() { return <span data-testid="location">{useLocation().pathname}</span>; }
+
+describe("resident dock viewport isolation", () => {
+  it("renders outside the scrolling route and preserves router navigation", () => {
+    const { container } = render(<MemoryRouter initialEntries={["/resident"]}><div style={{ transform: "translateY(0)" }}><PremiumFloatingNav residentDock items={[{to:"/resident",label:"בית",icon:Home},{to:"/resident/deals",label:"עסקאות",icon:Tag}]}/><LocationProbe/></div></MemoryRouter>);
+    const dock=screen.getByRole("navigation");
+    expect(dock.parentElement).toBe(document.body);
+    expect(container.contains(dock)).toBe(false);
+    expect(dock).toHaveClass("gb-dock--resident");
+    expect(screen.getByRole("link",{name:"בית"})).toHaveAttribute("aria-current","page");
+    fireEvent.click(screen.getByRole("link",{name:"עסקאות"}));
+    expect(screen.getByTestId("location").textContent).toBe("/resident/deals");
+    expect(screen.getByRole("link",{name:"עסקאות"})).toHaveAttribute("aria-current","page");
+    cleanup();
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+});

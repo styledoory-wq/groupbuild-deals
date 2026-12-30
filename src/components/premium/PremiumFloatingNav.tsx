@@ -1,5 +1,6 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { memo, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -54,9 +55,11 @@ export function resolveActiveNavIndex(pathname: string, items: PremiumNavItem[])
  */
 function PremiumFloatingNavImpl({
   items,
+  residentDock = false,
   "aria-label": ariaLabel = "ניווט",
 }: {
   items: PremiumNavItem[];
+  residentDock?: boolean;
   "aria-label"?: string;
 }) {
   const { t: tr, dir: localeDir } = useLocale();
@@ -67,11 +70,11 @@ function PremiumFloatingNavImpl({
     [location.pathname, items],
   );
 
-  return (
+  const nav = (
     <nav
       dir={localeDir}
       aria-label={tr(ariaLabel)}
-      className="gb-dock lg:hidden [.keyboard-open_&]:translate-y-[120%] [.keyboard-open_&]:pointer-events-none"
+      className={cn("gb-dock lg:hidden", residentDock ? "gb-dock--resident" : "[.keyboard-open_&]:translate-y-[120%] [.keyboard-open_&]:pointer-events-none")}
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
     >
       {items.map(({ to, label, icon: Icon, badge }, index) => {
@@ -101,6 +104,8 @@ function PremiumFloatingNavImpl({
       })}
     </nav>
   );
+  // Portal the resident dock out of route/scroll/paint containers so it stays viewport-fixed on iOS.
+  return residentDock && typeof document !== "undefined" ? createPortal(nav, document.body) : nav;
 }
 
 export const PremiumFloatingNav = memo(PremiumFloatingNavImpl);
