@@ -78,11 +78,11 @@ const RESIDENT_TOUR: TourStep[] = [
 ];
 
 const SUPPLIER_TOUR: TourStep[] = [
-  { selector: '[data-tour="nav-supplier"]', title: "בית", body: "מרכז פעולות — לידים חדשים, הצעה מובילה ופעילות אחרונה במבט אחד." },
-  { selector: '[data-tour="nav-leads"]', title: "לידים", body: "ה-CRM שלכם. כל ליד עם שם, טלפון, חיוג מהיר, וואטסאפ והערות פנימיות." },
-  { selector: '[data-tour="nav-offers"]', title: "הצעות", body: "ניהול ההצעות — יצירה, עריכה, הפעלה והשהיה. מחיר מדורג לפי כמות מצטרפים." },
-  { selector: '[data-tour="nav-revenue"]', title: "הכנסות", body: "כל ההכנסות והמימושים במקום אחד, כולל גרף חודשי והיסטוריית עסקאות." },
-  { selector: '[data-tour="nav-account"]', title: "חשבון", body: "פרטי העסק, מנוי, התראות, תמיכה ויציאה." },
+  { selector: '[data-nav="/supplier"], a[href="/supplier"]', title: "בית", body: "מרכז פעולות — לידים חדשים, הצעה מובילה ופעילות אחרונה במבט אחד." },
+  { selector: '[data-nav="/supplier/leads"], a[href="/supplier/leads"]', title: "לידים", body: "ה-CRM שלכם. כל ליד עם שם, טלפון, חיוג מהיר, וואטסאפ והערות פנימיות." },
+  { selector: '[data-nav="/supplier/offers"], a[href="/supplier/offers"]', title: "הצעות", body: "ניהול ההצעות — יצירה, עריכה, הפעלה והשהיה. מחיר מדורג לפי כמות מצטרפים." },
+  { selector: '[data-nav="/supplier/revenue"], a[href="/supplier/revenue"]', title: "הכנסות", body: "כל ההכנסות והמימושים במקום אחד, כולל גרף חודשי והיסטוריית עסקאות." },
+  { selector: '[data-nav="/supplier/account"], a[href="/supplier/account"]', title: "חשבון", body: "פרטי העסק, מנוי, התראות, תמיכה ויציאה." },
   { selector: '[data-tour="supplier-scan"]', title: "מימוש שובר", body: "בדף הבית, לחצו על מימוש שובר — מזינים את קוד השובר של הלקוח ומאשרים מימוש בלחיצה." },
 ];
 
@@ -141,13 +141,13 @@ export function OnboardingFlow({
       >
         <div
           className="w-full sm:max-w-[420px] bg-white sm:rounded-3xl rounded-t-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300"
-          style={role === "supplier" ? { wordSpacing: "normal", letterSpacing: "normal", fontFamily: "Heebo, Arial, sans-serif", WebkitTextSizeAdjust: "100%" } : undefined}
+          style={role === "supplier" ? { wordSpacing: "normal", letterSpacing: "normal", fontFamily: role === "supplier" ? "Arial, sans-serif" : "Heebo, Arial, sans-serif", WebkitTextSizeAdjust: "100%" } : undefined}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <span className="text-[12px] font-semibold text-[#6B7280]">
-              <bdi dir="ltr" style={{ wordSpacing: "normal", letterSpacing: "normal" }}>{slideIdx + 1} / {slides.length}</bdi>
+              {`שלב ${slideIdx + 1} מתוך ${slides.length}`}
             </span>
             <button
               onClick={finish}
@@ -166,10 +166,10 @@ export function OnboardingFlow({
             >
               <Icon size={38} strokeWidth={1.8} className="text-[#0E6B5A]" />
             </div>
-            <h2 className="text-[22px] font-extrabold text-[#0F172A] leading-tight mb-2" style={{ letterSpacing: "normal", wordSpacing: "normal", textAlign: "center", fontFamily: "Heebo, Arial, sans-serif", fontFeatureSettings: "normal", fontVariantNumeric: "normal" }}>
+            <h2 className="text-[22px] font-extrabold text-[#0F172A] leading-tight mb-2" style={{ letterSpacing: "normal", wordSpacing: "normal", textAlign: "center", fontFamily: role === "supplier" ? "Arial, sans-serif" : "Heebo, Arial, sans-serif", fontFeatureSettings: "normal", fontVariantNumeric: "normal" }}>
               {slide.title}
             </h2>
-            <p className="text-[15px] leading-[1.55] text-[#4B5563] max-w-[340px]" style={{ letterSpacing: "normal", wordSpacing: "normal", textAlign: "center", fontFamily: "Heebo, Arial, sans-serif", fontFeatureSettings: "normal", fontVariantNumeric: "normal" }}>
+            <p className="text-[15px] leading-[1.55] text-[#4B5563] max-w-[340px]" style={{ letterSpacing: "normal", wordSpacing: "normal", textAlign: "center", fontFamily: role === "supplier" ? "Arial, sans-serif" : "Heebo, Arial, sans-serif", fontFeatureSettings: "normal", fontVariantNumeric: "normal" }}>
               {slide.body}
             </p>
           </div>
@@ -245,10 +245,17 @@ function TourOverlay({
     const step = steps[index];
     let scrolled = false;
     const measure = () => {
-      const el = document.querySelector(step.selector) as HTMLElement | null;
+      const el = Array.from(document.querySelectorAll<HTMLElement>(step.selector))
+        .find(node => node.getClientRects().length > 0);
       if (el) {
-        if (!scrolled) { el.scrollIntoView({ behavior: "smooth", block: "center" }); scrolled = true; }
-        setRect(el.getBoundingClientRect());
+        const bounds = el.getBoundingClientRect();
+        if (!scrolled && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
+          el.scrollIntoView?.({ behavior: "instant", block: "center" });
+        }
+        scrolled = true;
+        const next = el.getBoundingClientRect();
+        setRect(prev => prev && prev.top === next.top && prev.left === next.left &&
+          prev.width === next.width && prev.height === next.height ? prev : next);
       } else {
         setRect(null);
       }
@@ -273,7 +280,12 @@ function TourOverlay({
     : null;
 
   // Tooltip position — above the bottom nav (which is at the bottom of viewport)
-  const tooltipBottom = rect ? Math.max(window.innerHeight - rect.top + 16, 100) : 120;
+  const above = !!rect && rect.top >= 250;
+  const tooltipPosition = rect
+    ? above
+      ? { bottom: Math.max(window.innerHeight - rect.top + 12, 12) }
+      : { top: Math.max(rect.bottom + 12, 12) }
+    : { bottom: "calc(62px + env(safe-area-inset-bottom, 0px))" };
 
   return createPortal(
     <div dir="rtl" className="fixed inset-0 z-[210] pointer-events-none">
@@ -295,7 +307,7 @@ function TourOverlay({
             )}
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(15,23,42,0.62)" mask="url(#gb-tour-mask)" />
+        <rect width="100%" height="100%" fill="rgba(15,23,42,0.43)" mask="url(#gb-tour-mask)" />
         {spotlight && (
           <rect
             x={spotlight.left}
@@ -313,32 +325,34 @@ function TourOverlay({
 
       {/* Tooltip card */}
       <div
-        className="absolute left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-white rounded-2xl shadow-2xl p-4 pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-200"
-        style={{ bottom: tooltipBottom }}
+        className="absolute left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl p-3 pointer-events-auto overflow-y-auto"
+        role="dialog"
+        aria-label="מדריך שימוש"
+        style={{ ...tooltipPosition, width: "min(calc(100% - 24px), 340px)", maxHeight: "calc(100dvh - 100px)", fontFamily: "Arial, sans-serif", wordSpacing: "normal", letterSpacing: "normal", textAlign: "right", WebkitTextSizeAdjust: "100%", textSizeAdjust: "100%" }}
       >
         <div className="flex items-start justify-between gap-2 mb-1.5">
           <div className="flex items-center gap-2">
             <span
-              className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+              className="inline-flex items-center whitespace-nowrap text-[12px] leading-none font-bold px-2.5 py-1.5 rounded-full"
               style={{ background: `${GREEN}14`, color: GREEN }}
             >
-              שלב <bdi dir="ltr">{index + 1} / {steps.length}</bdi>
+              {`שלב ${index + 1} מתוך ${steps.length}`}
             </span>
           </div>
           <button
             onClick={onFinish}
             aria-label="סגור"
-            className="tap-target w-7 h-7 rounded-full flex items-center justify-center hover:bg-[#F3F4F6] text-[#6B7280] -mt-1 -ml-1"
+            className="w-11 h-11 -mt-2 -ml-2 rounded-full flex items-center justify-center hover:bg-[#F3F4F6] text-[#6B7280]"
           >
             <X size={16} />
           </button>
         </div>
-        <h3 className="text-[16px] font-extrabold text-[#0F172A] mb-1" style={{ wordSpacing: "normal", letterSpacing: "normal", textAlign: "start" }}>{step.title}</h3>
-        <p className="text-[13.5px] leading-[1.5] text-[#4B5563] mb-3" style={{ wordSpacing: "normal", letterSpacing: "normal", textAlign: "start" }}>{step.body}</p>
+        <h3 className="text-[16px] font-extrabold text-[#0F172A] mb-1" style={{ wordSpacing: "normal", letterSpacing: "normal", textAlign: "right", whiteSpace: "normal" }}>{step.title}</h3>
+        <p className="text-[14px] leading-[1.5] text-[#4B5563] mb-2" style={{ wordSpacing: "normal", letterSpacing: "normal", textAlign: "right", whiteSpace: "normal" }}>{step.body}</p>
         <div className="flex items-center gap-2">
           <button
             onClick={onFinish}
-            className="text-[13px] font-semibold text-[#6B7280] px-2 py-2"
+            className="min-h-11 text-[13px] font-semibold text-[#6B7280] px-2 py-2"
           >
             סיים
           </button>
@@ -346,7 +360,7 @@ function TourOverlay({
           {index > 0 && (
             <button
               onClick={() => setIndex(index - 1)}
-              className="h-9 px-3 rounded-full border border-[#E5E7EB] text-[#374151] text-[13px] font-semibold flex items-center gap-1"
+              className="h-11 px-3 rounded-full border border-[#E5E7EB] text-[#374151] text-[13px] font-semibold flex items-center gap-1"
             >
               <ChevronRight size={16} />
               הקודם
@@ -354,7 +368,7 @@ function TourOverlay({
           )}
           <button
             onClick={() => (isLast ? onFinish() : setIndex(index + 1))}
-            className="h-9 px-4 rounded-full font-bold text-white text-[13px] flex items-center gap-1"
+            className="h-11 px-4 rounded-full font-bold text-white text-[13px] flex items-center gap-1"
             style={{ background: GREEN }}
           >
             {isLast ? "סיום" : "הבא"}

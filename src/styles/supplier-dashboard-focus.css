@@ -31,6 +31,7 @@
 .gb-sh-action p {font-size:12px;line-height:1.4;color:#d4e4d8;margin-top:5px}
 .gb-sh-count {display:grid;place-items:center;background:#285643;border-radius:12px;padding:8px 12px;min-width:50px;min-height:44px;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .gb-sh-action-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gb-sh-action-grid > :only-child {grid-column:1/-1}
 .gb-sh-action-tile {display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;padding:8px 9px;background:#204f3d;border-radius:9px;text-align:start;color:white}
 .gb-sh-action-tile svg {flex:none;color:#ebd6a2}
 .gb-sh-action-tile span {font-size:clamp(11px,2.9vw,13px);line-height:1.3;flex:1;overflow-wrap:anywhere;font-weight:500}
@@ -106,3 +107,21 @@
   .gb-sh-offer-image {height:200px}
 }
 @media (prefers-reduced-motion:reduce) {.gb-supplier-home * {scroll-behavior:auto}}
+
+/* Compact phone rhythm: keep touch targets accessible without empty cards. */
+@media(max-width:1023.98px) {
+  .gb-sh-content {padding-block:10px}
+  .gb-sh-greeting {margin-bottom:12px}
+  .gb-sh-layout,.gb-sh-main,.gb-sh-secondary {gap:12px}
+  .gb-sh-action {padding-block:12px 4px}
+  .gb-sh-action-empty {padding-block:14px}
+  .gb-sh-action-heading {margin-bottom:8px;align-items:center}
+  .gb-sh-action p {margin-top:2px}
+  .gb-sh-count {min-width:44px;min-height:44px;padding:4px 9px}
+  .gb-sh-action-next {margin-top:8px;gap:8px}
+  .gb-sh-create {min-height:44px}
+  .gb-sh-section-heading {margin-bottom:7px}
+  .gb-sh-tools button {min-height:60px;gap:4px;padding-block:6px}
+  .gb-sh-stats {padding-block:9px}
+  .gb-sh-stat {gap:4px}
+}
