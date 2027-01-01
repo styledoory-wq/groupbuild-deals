@@ -510,32 +510,17 @@ export default function SupplierOnboarding() {
         className="sp-wizard relative min-h-[70vh]"
         style={{ background: "var(--page-gradient)" }}
       >
-        <WorkspaceHero eyebrow="GroupBuild לספקים" title="העסק שלך מתחיל כאן" subtitle="פרופיל מקצועי שמחבר אותך לפרויקטים וללקוחות." image="/assets/catalog-realistic/business.webp" />
+        {step === "business" && <WorkspaceHero eyebrow="GroupBuild לספקים" title="העסק שלך מתחיל כאן" subtitle="פרופיל מקצועי שמחבר אותך לפרויקטים וללקוחות." image="/assets/catalog-realistic/business.webp" />}
         {/* Sticky wizard header */}
         <div className="sp-wizard-header sticky top-0 z-20 border-b px-4 pt-4 pb-3">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold tracking-wide text-[#0E6B5A] uppercase">
-                הרשמת ספק · שלב {stepIndex + 1} מתוך {WIZARD_STEPS.length}
-              </p>
-              <h1 className="text-[1.35rem] font-extrabold text-[#0B1220] leading-tight mt-0.5">
-                {step === "review" ? "סיכום ובדיקה" : meta?.title}
-              </h1>
-            </div>
-            <div className="shrink-0 rounded-2xl gb-premium-surface border border-[#E5E9EC] px-3 py-2 text-center shadow-[0_2px_10px_-6px_rgba(11,18,32,0.12)]">
-              <div className="text-[15px] font-extrabold text-[#0E6B5A] leading-none">{completeness.percent}%</div>
-              <div className="text-[10px] font-semibold text-muted-foreground mt-0.5">הושלם</div>
-            </div>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h1 className="text-lg font-extrabold text-[#0B1220]">הרשמת ספק</h1>
+            <p className="text-xs font-bold text-[#0E6B5A]">שלב {stepIndex + 1} מתוך {WIZARD_STEPS.length}</p>
           </div>
-
-          <div className="h-2 rounded-full bg-[#E4EBE8] overflow-hidden mb-3">
-            <div
-              className="h-full rounded-full transition-[width] duration-200 ease-out"
-              style={{
-                width: `${Math.max(progressPercent, completeness.percent)}%`,
-                background: "var(--sp-green)",
-              }}
-            />
+          <div role="progressbar" aria-label="שלב ההרשמה" aria-valuemin={0} aria-valuemax={WIZARD_STEPS.length} aria-valuenow={stepIndex + 1}
+            className="h-1.5 rounded-full bg-[#E4EBE8] overflow-hidden mb-3">
+            <div className="h-full rounded-full transition-[width] duration-200 ease-out"
+              style={{width: `${progressPercent}%`, background:"var(--sp-green, #0E6B5A)"}} />
           </div>
 
           <div className="flex gap-1 overflow-x-auto pb-0.5 -mx-0.5 px-0.5 scrollbar-none">
@@ -572,7 +557,7 @@ export default function SupplierOnboarding() {
           </div>
         </div>
 
-        <div className="px-4 py-5 pb-44">
+        <div className="px-4 py-4 pb-36">
           <div
             key={step}
             className="rounded-[22px] gb-premium-surface border border-[#E8ECEF] shadow-[0_8px_28px_-18px_rgba(11,18,32,0.18)] overflow-hidden animate-fade-up"
@@ -704,7 +689,7 @@ export default function SupplierOnboarding() {
                   {attemptedContinue && fieldErrors.areas && (
                     <ErrorBanner message={fieldErrors.areas} />
                   )}
-                  <AreasCombobox value={areas} onChange={setAreas} />
+                  <AreasCombobox value={areas} onChange={setAreas} inline />
                 </>
               )}
 
