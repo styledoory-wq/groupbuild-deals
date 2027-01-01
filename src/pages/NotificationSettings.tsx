@@ -237,7 +237,7 @@ export default function NotificationSettings() {
   const pushOn = settings.push_notifications_enabled;
 
   const content = (
-      <div className={isSupplier ? "sp-notification-settings space-y-4" : "px-5 -mt-4 relative z-10 space-y-4 pb-24"}>
+      <div className={isSupplier ? "sp-notification-settings space-y-4" : "px-5 pt-4 space-y-4 pb-6"}>
         <div className="rounded-[16px] p-3 bg-white border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
           <p className="text-fs-xs text-[#1F2937] leading-relaxed">
             <Mail className="inline h-3.5 w-3.5 ml-1 text-[#0E6B5A]" />
@@ -401,6 +401,7 @@ export default function NotificationSettings() {
               </div>
               <div className="w-14 flex justify-center">
                 <Switch
+                  aria-label={`${e.label} – מייל`}
                   checked={!!settings[e.emailKey]}
                   onCheckedChange={() => toggle(e.emailKey)}
                   disabled={!emailOn}
@@ -408,6 +409,7 @@ export default function NotificationSettings() {
               </div>
               <div className="w-14 flex justify-center">
                 <Switch
+                  aria-label={`${e.label} – פוש`}
                   checked={!!settings[e.pushKey]}
                   onCheckedChange={() => toggle(e.pushKey)}
                   disabled={!pushOn}
@@ -440,7 +442,7 @@ function Row({
         <div className="text-sm font-bold">{label}</div>
         <div className="text-fs-xs text-muted-foreground">{desc}</div>
       </div>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </label>
   );
 }
