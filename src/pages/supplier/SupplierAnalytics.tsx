@@ -237,7 +237,7 @@ export default function SupplierAnalytics() {
     <SupplierPage title="אנליטיקס" subtitle="הביצועים שלך ב־GroupBuild" back="/supplier">
       <div className="sp-analytics space-y-4">
         <div className="sp-card sp-card--pad space-y-2">
-          <SupplierSegmented label="טווח זמן" value={range} onChange={setRange} options={RANGES.map(r => ({ value: r.key, label: r.label }))} />
+          <SupplierSegmented<RangeKey> label="טווח זמן" value={range} onChange={setRange} options={RANGES.map(r => ({ value: r.key, label: r.label }))} />
           {updatedAt && <p className="text-xs text-muted-foreground text-end">עודכן {updatedAt.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}</p>}
         </div>
         {err && (
