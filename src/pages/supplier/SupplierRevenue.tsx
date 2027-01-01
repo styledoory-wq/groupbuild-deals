@@ -1,17 +1,14 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { TrendingUp, Wallet, CheckCircle2, Ticket, ChevronLeft, Plus, Briefcase } from "lucide-react";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { LoadingState, ErrorState } from "@/components/ds";
-import { Button } from "@/components/ui/button";
+import { Wallet, ChevronLeft, Plus, Briefcase } from "lucide-react";
+import { ErrorState } from "@/components/ds";
+import { SupplierEmpty, SupplierPage, SupplierSection, SupplierSkeleton } from "@/components/supplier/SupplierUI";
 import { supabase } from "@/integrations/supabase/client";
 import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { SupplierPendingBanner, isSupplierLocked } from "@/components/supplier/SupplierWorkspace";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useApp } from "@/store/AppStore";
 import { withTimeout, getFriendlyLoadError } from "@/lib/safeAsync";
-import { SUPPLIER } from "@/lib/supplierUi";
 
 type Tx = {
   id: string;
@@ -22,7 +19,6 @@ type Tx = {
   customer: string;
 };
 
-const GREEN = SUPPLIER.green;
 
 function formatILS(n: number): string {
   return `₪${Math.round(n).toLocaleString("he-IL")}`;
@@ -162,169 +158,113 @@ export default function SupplierRevenue() {
 
   const isEmpty = totals.revenue === 0 && transactions.length === 0;
 
+  const title = "הכנסות";
+
   if (loading) {
     return (
-      <MobileShell className="bg-[#E8E3DB]">
-        <div className="min-h-[60vh] flex items-center justify-center" style={{ background: SUPPLIER.pageBg }}>
-          <LoadingState label="טוען נתוני הכנסות..." />
-        </div>
-        <BottomNav role="supplier" />
-      </MobileShell>
+      <SupplierPage title={title}>
+        <SupplierSkeleton rows={3} height={110} label="טוען נתוני הכנסות..." />
+      </SupplierPage>
     );
   }
 
   if (error) return (
-    <MobileShell className="bg-[#E8E3DB]">
+    <SupplierPage title={title}>
       <ErrorState description={getFriendlyLoadError(result.error ?? new Error("יש להתחבר כספק."))}
         onRetry={() => { if (user?.id) void result.refetch(); }} />
-      <BottomNav role="supplier" />
-    </MobileShell>
+    </SupplierPage>
   );
 
   return (
-    <MobileShell className="bg-[#E8E3DB]">
-      <div className="min-h-screen pb-8" style={{ background: SUPPLIER.pageBg }} dir="rtl">
-        <header className="px-5 pt-6 pb-4">
-          <h1 className="text-[22px] font-bold text-foreground tracking-tight">הכנסות</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">מימושים, פיקדונות ומעקב חודשי</p>
-        </header>
+    <SupplierPage title={title}>
+      <SupplierPendingBanner status={approvalStatus} />
+      {result.isError && (
+        <div className="sp-notice">מוצגים נתונים אחרונים. <button type="button" onClick={() => void result.refetch()}>נסו לעדכן</button></div>
+      )}
 
-        <div className="px-5 mb-4">
-          <SupplierPendingBanner status={approvalStatus} />
-          {result.isError && <button className="text-sm text-muted-foreground" onClick={() => void result.refetch()}>מוצגים נתונים אחרונים — נסו לעדכן</button>}
-        </div>
-
-        {/* Hero revenue card */}
-        <section className="px-5">
-          <div className="rounded-[24px] p-6 text-white shadow-[0_8px_28px_-12px_rgba(14,107,90,0.45)]" style={{ background: `linear-gradient(135deg, ${GREEN} 0%, #537463 100%)` }}>
-            <div className="flex items-center gap-2 text-white/80 text-[12px] font-medium">
-              <Wallet className="h-3.5 w-3.5" /> סה״כ הכנסות
-            </div>
-            <div className="text-[34px] font-bold mt-2 tracking-tight leading-none">{shortILS(totals.revenue)}</div>
-            <div className="text-[12px] text-white/70 mt-1">
-              {isEmpty
-                ? "כאן יופיע סיכום אחרי המימושים הראשונים"
-                : formatILS(totals.revenue)}
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="bg-white/10 rounded-2xl p-3">
-                <div className="flex items-center gap-1.5 text-white/80 text-[11px]"><CheckCircle2 className="h-3 w-3" /> מימושים</div>
-                <div className="text-[18px] font-bold mt-1">{totals.redemptions}</div>
+      <div className={isEmpty ? "space-y-3" : "sp-grid sp-split"}>
+        <div className="space-y-4 min-w-0">
+          <section className="sp-card sp-card--pad">
+            <div className="text-[13px] font-semibold text-muted-foreground">סה״כ הכנסות</div>
+            <div className="mt-1 text-[32px] font-extrabold leading-tight tabular-nums"><bdi>{formatILS(totals.revenue)}</bdi></div>
+            {isEmpty && <div className="text-[12px] text-muted-foreground mt-1">כאן יופיע סיכום אחרי המימושים הראשונים</div>}
+            <div className="mt-3 grid grid-cols-2 border-t border-[var(--sp-line)] pt-3">
+              <div>
+                <div className="text-[12px] text-muted-foreground">מימושים</div>
+                <div className="text-[19px] font-extrabold tabular-nums">{totals.redemptions}</div>
               </div>
-              <div className="bg-white/10 rounded-2xl p-3">
-                <div className="flex items-center gap-1.5 text-white/80 text-[11px]"><Ticket className="h-3 w-3" /> ממתינים</div>
-                <div className="text-[18px] font-bold mt-1">{totals.pending}</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {isEmpty ? (
-          <section className="px-5 mt-5">
-            <div className={SUPPLIER.cardPad}>
-              <div className="h-12 w-12 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
-                <Wallet className="h-5 w-5 text-[#31594B]" />
-              </div>
-              <h2 className="text-[16px] font-bold text-foreground text-right">
-                {isSupplierLocked(approvalStatus)
-                  ? "הכנסות יופיעו אחרי האישור והמימושים"
-                  : hasDeals
-                    ? "עוד אין מימושים על ההצעות"
-                    : "התחילו מהצעה — ההכנסות יגיעו אחריה"}
-              </h2>
-              <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed text-right">
-                {isSupplierLocked(approvalStatus)
-                  ? "אחרי האישור תוכלו לפרסם הצעות ולקבל פיקדונות. המסך הזה יציג סיכום חודשי ועסקאות."
-                  : "כשלקוח מממש קופון או משלם דמי השתתפות — העסקה תופיע כאן עם סכום ותאריך."}
-              </p>
-              <div className="mt-4 space-y-2">
-                {!isSupplierLocked(approvalStatus) && (
-                  <Button
-                    type="button"
-                    onClick={() => navigate(hasDeals ? "/supplier/offers" : "/supplier/offers/new")}
-                    className={"w-full " + SUPPLIER.btnPrimary}
-                  >
-                    {hasDeals ? (
-                      <><Briefcase className="h-4 w-4 ml-2" /> להצעות שלי</>
-                    ) : (
-                      <><Plus className="h-4 w-4 ml-2" /> יצירת הצעה</>
-                    )}
-                  </Button>
-                )}
-                {isSupplierLocked(approvalStatus) && (
-                  <Button
-                    type="button"
-                    onClick={() => navigate("/supplier/profile/edit")}
-                    className={"w-full " + SUPPLIER.btnPrimary}
-                  >
-                    השלמת פרופיל
-                  </Button>
-                )}
+              <div className="border-s border-[var(--sp-line)] ps-4">
+                <div className="text-[12px] text-muted-foreground">ממתינים</div>
+                <div className="text-[19px] font-extrabold tabular-nums">{totals.pending}</div>
               </div>
             </div>
           </section>
-        ) : (
-          <>
-            {/* Monthly chart */}
-            <section className="px-5 mt-6">
-              <div className={SUPPLIER.cardPad}>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-[15px] font-bold text-foreground">הכנסות חודשיות</h2>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
-                    <TrendingUp className="h-3 w-3" /> 6 חודשים אחרונים
-                  </span>
-                </div>
-                <div className="flex items-end justify-between gap-2 h-[140px]">
-                  {monthly.map((v, i) => {
-                    const h = Math.max(4, (v / maxBar) * 120);
-                    return (
-                      <div key={i} className="flex-1 flex flex-col items-center gap-2 min-w-0">
-                        <div className="text-[10px] font-bold text-foreground leading-none">{v > 0 ? shortILS(v) : ""}</div>
-                        <div
-                          className="w-full rounded-t-xl"
-                          style={{ height: h, background: `linear-gradient(180deg, ${GREEN} 0%, rgba(14,107,90,0.4) 100%)` }}
-                        />
-                        <div className="text-[10px] text-muted-foreground font-medium">{monthLabels[i]}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
 
-            {/* Transactions */}
-            <section className="px-5 mt-6">
-              <div className="flex items-center justify-between mb-3">
-                <button
-                  onClick={() => navigate("/supplier/redemptions")}
-                  className="text-[12px] font-semibold text-[#31594B] flex items-center gap-0.5"
-                >
-                  לכל המימושים <ChevronLeft className="h-3 w-3" />
-                </button>
-                <h2 className="text-[15px] font-bold text-foreground">עסקאות אחרונות</h2>
-              </div>
-              <div className={SUPPLIER.card + " overflow-hidden"}>
-                {transactions.map((t, i) => (
-                  <div key={t.id} className={`flex items-center gap-3 p-4 ${i < transactions.length - 1 ? "border-b border-[#EAE5DC]" : ""}`}>
-                    <div className="text-left shrink-0">
-                      <div className="font-bold text-[14px]" style={{ color: t.status === "paid" ? GREEN : "#B45309" }}>
-                        {formatILS(t.amount)}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">{timeAgo(t.at)}</div>
+          {!isEmpty && (
+            <SupplierSection title="הכנסות חודשיות" hint="6 חודשים אחרונים">
+              <div className="sp-card sp-card--pad">
+                <div className="flex items-end justify-between gap-2 h-[140px]">
+                  {monthly.map((v, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center justify-end gap-2 min-w-0">
+                      <div className="text-[10.5px] font-bold leading-none">{v > 0 ? shortILS(v) : ""}</div>
+                      <div className="w-full max-w-[34px] rounded-t-md bg-[var(--sp-green)]" style={{ height: v > 0 ? Math.max(4, (v / maxBar) * 100) : 2, opacity: i === monthly.length - 1 ? 1 : 0.55 }} />
+                      <div className="text-[11px] text-muted-foreground">{monthLabels[i]}</div>
                     </div>
-                    <div className="flex-1 min-w-0 text-right">
-                      <div className="font-semibold text-[14px] text-foreground truncate">{t.title}</div>
-                      <div className="text-[12px] text-muted-foreground truncate mt-0.5">{t.customer}</div>
+                  ))}
+                </div>
+              </div>
+            </SupplierSection>
+          )}
+        </div>
+
+        <div className="space-y-4 min-w-0">
+          {isEmpty ? (
+            <SupplierEmpty
+              icon={<Wallet />}
+              title={isSupplierLocked(approvalStatus)
+                ? "הכנסות יופיעו אחרי האישור והמימושים"
+                : hasDeals ? "עוד אין מימושים על ההצעות" : "התחילו מהצעה — ההכנסות יגיעו אחריה"}
+              description={isSupplierLocked(approvalStatus)
+                ? "אחרי האישור תוכלו לפרסם הצעות ולקבל פיקדונות. המסך הזה יציג סיכום חודשי ועסקאות."
+                : "כשלקוח מממש קופון או משלם דמי השתתפות — העסקה תופיע כאן עם סכום ותאריך."}
+              action={isSupplierLocked(approvalStatus) ? (
+                <button type="button" onClick={() => navigate("/supplier/profile/edit")} className="sp-btn sp-btn--primary">השלמת פרופיל</button>
+              ) : (
+                <button type="button" onClick={() => navigate(hasDeals ? "/supplier/offers" : "/supplier/offers/new")} className="sp-btn sp-btn--primary">
+                  {hasDeals ? <><Briefcase aria-hidden="true" /> להצעות שלי</> : <><Plus aria-hidden="true" /> יצירת הצעה</>}
+                </button>
+              )}
+            />
+          ) : (
+            <SupplierSection title="עסקאות אחרונות">
+              <div className="sp-card sp-divided overflow-hidden">
+                {transactions.map((t) => (
+                  <div key={t.id} className="sp-row">
+                    <div className="sp-row__body">
+                      <strong dir="auto">{t.title}</strong>
+                      <span>{t.customer} · {timeAgo(t.at)}</span>
+                    </div>
+                    <div className="shrink-0 text-end">
+                      <div className="text-[14px] font-extrabold tabular-nums"><bdi>{formatILS(t.amount)}</bdi></div>
+                      <span className={`sp-chip ${t.status === "paid" ? "sp-chip--green" : "sp-chip--amber"}`}>{t.status === "paid" ? "שולם" : "ממתין"}</span>
                     </div>
                   </div>
                 ))}
               </div>
-            </section>
-          </>
-        )}
+            </SupplierSection>
+          )}
+          <div className="sp-card sp-divided overflow-hidden">
+            <button type="button" className="sp-row" onClick={() => navigate("/supplier/redemptions")}>
+              <span className="sp-row__body"><strong>לכל המימושים</strong></span>
+              <ChevronLeft className="sp-row__chevron h-4 w-4" aria-hidden="true" />
+            </button>
+            <button type="button" className="sp-row" onClick={() => navigate("/supplier/deposits")}>
+              <span className="sp-row__body"><strong>פיקדונות לאישור</strong></span>
+              <ChevronLeft className="sp-row__chevron h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
-      <BottomNav role="supplier" />
-    </MobileShell>
+    </SupplierPage>
   );
 }

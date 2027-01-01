@@ -5,12 +5,11 @@ import { Link } from "react-router-dom";
 import {
   Inbox, Loader2, Phone, Mail, MessageCircle, Building2, CheckCircle2, Check, X,
   Trash2, RotateCcw, Archive, Clock, PlusCircle, Search, ArrowUpDown, Star,
-  StickyNote, Send, Flame,
+  StickyNote, Send, Flame, MoreHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { ScreenHeader, LoadingState, ErrorState } from "@/components/ds";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { ErrorState } from "@/components/ds";
+import { SupplierEmpty, SupplierPage, SupplierSegmented, SupplierSkeleton } from "@/components/supplier/SupplierUI";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -33,7 +32,6 @@ import { getFriendlyLoadError, withTimeout } from "@/lib/safeAsync";
 import { getWorkspaceSupplier } from "@/lib/supplierIdentityQuery";
 import { SmartImg } from "@/components/ui/SmartImg";
 import { SupplierPendingBanner, isSupplierLocked } from "@/components/supplier/SupplierWorkspace";
-import { SUPPLIER } from "@/lib/supplierUi";
 
 type DealLite = { id: string; title: string; cover_image_url?: string | null; gallery_images?: string[] | null };
 type InterestRow = {
@@ -85,11 +83,6 @@ function initialsOf(name: string | null | undefined): string {
   const parts = t.split(/\s+/);
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).trim() || "ד";
 }
-function avatarHue(seed: string): string {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  return `hsl(${h} 55% 92%)`;
-}
 function timeAgoHe(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
@@ -113,25 +106,15 @@ function isHot(createdAt: string, stage: LeadStage): boolean {
 }
 
 function StageChip({ stage, hot }: { stage: LeadStage; hot: boolean }) {
-  const cfg: Record<LeadStage, { bg: string; fg: string; label: string }> = {
-    new:         { bg: "#EAE5DC", fg: "#31594B", label: "חדש" },
-    in_progress: { bg: "#F1F5F9", fg: "#334155", label: "בטיפול" },
-    offer_sent:  { bg: "#EEF2FF", fg: "#4338CA", label: "הצעה" },
-    closed:      { bg: "#F8FAFC", fg: "#64748B", label: "נסגר" },
+  const cfg: Record<LeadStage, [string, string]> = {
+    new: ["חדש", "sp-chip--amber"],
+    in_progress: ["בטיפול", ""],
+    offer_sent: ["הצעה", "sp-chip--green"],
+    closed: ["נסגר", ""],
   };
-  if (hot) {
-    return (
-      <span className="inline-flex items-center gap-1 px-2 h-5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
-        <Flame className="h-3 w-3" /> חם
-      </span>
-    );
-  }
-  const c = cfg[stage];
-  return (
-    <span className="inline-flex items-center gap-1 px-2 h-5 rounded-full text-[10px] font-bold border" style={{ background: c.bg, color: c.fg, borderColor: `${c.fg}22` }}>
-      {c.label}
-    </span>
-  );
+  if (hot) return <span className="sp-chip sp-chip--amber"><Flame aria-hidden="true" /> חם</span>;
+  const [label, tone] = cfg[stage];
+  return <span className={`sp-chip ${tone}`}>{label}</span>;
 }
 
 const emptyLeads = () => ({
@@ -229,6 +212,7 @@ export default function SupplierLeads() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [noteEdit, setNoteEdit] = useState<{ id: string; value: string } | null>(null);
+  const [disputeFor, setDisputeFor] = useState<{ id: string; reason: string } | null>(null);
   const touchStartX = useRef(0);
 
   const updateLeadStatus = async (interestId: string, status: "approved" | "rejected") => {
@@ -364,9 +348,7 @@ export default function SupplierLeads() {
     }
   };
 
-  const disputeDirectDeposit = async (interestId: string) => {
-    const reason = window.prompt("סיבה (אופציונלי) — לדוגמה: 'לא התקבל בחשבון'");
-    if (reason === null) return;
+  const disputeDirectDeposit = async (interestId: string, reason: string) => {
     setStatusBusy(interestId);
     try {
       const { error } = await supabase.rpc("supplier_dispute_deposit", { _interest_id: interestId, _reason: reason || null });
@@ -469,20 +451,29 @@ export default function SupplierLeads() {
 
   const renderDirect = (i: DirectInquiry) => {
     const wa = normalizeWhatsappUrl(i.phone);
-    return <article key={i.id} className={SUPPLIER.card + " p-4 !rounded-2xl space-y-3"}>
+    return <article key={i.id} className="sp-card sp-card--pad space-y-3">
       <div className="flex items-start gap-3">
-        <div className="h-11 w-11 rounded-xl bg-[#E6EDE2] text-[#164536] flex items-center justify-center shrink-0"><MessageCircle size={22}/></div>
-        <div className="min-w-0 flex-1"><h3 dir="auto" className="text-[16px] font-bold break-words">{i.full_name?.trim() || "דייר"}</h3><p className="text-xs text-muted-foreground">פנייה ישירה · {timeAgoHe(i.created_at)}</p></div>
-        <span className="rounded-full bg-[#E6EDE2] text-[#164536] px-2 py-1 text-xs font-bold shrink-0">{directClosed(i) ? "נסגרה" : directNew(i) ? "חדשה" : "בטיפול"}</span>
+        <div className="min-w-0 flex-1">
+          <h3 dir="auto" className="text-[16px] font-extrabold break-words">{i.full_name?.trim() || "דייר"}</h3>
+          <p className="text-[12px] text-muted-foreground">
+            {["פנייה ישירה", timeAgoHe(i.created_at), i.city, i.project_name].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        <span className={`sp-chip ${directClosed(i) ? "" : directNew(i) ? "sp-chip--amber" : "sp-chip--green"}`}>{directClosed(i) ? "נסגרה" : directNew(i) ? "חדשה" : "בטיפול"}</span>
       </div>
-      {(i.city || i.project_name) && <p dir="auto" className="text-xs text-muted-foreground">{[i.city, i.project_name].filter(Boolean).join(" · ")}</p>}
-      {i.message && <p dir="auto" className="text-sm whitespace-pre-wrap break-words">{i.message}</p>}
-      <div className="flex flex-wrap gap-2 items-center">
-        {i.phone && <a href={"tel:" + i.phone} className="inline-flex gap-1.5 items-center rounded-lg border px-3 min-h-10 text-sm"><Phone size={15}/><bdi dir="ltr">{i.phone}</bdi></a>}
-        {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex gap-1.5 items-center rounded-lg border px-3 min-h-10 text-sm"><MessageCircle size={15}/> WhatsApp</a>}
-        {i.email && <a href={"mailto:" + i.email} className="inline-flex gap-1.5 items-center min-w-0 rounded-lg border px-3 min-h-10 text-sm"><Mail size={15} className="shrink-0"/><bdi dir="ltr" className="break-all">{i.email}</bdi></a>}
-      </div>
-      {!directClosed(i) && <button type="button" disabled={statusBusy !== null} onClick={() => updateDirect(i, directNew(i) ? "contacted" : "closed")} className="w-full min-h-11 rounded-xl bg-[#164536] text-white font-bold text-sm">{statusBusy === i.id ? "מעדכן..." : directNew(i) ? "סמן שנענה" : "סגור פנייה"}</button>}
+      {i.message && <p dir="auto" className="text-[14px] leading-relaxed whitespace-pre-wrap break-words">{i.message}</p>}
+      {(i.phone || i.email) && (
+        <div className="flex flex-wrap gap-2 items-center">
+          {i.phone && <a href={"tel:" + i.phone} className="sp-btn sp-btn--secondary sp-btn--sm"><Phone aria-hidden="true"/><bdi dir="ltr">{i.phone}</bdi></a>}
+          {wa && <a href={wa} target="_blank" rel="noreferrer" className="sp-btn sp-btn--secondary sp-btn--sm"><MessageCircle aria-hidden="true"/> WhatsApp</a>}
+          {i.email && <a href={"mailto:" + i.email} className="sp-btn sp-btn--secondary sp-btn--sm min-w-0"><Mail aria-hidden="true"/><bdi dir="ltr" className="break-all">{i.email}</bdi></a>}
+        </div>
+      )}
+      {!directClosed(i) && (
+        <button type="button" disabled={statusBusy !== null} onClick={() => updateDirect(i, directNew(i) ? "contacted" : "closed")} className={`sp-btn sp-btn--block ${directNew(i) ? "sp-btn--primary" : "sp-btn--secondary"}`}>
+          {statusBusy === i.id ? "מעדכן..." : directNew(i) ? "סמן שנענה" : "סגור פנייה"}
+        </button>
+      )}
     </article>;
   };
 
@@ -500,145 +491,126 @@ export default function SupplierLeads() {
     const joiners = i.estimated_quantity ?? 1;
 
     return (
-      <div key={i.id} className="relative overflow-hidden rounded-2xl">
+      <div key={i.id} className="relative overflow-hidden rounded-[14px]">
         {isSwiped && (
           <button onClick={() => setConfirmDelete({ id: i.id })}
-            className="absolute top-0 bottom-0 left-0 w-20 bg-destructive text-destructive-foreground rounded-2xl flex items-center justify-center gap-1 text-[12px] font-bold z-0">
-            <Trash2 className="h-4 w-4" /> מחק
+            className="absolute top-0 bottom-0 left-0 w-20 bg-destructive text-destructive-foreground flex items-center justify-center gap-1 text-[12px] font-bold z-0">
+            <Trash2 className="h-4 w-4" aria-hidden="true" /> מחק
           </button>
         )}
-          <div
-          className={"p-3.5 transition-transform relative z-10 " + SUPPLIER.card + " !rounded-2xl"}
+        <div
+          className="sp-card p-3.5 transition-transform relative z-10 h-full"
           style={isSwiped ? { transform: "translateX(80px)" } : undefined}
           onTouchStart={trashed ? undefined : onTouchStart}
           onTouchEnd={trashed ? undefined : makeSwipeEnd(i.id)}
         >
-          {/* Row 1: cover + name/deal/meta + star */}
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-start gap-3">
             {cover ? (
-              <SmartImg src={cover} size="thumb" alt=""
-                className="h-14 w-14 rounded-xl object-cover shrink-0 border border-[#D9D0C1]" />
+              <SmartImg src={cover} size="thumb" alt="" className="h-12 w-12 rounded-xl object-cover shrink-0" />
             ) : (
-              <div className="h-14 w-14 rounded-xl flex items-center justify-center text-[#31594B] font-extrabold text-[15px] shrink-0"
-                style={{ background: avatarHue(name) }}>
+              <div className="h-12 w-12 rounded-xl grid place-items-center bg-[var(--sp-green-soft)] text-[var(--sp-green)] font-extrabold text-[14px] shrink-0" aria-hidden="true">
                 {initialsOf(name).toUpperCase()}
               </div>
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h4 className="font-extrabold text-[14px] text-foreground truncate max-w-[150px]">{name}</h4>
+                <h3 dir="auto" className="font-extrabold text-[15px] break-words">{name}</h3>
                 <StageChip stage={stage} hot={hot} />
               </div>
-              <Link to={`/deals/${i.deal_id}`}
-                className="block text-[12px] text-[#31594B] font-bold truncate mt-0.5">
+              <Link to={`/deals/${i.deal_id}`} className="block text-[13px] text-[var(--sp-green)] font-bold truncate mt-0.5">
                 {i.project_name || dealTitle(i.deal_id)}
               </Link>
-              <div className="mt-0.5 text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
-                <Clock className="h-3 w-3" /> {timeAgoHe(i.created_at)}
-                <span className="opacity-50">·</span>
-                <span>{joiners} {joiners === 1 ? "מצטרף" : "מצטרפים"}</span>
-              </div>
+              <p className="mt-0.5 text-[12px] text-muted-foreground">
+                {timeAgoHe(i.created_at)} · {joiners} {joiners === 1 ? "מצטרף" : "מצטרפים"}
+              </p>
             </div>
             {!trashed && (
-              <button onClick={() => toggleStar(i)} aria-label={starred ? "הסר חשוב" : "סמן חשוב"}
-                className="h-8 w-8 rounded-lg inline-flex items-center justify-center shrink-0"
-                style={{
-                  background: starred ? "#FFFBEB" : "transparent",
-                  color: starred ? "#B45309" : "#94A3B8",
-                }}>
-                <Star className="h-4 w-4" fill={starred ? "#F59E0B" : "none"} />
+              <button onClick={() => toggleStar(i)} aria-label={starred ? "הסר חשוב" : "סמן חשוב"} aria-pressed={starred}
+                className="sp-iconbtn -me-1.5 -mt-1.5">
+                <Star aria-hidden="true" className={starred ? "text-[#9a6b12]" : "text-muted-foreground"} fill={starred ? "currentColor" : "none"} />
               </button>
             )}
           </div>
 
-          {/* Internal notes preview */}
           {i.supplier_notes && (
             <button onClick={() => setNoteEdit({ id: i.id, value: i.supplier_notes ?? "" })}
-              className="mt-2 w-full text-right text-[11px] text-foreground/80 bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-2 py-1.5 flex items-start gap-1.5">
-              <StickyNote className="h-3 w-3 mt-0.5 shrink-0 text-[#B45309]" />
+              className="mt-2.5 w-full text-start text-[12px] bg-[#f8ecd4] rounded-lg px-2.5 py-2 flex items-start gap-1.5">
+              <StickyNote className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#7a4d0b]" aria-hidden="true" />
               <span className="line-clamp-2 whitespace-pre-line">{i.supplier_notes}</span>
             </button>
           )}
 
-          {/* Direct deposit blocks */}
           {!trashed && i.direct_deposit_status === "marked_paid_by_resident" && (
-            <div className="mt-2 rounded-xl border border-[#31594B] bg-[#F0F9F6] p-2">
-              <div className="text-[11px] font-bold text-[#31594B] mb-1.5">
+            <div className="mt-2.5 rounded-xl border border-[var(--sp-green)] bg-[var(--sp-green-soft)] p-2.5">
+              <div className="text-[12px] font-bold text-[var(--sp-green)] mb-2">
                 דייר סימן ששילם {ils(Number(i.direct_deposit_amount ?? i.deposit_amount))}
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button onClick={() => confirmDirectDeposit(i.id)} disabled={statusBusy === i.id}
-                  className="h-8 rounded-md bg-[#31594B] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50">
-                  <CheckCircle2 className="h-3 w-3" /> אשר
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => confirmDirectDeposit(i.id)} disabled={statusBusy === i.id} className="sp-btn sp-btn--primary sp-btn--sm">
+                  <CheckCircle2 aria-hidden="true" /> אשר
                 </button>
-                <button onClick={() => disputeDirectDeposit(i.id)} disabled={statusBusy === i.id}
-                  className="h-8 rounded-md bg-destructive/10 text-destructive border border-destructive/30 text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50">
-                  <X className="h-3 w-3" /> לא התקבל
+                <button onClick={() => setDisputeFor({ id: i.id, reason: "" })} disabled={statusBusy === i.id} className="sp-btn sp-btn--danger sp-btn--sm">
+                  <X aria-hidden="true" /> לא התקבל
                 </button>
               </div>
             </div>
           )}
 
           {trashed ? (
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-muted-foreground">ימחק בעוד {daysLeftToPurge(i.deleted_at)} ימים</span>
-              <button onClick={() => restoreInterest(i.id)} disabled={statusBusy === i.id}
-                className="h-7 px-2.5 rounded-md bg-muted text-foreground text-[11px] font-bold inline-flex items-center gap-1 disabled:opacity-50">
-                <RotateCcw className="h-3 w-3" /> שחזר
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="text-[12px] text-muted-foreground">ימחק בעוד {daysLeftToPurge(i.deleted_at)} ימים</span>
+              <button onClick={() => restoreInterest(i.id)} disabled={statusBusy === i.id} className="sp-btn sp-btn--secondary sp-btn--sm">
+                <RotateCcw aria-hidden="true" /> שחזר
               </button>
             </div>
           ) : (
-            /* Quick action bar */
             <div className="mt-3 flex items-center gap-2">
               {phone ? (
-                <a href={`tel:${phone}`} aria-label="חיוג"
-                  className="flex-1 h-11 rounded-2xl bg-[#31594B] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
-                  <Phone className="h-4 w-4" /> חיוג
+                <a href={`tel:${phone}`} className="sp-btn sp-btn--primary sp-btn--sm flex-1">
+                  <Phone aria-hidden="true" /> חיוג
                 </a>
               ) : (
-                <div className="flex-1 h-11 rounded-2xl bg-[#F1F5F9] text-[#94A3B8] text-[13px] inline-flex items-center justify-center">אין טלפון</div>
+                <span className="sp-btn sp-btn--secondary sp-btn--sm flex-1 !text-muted-foreground">אין טלפון</span>
               )}
               {wa ? (
-                <a href={wa} target="_blank" rel="noreferrer" aria-label="וואטסאפ"
-                  className="flex-1 h-11 rounded-2xl gb-premium-surface text-[#31594B] border border-[#31594B]/30 text-[13px] font-bold inline-flex items-center justify-center gap-1.5">
-                  <MessageCircle className="h-4 w-4" /> וואטסאפ
+                <a href={wa} target="_blank" rel="noreferrer" className="sp-btn sp-btn--secondary sp-btn--sm flex-1">
+                  <MessageCircle aria-hidden="true" /> וואטסאפ
                 </a>
               ) : null}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button aria-label="עוד"
-                    className="h-11 w-11 rounded-2xl bg-[#F5F1EA] text-muted-foreground border border-[#D9D0C1] inline-flex items-center justify-center shrink-0">
-                    ⋯
+                  <button aria-label="עוד פעולות" className="sp-btn sp-btn--secondary sp-btn--sm !px-0 w-11 shrink-0">
+                    <MoreHorizontal aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="text-[12px]">
+                <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => setNoteEdit({ id: i.id, value: i.supplier_notes ?? "" })}>
-                    <StickyNote className="h-3.5 w-3.5 ml-1" /> הערה פנימית
+                    <StickyNote className="h-4 w-4 me-2" /> הערה פנימית
                   </DropdownMenuItem>
                   {i.lead_status !== "approved" && (
                     <DropdownMenuItem onClick={() => updateLeadStatus(i.id, "approved")} disabled={statusBusy === i.id}>
-                      <Send className="h-3.5 w-3.5 ml-1" /> סמן כהצעה נשלחה
+                      <Send className="h-4 w-4 me-2" /> סמן כהצעה נשלחה
                     </DropdownMenuItem>
                   )}
                   {email && (
                     <DropdownMenuItem onClick={() => window.location.assign(`mailto:${email}`)}>
-                      <Mail className="h-3.5 w-3.5 ml-1" /> שלח אימייל
+                      <Mail className="h-4 w-4 me-2" /> שלח אימייל
                     </DropdownMenuItem>
                   )}
                   {i.lead_status !== "rejected" && (
                     <DropdownMenuItem onClick={() => updateLeadStatus(i.id, "rejected")}>
-                      <X className="h-3.5 w-3.5 ml-1" /> סמן כלא רלוונטי
+                      <X className="h-4 w-4 me-2" /> סמן כלא רלוונטי
                     </DropdownMenuItem>
                   )}
                   {isAdmin && i.deposit_required && i.deposit_status !== "paid" && (
                     <DropdownMenuItem onClick={() => markDepositPaid(i.user_id, i.deal_id)}
                       disabled={busyKey === i.user_id + i.deal_id}>
-                      <Check className="h-3.5 w-3.5 ml-1" /> סמן דמי השתתפות כשולמו (אדמין)
+                      <Check className="h-4 w-4 me-2" /> סמן דמי השתתפות כשולמו (אדמין)
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="text-destructive" onClick={() => setConfirmDelete({ id: i.id })}>
-                    <Trash2 className="h-3.5 w-3.5 ml-1" /> מחק ליד
+                    <Trash2 className="h-4 w-4 me-2" /> מחק ליד
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -650,163 +622,110 @@ export default function SupplierLeads() {
   };
 
   const totalTrashed = trashedInterests.length;
+  const locked = isSupplierLocked(approvalStatus);
 
   return (
-    <MobileShell className="bg-[#E8E3DB]">
-      <ScreenHeader title="לידים" subtitle="פניות שממתינות לכם" />
+    <SupplierPage
+      title="לידים"
+      subtitle="פניות שממתינות לכם"
+      action={(totalTrashed > 0 || showTrash) ? (
+        <button type="button" className="sp-btn sp-btn--ghost sp-btn--sm" onClick={() => { setShowTrash((v) => !v); setSwipeId(null); }}>
+          <Archive aria-hidden="true" />
+          {showTrash ? "חזרה ללידים" : `סל מחזור${totalTrashed ? ` (${totalTrashed})` : ""}`}
+        </button>
+      ) : undefined}
+    >
+      {loading ? (
+        <SupplierSkeleton height={130} label="טוען פניות..." />
+      ) : error ? (
+        <ErrorState title="שגיאה בטעינה" description={error} onRetry={() => { void result.refetch(); }} />
+      ) : (
+        <>
+          {result.isError && data && !showcase && (
+            <div role="status" className="sp-notice">לא הצלחנו לעדכן את הנתונים · <button type="button" onClick={() => void result.refetch()}>נסו שוב</button></div>
+          )}
+          <SupplierPendingBanner status={approvalStatus} />
 
-      <div className="px-4 -mt-2 relative z-10 pb-24 space-y-3">
-        {loading ? (
-          <LoadingState label="טוען פניות..." fullHeight={false} />
-        ) : error ? (
-          <ErrorState title="שגיאה בטעינה" description={error} onRetry={() => { void result.refetch(); }} />
-        ) : (
-          <>
-            {result.isError && data && !showcase && <p role="status" className="text-sm text-muted-foreground">לא הצלחנו לעדכן את הנתונים · <button className="underline" onClick={() => void result.refetch()}>נסו שוב</button></p>}
-            <SupplierPendingBanner status={approvalStatus} />
-
-            {/* Stage filters — 3 calm segments */}
-            <div className={SUPPLIER.card + " p-1 grid grid-cols-3 gap-1 !rounded-2xl"}>
-              {([
-                { k: "all" as TabKey, label: "הכל", count: stats.total },
-                { k: "open" as TabKey, label: "פתוחים", count: stats.open },
-                { k: "closed" as TabKey, label: "נסגרו", count: stats.closed },
-              ]).map((t) => {
-                const active = tab === t.k;
-                return (
-                  <button
-                    key={t.k}
-                    type="button"
-                    onClick={() => { setTab(t.k); setShowTrash(false); }}
-                    className={
-                      "rounded-xl px-2 py-2.5 text-center transition-colors " +
-                      (active
-                        ? "bg-[#31594B] text-white shadow-[0_6px_16px_-10px_rgba(14,107,90,0.7)]"
-                        : "text-[#475569]")
-                    }
-                  >
-                    <div className={"text-[16px] font-bold tabular-nums leading-none " + (active ? "text-white" : "text-foreground")}>
-                      {t.count}
-                    </div>
-                    <div className={"text-[11px] font-semibold mt-1 " + (active ? "text-white/85" : "text-[#8E95A2]")}>
-                      {t.label}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Search + Sort */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="חיפוש שם, טלפון או הצעה"
-                  className={"w-full pr-9 pl-3 text-[13px] font-medium text-foreground placeholder:text-[#94A3B8] focus:outline-none focus:border-[#31594B] " + SUPPLIER.input}
-                />
-                {query && (
-                  <button onClick={() => setQuery("")} aria-label="נקה"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center text-[#94A3B8]">
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="h-11 px-3.5 rounded-2xl gb-premium-surface border border-[#D9D0C1] shadow-sm inline-flex items-center gap-1.5 text-[12px] font-bold text-foreground shrink-0">
-                    <ArrowUpDown className="h-3.5 w-3.5" /> מיון
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="text-[12px]">
-                  <DropdownMenuLabel>מיון לפי</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                    <DropdownMenuRadioItem value="newest">חדש ביותר</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="oldest">ישן ביותר</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="status">סטטוס</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="deal">הצעה</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="joiners">מספר מצטרפים</DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            {/* Trash toggle */}
-            {(totalTrashed > 0 || showTrash) && (
-              <div className="flex items-center justify-end">
-                <button onClick={() => { setShowTrash((v) => !v); setSwipeId(null); }}
-                  className="text-[11px] font-bold inline-flex items-center gap-1 px-2.5 h-7 rounded-lg bg-muted text-foreground">
-                  <Archive className="h-3 w-3" />
-                  {showTrash ? "חזרה ללידים" : `סל מחזור${totalTrashed ? ` (${totalTrashed})` : ""}`}
-                </button>
-              </div>
-            )}
-
-            {/* List */}
-            {showTrash ? (
-              totalTrashed === 0 ? (
-                <div className={SUPPLIER.card + " p-6 text-center !rounded-2xl"}>
-                  <div className="mx-auto h-12 w-12 rounded-xl bg-[#F0F9F6] flex items-center justify-center mb-2">
-                    <Archive className="h-5 w-5 text-[#9CA3AF]" />
-                  </div>
-                  <h3 className="text-[13px] font-extrabold">סל המחזור ריק</h3>
+          {!showTrash && (
+            <>
+              <SupplierSegmented<TabKey>
+                label="סינון לידים"
+                value={tab}
+                onChange={(value) => { setTab(value); setShowTrash(false); }}
+                options={[
+                  { value: "all", label: "הכל", count: stats.total },
+                  { value: "open", label: "פתוחים", count: stats.open },
+                  { value: "closed", label: "נסגרו", count: stats.closed },
+                ]}
+              />
+              <div className="flex items-center gap-2">
+                <div className="sp-search">
+                  <Search aria-hidden="true" />
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש שם, טלפון או הצעה" aria-label="חיפוש לידים" />
+                  {query && (
+                    <button type="button" onClick={() => setQuery("")} aria-label="נקה" className="sp-search__clear">
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-[11px] text-muted-foreground">פריטים נמחקים אחרי {TRASH_DAYS} ימים.</p>
-                  {trashedInterests.map((i) => renderLead(i, true))}
-                </div>
-              )
-            ) : visible.length === 0 && visibleDirect.length === 0 ? (
-              <div className={SUPPLIER.card + " p-7 text-center !rounded-2xl"}>
-                <div className="mx-auto h-14 w-14 rounded-2xl bg-[#EAE5DC] flex items-center justify-center mb-3">
-                  <Inbox className="h-6 w-6 text-[#31594B]" />
-                </div>
-                <h3 className="text-[15px] font-bold text-foreground">
-                  {query
-                    ? "לא נמצאו לידים תואמים"
-                    : isSupplierLocked(approvalStatus)
-                      ? "עוד אין לידים — והחשבון בבדיקה"
-                      : tab === "all"
-                        ? "עוד אין לידים"
-                        : tab === "open"
-                          ? "אין לידים פתוחים"
-                          : "אין לידים שנסגרו"}
-                </h3>
-                <p className="text-[13px] text-[#8E95A2] mt-1.5 leading-relaxed max-w-[280px] mx-auto">
-                  {query
-                    ? "נסו מילים אחרות או נקו את החיפוש"
-                    : isSupplierLocked(approvalStatus)
-                      ? "אחרי האישור, פניות מדיירים יופיעו כאן עם טלפון ושלב טיפול."
-                      : tab === "all"
-                        ? "פרסמו הצעה פעילה — דיירים בפרויקטים רלוונטיים יוכלו לפנות אליכם."
-                        : "עברו ל״הכל״ או המתינו לפניות חדשות."}
-                </p>
-                {!query && tab === "all" && !isSupplierLocked(approvalStatus) && (
-                  <Link to="/supplier/offers/new"
-                    className="mt-4 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#31594B] text-white text-[13px] font-bold">
-                    <PlusCircle className="h-4 w-4" /> יצירת הצעה
-                  </Link>
-                )}
-                {!query && isSupplierLocked(approvalStatus) && (
-                  <Link to="/supplier/profile/edit"
-                    className="mt-4 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#31594B] text-white text-[13px] font-bold">
-                    השלמת פרופיל
-                  </Link>
-                )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button type="button" className="sp-btn sp-btn--secondary shrink-0">
+                      <ArrowUpDown aria-hidden="true" /> מיון
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>מיון לפי</DropdownMenuLabel>
+                    <DropdownMenuRadioGroup value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+                      <DropdownMenuRadioItem value="newest">חדש ביותר</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="oldest">ישן ביותר</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="status">סטטוס</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="deal">הצעה</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="joiners">מספר מצטרפים</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
+            </>
+          )}
+
+          {showTrash ? (
+            totalTrashed === 0 ? (
+              <SupplierEmpty icon={<Archive />} title="סל המחזור ריק" />
             ) : (
-              <div className="space-y-2">
-                {visibleDirect.map(renderDirect)}
-                {visible.map((i) => renderLead(i, false))}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+              <>
+                <p className="text-[12px] text-muted-foreground">פריטים נמחקים אחרי {TRASH_DAYS} ימים.</p>
+                <div className="sp-grid sp-grid--2">{trashedInterests.map((i) => renderLead(i, true))}</div>
+              </>
+            )
+          ) : visible.length === 0 && visibleDirect.length === 0 ? (
+            <SupplierEmpty
+              icon={<Inbox />}
+              title={query
+                ? "לא נמצאו לידים תואמים"
+                : locked
+                  ? "עוד אין לידים — והחשבון בבדיקה"
+                  : tab === "all" ? "עוד אין לידים" : tab === "open" ? "אין לידים פתוחים" : "אין לידים שנסגרו"}
+              description={query
+                ? "נסו מילים אחרות או נקו את החיפוש"
+                : locked
+                  ? "אחרי האישור, פניות מדיירים יופיעו כאן עם טלפון ושלב טיפול."
+                  : tab === "all" ? "פרסמו הצעה פעילה — דיירים בפרויקטים רלוונטיים יוכלו לפנות אליכם." : "עברו ל״הכל״ או המתינו לפניות חדשות."}
+              action={!query && locked ? (
+                <Link to="/supplier/profile/edit" className="sp-btn sp-btn--primary">השלמת פרופיל</Link>
+              ) : !query && tab === "all" ? (
+                <Link to="/supplier/offers/new" className="sp-btn sp-btn--primary"><PlusCircle aria-hidden="true" /> יצירת הצעה</Link>
+              ) : undefined}
+            />
+          ) : (
+            <div className="sp-grid sp-grid--2">
+              {visibleDirect.map(renderDirect)}
+              {visible.map((i) => renderLead(i, false))}
+            </div>
+          )}
+        </>
+      )}
 
-      {/* Notes dialog */}
       <Dialog open={!!noteEdit} onOpenChange={(o) => !o && setNoteEdit(null)}>
         <DialogContent dir="rtl" className="max-w-md">
           <DialogHeader>
@@ -820,14 +739,39 @@ export default function SupplierLeads() {
             onChange={(e) => setNoteEdit((n) => n ? { ...n, value: e.target.value } : n)}
             placeholder="לדוגמה: התקשרתי, ביקש לחזור ביום ראשון..."
             rows={5}
-            className="text-[13px]"
             dir="rtl"
           />
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setNoteEdit(null)}>ביטול</Button>
-            <Button onClick={saveNotes} disabled={!noteEdit || statusBusy === noteEdit?.id}
-              className="bg-[#31594B] hover:bg-[#31594B]/90 text-white">
+            <Button onClick={saveNotes} disabled={!noteEdit || statusBusy === noteEdit?.id}>
               {statusBusy === noteEdit?.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "שמור"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!disputeFor} onOpenChange={(o) => !o && setDisputeFor(null)}>
+        <DialogContent dir="rtl" className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-right">התשלום לא התקבל?</DialogTitle>
+            <DialogDescription className="text-right">הדייר יקבל הודעה. אפשר להוסיף סיבה (לא חובה).</DialogDescription>
+          </DialogHeader>
+          <Textarea
+            aria-label="סיבה"
+            value={disputeFor?.reason ?? ""}
+            onChange={(e) => setDisputeFor((d) => d ? { ...d, reason: e.target.value } : d)}
+            placeholder="לדוגמה: לא התקבל בחשבון"
+            rows={3}
+            dir="rtl"
+          />
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setDisputeFor(null)}>ביטול</Button>
+            <Button variant="destructive" onClick={() => {
+              if (!disputeFor) return;
+              void disputeDirectDeposit(disputeFor.id, disputeFor.reason);
+              setDisputeFor(null);
+            }}>
+              סימון כלא התקבל
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -856,8 +800,6 @@ export default function SupplierLeads() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <BottomNav role="supplier" />
-    </MobileShell>
+    </SupplierPage>
   );
 }
