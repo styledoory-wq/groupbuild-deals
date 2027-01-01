@@ -21,9 +21,9 @@ afterEach(cleanup);
 describe("inline service area picker", () => {
   it("shows regions without opening a popover and keeps selected regions when choosing cities", () => {
     render(<Form />);
-    fireEvent.click(screen.getByRole("button",{name:"גליל עליון",exact:true}));
-    expect(screen.getByRole("button",{name:"גליל עליון",exact:true})).toHaveAttribute("aria-pressed","true");
-    fireEvent.click(screen.getByRole("button",{name:"ערים ויישובים",exact:true}));
+    fireEvent.click(screen.getByRole("button",{name:"גליל עליון"}));
+    expect(screen.getByRole("button",{name:"גליל עליון"})).toHaveAttribute("aria-pressed","true");
+    fireEvent.click(screen.getByRole("button",{name:"ערים ויישובים"}));
     fireEvent.click(screen.getByRole("button",{name:/בר יוחאי/}));
     expect(screen.getByRole("button",{name:"הסר גליל עליון"})).toBeInTheDocument();
     expect(screen.getByRole("button",{name:"הסר בר יוחאי"})).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe("inline service area picker", () => {
     fireEvent.change(screen.getByRole("textbox",{name:"חיפוש אזור או יישוב"}),{target:{value:"בר יוחאי"}});
     expect(screen.getByRole("button",{name:/בר יוחאי/})).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button",{name:"נקה חיפוש"}));
-    fireEvent.click(screen.getByRole("button",{name:"כל הארץ",exact:true}));
-    expect(screen.getByRole("button",{name:"כל הארץ",exact:true})).toHaveAttribute("aria-pressed","true");
+    fireEvent.click(screen.getByRole("button",{name:"כל הארץ"}));
+    expect(screen.getByRole("button",{name:"כל הארץ"})).toHaveAttribute("aria-pressed","true");
   });
 });
