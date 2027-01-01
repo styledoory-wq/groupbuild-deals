@@ -549,6 +549,7 @@ export default function SupplierDashboard() {
               )}
             </div>
           </div>
+          <button type="button" onClick={() => navigate("/supplier/plans")} className="sp-card sp-card--pad flex w-full items-center gap-3 text-start mb-3"><TrendingUp size={22} className="shrink-0 text-[#0E6B5A]" aria-hidden="true"/><span className="flex-1 min-w-0"><strong className="block">{tr("מסלולים ותמחור")}</strong><span className="text-xs text-muted-foreground">בדקו כמה תוכלו לחסוך בעמלות</span></span><ChevronLeft size={17} aria-hidden="true"/></button>
           <div className="gb-sh-help gap-4 flex-wrap"><button type="button" data-tour="supplier-scan" onClick={() => navigate("/supplier/scan")} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#31594B]"><TicketCheck size={18}/>{language === "en" ? "Redeem voucher" : language === "ar" ? "استرداد القسيمة" : "מימוש שובר"}</button><HelpButton role="supplier" inline inlineLabel={tr("מדריך שימוש")} /></div>
         </div>
       </div>

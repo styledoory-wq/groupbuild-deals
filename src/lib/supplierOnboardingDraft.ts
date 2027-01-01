@@ -4,6 +4,8 @@
  * only after the profile is successfully completed.
  */
 
+import { normalizeSupplierPlan, type SupplierPlanId } from "./supplierPlans";
+
 const KEY_PREFIX = "gb_supplier_onboarding_draft_v1";
 
 export type SupplierOnboardingStep =
@@ -13,6 +15,7 @@ export type SupplierOnboardingStep =
   | "area"
   | "description"
   | "logo"
+  | "plan"
   | "review";
 
 export const SUPPLIER_ONBOARDING_STEPS: SupplierOnboardingStep[] = [
@@ -22,6 +25,7 @@ export const SUPPLIER_ONBOARDING_STEPS: SupplierOnboardingStep[] = [
   "area",
   "description",
   "logo",
+  "plan",
   "review",
 ];
 
@@ -38,6 +42,7 @@ export type SupplierOnboardingDraft = {
   };
   shortDescription: string;
   logoUrl: string | null;
+  planPreference?: SupplierPlanId;
   openStep: SupplierOnboardingStep;
   savedAt: number;
 };
@@ -72,6 +77,7 @@ export function loadSupplierDraft(userId: string): SupplierOnboardingDraft | nul
       },
       shortDescription: parsed.shortDescription ?? "",
       logoUrl: parsed.logoUrl ?? null,
+      planPreference: parsed.planPreference === undefined ? undefined : normalizeSupplierPlan(parsed.planPreference),
       openStep: normalizeStep(parsed.openStep),
       savedAt: parsed.savedAt ?? Date.now(),
     };

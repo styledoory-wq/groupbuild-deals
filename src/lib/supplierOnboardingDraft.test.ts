@@ -25,6 +25,10 @@ describe("supplier onboarding draft recovery", () => {
     expect(loadSupplierDraft("user-a")).toMatchObject(sample);
     expect(draftHasContent(loadSupplierDraft("user-a"))).toBe(true);
   });
+  it("restores a saved plan preference and stage", () => {
+    saveSupplierDraft("user-a", { ...sample, openStep: "plan", planPreference: "business" });
+    expect(loadSupplierDraft("user-a")).toMatchObject({ openStep: "plan", planPreference: "business" });
+  });
   it("isolates accounts on a shared device", () => {
     saveSupplierDraft("user-a", sample);
     expect(loadSupplierDraft("user-b")).toBeNull();

@@ -2,7 +2,7 @@ import { LanguageSelect } from "@/components/LanguageSelect";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, LogOut, ShieldCheck, Clock } from "lucide-react";
+import { ChevronLeft, LogOut, ShieldCheck, Clock, Layers3 } from "lucide-react";
 import { SupplierPage, SupplierSection } from "@/components/supplier/SupplierUI";
 import { SUPPLIER_NAV } from "@/components/supplier/supplierNav";
 import { useApp } from "@/store/AppStore";
@@ -42,7 +42,7 @@ export default function SupplierAccount() {
   // Everything that is not already a bottom tab is reachable from here.
   const groups = SUPPLIER_NAV.map((group) => ({
     ...group,
-    items: group.items.filter((i) => !["/supplier", "/supplier/leads", "/supplier/offers", "/supplier/revenue", "/supplier/account"].includes(i.to)),
+    items: group.items.filter((i) => !["/supplier", "/supplier/leads", "/supplier/offers", "/supplier/revenue", "/supplier/account", "/supplier/plans"].includes(i.to)),
   }));
 
   return (
@@ -82,6 +82,11 @@ export default function SupplierAccount() {
         </div>
       </section>
 
+      <button type="button" onClick={() => navigate("/supplier/plans")} className="sp-card sp-card--pad flex w-full items-center gap-3 text-start">
+        <span className="h-11 w-11 rounded-xl bg-emerald-50 grid place-items-center shrink-0 text-[#0E6B5A]"><Layers3 size={23} aria-hidden="true"/></span>
+        <span className="flex-1 min-w-0"><strong className="block">{tr("מסלולים ותמחור")}</strong><span className="text-xs text-muted-foreground">השוו מסלולים ובדקו כמה תוכלו לחסוך בעמלות</span></span>
+        <ChevronLeft size={18} className="sp-row__chevron shrink-0" aria-hidden="true"/>
+      </button>
       <div className="sp-grid sp-grid--2">
         {groups.map((group) => (
           <SupplierSection key={group.title} title={tr(group.title)}>
@@ -100,7 +105,6 @@ export default function SupplierAccount() {
 
       <section className="sp-card sp-card--pad space-y-3">
         <LanguageSelect />
-        <p className="text-[12px] text-muted-foreground">{tr("בקרוב")}: {tr("מנוי וחיובים")} · {tr("הגדרות")}</p>
       </section>
 
       <button type="button" onClick={handleLogout} className="sp-btn sp-btn--danger sp-btn--block">
