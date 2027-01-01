@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Bell, Save, Mail, Smartphone, Globe, Check, X, Apple, Share, PlusSquare } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Bell, Save, Mail, Smartphone, Check, X, Share, PlusSquare } from "lucide-react";
 import {
   getNativePushStatus,
   enableNativePush,
@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { notificationEventGroups, type NotificationEventId } from "@/lib/notificationEventOrder";
 import {
   enableWebPush,
   disableWebPush,
@@ -69,21 +70,25 @@ const DEFAULTS: Settings = {
   demand_invitation_push_enabled: true,
 };
 
-const EVENTS: Array<{
+const EVENTS: Record<NotificationEventId, {
   label: string;
   desc: string;
   emailKey: keyof Settings;
   pushKey: keyof Settings;
-}> = [
-  { label: "אישור חשבון", desc: "כשהאדמין מאשר את החשבון שלך.", emailKey: "approval_email_enabled", pushKey: "approval_push_enabled" },
-  { label: "אישור דמי השתתפות", desc: "כשתשלום דמי השתתפות מתקבל.", emailKey: "deposit_email_enabled", pushKey: "deposit_push_enabled" },
-  { label: "ליד חדש (ספקים)", desc: "כשדייר מתעניין בהצעה שלך.", emailKey: "new_lead_email_enabled", pushKey: "new_lead_push_enabled" },
-  { label: "ביקושים חדשים באזור שלי", desc: "כשדייר מבקש שירות בקטגוריה ובאזור שלך.", emailKey: "demand_invitation_email_enabled", pushKey: "demand_invitation_push_enabled" },
-  { label: "הצעה חדשה", desc: "כשספק מפרסם הצעה רלוונטית.", emailKey: "new_offer_email_enabled", pushKey: "new_offer_push_enabled" },
-  { label: "שובר חדש", desc: "כששובר חדש מופק לחשבונך.", emailKey: "voucher_email_enabled", pushKey: "voucher_push_enabled" },
-  { label: "עדכון סטטוס עסקה", desc: "כשסטטוס עסקה משתנה.", emailKey: "deal_status_email_enabled", pushKey: "deal_status_push_enabled" },
-  { label: "עדכוני מערכת", desc: "הודעות חשובות ופעילות בחשבון.", emailKey: "system_email_enabled", pushKey: "system_push_enabled" },
-];
+}> = {
+  lead: { label: "ליד חדש", desc: "לקוח מתעניין בהצעה שלך.", emailKey: "new_lead_email_enabled", pushKey: "new_lead_push_enabled" },
+  demand: { label: "ביקוש חדש באזור שלי", desc: "בקשת שירות בתחום ובאזור הפעילות שלך.", emailKey: "demand_invitation_email_enabled", pushKey: "demand_invitation_push_enabled" },
+  offer: { label: "הצעה חדשה", desc: "ספק מפרסם הצעה רלוונטית.", emailKey: "new_offer_email_enabled", pushKey: "new_offer_push_enabled" },
+  voucher: { label: "שובר חדש", desc: "שובר חדש זמין בחשבונך.", emailKey: "voucher_email_enabled", pushKey: "voucher_push_enabled" },
+  deal: { label: "עדכון עסקה", desc: "סטטוס עסקה משתנה.", emailKey: "deal_status_email_enabled", pushKey: "deal_status_push_enabled" },
+  deposit: { label: "אישור דמי השתתפות", desc: "תשלום דמי השתתפות מתקבל.", emailKey: "deposit_email_enabled", pushKey: "deposit_push_enabled" },
+  approval: { label: "אישור חשבון", desc: "החשבון שלך מאושר.", emailKey: "approval_email_enabled", pushKey: "approval_push_enabled" },
+  system: { label: "עדכוני מערכת", desc: "הודעות חשובות על החשבון.", emailKey: "system_email_enabled", pushKey: "system_push_enabled" },
+};
+
+const cardClass = "rounded-2xl bg-white border border-[#E5E8E5] shadow-[0_4px_18px_-12px_rgba(20,40,30,0.16)] p-4";
+const actionClass = "w-full min-h-11 px-4 rounded-xl font-bold text-sm bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white";
+const eventGrid = "grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem] items-center gap-2";
 
 export default function NotificationSettings() {
   const { user } = useApp();
@@ -224,225 +229,145 @@ export default function NotificationSettings() {
   const toggle = (key: keyof Settings) =>
     setSettings((s) => ({ ...s, [key]: !s[key] }));
 
-  if (loading && isSupplier) return <SupplierScope><SupplierPage title="הגדרות התראות" back="/supplier/account" narrow><SupplierSkeleton /></SupplierPage></SupplierScope>;
-  if (loading) {
-    return (
-      <MobileShell>
-        <LoadingState />
-      </MobileShell>
-    );
-  }
+  if (loading && isSupplier) return <SupplierScope><SupplierPage title="הגדרות התראות" back="/supplier/account" narrow menu={false}><SupplierSkeleton /></SupplierPage></SupplierScope>;
+  if (loading) return <MobileShell><BackHeader title="הגדרות התראות" /><LoadingState /></MobileShell>;
 
   const emailOn = settings.email_notifications_enabled;
   const pushOn = settings.push_notifications_enabled;
+  const canActivateWeb = browserAvailability === "available" && browserPermission !== "denied";
+  const deviceReady = nativeAvailable ? nativeStatus === "granted" : browserPushOn;
+  const deviceBlocked = nativeAvailable ? nativeStatus === "denied" : browserPermission === "denied";
+  const deviceStatus = deviceReady ? (nativeAvailable ? "הרשאה ניתנה" : "מכשיר מחובר") :
+    deviceBlocked ? "הרשאה חסומה" : browserAvailability === "install_ios" && !nativeAvailable ? "נדרשת התקנה" : "לא הופעל";
+  const deviceDescription = nativeAvailable
+    ? nativeStatus === "granted" ? "המכשיר אישר קבלת התראות." : nativeStatus === "denied" ? "יש לאפשר התראות בהגדרות המכשיר." : "אשרו התראות כדי לקבל עדכונים במכשיר."
+    : browserPushOn ? "המכשיר רשום לקבלת התראות."
+    : browserAvailability === "install_ios" ? "להתראות גם כשהאתר סגור, הוסיפו את GroupBuild למסך הבית."
+    : browserAvailability === "insecure" ? "נדרש חיבור מאובטח (HTTPS)."
+    : browserAvailability === "unsupported" ? "סביבת הגלישה הנוכחית אינה תומכת בפוש."
+    : browserPermission === "denied" ? "יש לאפשר התראות בהגדרות המכשיר."
+    : "קבלו עדכונים חשובים גם כשהאפליקציה סגורה.";
 
   const content = (
-      <div className={isSupplier ? "sp-notification-settings space-y-4" : "px-5 pt-4 space-y-4 pb-6"}>
-        <div className="rounded-[16px] p-3 bg-white border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
-          <p className="text-fs-xs text-[#1F2937] leading-relaxed">
-            <Mail className="inline h-3.5 w-3.5 ml-1 text-[#0E6B5A]" />
-            מיילים נשלחים דרך Resend. כדי לקבל התראות פוש, יש לאשר אותן גם במכשיר.
-          </p>
+    <div className={isSupplier ? "sp-notification-settings space-y-4" : "max-w-2xl mx-auto px-4 pt-4 space-y-4 pb-6"}>
+      {/* The device action is the first thing the user needs to see. */}
+      <section className={cardClass} aria-labelledby="device-status-heading">
+        <div className="flex items-start gap-3">
+          <div className="h-11 w-11 rounded-xl bg-[#0E6B5A]/10 grid place-items-center shrink-0">
+            <Smartphone className="h-5 w-5 text-[#0E6B5A]" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 id="device-status-heading" className="font-extrabold text-base text-[#1F2937]">התראות במכשיר הזה</h2>
+            <span role="status" className={"mt-1 inline-flex items-center gap-1 rounded-full py-1 px-2 text-xs font-semibold " +
+              (deviceReady ? "bg-[#0E6B5A]/10 text-[#0E6B5A]" : deviceBlocked ? "bg-red-50 text-red-700" : "bg-[#F1F3F1] text-[#59665E]")}>
+              {deviceReady ? <Check className="h-3 w-3" aria-hidden="true" /> : deviceBlocked ? <X className="h-3 w-3" aria-hidden="true" /> : null}
+              {deviceStatus}
+            </span>
+            <p className="mt-2 text-sm text-[#59665E] leading-relaxed">{deviceDescription}</p>
+          </div>
         </div>
 
-        <div className="rounded-[20px] bg-white border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] p-4 space-y-3">
-          <h3 className="font-bold text-sm flex items-center gap-2 text-[#1F2937]">
-            <Bell className="h-4 w-4 text-[#0E6B5A]" />ערוצים ראשיים
-          </h3>
-          <Row
-            label="קבלת מיילים"
-            desc="כיבוי כאן יבטל את כל המיילים מהמערכת."
-            checked={emailOn}
-            onChange={() => toggle("email_notifications_enabled")}
-          />
-          <Row
-            label="התראות פוש"
-            desc="התראות במכשירים שבהם אישרת קבלת פוש."
-            checked={pushOn}
-            onChange={() => toggle("push_notifications_enabled")}
-          />
-        </div>
-
-        {/* Browser web-push toggle */}
-        {!nativeAvailable && <div className="rounded-[20px] bg-white border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] p-4">
-          <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-[12px] bg-[#0E6B5A]/10 flex items-center justify-center shrink-0">
-              <Globe className="h-5 w-5 text-[#0E6B5A]" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-sm text-[#1F2937]">התראות בדפדפן</h3>
-                {browserPushOn ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-0.5 rounded-full">
-                    <Check className="h-3 w-3" /> פעיל
-                  </span>
-                ) : browserPermission === "denied" ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
-                    <X className="h-3 w-3" /> חסום
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-fs-xs text-[#6B7280] leading-relaxed mt-1">
-                {browserAvailability === "install_ios"
-                  ? "באייפון ובאייפד יש להוסיף את GroupBuild למסך הבית כדי לקבל התראות גם כשהאפליקציה סגורה."
-                  : browserAvailability === "insecure"
-                  ? "יש לפתוח את האתר בכתובת מאובטחת (HTTPS)."
-                  : browserAvailability === "unsupported"
-                  ? "התראות פוש אינן זמינות בסביבת הגלישה הנוכחית. נסו לפתוח בדפדפן מעודכן."
-                  : browserPermission === "denied"
-                  ? "ההרשאה חסומה במכשיר. ניתן לשנות אותה בהגדרות."
-                  : "קבלו עדכונים על לידים, הצעות ופניות גם כשהאפליקציה סגורה."}
-              </p>
-              {browserAvailability === "available" && browserPermission !== "denied" ? (
-                <Button
-                  onClick={toggleBrowserPush}
-                  disabled={browserBusy || !userId}
-                  className={"mt-3 min-h-11 px-4 rounded-[12px] font-bold text-sm " +
-                    (browserPushOn ? "bg-white border border-[#ECEEF2] text-[#1F2937] hover:bg-muted/40" : "bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white")}
-                >
-                  {browserBusy ? "רגע…" : browserPushOn ? "כיבוי התראות בדפדפן" : "הפעלת התראות במכשיר"}
-                </Button>
+        {nativeAvailable ? (
+          nativeStatus === "granted" ? null : nativeStatus === "denied" ? (
+            <p className="mt-3 rounded-xl bg-[#F5F7F5] p-3 text-sm text-[#59665E]">פתחו את הגדרות המכשיר, בחרו GroupBuild והפעילו התראות.</p>
+          ) : (
+            <Button onClick={handleEnableNative} disabled={nativeBusy || !userId} className={"mt-4 " + actionClass}>
+              {nativeBusy ? "רגע…" : "הפעלת התראות"}
+            </Button>
+          )
+        ) : canActivateWeb ? (
+          <Button onClick={toggleBrowserPush} disabled={browserBusy || !userId}
+            className={"mt-4 " + (browserPushOn ? "w-full min-h-11 rounded-xl border border-[#E5E8E5] bg-white text-[#1F2937] hover:bg-muted/40 font-semibold" : actionClass)}>
+            {browserBusy ? "רגע…" : browserPushOn ? "ניתוק התראות מהמכשיר" : "הפעלת התראות"}
+          </Button>
+        ) : (
+          <>
+            <Button type="button" onClick={() => setShowBrowserHelp(v => !v)} aria-expanded={showBrowserHelp} aria-controls="device-help"
+              className={"mt-4 " + actionClass}>
+              {showBrowserHelp ? "סגירת הנחיות" : browserAvailability === "install_ios" ? "איך מפעילים באייפון?" : "איך מאפשרים התראות?"}
+            </Button>
+            {showBrowserHelp && <div id="device-help" className="mt-3 rounded-xl bg-[#F5F7F5] p-3 text-sm text-[#1F2937] leading-relaxed">
+              {browserAvailability === "install_ios" ? (
+                <ol className="space-y-2 list-decimal ps-5">
+                  <li>פתחו את <a href="https://groupbuild.co.il" className="font-bold underline">groupbuild.co.il</a> בספארי.</li>
+                  <li>לחצו על שיתוף <Share className="inline h-4 w-4" aria-hidden="true" /> ואז ״הוספה למסך הבית״ <PlusSquare className="inline h-4 w-4" aria-hidden="true" />. השאירו את ״פתיחה כיישום אינטרנט״ פעילה אם היא מופיעה.</li>
+                  <li>פתחו מהאייקון החדש, התחברו ובחרו ״הפעלת התראות״ בהגדרות ההתראות.</li>
+                  <li>אשרו את ההרשאה במכשיר. נדרש iOS/iPadOS 16.4 ומעלה.</li>
+                </ol>
+              ) : browserPermission === "denied" ? (
+                <p>אפשרו התראות בהגדרות GroupBuild במכשיר או בהרשאות האתר בדפדפן וחזרו למסך זה.</p>
               ) : (
-                <>
-                  <Button type="button" onClick={() => setShowBrowserHelp(v => !v)} aria-expanded={showBrowserHelp}
-                    className="mt-3 min-h-11 px-4 rounded-[12px] font-bold text-sm bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white">
-                    {showBrowserHelp ? "סגירת ההנחיות" : browserAvailability === "install_ios" ? "איך מפעילים התראות באייפון?" : "איך מאפשרים התראות?"}
-                  </Button>
-                  {showBrowserHelp && (
-                    <div className="mt-3 space-y-3 rounded-xl bg-[#F7F8F7] border border-[#ECEEF2] p-3 text-sm text-[#1F2937]">
-                      {browserAvailability === "install_ios" ? (
-                        <ol className="space-y-3 list-decimal ps-5">
-                          <li>פתחו את <a href="https://groupbuild.co.il" className="font-bold underline">groupbuild.co.il</a> בספארי.</li>
-                          <li>לחצו על שיתוף <Share className="inline h-4 w-4" aria-hidden="true" /> ואז על ״הוספה למסך הבית״ <PlusSquare className="inline h-4 w-4" aria-hidden="true" />. אם מופיעה אפשרות לפתוח כיישום אינטרנט, השאירו אותה פעילה.</li>
-                          <li>פתחו את GroupBuild מהאייקון החדש, התחברו ובחרו בהגדרות ההתראות ״הפעלת התראות במכשיר״.</li>
-                          <li>אשרו את ההרשאה שמופיעה במכשיר. נדרש iOS/iPadOS 16.4 ומעלה.</li>
-                        </ol>
-                      ) : browserPermission === "denied" ? (
-                        <p>פתחו את הגדרות ההתראות של המכשיר עבור GroupBuild (או את הרשאות האתר בדפדפן) ואפשרו התראות. לאחר מכן חזרו למסך זה.</p>
-                      ) : (
-                        <p>פתחו את GroupBuild בדפדפן מעודכן ובחיבור HTTPS. באייפון או באייפד נדרשת גם הוספה למסך הבית ופתיחה מהאייקון.</p>
-                      )}
-                    </div>
-                  )}
-                </>
+                <p>פתחו את GroupBuild בדפדפן מעודכן בחיבור HTTPS. באייפון ובאייפד נדרשת גם הוספה למסך הבית.</p>
               )}
-              {!pushOn && <p className="mt-2 text-xs text-[#6B7280]">כדי לקבל עדכונים יש להפעיל גם את ערוץ הפוש למעלה ולשמור את ההגדרות.</p>}
-            </div>
-          </div>
-        </div>}
-
-        {/* Native iOS/Android push */}
-        {nativeAvailable && (
-          <div className="rounded-[20px] bg-white border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] p-4">
-            <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-[12px] bg-[#0E6B5A]/10 flex items-center justify-center shrink-0">
-                <Apple className="h-5 w-5 text-[#0E6B5A]" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-bold text-sm text-[#1F2937]">התראות באפליקציה (אייפון)</h3>
-                  {nativeStatus === "granted" ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0E6B5A] bg-[#0E6B5A]/10 px-2 py-0.5 rounded-full">
-                      <Check className="h-3 w-3" /> פעיל
-                    </span>
-                  ) : nativeStatus === "denied" ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
-                      <X className="h-3 w-3" /> חסום בהגדרות
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#6B7280] bg-[#F3F4F6] px-2 py-0.5 rounded-full">
-                      לא הופעל
-                    </span>
-                  )}
-                </div>
-                <p className="text-fs-xs text-[#6B7280] leading-relaxed mt-1">
-                  {nativeStatus === "granted"
-                    ? "התראות פוש פעילות במכשיר זה. תקבל/י עדכונים גם כשהאפליקציה סגורה."
-                    : nativeStatus === "denied"
-                    ? "ההרשאה נדחתה. יש לפתוח: הגדרות → GroupBuild → Notifications ולהפעיל."
-                    : "אפשר/י התראות כדי לקבל עדכונים על ביקושים, לידים ושוברים ישירות למכשיר."}
-                </p>
-                <Button
-                  onClick={handleEnableNative}
-                  disabled={nativeBusy || nativeStatus === "granted" || nativeStatus === "denied"}
-                  className={
-                    "mt-3 h-10 px-4 rounded-[12px] font-bold text-sm " +
-                    (nativeStatus === "granted"
-                      ? "bg-white border border-[#ECEEF2] text-[#1F2937]"
-                      : "bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white")
-                  }
-                >
-                  {nativeBusy
-                    ? "רגע…"
-                    : nativeStatus === "granted"
-                    ? "התראות מופעלות"
-                    : nativeStatus === "denied"
-                    ? "חסום בהגדרות האייפון"
-                    : "אפשר התראות באייפון"}
-                </Button>
-              </div>
-            </div>
-          </div>
+            </div>}
+          </>
         )}
+        {!pushOn && <p className="mt-3 text-sm text-[#59665E]">ערוץ הפוש כבוי. הפעילו אותו בסעיף הבא ושמרו את ההגדרות.</p>}
+      </section>
 
-
-        <div className="rounded-[20px] bg-white border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] p-4 space-y-2">
-          <h3 className="font-bold text-sm mb-2 text-[#1F2937]">סוגי אירועים</h3>
-          <div className="flex items-center gap-1 text-fs-xs text-[#6B7280] pb-2 border-b border-[#ECEEF2]">
-            <div className="flex-1">אירוע</div>
-            <div className="w-14 text-center flex items-center justify-center gap-1"><Mail className="h-3 w-3" />מייל</div>
-            <div className="w-14 text-center flex items-center justify-center gap-1"><Smartphone className="h-3 w-3" />פוש</div>
-          </div>
-          {EVENTS.map((e) => (
-            <div key={e.label} className="flex items-center gap-1 py-1.5">
-              <div className="flex-1">
-                <div className="text-sm font-bold text-[#1F2937]">{e.label}</div>
-                <div className="text-fs-xs text-[#6B7280]">{e.desc}</div>
-              </div>
-              <div className="w-14 flex justify-center">
-                <Switch
-                  aria-label={`${e.label} – מייל`}
-                  checked={!!settings[e.emailKey]}
-                  onCheckedChange={() => toggle(e.emailKey)}
-                  disabled={!emailOn}
-                />
-              </div>
-              <div className="w-14 flex justify-center">
-                <Switch
-                  aria-label={`${e.label} – פוש`}
-                  checked={!!settings[e.pushKey]}
-                  onCheckedChange={() => toggle(e.pushKey)}
-                  disabled={!pushOn}
-                />
-              </div>
-            </div>
-          ))}
+      <section className={cardClass} aria-labelledby="channels-heading">
+        <h2 id="channels-heading" className="font-extrabold text-base text-[#1F2937]">איך לקבל עדכונים</h2>
+        <div className="divide-y divide-[#E5E8E5] mt-2">
+          <Row icon={<Bell className="h-5 w-5" aria-hidden="true" />} label="התראות פוש"
+            desc="עדכונים במכשירים שחוברו לחשבון." checked={pushOn} onChange={() => toggle("push_notifications_enabled")} />
+          <Row icon={<Mail className="h-5 w-5" aria-hidden="true" />} label="דואר אלקטרוני"
+            desc="עדכונים לכתובת המייל שלך." checked={emailOn} onChange={() => toggle("email_notifications_enabled")} />
         </div>
+      </section>
 
-        <Button
-          onClick={save}
-          disabled={saving}
-          className="w-full h-12 rounded-[16px] bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white font-bold shadow-[0_8px_20px_-10px_rgba(10,31,61,0.45)] flex items-center justify-center gap-2"
-        >
-          <Save className="h-4 w-4" />
-          {saving ? "שומר…" : "שמירת הגדרות"}
-        </Button>
-      </div>
+      <section className={cardClass} aria-labelledby="events-heading">
+        <h2 id="events-heading" className="font-extrabold text-base text-[#1F2937]">על מה לקבל התראות</h2>
+        <div className={eventGrid + " mt-3 pb-2 border-b border-[#E5E8E5] text-xs font-semibold text-[#59665E]"}>
+          <span>סוג עדכון</span>
+          <span className="text-center">פוש</span>
+          <span className="text-center">מייל</span>
+        </div>
+        {notificationEventGroups(isSupplier).map(group => (
+          <div key={group.title} className="pt-3">
+            <h3 className="text-xs font-bold text-[#59665E] mb-1">{group.title}</h3>
+            <div className="divide-y divide-[#E5E8E5]">
+              {group.ids.map(id => {
+                const e = EVENTS[id];
+                return <div key={id} className={eventGrid + " py-3"}>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#1F2937]">{e.label}</div>
+                    <div className="mt-0.5 text-xs leading-relaxed text-[#59665E]">{e.desc}</div>
+                  </div>
+                  <div className="flex justify-center">
+                    <Switch aria-label={`${e.label} – פוש`} checked={!!settings[e.pushKey]}
+                      onCheckedChange={() => toggle(e.pushKey)} disabled={!pushOn} />
+                  </div>
+                  <div className="flex justify-center">
+                    <Switch aria-label={`${e.label} – מייל`} checked={!!settings[e.emailKey]}
+                      onCheckedChange={() => toggle(e.emailKey)} disabled={!emailOn} />
+                  </div>
+                </div>;
+              })}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <Button onClick={save} disabled={saving || !userId} className={actionClass + " h-12"}>
+        <Save className="h-4 w-4 ms-0 me-1" aria-hidden="true" />{saving ? "שומר…" : "שמירת הגדרות"}
+      </Button>
+    </div>
   );
-  if (isSupplier) return <SupplierScope><SupplierPage title="הגדרות התראות" subtitle="ניהול מייל והתראות פוש" back="/supplier/account" narrow>{content}</SupplierPage></SupplierScope>;
-  return <MobileShell><BackHeader title="הגדרות התראות" subtitle="ניהול מייל והתראות פוש" />{content}</MobileShell>;
+  if (isSupplier) return <SupplierScope><SupplierPage title="הגדרות התראות" back="/supplier/account" narrow menu={false}>{content}</SupplierPage></SupplierScope>;
+  return <MobileShell><BackHeader title="הגדרות התראות" />{content}</MobileShell>;
 }
 
-function Row({
-  label, desc, checked, onChange, disabled,
-}: { label: string; desc: string; checked: boolean; onChange: () => void; disabled?: boolean }) {
+function Row({ icon, label, desc, checked, onChange }: {
+  icon: ReactNode; label: string; desc: string; checked: boolean; onChange: () => void;
+}) {
   return (
-    <label className={"flex items-start gap-3 p-2 rounded-xl " + (disabled ? "opacity-50" : "hover:bg-muted/40 cursor-pointer")}>
-      <div className="flex-1">
-        <div className="text-sm font-bold">{label}</div>
-        <div className="text-fs-xs text-muted-foreground">{desc}</div>
+    <div className="flex items-center gap-3 py-3">
+      <div className="shrink-0 text-[#0E6B5A]">{icon}</div>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-bold text-[#1F2937]">{label}</div>
+        <div className="mt-0.5 text-xs leading-relaxed text-[#59665E]">{desc}</div>
       </div>
-      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} disabled={disabled} />
-    </label>
+      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
+    </div>
   );
 }
