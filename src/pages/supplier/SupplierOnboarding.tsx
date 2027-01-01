@@ -507,12 +507,12 @@ export default function SupplierOnboarding() {
     <MobileShell>
       <div
         dir="rtl"
-        className="relative min-h-[70vh]"
+        className="sp-wizard relative min-h-[70vh]"
         style={{ background: "var(--page-gradient)" }}
       >
         <WorkspaceHero eyebrow="GroupBuild לספקים" title="העסק שלך מתחיל כאן" subtitle="פרופיל מקצועי שמחבר אותך לפרויקטים וללקוחות." image="/assets/catalog-realistic/business.webp" />
         {/* Sticky wizard header */}
-        <div className="sticky top-0 z-20 border-b border-[#0E6B5A]/10 bg-[var(--page-bg)]/92 backdrop-blur-md px-4 pt-4 pb-3">
+        <div className="sp-wizard-header sticky top-0 z-20 border-b px-4 pt-4 pb-3">
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="min-w-0">
               <p className="text-[11px] font-bold tracking-wide text-[#0E6B5A] uppercase">
@@ -530,10 +530,10 @@ export default function SupplierOnboarding() {
 
           <div className="h-2 rounded-full bg-[#E4EBE8] overflow-hidden mb-3">
             <div
-              className="h-full rounded-full transition-all duration-500 ease-out"
+              className="h-full rounded-full transition-[width] duration-200 ease-out"
               style={{
                 width: `${Math.max(progressPercent, completeness.percent)}%`,
-                background: "linear-gradient(90deg, #0E6B5A 0%, #34A88E 100%)",
+                background: "var(--sp-green)",
               }}
             />
           </div>

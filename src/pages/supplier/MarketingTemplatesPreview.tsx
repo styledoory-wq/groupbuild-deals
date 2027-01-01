@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SupplierPage } from "@/components/supplier/SupplierUI";
 import logo from "@/assets/groupbuild-logo-cropped.png";
 
 const SAMPLE = {
@@ -828,26 +829,28 @@ const TEMPLATES = [
 export default function MarketingTemplatesPreview() {
   const [active, setActive] = useState(TEMPLATES[0].key);
   const Comp = TEMPLATES.find((t) => t.key === active)!.Comp;
-  const scale = typeof window !== "undefined" && window.innerWidth < 500 ? 0.34 : 0.5;
+  const frame = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.25);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const update = () => setScale(Math.min(0.5, Math.max(0.1, (el.clientWidth - 32) / 1080)));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-neutral-100 p-4 pb-24">
-      <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold mb-1">תצוגה מקדימה · תבניות שיווק</h1>
-        <p className="text-sm text-neutral-600 mb-5">
-          5 תבניות בעיצוב מסחרי (1080×1080). בחר תבנית לתצוגה מוגדלת.
-        </p>
+    <SupplierPage title="תבניות שיווק" subtitle="תצוגה מקדימה של 5 תבניות" back="/supplier/offers" narrow>
+      <div ref={frame} className="w-full min-w-0 space-y-4">
 
-        <div className="flex gap-2 overflow-x-auto pb-3 mb-5 -mx-4 px-4">
+        <div className="sp-seg">
           {TEMPLATES.map((t) => (
             <button
               key={t.key}
               onClick={() => setActive(t.key)}
-              className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition ${
-                active === t.key
-                  ? "bg-neutral-900 text-white border-neutral-900"
-                  : "bg-white text-neutral-700 border-neutral-300"
-              }`}
+              aria-pressed={active === t.key}
             >
               {t.name}
             </button>
@@ -881,8 +884,8 @@ export default function MarketingTemplatesPreview() {
           </div>
         </div>
 
-        <div className="mt-8 space-y-6">
-          <div className="text-sm font-semibold text-neutral-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="text-sm font-semibold text-neutral-700 sm:col-span-2">
             כל 5 התבניות
           </div>
           {TEMPLATES.map((t) => {
@@ -919,6 +922,6 @@ export default function MarketingTemplatesPreview() {
           })}
         </div>
       </div>
-    </div>
+    </SupplierPage>
   );
 }

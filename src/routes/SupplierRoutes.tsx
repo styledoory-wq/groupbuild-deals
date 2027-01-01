@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Route } from "react-router-dom";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { SupplierPage, SupplierScope, SupplierSkeleton } from "@/components/supplier/SupplierUI";
 import { RequireRole, RequireAuth } from "./guards";
 
 const SupplierDashboard = lazy(() => import("@/pages/supplier/SupplierDashboard"));
@@ -23,9 +22,9 @@ const SupplierAccount = lazy(() => import("@/pages/supplier/SupplierAccount"));
 const SupplierDeposits = lazy(() => import("@/pages/supplier/SupplierDeposits"));
 const DeleteAccount = lazy(() => import("@/pages/resident/DeleteAccount"));
 
-const s = (el: React.ReactNode) => <RequireRole role="supplier">{el}</RequireRole>;
-const tab = (el: React.ReactNode) => s(<Suspense fallback={<MobileShell><div role="status" aria-busy="true" className="p-4 space-y-4 motion-safe:animate-pulse"><div className="h-8 w-40 rounded bg-[#31594B]/15"/><div className="h-36 rounded-2xl bg-[#31594B]/10"/><div className="h-24 rounded-2xl bg-[#31594B]/10"/><span className="sr-only">טוען...</span></div><BottomNav role="supplier"/></MobileShell>}>{el}</Suspense>);
-const a = (el: React.ReactNode) => <RequireAuth>{el}</RequireAuth>;
+const s = (el: React.ReactNode) => <RequireRole role="supplier"><SupplierScope>{el}</SupplierScope></RequireRole>;
+const tab = (el: React.ReactNode) => s(<Suspense fallback={<SupplierPage title=""><SupplierSkeleton label="טוען..." /></SupplierPage>}>{el}</Suspense>);
+const a = (el: React.ReactNode) => <RequireAuth><SupplierScope>{el}</SupplierScope></RequireAuth>;
 
 /** Routes bundled in the suppliers build (and the full web build). */
 export const supplierRoutes = (

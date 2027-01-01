@@ -1,6 +1,6 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ReactNode, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { IS_SUPPLIERS_BUILD } from "@/config/appMode";
@@ -26,8 +26,11 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
   const { t: tr, dir: localeDir } = useLocale();
   const { user } = useApp();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [headerQuery, setHeaderQuery] = useState("");
   const searchPath = IS_SUPPLIERS_BUILD ? "/search" : "/resident/search";
+  // Supplier screens drop the resident catalog search and point alerts at their own settings.
+  const supplierWorkspace = user?.role === "supplier" && (pathname === "/supplier" || pathname.startsWith("/supplier/") || pathname === "/settings/notifications" || pathname === "/support");
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,10 +49,10 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
       {user ? (
         <header
           dir={localeDir}
-          className="hidden lg:flex fixed top-0 left-0 h-14 bg-card border-b border-[#DED7CC] z-[70] items-center px-6 gap-6"
+          className={cn("hidden lg:flex fixed top-0 left-0 h-14 bg-card border-b border-[#DED7CC] z-[70] items-center px-6 gap-6", supplierWorkspace && "sp-desktop-top")}
           style={{ insetInlineStart: 248 }}
         >
-          <form className="flex-1 max-w-xl" role="search" onSubmit={submitSearch}>
+          {supplierWorkspace ? <div className="flex-1" /> : <form className="flex-1 max-w-xl" role="search" onSubmit={submitSearch}>
             <div className="relative">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280] pointer-events-none" />
               <input
@@ -64,10 +67,10 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
               />
             </div>
             <button type="submit" className="sr-only">{tr("חפש")}</button>
-          </form>
+          </form>}
           <div className="flex items-center gap-3">
             <Link
-              to="/resident/notifications"
+              to={supplierWorkspace ? "/settings/notifications" : "/resident/notifications"}
               className="h-11 w-11 rounded-full hover:bg-[#F3EFE8] flex items-center justify-center text-[#1F2937]"
               aria-label={tr("התראות")}
             >

@@ -4,6 +4,7 @@ import { useApp } from "@/store/AppStore";
 import { useSupportWhatsapp } from "@/hooks/useSupportContact";
 import { normalizeWhatsappUrl } from "@/lib/whatsapp";
 import { Seo } from "@/components/seo/Seo";
+import { SupplierPage, SupplierScope, SupplierSection } from "@/components/supplier/SupplierUI";
 
 type Faq = { q: string; a: string };
 
@@ -33,6 +34,25 @@ export default function Support() {
   const waNumber = useSupportWhatsapp();
   const waUrl = normalizeWhatsappUrl(waNumber) ?? "https://wa.me/972526247941";
 
+  if (audience === "supplier") return (
+    <SupplierScope>
+      <SupplierPage title="תמיכה ועזרה" subtitle="כל מה שצריך כדי להמשיך לעבוד" back="/supplier/account" narrow>
+        <Seo title="תמיכה לספקים | GroupBuild" description="שאלות נפוצות ותמיכה לספקים" path="/support" />
+        <SupplierSection title="יצירת קשר">
+          <div className="sp-grid sp-grid--2">
+            <a href="mailto:support@groupbuild.co.il" className="sp-card sp-row"><Mail aria-hidden="true" /><span className="sp-row__body"><strong>אימייל</strong><span dir="ltr">support@groupbuild.co.il</span></span></a>
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="sp-card sp-row"><MessageCircle aria-hidden="true" /><span className="sp-row__body"><strong>WhatsApp</strong><span>צ'אט עם צוות התמיכה</span></span></a>
+          </div>
+        </SupplierSection>
+        <SupplierSection title="שאלות נפוצות">
+          <div className="sp-card sp-divided">
+            {SUPPLIER_FAQS.map(f => <details key={f.q} className="p-4"><summary className="font-bold text-sm cursor-pointer min-h-9">{f.q}</summary><p className="text-sm text-muted-foreground leading-relaxed mt-2">{f.a}</p></details>)}
+          </div>
+        </SupplierSection>
+        <Link to="/privacy" className="sp-link">מדיניות פרטיות</Link>
+      </SupplierPage>
+    </SupplierScope>
+  );
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
       <Seo title={"תמיכה ועזרה | GroupBuild"} description={"שאלות נפוצות, פרטי יצירת קשר וערוצי תמיכה עבור דיירים וספקים בפלטפורמת GroupBuild."} path="/support" />
@@ -76,7 +96,7 @@ export default function Support() {
           <h2 className="text-2xl font-semibold flex items-center gap-2">
             <HelpCircle className="text-primary" /> שאלות נפוצות
             <span className="text-xs font-medium text-muted-foreground mr-1">
-              ({audience === "supplier" ? "לספקים" : "לדיירים"})
+              (לדיירים)
             </span>
           </h2>
 

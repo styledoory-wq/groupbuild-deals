@@ -24,6 +24,7 @@ import {
   SUPPLIER_PAGE_BG as BG,
   SupplierPendingWorkspace,
   } from "@/components/supplier/SupplierWorkspace";
+import { SupplierMenu } from "@/components/supplier/SupplierUI";
 
 type DbSupplier = WorkspaceSupplier;
 
@@ -304,6 +305,7 @@ export default function SupplierDashboard() {
   const firstName = businessName.split(/[ ,]/)[0];
   const topBar = (
     <header className="gb-sh-topbar" dir={localeDir}>
+      <SupplierMenu />
       <span className="gb-sh-brand" dir="ltr" aria-label="GroupBuild"><BrandMark className="gb-sh-mark"/>GroupBuild</span>
       <div className="gb-sh-header-actions">
         <button type="button" onClick={() => navigate("/settings/notifications")} aria-label={tr("התראות")}>
@@ -440,9 +442,33 @@ export default function SupplierDashboard() {
                 </section>
               )}
 
-              <button type="button" onClick={() => navigate("/supplier/offers/new")} className="gb-sh-create">
-                <Plus size={23} aria-hidden="true"/>{tr("יצירת הצעה חדשה")}
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => navigate("/supplier/offers/new")} className="sp-btn sp-btn--primary">
+                  <Plus aria-hidden="true"/>{tr("יצירת הצעה חדשה")}
+                </button>
+                <button type="button" onClick={() => navigate("/supplier/leads")} className="sp-btn sp-btn--secondary">
+                  <Users aria-hidden="true"/>{tr("לידים ופניות")}
+                </button>
+              </div>
+
+              {!metricsUnavailable && myDeals.length === 0 && (
+                <section aria-labelledby="supplier-next-title">
+                  <div className="gb-sh-section-heading"><h2 id="supplier-next-title">{tr("הצעדים הבאים")}</h2></div>
+                  <div className="sp-card sp-divided overflow-hidden">
+                    {[
+                      { title: "פרסמו את ההצעה הראשונה", text: "כדי שלקוחות יוכלו לפנות ולהצטרף", icon: Tag, path: "/supplier/offers/new" },
+                      { title: "עדכנו את דף העסק", text: "תמונות, תחומים ואזורי שירות", icon: PencilLine, path: "/supplier/profile/edit" },
+                      { title: "בדקו ביקושים פתוחים", text: "בקשות מדיירים באזור שלכם", icon: ClipboardList, path: "/supplier/demand-inbox" },
+                    ].map(({ title, text, icon: Icon, path }) => (
+                      <button type="button" key={path} onClick={() => navigate(path)} className="sp-row">
+                        <Icon size={20} aria-hidden="true"/>
+                        <span className="sp-row__body"><strong>{tr(title)}</strong><span>{tr(text)}</span></span>
+                        <ChevronLeft className="sp-row__chevron" size={18} aria-hidden="true"/>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               <section aria-labelledby="supplier-management-title">
                 <div className="gb-sh-section-heading"><h2 id="supplier-management-title">{tr("ניהול העסק")}</h2></div>

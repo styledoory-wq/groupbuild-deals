@@ -19,6 +19,13 @@ import { GuestBottomNav } from "./GuestBottomNav";
 import { PremiumFloatingNav, type PremiumNavItem } from "@/components/premium";
 import type { Role } from "@/types";
 
+/** Related screens that keep a supplier tab highlighted. */
+const SUPPLIER_TAB_ALIASES: Record<string, string[]> = {
+  "/supplier/leads": ["/supplier/demand-inbox"],
+  "/supplier/revenue": ["/supplier/redemptions", "/supplier/deposits"],
+  "/supplier/account": ["/supplier/profile", "/supplier/analytics", "/supplier/reviews"],
+};
+
 const items: Record<Role, { to: string; label: string; icon: LucideIcon; badgeKey?: "suppliers" | "deals" | "leads" | "total" }[]> = {
   resident: [
     { to: "/resident", label: "בית", icon: Home },
@@ -69,7 +76,7 @@ function BottomNavImpl({ role }: { role: Role }) {
         ? (p: string) => p.startsWith("/resident/search") || p === to || p.startsWith(`${to}/`)
         : to === `/${role}`
         ? (p: string) => p === to || p === `${to}/`
-        : (p: string) => p === to || p.startsWith(`${to}/`),
+        : (p: string) => [to, ...(SUPPLIER_TAB_ALIASES[to] ?? [])].some((base) => p === base || p.startsWith(`${base}/`)),
   }));
 
   return (

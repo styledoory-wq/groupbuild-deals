@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Star, MessageSquare } from "lucide-react";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { ScreenHeader, LoadingState, ErrorState, EmptyState } from "@/components/ds";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { ErrorState } from "@/components/ds";
+import { SupplierEmpty, SupplierPage, SupplierSection, SupplierSkeleton } from "@/components/supplier/SupplierUI";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_REVIEWS, SHOWCASE_SUPPLIER } from "@/lib/showcase";
 
@@ -20,6 +19,7 @@ export default function SupplierReviews() {
   const [supplierId, setSupplierId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [reviewerNames, setReviewerNames] = useState<Record<string, string>>({});
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,7 +100,7 @@ export default function SupplierReviews() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
   const total = reviews.length;
   const avg = total ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / total) * 10) / 10 : 0;
@@ -110,104 +110,69 @@ export default function SupplierReviews() {
   }));
   const denom = total || 1;
 
-  if (loading) {
-    return (
-      <MobileShell>
-        <ScreenHeader title="ביקורות ומוניטין" subtitle="המוניטין שלך בעיני הדיירים" />
-        <LoadingState />
-        <BottomNav role="supplier" />
-      </MobileShell>
-    );
-  }
+  const page = (children: ReactNode) => (
+    <SupplierPage title="ביקורות ומוניטין" subtitle="המוניטין שלך בעיני הדיירים" back="/supplier" narrow>
+      {children}
+    </SupplierPage>
+  );
 
-  if (error) {
-    return (
-      <MobileShell>
-        <ScreenHeader title="ביקורות ומוניטין" subtitle="המוניטין שלך בעיני הדיירים" />
-        <ErrorState title="לא ניתן לטעון ביקורות" description={error} />
-        <BottomNav role="supplier" />
-      </MobileShell>
-    );
-  }
-
+  if (loading) return page(<SupplierSkeleton height={120} />);
+  if (error) return page(<ErrorState title="לא ניתן לטעון ביקורות" description={error} onRetry={() => { setError(null); setLoading(true); setAttempt((n) => n + 1); }} />);
   if (!supplierId) {
-    return (
-      <MobileShell>
-        <ScreenHeader title="ביקורות ומוניטין" subtitle="המוניטין שלך בעיני הדיירים" />
-        <EmptyState
-          icon={<MessageSquare className="h-7 w-7 text-[#9CA3AF]" />}
-          title="חסר פרופיל ספק"
-          description="השלם את פרטי הספק כדי לקבל ביקורות מדיירים."
-        />
-        <BottomNav role="supplier" />
-      </MobileShell>
-    );
+    return page(<SupplierEmpty icon={<MessageSquare />} title="חסר פרופיל ספק" description="השלם את פרטי הספק כדי לקבל ביקורות מדיירים." />);
   }
 
-  return (
-    <MobileShell>
-      <ScreenHeader title="ביקורות ומוניטין" subtitle="המוניטין שלך בעיני הדיירים" />
+  const stars = (rating: number, size: string) => (
+    <span className="inline-flex items-center gap-0.5 shrink-0" role="img" aria-label={`${rating} מתוך 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star key={i} aria-hidden="true" className={`${size} ${i <= Math.round(rating) ? "fill-[#b48a3c] text-[#b48a3c]" : "text-[#d9d3c6]"}`} />
+      ))}
+    </span>
+  );
 
-      <div className="px-5 -mt-4 relative z-10 mb-4">
-        <div className="gb-card p-5 bg-gradient-card text-center">
-          <div className="text-5xl font-extrabold text-primary">{avg || "—"}</div>
-          <div className="flex items-center justify-center gap-0.5 mt-1">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star
-                key={i}
-                className={"h-5 w-5 " + (i <= Math.round(avg) ? "fill-[#0E6B5A] text-[#0E6B5A]" : "text-[#E5E7EB]")}
-              />
-            ))}
+  return page(
+    <>
+      {total > 0 && (
+        <section className="sp-card sp-card--pad flex items-center gap-5">
+          <div className="text-center shrink-0">
+            <div className="text-[40px] font-extrabold leading-none tabular-nums">{avg}</div>
+            <div className="mt-1.5">{stars(avg, "h-4 w-4")}</div>
+            <p className="text-[12px] text-muted-foreground mt-1">{total} ביקורות</p>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">{total} ביקורות סך הכל</p>
-
-          <div className="mt-4 space-y-1.5">
+          <div className="flex-1 space-y-1.5 min-w-0">
             {dist.map((d) => (
-              <div key={d.star} className="flex items-center gap-2 text-fs-xs">
-                <span className="w-4 text-muted-foreground">{d.star}</span>
-                <Star className="h-3 w-3 fill-[#0E6B5A] text-[#0E6B5A]" />
-                <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-[#0E6B5A]" style={{ width: `${(d.count / denom) * 100}%` }} />
-                </div>
-                <span className="w-6 text-left text-muted-foreground">{d.count}</span>
+              <div key={d.star} className="flex items-center gap-2 text-[12px] text-muted-foreground">
+                <span className="w-3 tabular-nums">{d.star}</span>
+                <div className="sp-progress flex-1"><div style={{ width: `${(d.count / denom) * 100}%` }} /></div>
+                <span className="w-6 text-end tabular-nums">{d.count}</span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        </section>
+      )}
 
-      <div className="px-5 space-y-3">
-        <h2 className="text-sm font-bold">ביקורות אחרונות</h2>
-
-        {reviews.length === 0 ? (
-          <EmptyState
-            icon={<MessageSquare className="h-7 w-7 text-[#9CA3AF]" />}
-            title="עדיין אין ביקורות לספק זה"
-            description="ביקורות יופיעו כאן לאחר שדיירים שהשתתפו בעסקה ידרגו את השירות."
-          />
-        ) : (
-          reviews.map((r) => (
-            <div key={r.id} className="gb-card p-4">
-              <div className="flex items-center justify-between mb-1">
-                <h3 className="font-bold text-sm">{reviewerNames[r.user_id] || "דייר"}</h3>
-                <div className="flex items-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className={"h-3 w-3 " + (i <= r.rating ? "fill-[#0E6B5A] text-[#0E6B5A]" : "text-[#E5E7EB]")} />
-                  ))}
+      {reviews.length === 0 ? (
+        <SupplierEmpty
+          icon={<MessageSquare />}
+          title="עדיין אין ביקורות לספק זה"
+          description="ביקורות יופיעו כאן לאחר שדיירים שהשתתפו בעסקה ידרגו את השירות."
+        />
+      ) : (
+        <SupplierSection title="ביקורות אחרונות">
+          <div className="sp-card sp-divided">
+            {reviews.map((r) => (
+              <article key={r.id} className="p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 dir="auto" className="font-bold text-[14px]">{reviewerNames[r.user_id] || "דייר"}</h3>
+                  {stars(r.rating, "h-3.5 w-3.5")}
                 </div>
-              </div>
-              {r.comment && (
-                <p className="text-xs text-muted-foreground leading-relaxed">{r.comment}</p>
-              )}
-              <p className="text-fs-xs text-muted-foreground mt-2">
-                {new Date(r.created_at).toLocaleDateString("he-IL")}
-              </p>
-            </div>
-          ))
-        )}
-      </div>
-
-      <BottomNav role="supplier" />
-    </MobileShell>
+                {r.comment && <p dir="auto" className="text-[13px] leading-relaxed mt-1.5">{r.comment}</p>}
+                <p className="text-[11.5px] text-muted-foreground mt-2">{new Date(r.created_at).toLocaleDateString("he-IL")}</p>
+              </article>
+            ))}
+          </div>
+        </SupplierSection>
+      )}
+    </>,
   );
 }

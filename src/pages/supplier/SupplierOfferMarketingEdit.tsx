@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Save, Plus, X, ShieldAlert, Sparkles, Lock } from "lucide-react";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { BackHeader, LoadingState } from "@/components/ds";
+import { SupplierPage, SupplierSkeleton } from "@/components/supplier/SupplierUI";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -94,18 +93,16 @@ export default function SupplierOfferMarketingEdit() {
 
   if (loading) {
     return (
-      <MobileShell>
-        <BackHeader title="עריכת הצעה" subtitle="טוען..." />
-        <LoadingState />
-      </MobileShell>
+      <SupplierPage title="עריכת הצעה" back="/supplier/offers" narrow>
+        <SupplierSkeleton />
+      </SupplierPage>
     );
   }
 
   return (
-    <MobileShell>
-      <BackHeader title="עריכה שיווקית" subtitle="ניתן לעדכן רק שדות שיווקיים" />
+    <SupplierPage title="עריכה שיווקית" subtitle="עדכון טקסט ותמונות, ללא שינוי המחיר" back="/supplier/offers" narrow>
 
-      <div className="px-5 -mt-4 relative z-10 space-y-4 pb-32">
+      <div className="space-y-4 pb-24">
         {/* Trust banner */}
         <div className="rounded-[16px] gb-premium-surface border border-border shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)] p-3.5 flex items-start gap-2.5">
           <div className="h-8 w-8 rounded-[12px] bg-[#FFF8E1] flex items-center justify-center shrink-0">
@@ -217,8 +214,8 @@ export default function SupplierOfferMarketingEdit() {
         </section>
       </div>
 
-      <div className="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-screen-sm px-4 pb-4 pt-3 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0]/95 to-transparent flex gap-2">
+      <div className="sp-actionbar sp-actionbar--dock">
+        <div className="sp-actionbar__inner">
           <Button variant="outline" onClick={() => navigate(-1)} className="flex-1 h-12 rounded-[16px]">
             ביטול
           </Button>
@@ -227,6 +224,6 @@ export default function SupplierOfferMarketingEdit() {
           </Button>
         </div>
       </div>
-    </MobileShell>
+    </SupplierPage>
   );
 }

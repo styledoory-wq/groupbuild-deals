@@ -10,6 +10,7 @@ import { SupplierWhatIsSection } from "@/components/supplier-home/SupplierWhatIs
 import { SupplierHowItWorksSection } from "@/components/supplier-home/SupplierHowItWorksSection";
 import { SupplierBenefitsSection } from "@/components/supplier-home/SupplierBenefitsSection";
 import { SupplierHomeCta } from "@/components/supplier-home/SupplierHomeCta";
+import "@/styles/supplier-landing.css";
 
 /**
  * Suppliers opening experience — same visual language as ResidentsHome,
@@ -26,8 +27,7 @@ export default function SuppliersHome() {
   return (
     <div
       dir={localeDir}
-      className="min-h-[100dvh] w-full flex justify-center text-[#0B1220] overflow-x-hidden"
-      style={{ background: "var(--page-bg)" }}
+      className="gb-supplier-landing min-h-[100dvh] w-full flex justify-center overflow-x-hidden"
     >
       <Seo
         title="GroupBuild לספקים — לידים חמים מפרויקטים אמיתיים"
@@ -52,7 +52,7 @@ export default function SuppliersHome() {
               { title: "הצעות וכלי שיווק", description: "פרסמו הצעות אישיות וקבוצתיות ונהלו אותן במקום אחד.", path: "/supplier/offers", action: "ניהול הצעות" },
               { title: "פניות ולקוחות", description: "עקבו אחר פניות והתקדמות מול לקוחות.", path: "/supplier/leads", action: "למרכז הפניות" },
             ].map(tool => (
-              <article key={tool.path} className="gb-premium-surface rounded-2xl p-4 flex flex-col gap-2">
+              <article key={tool.path} className="gb-supplier-landing-card flex flex-col gap-2">
                 <h3 className="font-bold text-[16px]">{tr(tool.title)}</h3>
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed flex-1">{tr(tool.description)}</p>
                 {signedIn && <Link to={tool.path} className="min-h-11 inline-flex items-center text-sm font-bold text-[var(--brand-primary)]">{tr(tool.action)}</Link>}
