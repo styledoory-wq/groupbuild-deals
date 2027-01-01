@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, TrendingUp, TrendingDown, Eye, Phone, MessageCircle, Navigation, Share2, Rocket, Globe, Search as SearchIcon } from "lucide-react";
+import { TrendingUp, TrendingDown, Eye, Phone, MessageCircle, Navigation, Share2, Rocket, Globe, Search as SearchIcon } from "lucide-react";
 import { Line, LineChart, ResponsiveContainer, Tooltip as ReTooltip, XAxis, YAxis, CartesianGrid } from "recharts";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { LoadingState, ErrorState } from "@/components/ds";
+import { SupplierPage, SupplierSegmented, SupplierSkeleton } from "@/components/supplier/SupplierUI";
+import { ErrorState } from "@/components/ds";
 import { supabase } from "@/integrations/supabase/client";
 import { isShowcase, SHOWCASE_SUPPLIER, SHOWCASE_ANALYTICS } from "@/lib/showcase";
 import { getCurrentSupplier } from "@/lib/supplierAuth";
@@ -12,7 +11,6 @@ import { getFriendlyLoadError } from "@/lib/safeAsync";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-const BG = "#E8E3DB";
 const INK = "#0F172A";
 const MUTED = "#8E95A2";
 const GREEN = "#31594B";
@@ -236,57 +234,22 @@ export default function SupplierAnalytics() {
   ];
 
   return (
-    <MobileShell>
-      <div className="min-h-screen pb-8" style={{ background: BG }} dir="rtl">
-        {/* Header */}
-        <header className="px-5 pt-6 pb-4">
-          <button
-            onClick={() => navigate("/supplier")}
-            className="flex items-center gap-1 text-[13px] text-[#8E95A2] mb-3"
-          >
-            <ChevronLeft className="h-4 w-4" /> חזרה
-          </button>
-          <h1 className="text-[22px] font-bold text-foreground tracking-tight">אנליטיקס</h1>
-          <p className="text-[13px] text-[#8E95A2] mt-1">
-            הביצועים שלך ב־GroupBuild
-            {updatedAt && (
-              <span className="mr-1">
-                · עודכן {updatedAt.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}
-              </span>
-            )}
-          </p>
-        </header>
-
-        {/* Range picker */}
-        <div className="px-5">
-          <div className="inline-flex gb-premium-surface border border-[#DED7CC] rounded-2xl p-1">
-            {RANGES.map((r) => (
-              <button
-                key={r.key}
-                onClick={() => setRange(r.key)}
-                className={cn(
-                  "px-3 py-1.5 text-[12px] font-semibold rounded-xl transition",
-                  range === r.key ? "gb-premium-cta text-white" : "text-foreground",
-                )}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
+    <SupplierPage title="אנליטיקס" subtitle="הביצועים שלך ב־GroupBuild" back="/supplier">
+      <div className="sp-analytics space-y-4">
+        <div className="sp-card sp-card--pad space-y-2">
+          <SupplierSegmented label="טווח זמן" value={range} onChange={setRange} options={RANGES.map(r => ({ value: r.key, label: r.label }))} />
+          {updatedAt && <p className="text-xs text-muted-foreground text-end">עודכן {updatedAt.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}</p>}
         </div>
-
         {err && (
-          <div className="px-5 mt-4">
+          <div>
             <ErrorState title="שגיאה" description={err} />
           </div>
         )}
 
         {loading && !err ? (
-          <div className="px-5 mt-8">
-            <LoadingState />
-          </div>
+          <SupplierSkeleton rows={3} height={112} />
         ) : !err && totalEvents === 0 ? (
-          <section className="px-5 mt-6">
+          <section className="sp-section">
             <div className="gb-premium-surface rounded-3xl p-6 text-center">
               <div className="text-[16px] font-bold text-foreground">אין עדיין מספיק נתונים</div>
               <p className="text-[13px] text-[#8E95A2] mt-2">
@@ -308,8 +271,8 @@ export default function SupplierAnalytics() {
         ) : !err ? (
           <>
             {/* KPI row */}
-            <section className="mt-4">
-              <div className="flex gap-3 overflow-x-auto px-5 pb-2 scrollbar-none lg:grid lg:grid-cols-4 lg:gap-3">
+            <section className="sp-section">
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
                 <KpiCard icon={Eye} label="צפיות בפרופיל" value={views} delta={pctChange(views, getPrev("view"))} />
                 <KpiCard icon={Phone} label="שיחות" value={calls} delta={pctChange(calls, getPrev("call"))} />
                 <KpiCard icon={MessageCircle} label="WhatsApp" value={wa} delta={pctChange(wa, getPrev("whatsapp"))} />
@@ -321,7 +284,7 @@ export default function SupplierAnalytics() {
             </section>
 
             {/* Funnel */}
-            <section className="px-5 mt-4">
+            <section className="sp-section">
               <div className="gb-premium-surface rounded-3xl p-5">
                 <div className="text-[13px] font-bold text-foreground">משפך המרה</div>
                 <div className="mt-4 space-y-3">
@@ -344,7 +307,7 @@ export default function SupplierAnalytics() {
 
             {/* Insights */}
             {insights.length > 0 && (
-              <section className="px-5 mt-4">
+              <section className="sp-section">
                 <div className="gb-premium-surface rounded-3xl p-5">
                   <div className="text-[13px] font-bold text-foreground mb-2">תובנות אוטומטיות</div>
                   <ul className="space-y-2">
@@ -360,7 +323,7 @@ export default function SupplierAnalytics() {
             )}
 
             {/* Chart: views */}
-            <section className="px-5 mt-4">
+            <section className="sp-section">
               <div className="gb-premium-surface rounded-3xl p-4">
                 <div className="text-[13px] font-bold text-foreground mb-2">מגמת צפיות</div>
                 <div className="h-[180px] w-full">
@@ -378,7 +341,7 @@ export default function SupplierAnalytics() {
             </section>
 
             {/* Chart: calls + whatsapp */}
-            <section className="px-5 mt-4">
+            <section className="sp-section">
               <div className="gb-premium-surface rounded-3xl p-4">
                 <div className="text-[13px] font-bold text-foreground mb-2">שיחות ו־WhatsApp</div>
                 <div className="h-[180px] w-full">
@@ -397,7 +360,7 @@ export default function SupplierAnalytics() {
             </section>
 
             {/* Sources */}
-            <section className="px-5 mt-4">
+            <section className="sp-section">
               <div className="gb-premium-surface rounded-3xl p-5">
                 <div className="text-[13px] font-bold text-foreground mb-3">מקורות תנועה</div>
                 {sources.length === 0 ? (
@@ -425,7 +388,7 @@ export default function SupplierAnalytics() {
             </section>
 
             {/* Search terms */}
-            <section className="px-5 mt-4">
+            <section className="sp-section">
               <div className="gb-premium-surface rounded-3xl p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <SearchIcon className="h-4 w-4 text-foreground" />
@@ -450,8 +413,7 @@ export default function SupplierAnalytics() {
           </>
         ) : null}
       </div>
-      <BottomNav role="supplier" />
-    </MobileShell>
+    </SupplierPage>
   );
 }
 

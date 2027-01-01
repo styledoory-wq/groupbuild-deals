@@ -44,4 +44,4 @@ export const SUPPLIER_NAV: { title: string; items: SupplierNavItem[] }[] = [
 ];
 
 export const isSupplierNavActive = (pathname: string, to: string) =>
-  to === "/supplier" ? pathname === "/supplier" : pathname === to || pathname.startsWith(`${to}/`);
+  to === "/supplier" ? pathname === "/supplier" || pathname === "/supplier/" : pathname === to || pathname.startsWith(`${to}/`);

@@ -17,11 +17,7 @@ export function SupplierHomeCta({ signedIn }: { signedIn: boolean }) {
     <section className="px-6 mt-9 lg:mt-16 mb-8 lg:mb-16">
       <Reveal>
         <div
-          className="rounded-[28px] p-5 lg:p-10 text-center text-white shadow-[0_18px_40px_-18px_rgba(14,107,90,0.55)]"
-          style={{
-            background:
-              "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)), linear-gradient(135deg, #31594B 0%, #537463 55%, #263F34 100%)",
-          }}
+          className="gb-supplier-landing-cta p-5 lg:p-10 text-center text-white"
         >
           <h2 className="text-[22px] lg:text-[30px] font-extrabold tracking-tight">
             {tr("מוכנים לקבל לידים?")}

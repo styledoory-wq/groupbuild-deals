@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Search, Users, Ticket, Wallet, TrendingUp, MoreVertical, Calendar, Tag, User as UserIcon, Plus, CheckCircle2, Clock, XCircle, Truck, Send } from "lucide-react";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { ScreenHeader, SkeletonList } from "@/components/ds";
+import { SupplierPage, SupplierSegmented, SupplierSkeleton } from "@/components/supplier/SupplierUI";
+import { ErrorState } from "@/components/ds";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentSupplier } from "@/lib/supplierAuth";
 import { toast } from "sonner";
+import { matchesRedemptionPeriod } from "@/lib/supplierRedemptionFilters";
 
 type Row = {
   id: string; code: string; status: string; reference_number: string;
@@ -95,16 +95,19 @@ export default function SupplierRedemptions() {
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<string>("all");
+  const [period, setPeriod] = useState("all");
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [supplierId, setSupplierId] = useState<string | null>(null);
 
   const loadRows = async (sid: string) => {
+    setLoadError(false);
     const { data, error } = await supabase
       .from("vouchers")
       .select("id, code, status, reference_number, user_id, deal_id, redeemed_at, created_at")
       .eq("supplier_id", sid)
       .order("created_at", { ascending: false });
-    if (error) { console.error(error); toast.error("שגיאה בטעינת הכנסות"); return; }
+    if (error) { console.error(error); setLoadError(true); return; }
     const rawRows = (data ?? []) as RawVoucherRow[];
     const dealIds = Array.from(new Set(rawRows.map((r) => r.deal_id).filter(Boolean)));
     const userIds = Array.from(new Set(rawRows.map((r) => r.user_id).filter(Boolean)));
@@ -171,16 +174,12 @@ export default function SupplierRedemptions() {
       const weeksAgo = Math.floor((refDate - t) / weekMs);
       if (weeksAgo >= 0 && weeksAgo < 12) buckets[11 - weeksAgo] += priceOf(r);
     });
-    if (buckets.every(b => b === 0)) {
-      // demo curve when no data so the chart still feels alive
-      for (let i = 0; i < 12; i++) buckets[i] = Math.round(8 + i * 1.5 + Math.sin(i) * 2);
-    }
-
     return { totalIncome, monthIncome, customers, count: rows.length, spark: buckets };
   }, [rows]);
 
   const filtered = rows.filter(r => {
     if (tab !== "all" && r.status !== tab) return false;
+    if (!matchesRedemptionPeriod(r.redeemed_at ?? r.created_at, period)) return false;
     if (!q) return true;
     return (r.profiles?.full_name ?? "").includes(q)
       || r.code.toLowerCase().includes(q.toLowerCase())
@@ -199,10 +198,8 @@ export default function SupplierRedemptions() {
   const fmtDate = (s?: string | null) => s ? new Date(s).toLocaleDateString("he-IL") : "—";
 
   return (
-    <MobileShell>
-      <ScreenHeader title="הכנסות ותשלומים" subtitle="כל המימושים וההכנסות שלך" />
-
-      <div className="px-5 pb-28 space-y-4">
+    <SupplierPage title="מימושים ותשלומים" subtitle="מעקב אחר שוברים ועסקאות" back="/supplier/revenue">
+      <div className="space-y-4">
         {/* Stripe-style income card */}
         <div className="rounded-[22px] gb-premium-surface p-5 shadow-[0_4px_18px_-8px_rgba(10,31,61,0.10)] border border-[#F1F2F4]">
           <div className="flex items-start justify-between gap-3">
@@ -213,21 +210,10 @@ export default function SupplierRedemptions() {
               </div>
               <div className="mt-1 text-fs-xs text-[#047857] font-semibold tabular-nums">₪{fmt(stats.monthIncome)} החודש</div>
             </div>
-            <Select defaultValue="month">
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-[#E5E7EB] bg-card text-fs-xs font-medium text-[#374151] px-3 shadow-none focus:ring-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end">
-                <SelectItem value="week">השבוע</SelectItem>
-                <SelectItem value="month">החודש</SelectItem>
-                <SelectItem value="quarter">רבעון</SelectItem>
-                <SelectItem value="year">שנה</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           <div className="mt-3 -mx-1">
-            <Sparkline points={stats.spark} className="w-full h-20" />
+            {stats.spark.some(value => value > 0) ? <Sparkline points={stats.spark} className="w-full h-20" /> : <p className="text-xs text-muted-foreground py-3">אין הכנסות מתועדות ב־12 השבועות האחרונים.</p>}
           </div>
         </div>
 
@@ -238,21 +224,18 @@ export default function SupplierRedemptions() {
           <KpiCard icon={Wallet} value={`₪${fmt(stats.totalIncome)}`} label="הכנסות" tint="#ECFDF5" iconColor="#0E6B5A" />
         </div>
 
-        {/* Tabs */}
-        <div className="relative rounded-full bg-[#F3F4F6] p-1 overflow-x-auto scrollbar-hide">
-          <div className="flex gap-1 min-w-max">
-            {TABS.map(t => (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`px-4 py-1.5 rounded-full text-fs-sm font-semibold whitespace-nowrap transition-all ${
-                  tab === t.id ? "bg-[#0E6B5A] text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+        <div className="space-y-2">
+          <SupplierSegmented label="סטטוס מימוש" options={TABS.map(t => ({value: t.id, label: t.label}))} value={tab} onChange={setTab} />
+          <Select value={period} onValueChange={setPeriod}>
+            <SelectTrigger aria-label="סינון לפי תקופה"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">כל התקופות</SelectItem>
+              <SelectItem value="7">7 ימים אחרונים</SelectItem>
+              <SelectItem value="month">החודש</SelectItem>
+              <SelectItem value="90">90 ימים אחרונים</SelectItem>
+              <SelectItem value="365">שנה אחרונה</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Search */}
@@ -263,9 +246,11 @@ export default function SupplierRedemptions() {
 
         {/* Transactions */}
         {loading ? (
-          <SkeletonList count={3} itemClassName="h-24" />
+          <SupplierSkeleton rows={3} />
+        ) : loadError ? (
+          <ErrorState title="טעינת המימושים נכשלה" description="בדקו את החיבור ונסו שוב." onRetry={() => { if (supplierId) void loadRows(supplierId); }} />
         ) : filtered.length === 0 ? (
-          <EmptyIncome onCreate={() => navigate("/supplier/offers/new")} />
+          rows.length > 0 ? <div className="sp-card sp-card--pad text-center text-sm text-muted-foreground">אין תוצאות לפי הסינון שבחרת.</div> : <EmptyIncome onCreate={() => navigate("/supplier/offers/new")} />
         ) : (
           <div className="space-y-2.5">
             {filtered.map((r) => {
@@ -342,8 +327,7 @@ export default function SupplierRedemptions() {
           </div>
         )}
       </div>
-      <BottomNav role="supplier" />
-    </MobileShell>
+    </SupplierPage>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { ChevronRight, Menu } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -63,6 +64,7 @@ export function SupplierMenu() {
             </div>
           ))}
         </nav>
+        <div className="sp-menu__language"><LanguageSelect compact /></div>
       </SheetContent>
     </Sheet>
   );
@@ -93,8 +95,8 @@ export function SupplierHeader({ title, subtitle, back, onBack, action, menu = t
           <SupplierMenu />
         ) : null}
         <div className="sp-header__title">
-          {title && <h1>{title}</h1>}
-          {subtitle && <p>{subtitle}</p>}
+          {title && <h1>{tr(title)}</h1>}
+          {subtitle && <p>{tr(subtitle)}</p>}
         </div>
         <div className="sp-header__action">
           {action}

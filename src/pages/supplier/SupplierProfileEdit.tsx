@@ -4,8 +4,7 @@ import { z } from "zod";
 import {
   Save, Plus, Trash2,
 } from "lucide-react";
-import { MobileShell } from "@/components/layout/MobileShell";
-import { BackHeader, LoadingState } from "@/components/ds";
+import { SupplierPage, SupplierSkeleton } from "@/components/supplier/SupplierUI";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -336,22 +335,21 @@ export default function SupplierProfileEdit() {
 
   if (loadError) {
     return (
-      <MobileShell className="bg-[#E4EBE7]">
-        <BackHeader title="פרופיל העסק" />
+      <SupplierPage title="פרופיל העסק" back="/supplier/account" narrow>
         <div dir="rtl" className="flex flex-col items-center gap-4 p-8 text-center">
           <h2 className="text-lg font-bold">לא הצלחנו לטעון את פרטי העסק</h2>
           <p className="text-sm text-muted-foreground">לא בוצע שינוי בפרופיל. בדקו את החיבור ונסו שוב.</p>
           <Button onClick={() => setLoadAttempt((n) => n + 1)}>ניסיון נוסף</Button>
         </div>
-      </MobileShell>
+      </SupplierPage>
     );
   }
 
   if (loading) {
     return (
-      <MobileShell className="bg-[#E4EBE7]">
-        <LoadingState />
-      </MobileShell>
+      <SupplierPage title="פרופיל העסק" back="/supplier/account" narrow>
+        <SupplierSkeleton />
+      </SupplierPage>
     );
   }
 
@@ -362,13 +360,12 @@ export default function SupplierProfileEdit() {
     { complete: gallery.length >= 3, label: "לפחות 3 תמונות של עבודות אמיתיות", section: "branding" as const },
   ];
   return (
-    <MobileShell className="bg-[#E4EBE7]">
-      <BackHeader title="פרופיל העסק" subtitle="הפרטים שדיירים רואים עליכם" />
+    <SupplierPage title="פרופיל העסק" subtitle="הפרטים שדיירים רואים עליכם" back="/supplier/account" narrow>
 
-      <form onSubmit={handleSave} className="pb-36" dir="rtl" style={{ background: SUPPLIER.pageBg }}>
+      <form onSubmit={handleSave} className="sp-profile-form pb-32">
         {/* Section switcher — keeps the form comfortable */}
-        <div className="px-4 sticky top-0 z-30 bg-[#E4EBE7]/95 backdrop-blur pt-1 pb-3">
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="sp-form-tabs">
+          <div className="sp-seg">
             {([
               { k: "details" as const, label: "פרטים" },
               { k: "categories" as const, label: "תחומים", badge: selectableCategories.length || undefined },
@@ -382,12 +379,7 @@ export default function SupplierProfileEdit() {
                   key={t.k}
                   type="button"
                   onClick={() => setActiveSection(t.k)}
-                  className={
-                    "shrink-0 h-9 px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors " +
-                    (on
-                      ? "bg-[#0E6B5A] text-white shadow-[0_4px_12px_-6px_rgba(14,107,90,0.55)]"
-                      : "bg-white text-[#475569] border border-[#D5DED9]")
-                  }
+                  aria-pressed={on}
                 >
                   {t.label}
                   {t.badge != null && (
@@ -401,9 +393,9 @@ export default function SupplierProfileEdit() {
           </div>
         </div>
 
-        <div className="px-5 space-y-4">
+        <div className="space-y-4">
           {/* Live preview — how residents see you */}
-          <div className="rounded-[28px] border border-[#0E6B5A]/15 bg-gradient-to-l from-[#E8F5F1] to-white p-4 flex items-center gap-3.5 shadow-sm">
+          <div className="sp-card sp-card--pad flex items-center gap-3.5">
             <SupplierLogo name={businessName || "ספק"} logoUrl={logoUrl} size="md" />
             <div className="flex-1 min-w-0 text-right">
               <div className="text-[11px] font-bold text-[#0E6B5A] mb-0.5">כך זה נראה לדיירים</div>
@@ -618,8 +610,8 @@ export default function SupplierProfileEdit() {
         </div>
 
         {/* Sticky save — single primary action */}
-        <div className="fixed bottom-0 inset-x-0 z-40 pointer-events-none">
-          <div className="mx-auto max-w-[var(--app-max-w)] px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-2 pointer-events-auto">
+        <div className="sp-actionbar sp-actionbar--dock">
+          <div className="max-w-[640px] mx-auto">
             <div className="space-y-2">
               <Button
                 type="submit"
@@ -639,7 +631,7 @@ export default function SupplierProfileEdit() {
           </div>
         </div>
       </form>
-    </MobileShell>
+    </SupplierPage>
   );
 }
 

@@ -24,21 +24,15 @@ export function SupplierHowItWorksSection() {
   return (
     <section className="px-6 mt-9 lg:mt-16">
       <Reveal>
-        <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
-          {tr("3 צעדים")}
-        </div>
         <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
           {tr("איך זה עובד לספקים?")}
         </h2>
-        <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-          {tr("פשוט, מהיר, בלי סיבוכים.")}
-        </p>
       </Reveal>
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         {STEPS.map((s, i) => (
           <Reveal key={s.n} delayMs={80 * (i + 1)}>
-            <article className="grid grid-cols-[44px_1fr] gap-3 p-3.5 rounded-[20px] gb-premium-surface">
+            <article className="grid grid-cols-[44px_1fr] gap-3 p-3.5 rounded-[20px] gb-supplier-landing-card">
               <div className="h-11 w-11 rounded-2xl bg-[#EAE5DC] text-[#31594B] font-extrabold text-[16px] flex items-center justify-center">
                 {s.n}
               </div>

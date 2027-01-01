@@ -1,0 +1,8 @@
+/* Supplier acquisition only: preserve approved photo hero and resident landing. */
+.gb-supplier-landing { background:#f7f8f6; color:#19241f; }
+.gb-supplier-landing .gb-supplier-landing-card { background:#fff; border:1px solid #e2e7e2; border-radius:18px; padding:18px; box-shadow:0 5px 22px -18px #203d2d40; }
+.gb-supplier-landing-proof { display:grid; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid #e3e8e3; color:#284b3a; }
+.gb-supplier-landing-cta { border-radius:22px; background:#244b3c; }
+.gb-supplier-landing a:focus-visible { outline:2px solid #31594B; outline-offset:3px; }
+@media(min-width:1024px){.gb-supplier-landing-proof{grid-template-columns:repeat(3,minmax(0,1fr));}.gb-supplier-landing .gb-supplier-landing-card{padding:24px;}}
+@media(prefers-reduced-motion:reduce){.gb-supplier-landing *, .gb-supplier-landing *::before,.gb-supplier-landing *::after{scroll-behavior:auto!important;}}

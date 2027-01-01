@@ -7,6 +7,8 @@ import {
   type NativePushStatus,
 } from "@/lib/nativePush";
 import { MobileShell } from "@/components/layout/MobileShell";
+import { SupplierPage, SupplierScope, SupplierSkeleton } from "@/components/supplier/SupplierUI";
+import { useApp } from "@/store/AppStore";
 import { BackHeader, LoadingState } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -84,6 +86,8 @@ const EVENTS: Array<{
 ];
 
 export default function NotificationSettings() {
+  const { user } = useApp();
+  const isSupplier = user?.role === "supplier";
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -198,6 +202,7 @@ export default function NotificationSettings() {
   const toggle = (key: keyof Settings) =>
     setSettings((s) => ({ ...s, [key]: !s[key] }));
 
+  if (loading && isSupplier) return <SupplierScope><SupplierPage title="הגדרות התראות" back="/supplier/account" narrow><SupplierSkeleton /></SupplierPage></SupplierScope>;
   if (loading) {
     return (
       <MobileShell>
@@ -209,11 +214,8 @@ export default function NotificationSettings() {
   const emailOn = settings.email_notifications_enabled;
   const pushOn = settings.push_notifications_enabled;
 
-  return (
-    <MobileShell>
-      <BackHeader title="הגדרות התראות" subtitle="ניהול מייל והתראות פוש" />
-
-      <div className="px-5 -mt-4 relative z-10 space-y-4 pb-24">
+  const content = (
+      <div className={isSupplier ? "sp-notification-settings space-y-4" : "px-5 -mt-4 relative z-10 space-y-4 pb-24"}>
         <div className="rounded-[16px] p-3 bg-white border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
           <p className="text-fs-xs text-[#1F2937] leading-relaxed">
             <Mail className="inline h-3.5 w-3.5 ml-1 text-[#0E6B5A]" />
@@ -379,8 +381,9 @@ export default function NotificationSettings() {
           {saving ? "שומר…" : "שמירת הגדרות"}
         </Button>
       </div>
-    </MobileShell>
   );
+  if (isSupplier) return <SupplierScope><SupplierPage title="הגדרות התראות" subtitle="ניהול מייל והתראות פוש" back="/supplier/account" narrow>{content}</SupplierPage></SupplierScope>;
+  return <MobileShell><BackHeader title="הגדרות התראות" subtitle="ניהול מייל והתראות פוש" />{content}</MobileShell>;
 }
 
 function Row({

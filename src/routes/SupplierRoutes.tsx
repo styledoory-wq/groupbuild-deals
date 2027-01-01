@@ -22,9 +22,9 @@ const SupplierAccount = lazy(() => import("@/pages/supplier/SupplierAccount"));
 const SupplierDeposits = lazy(() => import("@/pages/supplier/SupplierDeposits"));
 const DeleteAccount = lazy(() => import("@/pages/resident/DeleteAccount"));
 
-const s = (el: React.ReactNode) => <SupplierScope><RequireRole role="supplier">{el}</RequireRole></SupplierScope>;
+const s = (el: React.ReactNode) => <RequireRole role="supplier"><SupplierScope>{el}</SupplierScope></RequireRole>;
 const tab = (el: React.ReactNode) => s(<Suspense fallback={<SupplierPage title=""><SupplierSkeleton label="טוען..." /></SupplierPage>}>{el}</Suspense>);
-const a = (el: React.ReactNode) => <SupplierScope><RequireAuth>{el}</RequireAuth></SupplierScope>;
+const a = (el: React.ReactNode) => <RequireAuth><SupplierScope>{el}</SupplierScope></RequireAuth>;
 
 /** Routes bundled in the suppliers build (and the full web build). */
 export const supplierRoutes = (

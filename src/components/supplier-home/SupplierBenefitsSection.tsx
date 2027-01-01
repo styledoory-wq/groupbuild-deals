@@ -25,7 +25,7 @@ const BENEFITS = [
     icon: TrendingUp,
     title: "יותר עבודה",
     text: "חשיפה מתמשכת להצעות שלכם בלי קמפיינים יקרים.",
-    tint: "bg-[#F3E6CA] text-[#846332]",
+    tint: "bg-[#EAE5DC] text-[#31594B]",
   },
 ];
 
@@ -34,15 +34,9 @@ export function SupplierBenefitsSection() {
   return (
     <section className="px-6 mt-9 lg:mt-16">
       <Reveal>
-        <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#EAE5DC] text-[#31594B] text-[11px] font-extrabold mb-2.5">
-          {tr("יתרונות")}
-        </div>
         <h2 className="text-[22px] font-extrabold text-[#0B1220] tracking-tight leading-snug">
           {tr("למה ספקים מצטרפים")}
         </h2>
-        <p className="mt-2 text-[14px] text-[#5B6573] leading-relaxed">
-          {tr("ארבעה דברים שמרגישים מיד.")}
-        </p>
       </Reveal>
 
       <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
@@ -50,7 +44,7 @@ export function SupplierBenefitsSection() {
           const Icon = b.icon;
           return (
             <Reveal key={b.title} delayMs={80 * (i + 1)}>
-              <article className="h-full min-h-[148px] p-4 rounded-[20px] gb-premium-surface">
+              <article className="h-full min-h-[148px] p-4 rounded-[20px] gb-supplier-landing-card">
                 <div className={`h-9 w-9 rounded-[14px] flex items-center justify-center mb-3 ${b.tint}`}>
                   <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </div>

@@ -4886,5 +4886,33 @@
   "השלמת פרטים חסרים": {
     "en": "Complete missing details",
     "ar": "أكملوا التفاصيل الناقصة"
+  },
+  "מימושים ותשלומים": {
+    "en": "Redemptions and payments",
+    "ar": "الاستردادات والمدفوعات"
+  },
+  "מעקב אחר שוברים ועסקאות": {
+    "en": "Track vouchers and deals",
+    "ar": "متابعة القسائم والصفقات"
+  },
+  "עדכון טקסט ותמונות, ללא שינוי המחיר": {
+    "en": "Update text and photos without changing prices",
+    "ar": "تحديث النص والصور دون تغيير السعر"
+  },
+  "תצוגה מקדימה של 5 תבניות": {
+    "en": "Preview five templates",
+    "ar": "معاينة خمسة قوالب"
+  },
+  "כל מה שצריך כדי להמשיך לעבוד": {
+    "en": "Everything you need to keep working",
+    "ar": "كل ما تحتاجه لمتابعة العمل"
+  },
+  "כל התקופות": {
+    "en": "All periods",
+    "ar": "جميع الفترات"
+  },
+  "סינון לפי תקופה": {
+    "en": "Filter by period",
+    "ar": "تصفية حسب الفترة"
   }
 }

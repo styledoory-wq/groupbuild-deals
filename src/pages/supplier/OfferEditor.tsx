@@ -802,7 +802,7 @@ export default function OfferEditor() {
   return (
     <MobileShell>
       {/* Compact header — title + tiny progress bar. */}
-      <header className="sticky top-0 z-20 bg-[#F8F6F1]/95 backdrop-blur-md">
+      <header className="sp-offer-editor-header sticky top-0 z-20 bg-[#F8F6F1]/95 backdrop-blur-md">
         <div className="flex items-center gap-3 px-5 pt-3 pb-2">
           <button type="button" onClick={() => navigate(-1)}
             className="h-8 w-8 -mr-1 flex items-center justify-center rounded-full text-foreground hover:bg-black/5 transition-colors"
@@ -824,7 +824,7 @@ export default function OfferEditor() {
         </div>
       </header>
 
-      <div className="px-5 pt-6 relative z-10"
+      <div className="sp-offer-editor-body px-5 pt-6 relative z-10"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 108px)" }}>
 
         {/* Step lead — large title + subtitle */}
@@ -1147,7 +1147,7 @@ export default function OfferEditor() {
       </div>
 
       {/* Smart sticky footer — Back · missing indicator · Continue/Publish */}
-      <div className="fixed inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] px-4 pt-2 pb-3 bottom-[calc(env(safe-area-inset-bottom)+var(--dock-height))] [.keyboard-open_&]:bottom-[var(--kb-h,0px)] lg:!bottom-0">
+      <div className="sp-offer-editor-actions fixed inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] px-4 pt-2 pb-3 bottom-[calc(env(safe-area-inset-bottom)+var(--dock-height))] [.keyboard-open_&]:bottom-[var(--kb-h,0px)] lg:!bottom-0">
         <div className="max-w-md mx-auto">
           {/* Missing-fields indicator */}
           <div className="h-4 mb-1.5 flex items-center justify-center">
@@ -1223,7 +1223,7 @@ function Section({
     <section>
       <div className="flex items-end justify-between mb-2.5">
         <div>
-          <h3 className="text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground">{title}</h3>
+          <h3 className="sp-offer-editor-section-title text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground">{title}</h3>
           {hint && <p className="text-[11.5px] text-[#9CA3AF] mt-0.5">{hint}</p>}
         </div>
         {action}

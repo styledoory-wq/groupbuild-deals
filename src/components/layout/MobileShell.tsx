@@ -1,6 +1,6 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ReactNode, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { IS_SUPPLIERS_BUILD } from "@/config/appMode";
@@ -26,10 +26,11 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
   const { t: tr, dir: localeDir } = useLocale();
   const { user } = useApp();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [headerQuery, setHeaderQuery] = useState("");
   const searchPath = IS_SUPPLIERS_BUILD ? "/search" : "/resident/search";
   // Supplier screens drop the resident catalog search and point alerts at their own settings.
-  const supplierWorkspace = user?.role === "supplier" && window.location.pathname.startsWith("/supplier");
+  const supplierWorkspace = user?.role === "supplier" && (pathname === "/supplier" || pathname.startsWith("/supplier/") || pathname === "/settings/notifications" || pathname === "/support");
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +49,7 @@ export function MobileShell({ children, className }: { children: ReactNode; clas
       {user ? (
         <header
           dir={localeDir}
-          className="hidden lg:flex fixed top-0 left-0 h-14 bg-card border-b border-[#DED7CC] z-[70] items-center px-6 gap-6"
+          className={cn("hidden lg:flex fixed top-0 left-0 h-14 bg-card border-b border-[#DED7CC] z-[70] items-center px-6 gap-6", supplierWorkspace && "sp-desktop-top")}
           style={{ insetInlineStart: 248 }}
         >
           {supplierWorkspace ? <div className="flex-1" /> : <form className="flex-1 max-w-xl" role="search" onSubmit={submitSearch}>
