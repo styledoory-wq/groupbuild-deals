@@ -10,6 +10,7 @@
 // Web push only works in real browsers on HTTPS. iOS Safari supports it
 // from 16.4+ but only after the user installs the PWA to their home screen.
 import { supabase } from "@/integrations/supabase/client";
+import { classifyWebPush, type WebPushAvailability } from "./webPushAvailability";
 
 // Public VAPID key — safe to ship in client code.
 export const VAPID_PUBLIC_KEY =
@@ -24,13 +25,23 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return out;
 }
 
+export function getWebPushAvailability(): WebPushAvailability {
+  if (typeof window === "undefined") return "unsupported";
+  return classifyWebPush({
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    maxTouchPoints: navigator.maxTouchPoints,
+    standalone: window.matchMedia?.("(display-mode: standalone)")?.matches === true ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    secure: window.isSecureContext,
+    serviceWorker: "serviceWorker" in navigator,
+    pushManager: "PushManager" in window,
+    notification: "Notification" in window,
+  });
+}
+
 export function isWebPushSupported(): boolean {
-  if (typeof window === "undefined") return false;
-  return (
-    "serviceWorker" in navigator &&
-    "PushManager" in window &&
-    "Notification" in window
-  );
+  return getWebPushAvailability() === "available";
 }
 
 export function currentPermission(): NotificationPermission | "unsupported" {
@@ -42,9 +53,17 @@ async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
   if (!("serviceWorker" in navigator)) return null;
   try {
     const existing = await navigator.serviceWorker.getRegistration("/");
-    if (existing) return existing;
-    // In preview hosts SW is intentionally not registered — bail.
-    return await navigator.serviceWorker.ready;
+    if (existing?.active) return existing;
+    // A missing worker must not block settings indefinitely (preview/staging).
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 5000); }),
+      ]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
   } catch {
     return null;
   }
@@ -52,15 +71,17 @@ async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
 
 export async function enableWebPush(userId: string): Promise<
   | { ok: true }
-  | { ok: false; reason: "unsupported" | "denied" | "no_sw" | "subscribe_failed" | "save_failed"; detail?: string }
+  | { ok: false; reason: "unsupported" | "denied" | "dismissed" | "no_sw" | "subscribe_failed" | "save_failed"; detail?: string }
 > {
   if (!isWebPushSupported()) return { ok: false, reason: "unsupported" };
 
   let permission = Notification.permission;
   if (permission === "default") {
-    permission = await Notification.requestPermission();
+    // Request permission directly from the click, before waiting on a worker.
+    try { permission = await Notification.requestPermission(); }
+    catch { return { ok: false, reason: "subscribe_failed" }; }
   }
-  if (permission !== "granted") return { ok: false, reason: "denied" };
+  if (permission !== "granted") return { ok: false, reason: permission === "denied" ? "denied" : "dismissed" };
 
   const reg = await getRegistration();
   if (!reg) return { ok: false, reason: "no_sw" };
