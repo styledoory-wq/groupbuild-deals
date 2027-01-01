@@ -17,6 +17,8 @@ interface Props {
   placeholder?: string;
   /** When true, hides "All country" and cities — regions only (used for audience targeting). */
   regionsOnly?: boolean;
+  /** Keep the picker inside the form rather than opening an overlay. */
+  inline?: boolean;
 }
 
 /**
@@ -29,10 +31,12 @@ export function AreasCombobox({
   onChange,
   placeholder = "חפש או בחר אזור / עיר / יישוב...",
   regionsOnly = false,
+  inline = false,
 }: Props) {
   const { regions, cities, regionById, cityById, loading } = useRegions();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"regions" | "cities">("regions");
 
   const norm = (s: string) => s.replace(/["'׳״]/g, "").replace(/\s+/g, " ").trim();
   const q = norm(query).toLowerCase();
@@ -93,155 +97,120 @@ export function AreasCombobox({
   const noResults =
     q.length > 0 && filteredRegions.length === 0 && filteredCities.length === 0 && !showAllCountry;
 
-  return (
-    <div className="space-y-2">
-      <Popover open={open} onOpenChange={(v) => { setOpen(v); if (!v) setQuery(""); }}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full h-11 rounded-[16px] justify-between font-medium text-right"
-            disabled={loading}
-          >
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <MapPin className="h-4 w-4 text-[#0E6B5A]" />
-              {selectedChips.length > 0
-                ? `${selectedChips.length} ${regionsOnly ? "אזורי יעד נבחרו" : "אזורי שירות נבחרו"}`
-                : placeholder}
-            </span>
-            <ChevronsUpDown className="h-4 w-4 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          className="w-[var(--radix-popover-trigger-width)] p-0 z-50 bg-popover overflow-hidden"
-          align="start"
+  const showRegions = !inline || regionsOnly || !!q || tab === "regions";
+  const showCities = !regionsOnly && (!inline || !!q || tab === "cities");
+  const optionClass = "w-full min-h-11 flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg text-start tracking-normal hover:bg-[#F4F6F5] aria-pressed:bg-[#EEF4EF]";
+  const check = (active: boolean) => <span aria-hidden="true" className={cn(
+    "w-5 h-5 shrink-0 rounded-md border grid place-items-center",
+    active ? "bg-[#0E6B5A] border-[#0E6B5A] text-white" : "border-[#C9D5CE]"
+  )}>{active && <Check className="w-3.5 h-3.5" />}</span>;
+
+  const pickerContent = (
+    <div dir="rtl" className={cn("flex min-h-0 flex-col rounded-xl text-start tracking-normal", inline && "border border-[#E2E7E3] bg-white")}
+      style={{ wordSpacing: "normal", letterSpacing: "normal", ...(inline ? {} : { maxHeight: "min(60dvh, var(--radix-popover-content-available-height))" }) }}>
+      <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[#E2E7E3]">
+        <Search className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+        <input
+          autoFocus={!inline}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="חיפוש עיר או אזור"
+          aria-label="חיפוש אזור או יישוב"
+          className="flex-1 min-w-0 h-10 bg-transparent outline-none text-base text-start tracking-normal placeholder:text-[#9CA3AF]"
+          style={{wordSpacing:"normal"}}
           dir="rtl"
-          avoidCollisions
-          collisionPadding={{ top: 12, bottom: 120, left: 8, right: 8 }}
-          style={{ maxHeight: "min(60vh, var(--radix-popover-content-available-height))" }}
-        >
-          <div className="flex flex-col" style={{ maxHeight: "min(60vh, var(--radix-popover-content-available-height))" }}>
-            <div className="flex items-center gap-2 px-3 py-2 border-b border-[#ECEEF2] bg-white sticky top-0">
-              <Search className="h-4 w-4 text-muted-foreground shrink-0" />
-              <input
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="חפש אזור, עיר או יישוב..."
-                className="flex-1 h-9 bg-transparent outline-none text-[14px] font-medium placeholder:text-[#9CA3AF]"
-                dir="rtl"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="text-muted-foreground hover:text-destructive p-1"
-                  aria-label="נקה חיפוש"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            <div className="overflow-y-auto overscroll-contain flex-1 py-1">
-              {showAllCountry && (
-                <div className="px-1">
-                  <div className="px-2 pt-2 pb-1 text-[11px] font-bold text-[#6B7280]">כיסוי כללי</div>
-                  <button
-                    type="button"
-                    onClick={toggleAll}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-[14px] font-medium rounded-[10px] hover:bg-[#F4F6FA] text-right"
-                  >
-                    <Check className={cn("h-4 w-4", value.servesAllCountry ? "opacity-100 text-[#0E6B5A]" : "opacity-0")} />
-                    <Globe className="h-4 w-4 text-[#0E6B5A]" />
-                    כל הארץ
-                  </button>
-                </div>
-              )}
-
-              {filteredRegions.length > 0 && (
-                <div className="px-1 mt-1">
-                  <div className="px-2 pt-2 pb-1 text-[11px] font-bold text-[#6B7280]">אזורים</div>
-                  {filteredRegions.map((r) => {
-                    const active = value.regionIds.includes(r.id);
-                    return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        onClick={() => toggleRegion(r.id)}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-[14px] font-medium rounded-[10px] hover:bg-[#F4F6FA] text-right"
-                      >
-                        <Check className={cn("h-4 w-4", active ? "opacity-100 text-[#0E6B5A]" : "opacity-0")} />
-                        {r.name_he}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {filteredCities.length > 0 && (
-                <div className="px-1 mt-1">
-                  <div className="px-2 pt-2 pb-1 text-[11px] font-bold text-[#6B7280]">
-                    ערים ויישובים {!q && `(מציג ${filteredCities.length} — חפש לצמצום)`}
-                  </div>
-                  {filteredCities.map((c) => {
-                    const region = regionById(c.region_id);
-                    const active = value.cityIds.includes(c.id);
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => toggleCity(c.id)}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-[14px] font-medium rounded-[10px] hover:bg-[#F4F6FA] text-right"
-                      >
-                        <Check className={cn("h-4 w-4", active ? "opacity-100 text-[#0E6B5A]" : "opacity-0")} />
-                        <span>{c.name_he}</span>
-                        {region && (
-                          <span className="mr-auto text-[11px] text-muted-foreground">{region.name_he}</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {noResults && (
-                <div className="px-4 py-6 text-center text-[13px] text-muted-foreground">
-                  לא נמצאו תוצאות עבור "{query}".
-                  <br />
-                  נסה שם אחר או בחר אזור רחב יותר.
-                </div>
-              )}
-            </div>
-
-            {selectedChips.length > 0 && (
-              <div className="border-t border-[#ECEEF2] p-2 bg-[#FAFBFC]">
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="w-full h-9 rounded-[10px] bg-[#0E6B5A] text-white text-[13px] font-bold"
-                >
-                  סיום · {selectedChips.length} נבחרו
-                </button>
-              </div>
-            )}
+        />
+        {query && <button type="button" onClick={() => setQuery("")} className="p-2 text-muted-foreground" aria-label="נקה חיפוש"><X className="h-4 w-4" /></button>}
+      </div>
+      {inline && !regionsOnly && !q && (
+        <div className="grid grid-cols-2 gap-1 p-2 shrink-0" role="group" aria-label="סוג אזור שירות">
+          <button type="button" aria-pressed={tab === "regions"} onClick={() => setTab("regions")}
+            className={cn("min-h-10 rounded-lg text-sm font-bold text-center", tab === "regions" ? "bg-[#E7F0EA] text-[#0E6B5A]" : "text-muted-foreground")}>אזורים</button>
+          <button type="button" aria-pressed={tab === "cities"} onClick={() => setTab("cities")}
+            className={cn("min-h-10 rounded-lg text-sm font-bold text-center", tab === "cities" ? "bg-[#E7F0EA] text-[#0E6B5A]" : "text-muted-foreground")}>ערים ויישובים</button>
+        </div>
+      )}
+      <div className={cn("overflow-y-auto overscroll-contain min-h-0 flex-1 p-2", inline && "max-h-[18rem]")} aria-label="אזורי שירות לבחירה">
+        {loading && <p role="status" className="p-3 text-sm text-muted-foreground">טוען אזורי שירות…</p>}
+        {!loading && showAllCountry && (
+          <button type="button" onClick={toggleAll} aria-pressed={value.servesAllCountry}
+            className={optionClass + " mb-1 border border-[#E2E7E3]"}>
+            <Globe className="h-4 w-4 shrink-0 text-[#0E6B5A]" aria-hidden="true" />
+            <span className="flex-1 min-w-0 text-start whitespace-normal">כל הארץ</span>{check(value.servesAllCountry)}
+          </button>
+        )}
+        {!loading && showRegions && filteredRegions.length > 0 && (
+          <div>
+            {(!inline || !!q) && <div className="px-2 pt-2 pb-1 text-xs font-bold text-muted-foreground">אזורים</div>}
+            {filteredRegions.map(r => {
+              const active = !value.servesAllCountry && value.regionIds.includes(r.id);
+              return <button key={r.id} type="button" aria-pressed={active} onClick={() => toggleRegion(r.id)} className={optionClass}>
+                <span className="flex-1 min-w-0 text-start whitespace-normal">{r.name_he}</span>{check(active)}
+              </button>;
+            })}
           </div>
-        </PopoverContent>
-      </Popover>
+        )}
+        {!loading && showCities && filteredCities.length > 0 && (
+          <div>
+            {(!inline || !!q) && <div className="px-2 pt-2 pb-1 text-xs font-bold text-muted-foreground">ערים ויישובים</div>}
+            {filteredCities.map(c => {
+              const region = regionById(c.region_id);
+              const active = !value.servesAllCountry && value.cityIds.includes(c.id);
+              return <button key={c.id} type="button" aria-pressed={active} onClick={() => toggleCity(c.id)} className={optionClass}>
+                <span className="flex-1 min-w-0 text-start whitespace-normal">
+                  <span className="block">{c.name_he}</span>
+                  {region && <span className="block text-xs font-normal text-muted-foreground">{region.name_he}</span>}
+                </span>{check(active)}
+              </button>;
+            })}
+            {!q && cities.length > filteredCities.length && <p className="px-2 py-2 text-xs text-muted-foreground">חפשו לפי שם היישוב כדי להציג תוצאות נוספות.</p>}
+          </div>
+        )}
+        {!loading && noResults && <p className="px-3 py-5 text-center text-sm text-muted-foreground">לא נמצאו תוצאות. נסו שם אחר או אזור רחב יותר.</p>}
+      </div>
+      {!inline && (
+        <div className="border-t border-[#E2E7E3] p-2 shrink-0">
+          <button type="button" onClick={() => setOpen(false)} className="w-full min-h-11 rounded-lg bg-[#0E6B5A] text-white text-sm font-bold text-center tracking-normal">
+            סיום{selectedChips.length > 0 ? ` · ${selectedChips.length} נבחרו` : ""}
+          </button>
+        </div>
+      )}
+    </div>
+  );
 
+  return (
+    <div className="space-y-3" dir="rtl" style={{wordSpacing:"normal",letterSpacing:"normal"}}>
+      {inline ? pickerContent : (
+        <Popover open={open} onOpenChange={(v) => { setOpen(v); if (!v) setQuery(""); }}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline" role="combobox" aria-expanded={open}
+              className="w-full min-h-11 rounded-xl justify-between font-medium text-start tracking-normal" disabled={loading}>
+              <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                <MapPin className="h-4 w-4 shrink-0 text-[#0E6B5A]" aria-hidden="true" />
+                <span className="min-w-0 whitespace-normal text-start">
+                  {value.servesAllCountry ? "כל הארץ" : selectedChips.length > 0 ? `${selectedChips.length} ${regionsOnly ? "אזורי יעד נבחרו" : "אזורי שירות נבחרו"}` : placeholder}
+                </span>
+              </span>
+              <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-24px)] p-0 z-50 bg-popover overflow-hidden"
+            align="start" dir="rtl" avoidCollisions collisionPadding={{top:12,bottom:24,left:8,right:8}}>
+            {pickerContent}
+          </PopoverContent>
+        </Popover>
+      )}
       {selectedChips.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selectedChips.map((chip) => (
             <span
               key={`${chip.type}-${chip.id}`}
               className={cn(
-                "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-fs-xs font-extrabold shadow-[0_1px_3px_rgba(10,31,61,0.06)]",
+                "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold",
                 chip.type === "all"
                   ? "bg-[#F4F6FA] text-[#1F2937]"
                   : chip.type === "region"
-                    ? "bg-[#EAF2FF] text-[#2F6BFF]"
+                    ? "bg-[#E7F0EA] text-[#0E6B5A]"
                     : "bg-white text-[#1F2937] border border-[#ECEEF2]",
               )}
             >
@@ -249,7 +218,7 @@ export function AreasCombobox({
               <button
                 type="button"
                 onClick={() => removeChip(chip)}
-                className="hover:text-destructive"
+                className="p-0.5 hover:text-destructive"
                 aria-label={`הסר ${chip.label}`}
               >
                 <X className="h-3 w-3" />
