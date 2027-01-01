@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Loader2, Check, Briefcase, Phone, Tag, MapPin, FileText,
   Image as ImageIcon, ArrowLeft, ArrowRight, Sparkles, AlertCircle,
-  ClipboardCheck, UserRound, Mail,
+  ClipboardCheck, UserRound, Mail, Layers3,
 } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -29,6 +29,9 @@ import {
   type SupplierOnboardingStep,
 } from "@/lib/supplierOnboardingDraft";
 import { cn } from "@/lib/utils";
+import { SupplierPlanPicker } from "@/components/supplier/SupplierPlanPicker";
+import { SUPPLIER_PLANS, normalizeSupplierPlan, PLAN_PREFERENCE_KEY, type SupplierPlanId } from "@/lib/supplierPlans";
+import { saveSupplierPlanPreference } from "@/lib/supplierPlanPreference";
 import { toast } from "sonner";
 import { consumePendingReturnUrl } from "@/lib/returnUrl";
 import { WorkspaceHero } from "@/components/premium/WorkspaceHero";
@@ -71,6 +74,12 @@ const STEP_META: Record<
     subtitle: "תיאור קצר שעוזר לדיירים להבין למה לבחור בכם",
     icon: FileText,
   },
+  plan: {
+    title: "בחירת מסלול",
+    short: "מסלול",
+    subtitle: "בחרו את המסלול שמעניין אתכם — בלי תשלום בשלב זה",
+    icon: Layers3,
+  },
   logo: {
     title: "לוגו העסק",
     short: "לוגו",
@@ -111,6 +120,9 @@ export default function SupplierOnboarding() {
     servesAllCountry: false, regionIds: [], cityIds: [],
   });
   const [shortDescription, setShortDescription] = useState("");
+  const [planPreference, setPlanPreference] = useState<SupplierPlanId>("free");
+  const [finishing, setFinishing] = useState(false);
+  const finishInFlight = useRef(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -231,6 +243,7 @@ export default function SupplierOnboarding() {
         setShortDescription(baseShort);
         setLogoUrl(baseLogo);
         setAreas(baseAreas);
+        setPlanPreference(useDraft && draft?.planPreference !== undefined ? draft.planPreference : normalizeSupplierPlan(session.session?.user.user_metadata?.[PLAN_PREFERENCE_KEY]));
         if (useDraft && draft?.openStep) setStep(draft.openStep);
         hydrated.current = true;
         if (useDraft) {
@@ -253,13 +266,13 @@ export default function SupplierOnboarding() {
 
   const persistDraft = (openStep: StepKey = step) => {
     if (!userId || !hydrated.current) return false;
-    return saveSupplierDraft(userId, { businessName, contactName, phone, email, selectedCategories, areas, shortDescription, logoUrl, openStep });
+    return saveSupplierDraft(userId, { businessName, contactName, phone, email, selectedCategories, areas, shortDescription, logoUrl, planPreference, openStep });
   };
 
   useEffect(() => {
     if (!userId || loading || initError || !hydrated.current) return;
     // Small JSON snapshot: persist immediately, including before navigation/reload.
-    saveSupplierDraft(userId, { businessName, contactName, phone, email, selectedCategories, areas, shortDescription, logoUrl, openStep: step });
+    saveSupplierDraft(userId, { businessName, contactName, phone, email, selectedCategories, areas, shortDescription, logoUrl, planPreference, openStep: step });
   }, [
     userId,
     loading,
@@ -272,6 +285,7 @@ export default function SupplierOnboarding() {
     areas,
     shortDescription,
     logoUrl,
+    planPreference,
     step,
   ]);
 
@@ -325,6 +339,7 @@ export default function SupplierOnboarding() {
         }
         break;
       case "logo":
+      case "plan":
       case "review":
         break;
     }
@@ -445,7 +460,7 @@ export default function SupplierOnboarding() {
   };
 
   const handleFinish = async () => {
-    if (saveInFlight.current || !hydrated.current) return;
+    if (saveInFlight.current || finishInFlight.current || !hydrated.current) return;
     // Re-validate all required steps before submit.
     for (const key of ["business", "contact", "category", "area", "description"] as const) {
       const errors = validateStep(key);
@@ -461,9 +476,15 @@ export default function SupplierOnboarding() {
       toast.error(`חסרים פרטים: ${completeness.missing.join(", ")}`);
       return;
     }
+    finishInFlight.current = true;
+    setFinishing(true);
     try {
       await save({ silent: true, completed: true });
       hydrated.current = false;
+      if (userId) {
+        try { await saveSupplierPlanPreference(userId, planPreference); }
+        catch { toast.warning("הפרופיל הושלם, אך העדפת המסלול לא נשמרה. ניתן לבחור שוב בחשבון."); }
+      }
       if (userId) {
         clearSupplierDraft(userId);
         // Completion also covers suppliers who confirmed on another device.
@@ -474,6 +495,9 @@ export default function SupplierOnboarding() {
       navigate(consumePendingReturnUrl() ?? "/supplier");
     } catch {
       /* toast handled in save() */
+    } finally {
+      finishInFlight.current = false;
+      setFinishing(false);
     }
   };
 
@@ -530,7 +554,7 @@ export default function SupplierOnboarding() {
                   ? completeness.complete
                   : key === "logo"
                     ? !!logoUrl
-                    : Object.keys(validateStep(key)).length === 0;
+                    : key === "plan" ? i < stepIndex : Object.keys(validateStep(key)).length === 0;
               const active = key === step;
               const label = key === "review" ? "סיכום" : STEP_META[key].short;
               return (
@@ -539,7 +563,8 @@ export default function SupplierOnboarding() {
                   type="button"
                   onClick={() => {
                     // Allow jumping back freely; forward only if previous steps ok
-                    if (i <= stepIndex || done) goToStep(key);
+                    if (saving || finishing) return;
+                    if (i <= stepIndex || (done && i < WIZARD_STEPS.indexOf("plan"))) goToStep(key);
                     else toast.message("השלימו את השלב הנוכחי לפני המעבר");
                   }}
                   className={cn(
@@ -798,7 +823,10 @@ export default function SupplierOnboarding() {
                 </>
               )}
 
+              {step === "plan" && <SupplierPlanPicker value={planPreference} onChange={setPlanPreference} disabled={saving || finishing} />}
               {step === "review" && (
+                <>
+                <ReviewRow icon={Layers3} title="העדפת מסלול" ok optional onEdit={() => goToStep("plan")} lines={[SUPPLIER_PLANS.find(p => p.id === planPreference)!.name, "ללא חיוב או הפעלת מנוי"]} />
                 <ReviewPanel
                   businessName={businessName}
                   contactName={contactName}
@@ -811,6 +839,7 @@ export default function SupplierOnboarding() {
                   missing={completeness.missing}
                   onEdit={(k) => goToStep(k)}
                 />
+                </>
               )}
             </div>
           </div>
@@ -831,7 +860,7 @@ export default function SupplierOnboarding() {
                 type="button"
                 variant="outline"
                 onClick={handleBack}
-                disabled={saving}
+                disabled={saving || finishing}
                 className="h-12 px-4 rounded-xl font-bold border-[#D7DEE3]"
               >
                 <ArrowRight className="h-4 w-4 ml-1" />
@@ -848,7 +877,7 @@ export default function SupplierOnboarding() {
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                   <>
-                    {step === "logo" ? "המשך לסיכום" : "שמור והמשך"}
+                    {step === "logo" ? "המשך למסלולים" : step === "plan" ? "המשך ללא חיוב" : "שמור והמשך"}
                     <ArrowLeft className="h-4 w-4" />
                   </>
                 )}
@@ -857,10 +886,10 @@ export default function SupplierOnboarding() {
               <Button
                 type="button"
                 onClick={handleFinish}
-                disabled={saving || !completeness.complete}
+                disabled={saving || finishing || !completeness.complete}
                 className="flex-1 h-12 rounded-xl text-[15px] font-extrabold bg-[#0E6B5A] hover:bg-[#0A5446] disabled:opacity-60 text-white flex items-center justify-center gap-2"
               >
-                {saving ? (
+                {saving || finishing ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : completeness.complete ? (
                   <>

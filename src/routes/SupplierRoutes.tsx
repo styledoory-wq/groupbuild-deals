@@ -18,6 +18,7 @@ const SupplierScan = lazy(() => import("@/pages/supplier/SupplierScan"));
 const SupplierRedemptions = lazy(() => import("@/pages/supplier/SupplierRedemptions"));
 const SupplierRevenue = lazy(() => import("@/pages/supplier/SupplierRevenue"));
 const SupplierAnalytics = lazy(() => import("@/pages/supplier/SupplierAnalytics"));
+const SupplierPlans = lazy(() => import("@/pages/supplier/SupplierPlans"));
 const SupplierAccount = lazy(() => import("@/pages/supplier/SupplierAccount"));
 const SupplierDeposits = lazy(() => import("@/pages/supplier/SupplierDeposits"));
 const DeleteAccount = lazy(() => import("@/pages/resident/DeleteAccount"));
@@ -45,6 +46,7 @@ export const supplierRoutes = (
     <Route path="/supplier/redemptions" element={s(<SupplierRedemptions />)} />
     <Route path="/supplier/revenue" element={tab(<SupplierRevenue />)} />
     <Route path="/supplier/analytics" element={s(<SupplierAnalytics />)} />
+    <Route path="/supplier/plans" element={tab(<SupplierPlans />)} />
     <Route path="/supplier/account" element={tab(<SupplierAccount />)} />
     <Route path="/supplier/deposits" element={s(<SupplierDeposits />)} />
     <Route path="/supplier/delete-account" element={s(<DeleteAccount />)} />
