@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, Save, Mail, Smartphone, Globe, Check, X, Apple } from "lucide-react";
+import { Bell, Save, Mail, Smartphone, Globe, Check, X, Apple, Share, PlusSquare } from "lucide-react";
 import {
   getNativePushStatus,
   enableNativePush,
@@ -19,7 +19,7 @@ import {
   enableWebPush,
   disableWebPush,
   hasActiveWebPush,
-  isWebPushSupported,
+  getWebPushAvailability,
   currentPermission,
 } from "@/lib/webPush";
 
@@ -96,7 +96,8 @@ export default function NotificationSettings() {
 
   const [browserPushOn, setBrowserPushOn] = useState(false);
   const [browserBusy, setBrowserBusy] = useState(false);
-  const [browserSupported, setBrowserSupported] = useState(true);
+  const [browserAvailability, setBrowserAvailability] = useState(getWebPushAvailability);
+  const [showBrowserHelp, setShowBrowserHelp] = useState(false);
   const [browserPermission, setBrowserPermission] =
     useState<NotificationPermission | "unsupported">("default");
 
@@ -121,18 +122,35 @@ export default function NotificationSettings() {
       if (row) {
         setSettings((prev) => ({ ...prev, ...(row as Partial<Settings>) }));
       }
-      setBrowserSupported(isWebPushSupported());
-      setBrowserPermission(currentPermission());
-      setBrowserPushOn(await hasActiveWebPush());
+      setLoading(false);
       const nat = await isNativePlatform();
       setNativeAvailable(nat);
       if (nat) setNativeStatus(await getNativePushStatus());
-      setLoading(false);
     })();
   }, [navigate]);
 
+  useEffect(() => {
+    if (browserBusy) return;
+    let cancelled = false;
+    const refresh = async () => {
+      setBrowserAvailability(getWebPushAvailability());
+      setBrowserPermission(currentPermission());
+      const active = await hasActiveWebPush();
+      if (!cancelled) setBrowserPushOn(active);
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    void refresh();
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [browserBusy]);
+
   const toggleBrowserPush = async () => {
-    if (!userId || browserBusy) return;
+    if (!userId || browserBusy || browserAvailability !== "available" || browserPermission === "denied") return;
     setBrowserBusy(true);
     try {
       if (browserPushOn) {
@@ -148,7 +166,8 @@ export default function NotificationSettings() {
         } else {
           const messages: Record<string, string> = {
             unsupported: "הדפדפן הזה לא תומך בהתראות פוש.",
-            denied: "ההרשאה נדחתה. אפשר/י התראות מתוך הגדרות הדפדפן.",
+            denied: "ההרשאה נדחתה. אפשר/י התראות מתוך הגדרות המכשיר.",
+            dismissed: "לא ניתנה הרשאה. אפשר לנסות שוב.",
             no_sw: "Service worker לא זמין כאן (לרוב בתצוגה מקדימה). נסה/י באתר הפעיל.",
             subscribe_failed: "ההרשמה להתראות נכשלה. נסה/י שוב.",
             save_failed: "שמירת המכשיר נכשלה.",
@@ -158,6 +177,9 @@ export default function NotificationSettings() {
           setBrowserPermission(currentPermission());
         }
       }
+    } catch {
+      toast.error("לא ניתן להפעיל התראות כרגע. נסו שוב.");
+      setBrowserPermission(currentPermission());
     } finally {
       setBrowserBusy(false);
     }
@@ -219,7 +241,7 @@ export default function NotificationSettings() {
         <div className="rounded-[16px] p-3 bg-white border border-[#ECEEF2] shadow-[0_2px_10px_-4px_rgba(10,31,61,0.08)]">
           <p className="text-fs-xs text-[#1F2937] leading-relaxed">
             <Mail className="inline h-3.5 w-3.5 ml-1 text-[#0E6B5A]" />
-            מיילים נשלחים דרך Resend. התראות פוש פעילות באפליקציה הנייטיב כשהאישורים מוגדרים.
+            מיילים נשלחים דרך Resend. כדי לקבל התראות פוש, יש לאשר אותן גם במכשיר.
           </p>
         </div>
 
@@ -235,14 +257,14 @@ export default function NotificationSettings() {
           />
           <Row
             label="התראות פוש"
-            desc="התראות בנייד (iOS/Android)."
+            desc="התראות במכשירים שבהם אישרת קבלת פוש."
             checked={pushOn}
             onChange={() => toggle("push_notifications_enabled")}
           />
         </div>
 
         {/* Browser web-push toggle */}
-        <div className="rounded-[20px] bg-white border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] p-4">
+        {!nativeAvailable && <div className="rounded-[20px] bg-white border border-[#ECEEF2] shadow-[0_8px_20px_-10px_rgba(10,31,61,0.18)] p-4">
           <div className="flex items-start gap-3">
             <div className="h-10 w-10 rounded-[12px] bg-[#0E6B5A]/10 flex items-center justify-center shrink-0">
               <Globe className="h-5 w-5 text-[#0E6B5A]" />
@@ -261,30 +283,53 @@ export default function NotificationSettings() {
                 ) : null}
               </div>
               <p className="text-fs-xs text-[#6B7280] leading-relaxed mt-1">
-                קבל/י התראות מ-GroupBuild גם כשהאפליקציה סגורה — ישירות מהדפדפן או ממסך הבית.
-                {!browserSupported && " הדפדפן הזה לא תומך בהתראות פוש."}
-                {browserPermission === "denied" &&
-                  " ההרשאה חסומה — שחרר/י אותה מהגדרות האתר בדפדפן ונסה/י שוב."}
+                {browserAvailability === "install_ios"
+                  ? "באייפון ובאייפד יש להוסיף את GroupBuild למסך הבית כדי לקבל התראות גם כשהאפליקציה סגורה."
+                  : browserAvailability === "insecure"
+                  ? "יש לפתוח את האתר בכתובת מאובטחת (HTTPS)."
+                  : browserAvailability === "unsupported"
+                  ? "התראות פוש אינן זמינות בסביבת הגלישה הנוכחית. נסו לפתוח בדפדפן מעודכן."
+                  : browserPermission === "denied"
+                  ? "ההרשאה חסומה במכשיר. ניתן לשנות אותה בהגדרות."
+                  : "קבלו עדכונים על לידים, הצעות ופניות גם כשהאפליקציה סגורה."}
               </p>
-              <Button
-                onClick={toggleBrowserPush}
-                disabled={!browserSupported || browserBusy || browserPermission === "denied"}
-                className={
-                  "mt-3 h-10 px-4 rounded-[12px] font-bold text-sm " +
-                  (browserPushOn
-                    ? "bg-white border border-[#ECEEF2] text-[#1F2937] hover:bg-muted/40"
-                    : "bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white")
-                }
-              >
-                {browserBusy
-                  ? "רגע…"
-                  : browserPushOn
-                  ? "כיבוי התראות בדפדפן"
-                  : "הפעלת התראות בדפדפן"}
-              </Button>
+              {browserAvailability === "available" && browserPermission !== "denied" ? (
+                <Button
+                  onClick={toggleBrowserPush}
+                  disabled={browserBusy || !userId}
+                  className={"mt-3 min-h-11 px-4 rounded-[12px] font-bold text-sm " +
+                    (browserPushOn ? "bg-white border border-[#ECEEF2] text-[#1F2937] hover:bg-muted/40" : "bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white")}
+                >
+                  {browserBusy ? "רגע…" : browserPushOn ? "כיבוי התראות בדפדפן" : "הפעלת התראות במכשיר"}
+                </Button>
+              ) : (
+                <>
+                  <Button type="button" onClick={() => setShowBrowserHelp(v => !v)} aria-expanded={showBrowserHelp}
+                    className="mt-3 min-h-11 px-4 rounded-[12px] font-bold text-sm bg-[#0E6B5A] hover:bg-[#0E6B5A]/90 text-white">
+                    {showBrowserHelp ? "סגירת ההנחיות" : browserAvailability === "install_ios" ? "איך מפעילים התראות באייפון?" : "איך מאפשרים התראות?"}
+                  </Button>
+                  {showBrowserHelp && (
+                    <div className="mt-3 space-y-3 rounded-xl bg-[#F7F8F7] border border-[#ECEEF2] p-3 text-sm text-[#1F2937]">
+                      {browserAvailability === "install_ios" ? (
+                        <ol className="space-y-3 list-decimal ps-5">
+                          <li>פתחו את <a href="https://groupbuild.co.il" className="font-bold underline">groupbuild.co.il</a> בספארי.</li>
+                          <li>לחצו על שיתוף <Share className="inline h-4 w-4" aria-hidden="true" /> ואז על ״הוספה למסך הבית״ <PlusSquare className="inline h-4 w-4" aria-hidden="true" />. אם מופיעה אפשרות לפתוח כיישום אינטרנט, השאירו אותה פעילה.</li>
+                          <li>פתחו את GroupBuild מהאייקון החדש, התחברו ובחרו בהגדרות ההתראות ״הפעלת התראות במכשיר״.</li>
+                          <li>אשרו את ההרשאה שמופיעה במכשיר. נדרש iOS/iPadOS 16.4 ומעלה.</li>
+                        </ol>
+                      ) : browserPermission === "denied" ? (
+                        <p>פתחו את הגדרות ההתראות של המכשיר עבור GroupBuild (או את הרשאות האתר בדפדפן) ואפשרו התראות. לאחר מכן חזרו למסך זה.</p>
+                      ) : (
+                        <p>פתחו את GroupBuild בדפדפן מעודכן ובחיבור HTTPS. באייפון או באייפד נדרשת גם הוספה למסך הבית ופתיחה מהאייקון.</p>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+              {!pushOn && <p className="mt-2 text-xs text-[#6B7280]">כדי לקבל עדכונים יש להפעיל גם את ערוץ הפוש למעלה ולשמור את ההגדרות.</p>}
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* Native iOS/Android push */}
         {nativeAvailable && (
