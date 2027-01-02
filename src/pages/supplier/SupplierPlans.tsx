@@ -77,10 +77,15 @@ export default function SupplierPlans() {
           <Input id="plan-volume" type="number" dir="ltr" inputMode="decimal" min={0} max={1000000000} step="any" placeholder="50,000" value={volume} onChange={e => setVolume(e.target.value)} aria-invalid={volume !== "" && !valid}/>
           {volume !== "" && !valid ? <p role="alert" className="text-sm text-destructive">יש להזין סכום בין 0 למיליארד ₪.</p> : <>
             <p className="text-xs text-muted-foreground">{valid ? "הערכה לפי הסכום שהזנתם" : "דוגמה בלבד: מחזור חודשי של 50,000 ₪"} · לפני מע״מ</p>
-            <div className="space-y-2">{estimates.map(plan => <div key={plan.id} className="rounded-xl bg-[#F5F7F5] p-3 flex justify-between items-center gap-2"><span className="font-semibold">{plan.name}</span><span className="font-bold tabular-nums">{money(plan.cost)}</span></div>)}</div>
+            <div className="space-y-2">{estimates.map(plan => <div key={plan.id} className="rounded-xl border border-[#E3E8E5] bg-[#F5F7F5] p-3 space-y-2 min-w-0">
+              <div className="flex justify-between items-center gap-2"><span className="font-bold">{plan.name}</span><bdi dir="ltr" className="font-extrabold tabular-nums text-[#123F32]">{money(plan.cost)}</bdi></div>
+              <div className="flex justify-between gap-2 text-xs text-muted-foreground"><span>עמלת הצלחה ({plan.commission}%)</span><bdi dir="ltr">{money(plan.successFee)}</bdi></div>
+              <div className="flex justify-between gap-2 text-xs text-muted-foreground"><span>מנוי חודשי</span><bdi dir="ltr">{money(plan.monthly)}</bdi></div>
+              <div className="flex justify-between gap-2 pt-2 border-t border-[#E3E8E5] text-xs font-semibold"><span>יתרה לאחר עלות הפלטפורמה</span><bdi dir="ltr">{money(plan.remaining)}</bdi></div>
+            </div>)}</div>
             <div className="rounded-2xl bg-[#E8F2ED] p-4 flex items-start gap-3 text-[#123F32]" aria-live="polite"><TrendingDown size={24} className="shrink-0" aria-hidden="true"/><div><p className="font-bold">לפי החישוב: מסלול {best.name} משתלם ביותר</p>{savings > 0 && <p className="text-sm mt-1">חיסכון משוער של {money(savings)} בחודש ביחס למסלול חינם.</p>}</div></div>
           </>}
-          <p className="text-xs text-muted-foreground">זהו מחשבון תיאורטי בלבד. הוא לא משתמש בפיקדונות או בהכנסות החשבון, ולא יוצר חיוב.</p>
+          <p className="text-xs text-muted-foreground">העלויות והיתרה הן הערכה לפני מע״מ והוצאות העסק, לא רווח נקי. החישוב אינו משתמש בפיקדונות או ביתרת החשבון ואינו יוצר חיוב.</p>
         </section>
       </div>
     </SupplierPage>

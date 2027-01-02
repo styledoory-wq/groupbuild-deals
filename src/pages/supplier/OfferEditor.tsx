@@ -19,6 +19,10 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { OfferTier, OfferType } from "@/lib/offerPricing";
+import { getTierSavings, tierParticipantLabel } from "@/lib/offerForecast";
+import { normalizeSupplierPlan, PLAN_PREFERENCE_KEY, type SupplierPlanId } from "@/lib/supplierPlans";
+import { OfferRevenueForecast } from "@/components/supplier/OfferRevenueForecast";
+import { GrowingOfferTextarea, OfferDateField } from "@/components/supplier/OfferFormFields";
 import { DealImagesEditor } from "@/components/deals/DealImagesEditor";
 import { AreasCombobox, type AreasComboboxValue } from "@/components/areas/AreasCombobox";
 import { useRegions } from "@/hooks/useRegions";
@@ -76,8 +80,8 @@ const recommendedPriceTiers = (): TierRow[] => [
 ];
 
 const todayISO = () => {
-  const d = new Date(); d.setHours(0, 0, 0, 0);
-  return d.toISOString().split("T")[0];
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 type StepNum = 1 | 2 | 3;
@@ -104,6 +108,7 @@ export default function OfferEditor() {
   const [bootLoading, setBootLoading] = useState(true);
   const [bootError, setBootError] = useState<string | null>(null);
   const [supplier, setSupplier] = useState<SupplierLite | null>(null);
+  const [planPreference, setPlanPreference] = useState<SupplierPlanId | null>(null);
   const [profileBlock, setProfileBlock] = useState<SupplierCompleteness | null>(null);
 
   const [title, setTitle] = useState("");
@@ -250,6 +255,9 @@ export default function OfferEditor() {
 
         if (cancelled) return;
         setSupplier(s);
+        // Admins must not see their own preference as another supplier's plan.
+        const savedPlan = session.user.user_metadata?.[PLAN_PREFERENCE_KEY];
+        setPlanPreference(!adminMode && savedPlan != null ? normalizeSupplierPlan(savedPlan) : null);
 
         // Gate publishing: enforce profile completeness for supplier flow (skip for admin acting on behalf).
         if (!adminMode) {
@@ -300,14 +308,13 @@ export default function OfferEditor() {
                 label: t.label ?? "",
               })));
               setEditingTier(null);
-              const firstWithPrice = rawTiers.find((t) => t.original_price != null);
-              const loadedBase =
-                (deal as { base_price?: number | null }).base_price ??
-                firstWithPrice?.original_price ??
-                (deal.original_price && Number(deal.original_price) > 0 ? deal.original_price : null);
-              if (loadedBase != null) setUnitPrice(String(loadedBase));
-
             }
+            // Regular offers have no tiers; restore their original price as well.
+            const firstWithPrice = rawTiers.find((t) => t.original_price != null);
+            const loadedBase = (deal as { base_price?: number | null }).base_price ??
+              firstWithPrice?.original_price ??
+              (deal.original_price && Number(deal.original_price) > 0 ? deal.original_price : null);
+            if (loadedBase != null) setUnitPrice(String(loadedBase));
             setCoverImage(deal.cover_image_url ?? null);
             setGalleryImages((deal.gallery_images as string[] | null) ?? []);
             const dealAny = deal as unknown as {
@@ -824,11 +831,11 @@ export default function OfferEditor() {
         </div>
       </header>
 
-      <div className="sp-offer-editor-body px-5 pt-6 relative z-10"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + var(--dock-height) + 108px)" }}>
+      <div className="sp-offer-editor-body min-w-0 px-4 sm:px-5 pt-4 relative z-10"
+        style={{ paddingBottom: "96px" }}>
 
         {/* Step lead — large title + subtitle */}
-        <div className="mb-6">
+        <div className="mb-4">
           <h1 className="text-[22px] font-extrabold text-[#111827] leading-tight tracking-tight">
             {stepTitles[step]}
           </h1>
@@ -837,7 +844,7 @@ export default function OfferEditor() {
 
         {/* ─── STEP 1 — Basics ─── */}
         {step === 1 && (
-          <div className="space-y-7">
+          <div className="space-y-5">
             <AiOfferGeneratorCard
               categories={categories.map((c) => ({ id: c.id, name: c.name }))}
               onDraftReady={applyAiDraft}
@@ -885,7 +892,7 @@ export default function OfferEditor() {
 
         {/* ─── STEP 2 — Pricing & Audience ─── */}
         {step === 2 && (
-          <div className="space-y-7">
+          <div className="space-y-5">
             <Section title="סוג ההצעה">
               <div className="grid grid-cols-2 gap-2">
                 <PillBtn active={listingType === "regular"} onClick={() => setListingType("regular")}>מחיר רגיל</PillBtn>
@@ -951,6 +958,7 @@ export default function OfferEditor() {
                         idx={i}
                         tier={t}
                         offerType={offerType}
+                        basePrice={unitPrice}
                         editing={editingTier === i}
                         onEdit={() => setEditingTier(editingTier === i ? null : i)}
                         onChange={(patch) => updateTier(i, patch)}
@@ -971,6 +979,9 @@ export default function OfferEditor() {
                 </Section>
               </>
             )}
+
+            <OfferRevenueForecast listingType={listingType} offerType={offerType}
+              basePrice={unitPrice} tiers={tiers} planPreference={planPreference} />
 
             <Section title="אזור ביצוע" hint="היכן אתם מספקים את השירות">
               <AreasCombobox value={workAreas} onChange={setWorkAreas}
@@ -1012,7 +1023,7 @@ export default function OfferEditor() {
 
         {/* ─── STEP 3 — Review & Publish ─── */}
         {step === 3 && (
-          <div className="space-y-7">
+          <div className="space-y-5">
             {/* Preview at the top — clean, as the resident will see. */}
             <LivePreview
               title={title}
@@ -1039,7 +1050,7 @@ export default function OfferEditor() {
 
             {/* Advanced options — collapsed by default */}
             <div className="rounded-xl gb-premium-surface ring-1 ring-black/[0.06] overflow-hidden">
-              <button type="button" onClick={() => setShowAdvanced((v) => !v)}
+              <button type="button" onClick={() => setShowAdvanced((v) => !v)} aria-expanded={showAdvanced}
                 className="w-full flex items-center justify-between px-3.5 py-3 text-right">
                 <div className="flex items-center gap-2">
                   <Settings2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1050,26 +1061,17 @@ export default function OfferEditor() {
               {showAdvanced && (
                 <div className="border-t border-black/[0.05] px-3.5 py-4 space-y-4 bg-card">
                   <Field label="מה כלול">
-                    <Textarea value={offerTerms} onChange={(e) => setOfferTerms(e.target.value)}
-                      placeholder="תנאים, אחריות, מפרט…"
-                      className="rounded-xl min-h-[80px] shadow-none ring-1 ring-black/[0.06] text-[13px] bg-white" />
+                    <GrowingOfferTextarea label="מה כלול" value={offerTerms} onChange={setOfferTerms}
+                      placeholder="תנאים, אחריות, מפרט…" />
                   </Field>
                   <Field label="מה לא כלול / חריגים">
-                    <Textarea value={restrictions} onChange={(e) => setRestrictions(e.target.value)}
-                      placeholder="למשל: לא כולל חלקי חילוף…"
-                      className="rounded-xl min-h-[70px] shadow-none ring-1 ring-black/[0.06] text-[13px] bg-white" />
+                    <GrowingOfferTextarea label="מה לא כלול / חריגים" value={restrictions} onChange={setRestrictions}
+                      placeholder="למשל: לא כולל חלקי חילוף…" />
                   </Field>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Field label="דדליין הצטרפות">
-                      <Input type="date" dir="ltr" min={todayISO()} value={joinDeadline}
-                        onChange={(e) => setJoinDeadline(e.target.value)}
-                        className="h-11 rounded-xl px-2 text-[13px] text-left shadow-none ring-1 ring-black/[0.06] bg-white" />
-                    </Field>
-                    <Field label="דדליין מימוש">
-                      <Input type="date" dir="ltr" min={todayISO()} value={redemptionDeadline}
-                        onChange={(e) => setRedemptionDeadline(e.target.value)}
-                        className="h-11 rounded-xl px-2 text-[13px] text-left shadow-none ring-1 ring-black/[0.06] bg-white" />
-                    </Field>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+                    <OfferDateField label="תאריך אחרון להצטרפות" min={todayISO()} value={joinDeadline} onChange={setJoinDeadline} />
+                    <OfferDateField label="תאריך אחרון למימוש" min={joinDeadline && joinDeadline > todayISO() ? joinDeadline : todayISO()}
+                      value={redemptionDeadline} onChange={setRedemptionDeadline} />
                   </div>
                   <Field label="מקסימום מימושים">
                     <Input type="number" inputMode="numeric" min={1}
@@ -1115,10 +1117,8 @@ export default function OfferEditor() {
                             דמי ההשתתפות נגבים ישירות דרך GroupBuild ומועברים אליכם לאחר סגירת העסקה — אין צורך בקישור תשלום פרטי.
                           </p>
                           <Field label="הוראות נוספות (אופציונלי)">
-                            <Textarea placeholder="למשל: מה כולל התשלום"
-                              value={supplierPaymentInstructions}
-                              onChange={(e) => setSupplierPaymentInstructions(e.target.value)}
-                              className="rounded-xl min-h-[60px] shadow-none ring-1 ring-black/[0.06] text-[13px] bg-white" />
+                            <GrowingOfferTextarea label="הוראות נוספות" placeholder="למשל: מה כולל התשלום"
+                              value={supplierPaymentInstructions} onChange={setSupplierPaymentInstructions} />
                           </Field>
 
                         </div>
@@ -1150,7 +1150,7 @@ export default function OfferEditor() {
       <div className="sp-offer-editor-actions fixed inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/[0.06] px-4 pt-2 pb-3 bottom-[calc(env(safe-area-inset-bottom)+var(--dock-height))] [.keyboard-open_&]:bottom-[var(--kb-h,0px)] lg:!bottom-0">
         <div className="max-w-md mx-auto">
           {/* Missing-fields indicator */}
-          <div className="h-4 mb-1.5 flex items-center justify-center">
+          {(stepMissing.length > 0 || step < 3) && <div className="min-h-4 mb-1.5 flex items-center justify-center">
             {stepMissing.length > 0 ? (
               <span className="text-[11px] text-[#9CA3AF]">
                 {stepMissing.length === 1
@@ -1162,7 +1162,7 @@ export default function OfferEditor() {
                 מוכן להמשך
               </span>
             ) : null}
-          </div>
+          </div>}
 
           {step < 3 ? (
             <div className="flex gap-2">
@@ -1220,9 +1220,9 @@ function Section({
   title, hint, action, children,
 }: { title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section>
-      <div className="flex items-end justify-between mb-2.5">
-        <div>
+    <section className="min-w-0">
+      <div className="flex items-end justify-between gap-2 mb-2.5">
+        <div className="min-w-0">
           <h3 className="sp-offer-editor-section-title text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground">{title}</h3>
           {hint && <p className="text-[11.5px] text-[#9CA3AF] mt-0.5">{hint}</p>}
         </div>
@@ -1240,7 +1240,7 @@ function Field({
   required?: boolean; children: React.ReactNode;
 }) {
   return (
-    <div className="block">
+    <div className="block min-w-0">
       <div className="flex items-center justify-between mb-1.5 gap-2">
         <span className="text-[12px] font-semibold text-[#374151]">
           {label}{required && <span className="text-destructive"> *</span>}
@@ -1270,11 +1270,12 @@ function PillBtn({ active, onClick, children }: { active: boolean; onClick: () =
 }
 
 function TierCard({
-  idx, tier, offerType, editing, onEdit, onChange, onRemove, canRemove, highlight,
+  idx, tier, offerType, basePrice, editing, onEdit, onChange, onRemove, canRemove, highlight,
 }: {
   idx: number;
   tier: TierRow;
   offerType: OfferType;
+  basePrice: string;
   editing: boolean;
   onEdit: () => void;
   onChange: (patch: Partial<TierRow>) => void;
@@ -1282,32 +1283,34 @@ function TierCard({
   canRemove: boolean;
   highlight?: boolean;
 }) {
-  const min = tier.minParticipants || "?";
-  const max = tier.maxParticipants || "∞";
-  const hasValue = !!(tier.discount_percentage || tier.discounted_price);
-  const value = offerType === "percentage"
-    ? (tier.discount_percentage ? `${tier.discount_percentage}%` : "—")
-    : (tier.discounted_price ? `₪${Number(tier.discounted_price).toLocaleString()}` : "—");
-  const isBest = idx === 0 && hasValue; // first tier surfaced as headline
+  const savings = getTierSavings(offerType, basePrice, tier);
+  const range = tierParticipantLabel(tier);
+  const hasValue = offerType === "percentage" ? !!tier.discount_percentage : !!tier.discounted_price;
+  const formatPrice = (n: number) => new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 2 }).format(n);
+  const value = savings ? formatPrice(savings.price) : offerType === "percentage" && tier.discount_percentage
+    ? `${tier.discount_percentage}%` : "—";
 
   return (
     <div className={`rounded-xl gb-premium-surface transition-colors overflow-hidden ring-1 ${
       editing ? "ring-[#0E6B5A]/40" : highlight ? "ring-destructive/40" : "ring-black/[0.06]"
     }`}>
       <button type="button" onClick={onEdit}
-        className="w-full flex items-center gap-3 px-3.5 py-3 text-right">
+        aria-expanded={editing} className="w-full flex items-center gap-2.5 px-3 py-3 text-right">
         <span className="h-6 w-6 shrink-0 rounded-full bg-muted text-[11px] font-bold text-muted-foreground inline-flex items-center justify-center">
           {idx + 1}
         </span>
         <div className="flex-1 min-w-0">
-          <div className="text-[13px] font-semibold text-foreground">{min}–{max} משתתפים</div>
-          {isBest && (
-            <div className="text-[10.5px] text-[#9CA3AF] mt-0.5">מדרגת בסיס</div>
+          <div className="text-[13px] font-semibold text-foreground"><bdi dir="ltr">{range}</bdi> {range === "1" ? "משתתף" : /^\d/.test(range) ? "משתתפים" : ""}</div>
+          {savings && (
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px] leading-snug text-[#0E6B5A]">
+              <bdi dir="ltr" className="font-bold">{new Intl.NumberFormat("he-IL", { maximumFractionDigits: 2 }).format(savings.discountPercent)}%</bdi>
+              <span>הנחה · חיסכון <bdi dir="ltr">{formatPrice(savings.savings)}</bdi></span>
+            </div>
           )}
         </div>
-        <span className={`text-[15px] font-extrabold tabular-nums ${hasValue ? "text-[#0E6B5A]" : "text-[#D1D5DB]"}`}>
+        <bdi dir="ltr" className={`shrink-0 text-[15px] font-extrabold tabular-nums ${hasValue ? "text-[#0E6B5A]" : "text-muted-foreground"}`}>
           {value}
-        </span>
+        </bdi>
         <Pencil className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
       </button>
 
@@ -1429,7 +1432,7 @@ function LivePreview({
             <div className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wide mb-1">מדרגות</div>
             {tiers.slice(0, 4).map((t, i) => (
               <div key={i} className="flex justify-between items-center text-[12.5px] py-1.5 border-b border-black/[0.05] last:border-b-0">
-                <span className="text-muted-foreground">{t.minParticipants || "?"}–{t.maxParticipants || "∞"} משתתפים</span>
+                <span className="text-muted-foreground"><bdi dir="ltr">{tierParticipantLabel(t)}</bdi> משתתפים</span>
                 <span className="font-bold text-[#0E6B5A] tabular-nums">
                   {offerType === "percentage" ? `${t.discount_percentage || 0}%` : t.discounted_price ? `₪${t.discounted_price}` : "—"}
                 </span>
