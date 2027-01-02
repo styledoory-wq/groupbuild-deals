@@ -8,7 +8,7 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT NULLIF(current_setting('request.jwt.claim.sub', true),'')::uuid
 $$;
 GRANT USAGE ON SCHEMA auth TO authenticated;
-CREATE TABLE public.suppliers(id uuid PRIMARY KEY,user_id uuid,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),is_active boolean NOT NULL,approval_status text NOT NULL);
+CREATE TABLE public.suppliers(id uuid PRIMARY KEY,user_id uuid,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),is_active boolean NOT NULL,approval_status text NOT NULL,is_deleted boolean NOT NULL DEFAULT false);
 ALTER TABLE public.suppliers ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.suppliers TO authenticated,service_role;
 CREATE POLICY supplier_read ON public.suppliers FOR SELECT TO authenticated USING (true); -- deliberately permissive to test independent membership isolation
@@ -17,6 +17,7 @@ INSERT INTO public.suppliers(id,user_id,is_active,approval_status) VALUES
  ('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000002',true,'active'),
  ('10000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000003',false,'pending'),
  ('10000000-0000-0000-0000-000000000004',NULL,true,'approved');
+INSERT INTO public.suppliers(id,user_id,is_active,approval_status,is_deleted) VALUES ('10000000-0000-0000-0000-000000000006','20000000-0000-0000-0000-000000000007',true,'approved',true);
 \ir prepare_supplier_memberships.sql
 DO $$ BEGIN
  IF has_function_privilege('anon','public.get_my_supplier_membership()','EXECUTE') OR
@@ -73,4 +74,13 @@ RESET ROLE;
 UPDATE public.supplier_membership_periods SET revoked_at=now() WHERE source='web';
 SET ROLE authenticated;
 DO $$ BEGIN IF public.get_my_supplier_membership()->>'state' <> 'free' THEN RAISE EXCEPTION 'revoked period active'; END IF; END $$;
+RESET ROLE;
+
+-- A soft-deleted approved supplier cannot read a previously assigned membership.
+UPDATE public.suppliers SET is_deleted=true WHERE id='10000000-0000-0000-0000-000000000002';
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+DO $$ BEGIN IF public.get_my_supplier_membership()->>'state' IS DISTINCT FROM 'unavailable' OR EXISTS(SELECT 1 FROM public.supplier_membership_periods) THEN RAISE EXCEPTION 'deleted supplier retained access'; END IF; END $$;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000007',false);
+DO $$ BEGIN IF public.get_my_supplier_membership()->>'state' IS DISTINCT FROM 'unavailable' THEN RAISE EXCEPTION 'deleted supplier eligible'; END IF; END $$;
 RESET ROLE;

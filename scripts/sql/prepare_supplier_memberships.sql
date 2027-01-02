@@ -44,7 +44,7 @@ CREATE POLICY membership_rollout_read ON public.supplier_membership_rollout FOR 
 CREATE POLICY membership_period_own_read ON public.supplier_membership_periods FOR SELECT TO authenticated
 USING (
   owner_user_id = (SELECT auth.uid()) AND EXISTS (
-    SELECT 1 FROM public.suppliers s WHERE s.id = supplier_membership_periods.supplier_id AND s.user_id = (SELECT auth.uid())
+    SELECT 1 FROM public.suppliers s WHERE s.id = supplier_membership_periods.supplier_id AND s.user_id = (SELECT auth.uid()) AND NOT COALESCE(s.is_deleted,false)
   )
 );
 
@@ -55,7 +55,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = ''
 AS $$
   WITH my_supplier AS (
     SELECT s.id, s.is_active AND s.approval_status IN ('approved','active') AS approved
-    FROM public.suppliers s WHERE s.user_id = (SELECT auth.uid())
+    FROM public.suppliers s WHERE s.user_id = (SELECT auth.uid()) AND NOT COALESCE(s.is_deleted,false)
     ORDER BY s.updated_at DESC, s.id LIMIT 1
   ), active_period AS (
     SELECT p.plan_id,p.source,p.valid_until
@@ -91,7 +91,7 @@ BEGIN
   INSERT INTO public.supplier_membership_periods(supplier_id,owner_user_id,source,plan_id,valid_from,valid_until)
   SELECT DISTINCT ON (s.user_id) s.id,s.user_id,'launch_trial','premium',started,started+interval '720 hours'
   FROM public.suppliers s
-  WHERE s.user_id IS NOT NULL AND s.is_active AND s.approval_status IN ('approved','active')
+  WHERE s.user_id IS NOT NULL AND s.is_active AND NOT COALESCE(s.is_deleted,false) AND s.approval_status IN ('approved','active')
     AND s.created_at <= started
   ORDER BY s.user_id,s.updated_at DESC,s.id;
   GET DIAGNOSTICS granted = ROW_COUNT;
