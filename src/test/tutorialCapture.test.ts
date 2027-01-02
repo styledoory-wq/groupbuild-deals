@@ -1,5 +1,5 @@
-// @vitest-environment node
 import { test } from "vitest";
+import { WebSocket } from "ws";
 import { spawn, execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
