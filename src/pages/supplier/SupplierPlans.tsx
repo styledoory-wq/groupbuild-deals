@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Calculator, Loader2, TrendingDown } from "lucide-react";
 import { SupplierPage } from "@/components/supplier/SupplierUI";
+import { SHOW_SUPPLIER_PRICING } from "@/lib/supplierMembership";
+import { SupplierMembershipStatus } from "@/components/supplier/SupplierMembershipStatus";
 import { SupplierPlanPicker } from "@/components/supplier/SupplierPlanPicker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,14 @@ import { toast } from "sonner";
 const money = (n: number) => new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 2 }).format(n);
 
 export default function SupplierPlans() {
+  const { user } = useApp();
+  return <SupplierPage title={SHOW_SUPPLIER_PRICING ? "מסלולים ותמחור" : "מצב המנוי"} back="/supplier/account">
+    <SupplierMembershipStatus userId={user?.id}/>
+    {SHOW_SUPPLIER_PRICING && <WebPlanPreferences />}
+  </SupplierPage>;
+}
+
+function WebPlanPreferences() {
   const { user } = useApp();
   const userId = user?.id;
   const [saved, setSaved] = useState<SupplierPlanId>("free");
@@ -58,7 +68,6 @@ export default function SupplierPlans() {
   const savings = estimates[0].cost - best.cost;
 
   return (
-    <SupplierPage title="מסלולים ותמחור" back="/supplier/account">
       <div dir="rtl" className="space-y-4">
         <section className="sp-card sp-card--pad space-y-3">
           <h2 className="text-xl font-extrabold">המסלול שמתאים לעסק שלך</h2>
@@ -67,7 +76,7 @@ export default function SupplierPlans() {
            error ? <div role="alert" className="space-y-2"><p className="text-sm">לא ניתן לטעון העדפת מסלול.</p><Button onClick={() => setRetry(n => n+1)} variant="outline">ניסיון נוסף</Button></div> :
             <>
               <SupplierPlanPicker value={selected} onChange={setSelected} disabled={saving}/>
-              <p className="text-sm font-medium">העדפה שמורה: {saved === "free" ? "חינם" : saved === "business" ? "עסקי" : "פרימיום"} · אין מנוי בתשלום פעיל</p>
+              <p className="text-sm font-medium">העדפה שמורה: {saved === "free" ? "חינם" : saved === "business" ? "עסקי" : "פרימיום"} · העדפה בלבד</p>
               <Button type="button" onClick={save} disabled={saving || saved === selected} className="w-full rounded-xl min-h-12 bg-[#0E6B5A] text-white hover:bg-[#0A5446]">{saving ? <Loader2 size={18} className="animate-spin"/> : saved === selected ? "ההעדפה שמורה" : "שמירת העדפה ללא חיוב"}</Button>
             </>}
         </section>
@@ -78,11 +87,10 @@ export default function SupplierPlans() {
           {volume !== "" && !valid ? <p role="alert" className="text-sm text-destructive">יש להזין סכום בין 0 למיליארד ₪.</p> : <>
             <p className="text-xs text-muted-foreground">{valid ? "הערכה לפי הסכום שהזנתם" : "דוגמה בלבד: מחזור חודשי של 50,000 ₪"} · לפני מע״מ</p>
             <div className="space-y-2">{estimates.map(plan => <div key={plan.id} className="rounded-xl bg-[#F5F7F5] p-3 flex justify-between items-center gap-2"><span className="font-semibold">{plan.name}</span><span className="font-bold tabular-nums">{money(plan.cost)}</span></div>)}</div>
-            <div className="rounded-2xl bg-[#E8F2ED] p-4 flex items-start gap-3 text-[#123F32]" aria-live="polite"><TrendingDown size={24} className="shrink-0" aria-hidden="true"/><div><p className="font-bold">לפי החישוב: מסלול {best.name} משתלם ביותר</p>{savings > 0 && <p className="text-sm mt-1">חיסכון משוער של {money(savings)} בחודש ביחס למסלול חינם.</p>}</div></div>
+            <div className="rounded-2xl bg-[#E8F2ED] p-4 flex items-start gap-3 text-[#123F32]" aria-live="polite"><TrendingDown size={24} className="shrink-0" aria-hidden="true"/><div><p className="font-bold">לפי החישוב: מסלול {best.name} משתלם ביותר</p>{savings > 0 && <div className="mt-2"><p className="text-2xl font-extrabold">{money(savings)} בחודש</p><p className="text-sm font-semibold">{money(savings * 12)} בשנה</p><p className="text-xs mt-1">חיסכון משוער מול מסלול חינם, בהנחת מחזור חודשי קבוע.</p></div>}</div></div>
           </>}
           <p className="text-xs text-muted-foreground">זהו מחשבון תיאורטי בלבד. הוא לא משתמש בפיקדונות או בהכנסות החשבון, ולא יוצר חיוב.</p>
         </section>
       </div>
-    </SupplierPage>
   );
 }
