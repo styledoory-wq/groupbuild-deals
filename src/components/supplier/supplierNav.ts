@@ -1,3 +1,4 @@
+import { SHOW_SUPPLIER_PRICING } from "@/lib/supplierMembership";
 import {
   BarChart3, Briefcase, Home, Inbox, LifeBuoy, Bell, PencilLine, Star, TicketCheck,
   TrendingUp, Ticket, User, Users, Wallet, Layers3, type LucideIcon,
@@ -37,7 +38,7 @@ export const SUPPLIER_NAV: { title: string; items: SupplierNavItem[] }[] = [
     title: "חשבון ועזרה",
     items: [
       { to: "/supplier/account", label: "חשבון", icon: User },
-      { to: "/supplier/plans", label: "מסלולים ותמחור", icon: Layers3 },
+      { to: "/supplier/plans", label: SHOW_SUPPLIER_PRICING ? "מסלולים ותמחור" : "מצב המנוי", icon: Layers3 },
       { to: "/settings/notifications", label: "התראות", icon: Bell },
       { to: "/support", label: "תמיכה", icon: LifeBuoy },
     ],

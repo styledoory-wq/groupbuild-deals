@@ -29,6 +29,7 @@ import {
   type SupplierOnboardingStep,
 } from "@/lib/supplierOnboardingDraft";
 import { cn } from "@/lib/utils";
+import { SHOW_SUPPLIER_PRICING } from "@/lib/supplierMembership";
 import { SupplierPlanPicker } from "@/components/supplier/SupplierPlanPicker";
 import { SUPPLIER_PLANS, normalizeSupplierPlan, PLAN_PREFERENCE_KEY, type SupplierPlanId } from "@/lib/supplierPlans";
 import { saveSupplierPlanPreference } from "@/lib/supplierPlanPreference";
@@ -88,7 +89,7 @@ const STEP_META: Record<
   },
 };
 
-const WIZARD_STEPS = SUPPLIER_ONBOARDING_STEPS;
+const WIZARD_STEPS = SUPPLIER_ONBOARDING_STEPS.filter(step => SHOW_SUPPLIER_PRICING || step !== "plan");
 
 function isValidEmail(v: string) {
   return /.+@.+\..+/.test(v.trim());
@@ -244,7 +245,7 @@ export default function SupplierOnboarding() {
         setLogoUrl(baseLogo);
         setAreas(baseAreas);
         setPlanPreference(useDraft && draft?.planPreference !== undefined ? draft.planPreference : normalizeSupplierPlan(session.session?.user.user_metadata?.[PLAN_PREFERENCE_KEY]));
-        if (useDraft && draft?.openStep) setStep(draft.openStep);
+        if (useDraft && draft?.openStep) setStep(!SHOW_SUPPLIER_PRICING && draft.openStep === "plan" ? "review" : draft.openStep);
         hydrated.current = true;
         if (useDraft) {
           toast.info("שחזרנו את הטיוטה שלך — תוכל להמשיך מהמקום שבו עצרת");
@@ -481,7 +482,7 @@ export default function SupplierOnboarding() {
     try {
       await save({ silent: true, completed: true });
       hydrated.current = false;
-      if (userId) {
+      if (userId && SHOW_SUPPLIER_PRICING) {
         try { await saveSupplierPlanPreference(userId, planPreference); }
         catch { toast.warning("הפרופיל הושלם, אך העדפת המסלול לא נשמרה. ניתן לבחור שוב בחשבון."); }
       }
@@ -564,7 +565,7 @@ export default function SupplierOnboarding() {
                   onClick={() => {
                     // Allow jumping back freely; forward only if previous steps ok
                     if (saving || finishing) return;
-                    if (i <= stepIndex || (done && i < WIZARD_STEPS.indexOf("plan"))) goToStep(key);
+                    if (i <= stepIndex || (done && i < WIZARD_STEPS.indexOf(SHOW_SUPPLIER_PRICING ? "plan" : "review"))) goToStep(key);
                     else toast.message("השלימו את השלב הנוכחי לפני המעבר");
                   }}
                   className={cn(
@@ -823,10 +824,10 @@ export default function SupplierOnboarding() {
                 </>
               )}
 
-              {step === "plan" && <SupplierPlanPicker value={planPreference} onChange={setPlanPreference} disabled={saving || finishing} />}
+              {SHOW_SUPPLIER_PRICING && step === "plan" && <SupplierPlanPicker value={planPreference} onChange={setPlanPreference} disabled={saving || finishing} />}
               {step === "review" && (
                 <>
-                <ReviewRow icon={Layers3} title="העדפת מסלול" ok optional onEdit={() => goToStep("plan")} lines={[SUPPLIER_PLANS.find(p => p.id === planPreference)!.name, "ללא חיוב או הפעלת מנוי"]} />
+                {SHOW_SUPPLIER_PRICING && <ReviewRow icon={Layers3} title="העדפת מסלול" ok optional onEdit={() => goToStep("plan")} lines={[SUPPLIER_PLANS.find(p => p.id === planPreference)!.name, "ללא חיוב או הפעלת מנוי"]} />}
                 <ReviewPanel
                   businessName={businessName}
                   contactName={contactName}
@@ -877,7 +878,7 @@ export default function SupplierOnboarding() {
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                   <>
-                    {step === "logo" ? "המשך למסלולים" : step === "plan" ? "המשך ללא חיוב" : "שמור והמשך"}
+                    {step === "logo" ? (SHOW_SUPPLIER_PRICING ? "המשך למסלולים" : "המשך לסיכום") : step === "plan" ? "המשך ללא חיוב" : "שמור והמשך"}
                     <ArrowLeft className="h-4 w-4" />
                   </>
                 )}

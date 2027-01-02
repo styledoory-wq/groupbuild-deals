@@ -1,3 +1,4 @@
+import { SHOW_SUPPLIER_PRICING } from "@/lib/supplierMembership";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useQuery } from "@tanstack/react-query";
@@ -84,7 +85,7 @@ export default function SupplierAccount() {
 
       <button type="button" onClick={() => navigate("/supplier/plans")} className="sp-card sp-card--pad flex w-full items-center gap-3 text-start">
         <span className="h-11 w-11 rounded-xl bg-emerald-50 grid place-items-center shrink-0 text-[#0E6B5A]"><Layers3 size={23} aria-hidden="true"/></span>
-        <span className="flex-1 min-w-0"><strong className="block">{tr("מסלולים ותמחור")}</strong><span className="text-xs text-muted-foreground">השוו מסלולים ובדקו כמה תוכלו לחסוך בעמלות</span></span>
+        <span className="flex-1 min-w-0"><strong className="block">{tr(SHOW_SUPPLIER_PRICING ? "מסלולים ותמחור" : "מצב המנוי")}</strong><span className="text-xs text-muted-foreground">{SHOW_SUPPLIER_PRICING ? "השוו מסלולים ובדקו כמה תוכלו לחסוך בעמלות" : "פרטי המנוי בחשבון"}</span></span>
         <ChevronLeft size={18} className="sp-row__chevron shrink-0" aria-hidden="true"/>
       </button>
       <div className="sp-grid sp-grid--2">
