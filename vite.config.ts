@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
+import { randomUUID } from "node:crypto";
 import { componentTagger } from "lovable-tagger";
 import { generateGuides } from "./scripts/generate-guides";
 import { generateEmeraldIcons } from "./scripts/generate-emerald-icons";
@@ -108,6 +109,22 @@ function entryStylePreloadPlugin(): Plugin {
   };
 }
 
+/** Build-specific public marker: a resumed PWA can notice a deployment without losing unsaved work. */
+function webBuildVersionPlugin(appMode: string): Plugin {
+  const version = randomUUID();
+  return {
+    name: "gb-web-build-version",
+    apply: "build",
+    transformIndexHtml(html) {
+      return html.replace("</head>", `<meta name="gb-build-version" content="${version}">\n</head>`);
+    },
+    generateBundle() {
+      if (appMode === "residents" || appMode === "suppliers") return;
+      this.emitFile({type:"asset",fileName:"build-info.json",source:JSON.stringify({version})});
+    }
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => {
   await generateEmeraldIcons();
@@ -128,7 +145,7 @@ export default defineConfig(async ({ mode }) => {
         overlay: false,
       },
     },
-    plugins: [react(), heroPreloadPlugin(appMode), entryStylePreloadPlugin(), guidePagesPlugin(appMode), stripNativeAssetsPlugin(appMode), mode === "development" && componentTagger()].filter(Boolean),
+    plugins: [react(), webBuildVersionPlugin(appMode), heroPreloadPlugin(appMode), entryStylePreloadPlugin(), guidePagesPlugin(appMode), stripNativeAssetsPlugin(appMode), mode === "development" && componentTagger()].filter(Boolean),
     build: {
       outDir: profileOutDir,
       emptyOutDir: true,
