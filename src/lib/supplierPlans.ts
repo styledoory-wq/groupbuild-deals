@@ -15,8 +15,9 @@ export function normalizeSupplierPlan(value: unknown): SupplierPlanId {
 
 export function estimateSupplierPlans(volume: number) {
   const safe = Number.isFinite(volume) ? Math.min(Math.max(volume, 0), 1_000_000_000) : 0;
-  return SUPPLIER_PLANS.map(plan => ({
-    ...plan,
-    cost: Math.round((plan.monthly + safe * plan.commission / 100) * 100) / 100,
-  }));
+  return SUPPLIER_PLANS.map(plan => {
+    const successFee = Math.round(safe * plan.commission) / 100;
+    const cost = Math.round((plan.monthly + successFee) * 100) / 100;
+    return { ...plan, successFee, cost, remaining: Math.round((safe - cost) * 100) / 100 };
+  });
 }
