@@ -4,8 +4,8 @@ import { withTimeout } from "@/lib/safeAsync";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { verifyAdminFromSession } from "@/lib/auth";
 import {
-  Save, Plus, Trash2, Loader2, ChevronRight, ChevronLeft,
-  Pencil, FileText, Settings2,
+  Save, Loader2, ChevronRight, ChevronLeft,
+  FileText, Settings2,
 } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ds";
@@ -19,7 +19,9 @@ import { useApp } from "@/store/AppStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { OfferTier, OfferType } from "@/lib/offerPricing";
-import { getTierSavings, tierParticipantLabel } from "@/lib/offerForecast";
+import { tierParticipantLabel } from "@/lib/offerForecast";
+import { OfferTierEditor } from "@/components/supplier/OfferTierEditor";
+import { createTier, restoreTiers, appendTier, removeTier as removeDraftTier, updateTier as updateDraftTier, autoTierRanges, convertTierMode, recommendedTiers, validateTierDrafts, serializeTierDrafts, tierIssueKey, type TierRow } from "@/lib/offerTierDrafts";
 import { normalizeSupplierPlan, PLAN_PREFERENCE_KEY, type SupplierPlanId } from "@/lib/supplierPlans";
 import { OfferRevenueForecast } from "@/components/supplier/OfferRevenueForecast";
 import { GrowingOfferTextarea, OfferDateField } from "@/components/supplier/OfferFormFields";
@@ -42,42 +44,8 @@ type SupplierLite = {
 
 type DepositLimits = { min: number | null; max: number | null };
 
-type TierRow = {
-  minParticipants: string;
-  maxParticipants: string;
-  discount_percentage: string;
-  original_price: string;
-  discounted_price: string;
-  label: string;
-};
-
-const emptyTier = (overrides: Partial<TierRow> = {}): TierRow => ({
-  minParticipants: "",
-  maxParticipants: "",
-  discount_percentage: "",
-  original_price: "",
-  discounted_price: "",
-  label: "",
-  ...overrides,
-});
-
 const DEPOSIT_AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
 const URL_RE = /^https?:\/\/.+/i;
-
-// Start with ONE empty tier — supplier fills numbers themselves.
-const initialTiers = (): TierRow[] => [emptyTier({ minParticipants: "" })];
-
-// Optional template loaded only when the supplier clicks "recommended tiers".
-const recommendedPercentageTiers = (): TierRow[] => [
-  emptyTier({ minParticipants: "2", maxParticipants: "4", discount_percentage: "5", label: "מדרגה ראשונה" }),
-  emptyTier({ minParticipants: "5", maxParticipants: "9", discount_percentage: "10", label: "מדרגה שנייה" }),
-  emptyTier({ minParticipants: "10", maxParticipants: "", discount_percentage: "15", label: "המחיר הטוב ביותר" }),
-];
-const recommendedPriceTiers = (): TierRow[] => [
-  emptyTier({ minParticipants: "2", maxParticipants: "4", label: "מדרגה ראשונה" }),
-  emptyTier({ minParticipants: "5", maxParticipants: "9", label: "מדרגה שנייה" }),
-  emptyTier({ minParticipants: "10", maxParticipants: "", label: "המחיר הטוב ביותר" }),
-];
 
 const todayISO = () => {
   const d = new Date();
@@ -130,8 +98,7 @@ export default function OfferEditor() {
   );
 
   const [offerType, setOfferType] = useState<OfferType>("percentage");
-  const [tiers, setTiers] = useState<TierRow[]>(initialTiers());
-  const [editingTier, setEditingTier] = useState<number | null>(0);
+  const [tiers, setTiers] = useState<TierRow[]>(() => [createTier()]);
   const [unitPrice, setUnitPrice] = useState<string>("");
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
@@ -150,20 +117,12 @@ export default function OfferEditor() {
 
   const switchOfferType = (next: OfferType) => {
     if (next === offerType) return;
+    setTiers(prev => convertTierMode(prev, offerType, next, unitPrice));
     setOfferType(next);
-    // Don't autofill anything — respect supplier input.
-    setTiers((prev) => prev.map((t) => ({
-      ...t,
-      discount_percentage: next === "percentage" ? t.discount_percentage : "",
-      original_price: next === "price_comparison" ? t.original_price : "",
-      discounted_price: next === "price_comparison" ? t.discounted_price : "",
-    })));
   };
-
   const loadRecommendedTiers = () => {
-    setTiers(offerType === "percentage" ? recommendedPercentageTiers() : recommendedPriceTiers());
-    setEditingTier(null);
-    toast.success("נטענו מדרגות מומלצות — ערוך לפי הצורך");
+    setTiers(recommendedTiers(offerType, unitPrice));
+    toast.success("נטענה תבנית מדרגות — אפשר לשנות את המחירים והטווחים");
   };
 
   const applyAiDraft = (draft: AiOfferDraft) => {
@@ -298,17 +257,11 @@ export default function OfferEditor() {
             const rawType = (deal.offer_type ?? "percentage") as OfferType;
             setOfferType(rawType);
             const rawTiers = (Array.isArray(deal.tiers) ? deal.tiers : []) as OfferTier[];
-            if (rawTiers.length) {
-              setTiers(rawTiers.map((t) => ({
-                minParticipants: String(t.minParticipants ?? ""),
-                maxParticipants: t.maxParticipants != null ? String(t.maxParticipants) : "",
-                discount_percentage: t.discount_percentage != null ? String(t.discount_percentage) : "",
-                original_price: t.original_price != null ? String(t.original_price) : "",
-                discounted_price: t.discounted_price != null ? String(t.discounted_price) : "",
-                label: t.label ?? "",
-              })));
-              setEditingTier(null);
-            }
+            if (rawTiers.length) setTiers(restoreTiers(rawTiers));
+            else if (lt === "group_buy") setTiers([createTier({
+              discount_percentage: deal.discount_percentage == null ? "" : String(deal.discount_percentage),
+              discounted_price: deal.discounted_price == null ? "" : String(deal.discounted_price),
+            })]);
             // Regular offers have no tiers; restore their original price as well.
             const firstWithPrice = rawTiers.find((t) => t.original_price != null);
             const loadedBase = (deal as { base_price?: number | null }).base_price ??
@@ -384,19 +337,19 @@ export default function OfferEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories, isEditing]);
 
-  const updateTier = (i: number, patch: Partial<TierRow>) => {
-    setTiers((prev) => prev.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
+  const updateTier = (id: string, patch: Partial<Omit<TierRow, "id">>) => {
+    setTiers(prev => updateDraftTier(prev, id, patch));
   };
   const addTier = () => {
-    const last = tiers[tiers.length - 1];
-    const nextMin = last?.maxParticipants ? String(Number(last.maxParticipants) + 1) : "";
-    setTiers((prev) => [...prev, emptyTier({ minParticipants: nextMin })]);
-    setEditingTier(tiers.length);
+    const updated = appendTier(tiers);
+    setTiers(updated);
+    const id = tierIssueKey(updated[updated.length - 1], "value");
+    requestAnimationFrame(() => {
+      const field = document.getElementById(id);
+      field?.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
   };
-  const removeTier = (i: number) => {
-    setTiers((prev) => (prev.length <= 1 ? prev : prev.filter((_, idx) => idx !== i)));
-    setEditingTier(null);
-  };
+  const removeTier = (id: string) => setTiers(prev => removeDraftTier(prev, id));
 
   const buildAndValidate = (): Record<string, unknown> | null => {
     if (!supplier?.id) { toast.error("לא נמצא פרופיל ספק."); return null; }
@@ -432,32 +385,20 @@ export default function OfferEditor() {
     }
 
 
-    const cleanTiers: OfferTier[] = [];
+    let cleanTiers: OfferTier[] = [];
     if (listingType === "group_buy") {
-      if (!tiers.length) { toast.error("יש להוסיף לפחות מדרגה אחת"); return null; }
-      for (let i = 0; i < tiers.length; i++) {
-        const t = tiers[i];
-        const min = num(t.minParticipants);
-        if (!Number.isSafeInteger(min) || min < 1) { toast.error(`מדרגה ${i + 1}: מינימום מצטרפים לא תקין`); return null; }
-        let max: number | null = null;
-        if (t.maxParticipants.trim() !== "") {
-          const m = num(t.maxParticipants);
-          if (!Number.isSafeInteger(m) || m < min) { toast.error(`מדרגה ${i + 1}: מקסימום חייב להיות ≥ מינימום`); return null; }
-          max = m;
-        }
-        if (offerType === "percentage") {
-          const pct = num(t.discount_percentage);
-          if (!Number.isFinite(pct) || pct < 1 || pct > 100) { toast.error(`מדרגה ${i + 1}: אחוז בין 1-100`); return null; }
-          cleanTiers.push({ minParticipants: min, maxParticipants: max, discount_percentage: pct, label: t.label.trim() || null });
-        } else {
-          const before = unitPriceVal as number;
-          const after = num(t.discounted_price);
-          if (!Number.isFinite(after) || after <= 0) { toast.error(`מדרגה ${i + 1}: מחיר אחרי לא תקין`); return null; }
-          if (after >= before) { toast.error(`מדרגה ${i + 1}: מחיר אחרי חייב להיות קטן מהמחיר המקורי`); return null; }
-          cleanTiers.push({ minParticipants: min, maxParticipants: max, original_price: before, discounted_price: after, label: t.label.trim() || null });
-        }
+      const issue = validateTierDrafts(tiers, offerType, unitPrice)[0];
+      if (issue) {
+        toast.error(`מדרגה ${issue.index + 1}: ${issue.message}`);
+        setStep(2);
+        const key = tierIssueKey(tiers[issue.index], issue.field);
+        markTouched(key);
+        requestAnimationFrame(() => document.getElementById(key)?.scrollIntoView({ block: "center" }));
+        return null;
       }
-      cleanTiers.sort((a, b) => a.minParticipants - b.minParticipants);
+      const serialized = serializeTierDrafts(tiers, offerType, unitPrice);
+      if (!serialized) { toast.error("יש להשלים את מדרגות המחיר"); return null; }
+      cleanTiers = serialized;
     }
 
     if (visibilityType === "project_only" && !visibilityProjectId) { toast.error("בחר פרויקט"); return null; }
@@ -662,9 +603,8 @@ export default function OfferEditor() {
         const up = Number(unitPrice);
         if (!Number.isFinite(up) || up <= 0) miss.push({ key: "unitPrice", label: "מחיר בסיס" });
 
-        const t0 = tiers[0];
-        if (!t0 || !t0.minParticipants || (offerType === "percentage" ? !t0.discount_percentage : !t0.discounted_price)) {
-          miss.push({ key: "tier0", label: "מדרגת מחיר ראשונה" });
+        for (const issue of validateTierDrafts(tiers, offerType, unitPrice)) {
+          miss.push({ key: tierIssueKey(tiers[issue.index], issue.field), label: `מדרגה ${issue.index + 1}: ${issue.message}` });
         }
         if (depositRequired) {
           if (!depositAmount.trim()) miss.push({ key: "depositAmount", label: "סכום דמי השתתפות" });
@@ -686,6 +626,7 @@ export default function OfferEditor() {
     [step, title, categoryId, listingType, unitPrice, offerType, tiers, depositRequired, depositAmount,
       visibilityType, visibilityProjectId, visibilityRegions, commitmentAccepted]);
   const missingKeys = useMemo(() => new Set(stepMissing.map((m) => m.key)), [stepMissing]);
+  const tierIssues = useMemo(() => validateTierDrafts(tiers, offerType, unitPrice), [tiers, offerType, unitPrice]);
 
   if (bootLoading) {
     return (
@@ -779,16 +720,15 @@ export default function OfferEditor() {
         miss.forEach((m) => next.add(m.key));
         return next;
       });
-      toast.error(miss.length === 1 ? `חסר: ${miss[0].label}` : `חסרים ${miss.length} שדות`);
-      return false;
-    }
-    if (n === 2 && listingType === "group_buy") {
-      // extra numeric sanity for tier 0
-      const t0 = tiers[0];
-      if (offerType === "percentage") {
-        const p = Number(t0.discount_percentage);
-        if (!(p >= 1 && p <= 100)) { toast.error("אחוז הנחה בין 1–100"); return false; }
+      const first = miss[0];
+      toast.error(first.label);
+      // Navigate to the actual incomplete field instead of leaving the user at the footer.
+      const target = document.getElementById(first.key === "unitPrice" ? "offer-unit-price" : first.key);
+      if (target) {
+        target.scrollIntoView({ block: "center", behavior: "smooth" });
+        target.focus({ preventScroll: true });
       }
+      return false;
     }
     return true;
   };
@@ -904,7 +844,7 @@ export default function OfferEditor() {
               <Section title="מחיר">
                 <Field label="מחיר (₪)" required
                   error={shouldShowError("unitPrice") ? "יש להזין מחיר" : undefined}>
-                  <Input type="number" inputMode="decimal" min={1} value={unitPrice}
+                  <Input id="offer-unit-price" type="number" inputMode="decimal" min={1} value={unitPrice}
                     onChange={(e) => setUnitPrice(e.target.value)}
                     onBlur={() => markTouched("unitPrice")}
                     className={`h-11 rounded-xl shadow-none ring-1 ${shouldShowError("unitPrice") ? "ring-destructive/50" : "ring-black/[0.06]"}`}
@@ -916,17 +856,17 @@ export default function OfferEditor() {
               </Section>
             ) : (
               <>
-                <Section title="תצוגת המחיר">
+                <Section title="איך להזין את ההנחה?">
                   <div className="grid grid-cols-2 gap-2">
                     <PillBtn active={offerType === "percentage"} onClick={() => switchOfferType("percentage")}>אחוז הנחה</PillBtn>
-                    <PillBtn active={offerType === "price_comparison"} onClick={() => switchOfferType("price_comparison")}>לפני / אחרי</PillBtn>
+                    <PillBtn active={offerType !== "percentage"} onClick={() => switchOfferType("price_comparison")}>מחיר אחרי הנחה</PillBtn>
                   </div>
                   <div className="mt-3">
                     <Field
                       label={offerType === "percentage" ? "מחיר מקורי (לפני הנחה, ₪)" : "מחיר רגיל (לפני הנחה, ₪)"}
                       required
                       error={shouldShowError("unitPrice") ? "יש להזין מחיר בסיס" : undefined}>
-                      <Input type="number" inputMode="decimal" min={1} value={unitPrice}
+                      <Input id="offer-unit-price" type="number" inputMode="decimal" min={1} value={unitPrice}
                         onChange={(e) => setUnitPrice(e.target.value)}
                         onBlur={() => markTouched("unitPrice")}
                         className={`h-11 rounded-xl shadow-none ring-1 ${shouldShowError("unitPrice") ? "ring-destructive/50" : "ring-black/[0.06]"}`}
@@ -941,47 +881,15 @@ export default function OfferEditor() {
 
                 </Section>
 
-                <Section
-                  title="מדרגות מחיר"
-                  hint="ככל שיותר מצטרפים — כך המחיר טוב יותר"
-                  action={
-                    <button type="button" onClick={loadRecommendedTiers}
-                      className="text-[11.5px] font-semibold text-[#0E6B5A] hover:underline">
-                      מומלץ
-                    </button>
-                  }
-                >
-                  <div className="space-y-2">
-                    {tiers.map((t, i) => (
-                      <TierCard
-                        key={i}
-                        idx={i}
-                        tier={t}
-                        offerType={offerType}
-                        basePrice={unitPrice}
-                        editing={editingTier === i}
-                        onEdit={() => setEditingTier(editingTier === i ? null : i)}
-                        onChange={(patch) => updateTier(i, patch)}
-                        onRemove={() => removeTier(i)}
-                        canRemove={tiers.length > 1}
-                        highlight={i === 0 && shouldShowError("tier0")}
-                      />
-                    ))}
-                  </div>
-
-                  <button type="button" onClick={addTier}
-                    className="mt-2.5 w-full h-10 rounded-xl text-[12.5px] font-semibold text-[#0E6B5A] hover:bg-[#0E6B5A]/[0.06] inline-flex items-center justify-center gap-1.5 transition-colors">
-                    <Plus className="h-3.5 w-3.5" /> הוסף מדרגה
-                  </button>
-                  {shouldShowError("tier0") && (
-                    <p className="text-[11px] text-destructive mt-2">מלא לפחות מדרגה אחת</p>
-                  )}
-                </Section>
+                <OfferTierEditor rows={tiers} mode={offerType} basePrice={unitPrice} issues={tierIssues}
+                  showError={shouldShowError} onBlur={markTouched} onChange={updateTier}
+                  onAdd={addTier} onRemove={removeTier} onNormalize={() => setTiers(prev => autoTierRanges(prev))}
+                  onTemplate={loadRecommendedTiers} />
               </>
             )}
 
             <OfferRevenueForecast listingType={listingType} offerType={offerType}
-              basePrice={unitPrice} tiers={tiers} planPreference={planPreference} />
+              basePrice={unitPrice} tiers={tierIssues.length ? [] : tiers} planPreference={planPreference} />
 
             <Section title="אזור ביצוע" hint="היכן אתם מספקים את השירות">
               <AreasCombobox value={workAreas} onChange={setWorkAreas}
@@ -1152,10 +1060,8 @@ export default function OfferEditor() {
           {/* Missing-fields indicator */}
           {(stepMissing.length > 0 || step < 3) && <div className="min-h-4 mb-1.5 flex items-center justify-center">
             {stepMissing.length > 0 ? (
-              <span className="text-[11px] text-[#9CA3AF]">
-                {stepMissing.length === 1
-                  ? `חסר: ${stepMissing[0].label}`
-                  : `${stepMissing.length} שדות חסרים להמשך`}
+              <span className="text-[12px] text-[#9C4035] text-center leading-snug">
+                {stepMissing[0].label}{stepMissing.length > 1 ? ` (+${stepMissing.length - 1})` : ""}
               </span>
             ) : step < 3 ? (
               <span className="text-[11px] text-[#0E6B5A] font-semibold">
@@ -1173,12 +1079,8 @@ export default function OfferEditor() {
                 </button>
               )}
               <button type="button" onClick={goNext}
-                className={`flex-1 h-12 rounded-xl text-[13.5px] font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
-                  stepMissing.length > 0
-                    ? "bg-[#0E6B5A]/40 text-white"
-                    : "bg-[#0E6B5A] hover:bg-[#0A5446] text-white"
-                }`}>
-                המשך <ChevronLeft className="h-4 w-4" />
+                className="flex-1 min-w-0 h-12 rounded-xl text-[13.5px] font-semibold inline-flex items-center justify-center gap-1 bg-[#0E6B5A] hover:bg-[#0A5446] text-white transition-colors">
+                {stepMissing.length > 0 ? "השלם פרטים" : "המשך"} <ChevronLeft className="h-4 w-4" />
               </button>
             </div>
           ) : (
@@ -1269,100 +1171,6 @@ function PillBtn({ active, onClick, children }: { active: boolean; onClick: () =
   );
 }
 
-function TierCard({
-  idx, tier, offerType, basePrice, editing, onEdit, onChange, onRemove, canRemove, highlight,
-}: {
-  idx: number;
-  tier: TierRow;
-  offerType: OfferType;
-  basePrice: string;
-  editing: boolean;
-  onEdit: () => void;
-  onChange: (patch: Partial<TierRow>) => void;
-  onRemove: () => void;
-  canRemove: boolean;
-  highlight?: boolean;
-}) {
-  const savings = getTierSavings(offerType, basePrice, tier);
-  const range = tierParticipantLabel(tier);
-  const hasValue = offerType === "percentage" ? !!tier.discount_percentage : !!tier.discounted_price;
-  const formatPrice = (n: number) => new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 2 }).format(n);
-  const value = savings ? formatPrice(savings.price) : offerType === "percentage" && tier.discount_percentage
-    ? `${tier.discount_percentage}%` : "—";
-
-  return (
-    <div className={`rounded-xl gb-premium-surface transition-colors overflow-hidden ring-1 ${
-      editing ? "ring-[#0E6B5A]/40" : highlight ? "ring-destructive/40" : "ring-black/[0.06]"
-    }`}>
-      <button type="button" onClick={onEdit}
-        aria-expanded={editing} className="w-full flex items-center gap-2.5 px-3 py-3 text-right">
-        <span className="h-6 w-6 shrink-0 rounded-full bg-muted text-[11px] font-bold text-muted-foreground inline-flex items-center justify-center">
-          {idx + 1}
-        </span>
-        <div className="flex-1 min-w-0">
-          <div className="text-[13px] font-semibold text-foreground"><bdi dir="ltr">{range}</bdi> {range === "1" ? "משתתף" : /^\d/.test(range) ? "משתתפים" : ""}</div>
-          {savings && (
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px] leading-snug text-[#0E6B5A]">
-              <bdi dir="ltr" className="font-bold">{new Intl.NumberFormat("he-IL", { maximumFractionDigits: 2 }).format(savings.discountPercent)}%</bdi>
-              <span>הנחה · חיסכון <bdi dir="ltr">{formatPrice(savings.savings)}</bdi></span>
-            </div>
-          )}
-        </div>
-        <bdi dir="ltr" className={`shrink-0 text-[15px] font-extrabold tabular-nums ${hasValue ? "text-[#0E6B5A]" : "text-muted-foreground"}`}>
-          {value}
-        </bdi>
-        <Pencil className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
-      </button>
-
-      {editing && (
-        <div className="border-t border-black/[0.05] px-3.5 py-3 space-y-2.5 bg-card">
-          <div className="grid grid-cols-2 gap-2">
-            <label className="block">
-              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">מ- משתתפים</span>
-              <Input type="number" inputMode="numeric" min={1} value={tier.minParticipants}
-                onChange={(e) => onChange({ minParticipants: e.target.value })}
-                className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="1" />
-            </label>
-            <label className="block">
-              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">עד (ריק = ∞)</span>
-              <Input type="number" inputMode="numeric" value={tier.maxParticipants}
-                onChange={(e) => onChange({ maxParticipants: e.target.value })}
-                className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="∞" />
-            </label>
-          </div>
-          {offerType === "percentage" ? (
-            <label className="block">
-              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">אחוז הנחה</span>
-              <Input type="number" inputMode="numeric" min={1} max={100} value={tier.discount_percentage}
-                onChange={(e) => onChange({ discount_percentage: e.target.value })}
-                className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="10" />
-            </label>
-          ) : (
-            <label className="block">
-              <span className="text-[10.5px] font-semibold text-muted-foreground mb-1 block">מחיר אחרי הנחה (₪)</span>
-              <Input type="number" inputMode="decimal" value={tier.discounted_price}
-                onChange={(e) => onChange({ discounted_price: e.target.value })}
-                className="h-9 rounded-lg text-[13px] shadow-none ring-1 ring-black/[0.06] bg-white" placeholder="הזן מחיר" />
-            </label>
-          )}
-          {Number(tier.minParticipants) === 1 && (
-            <p className="text-[10.5px] text-muted-foreground leading-snug">
-              מדרגה מ-1 תינתן גם לרוכש בודד. התחל מ-2 לקבוצה אמיתית.
-            </p>
-          )}
-          <div className="flex justify-end pt-0.5">
-            <button type="button" onClick={onRemove} disabled={!canRemove}
-              className="text-[11px] font-semibold text-destructive inline-flex items-center gap-1 disabled:opacity-30">
-              <Trash2 className="h-3 w-3" /> מחק מדרגה
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-
 function LivePreview({
   title, description, coverImage, category, listingType, offerType, tiers, unitPrice,
   targetParticipants, serviceAreas, depositRequired, depositAmount, supplierName,
@@ -1432,7 +1240,7 @@ function LivePreview({
             <div className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wide mb-1">מדרגות</div>
             {tiers.slice(0, 4).map((t, i) => (
               <div key={i} className="flex justify-between items-center text-[12.5px] py-1.5 border-b border-black/[0.05] last:border-b-0">
-                <span className="text-muted-foreground"><bdi dir="ltr">{tierParticipantLabel(t)}</bdi> משתתפים</span>
+                <span className="text-muted-foreground"><bdi dir="ltr">{tierParticipantLabel(t)}</bdi> {tierParticipantLabel(t) === "1" ? "משתתף" : "משתתפים"}</span>
                 <span className="font-bold text-[#0E6B5A] tabular-nums">
                   {offerType === "percentage" ? `${t.discount_percentage || 0}%` : t.discounted_price ? `₪${t.discounted_price}` : "—"}
                 </span>

@@ -17,6 +17,7 @@ import { PreviewModeBanner } from "./components/PreviewModeBanner";
 import { GuestGateProvider } from "./hooks/useGuestGate";
 import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
 import { ReferenceFrame } from "@/components/layout/ReferenceFrame";
+import { watchWebBuildUpdates } from "@/lib/webBuildUpdate";
 
 import { publicRoutes } from "@/routes/PublicRoutes";
 import { residentRoutes } from "@/routes/ResidentRoutes";
@@ -77,6 +78,11 @@ const PreloadImportantRoutes = () => {
 
 const LocalizedSonner = () => { const { dir } = useLocale(); return <Sonner position="top-center" dir={dir} />; };
 
+const WebBuildUpdateMonitor = () => {
+  useEffect(() => watchWebBuildUpdates(), []);
+  return null;
+};
+
 const App = () => (
   <LocaleProvider>
   <QueryClientProvider client={queryClient}>
@@ -84,6 +90,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <LocalizedSonner />
+        <WebBuildUpdateMonitor />
         <HelmetProvider>
           <BrowserRouter>
             <ReferenceFrame>
